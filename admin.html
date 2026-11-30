@@ -581,6 +581,11 @@ a{color:var(--navy)}
 .lg{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 8px;vertical-align:middle}
 .lg.p{background:var(--mag2)}.lg.c{background:var(--mint)}
 @media(max-width:820px){ .rv-grid{grid-template-columns:1fr 1fr} .rv-card.big{grid-column:1/-1;grid-row:auto} .rv-bars{gap:4px} }
+.nav-sec{font-size:.68rem;font-weight:700;letter-spacing:.14em;color:var(--muted);padding:14px 14px 4px;text-transform:uppercase}
+.side-nav .nav-sec:first-child{padding-top:2px}
+.fintabs{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 16px;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.fin-t{font-weight:700;color:#fff;font-size:.95rem}
+@media(max-width:820px){ .nav-sec{display:none} }
 </style>
 </head>
 <body>
@@ -614,15 +619,18 @@ a{color:var(--navy)}
     <div class="brandrow"><span class="mk">@IM</span><strong>IM Genesis · Admin</strong></div>
     </div>
     <nav class="side-nav">
-      <button id="tabList" class="on">리스트</button>
-      <button id="tabBoard">작업진행</button>
-      <button id="tabQuote">🧾 견적 관리</button>
-      <button id="tabContract">🔁 유지보수·계약</button>
-      <button id="tabInsights">분석</button>
-      <button id="tabRevenue">📊 매출 현황</button>
-      <button id="tabReport">월간 리포트</button>
-      <button id="tabOrg">조직도</button>
-      <button id="tabTrain">직원 교육</button>
+      <div class="nav-sec">업무</div>
+      <button id="tabList" class="on">📋 리스트</button>
+      <button id="tabBoard">🗂 작업진행</button>
+      <button id="tabInsights">📈 분석</button>
+      <div class="nav-sec">재무</div>
+      <button id="tabFin">💰 매출·정산</button>
+      <div class="nav-sec">회사</div>
+      <button id="tabOrg">🏢 조직도</button>
+      <button id="tabTrain">🎓 직원 교육</button>
+      <div style="display:none" aria-hidden="true">
+        <button id="tabRevenue"></button><button id="tabReport"></button><button id="tabQuote"></button><button id="tabContract"></button>
+      </div>
     </nav>
     <div class="side-foot">
       <button class="btn-s" id="staffBtn" style="display:none">직원 관리</button>
@@ -650,6 +658,7 @@ a{color:var(--navy)}
       <button id="listSearchClear" title="지우기" style="display:none;position:absolute;right:8px;border:none;background:transparent;color:var(--muted);font-size:1.1rem;cursor:pointer;line-height:1">&times;</button>
     </div>
   </div>
+  <div class="fintabs" id="finTabs" style="display:none"></div>
   <div id="listView"></div>
   <div id="boardView" style="display:none"></div>
   <div id="insightsView" style="display:none"></div>
@@ -1303,6 +1312,7 @@ document.getElementById('tabBoard').addEventListener('click',()=>setView('board'
 document.getElementById('tabInsights').addEventListener('click',()=>setView('insights'));
 document.getElementById('tabReport').addEventListener('click',()=>setView('report'));
 document.getElementById('tabRevenue').addEventListener('click',()=>setView('revenue'));
+document.getElementById('tabFin').addEventListener('click',()=>setView(lastFin||(canFinance()?'revenue':'quote')));
 document.getElementById('tabQuote').addEventListener('click',()=>setView('quote'));
 document.getElementById('tabContract').addEventListener('click',()=>setView('contract'));
 document.getElementById('trashBtn').addEventListener('click',()=>setView('trash'));
@@ -1323,7 +1333,26 @@ function setScope(s){scope=s;
   document.getElementById('scMine').classList.toggle('on',s==='mine');
   renderSummary(); render();
 }
-function setView(v){view=v;
+// ---- 재무(매출·정산) 묶음 · 권한 ----
+const FIN_VIEWS=['revenue','report','quote','contract'];
+const FIN_TABS=[['revenue','📊 현황'],['report','📅 월간'],['quote','🧾 견적'],['contract','🔁 유지보수']];
+let lastFin=null;
+// 매출·마진·유지보수는 대표·PM만. 크루는 견적만.
+function canFinance(){ return isOwner() || isPMrank((me&&me.rank)||''); }
+function renderFinTabs(v){
+  const el=document.getElementById('finTabs'); if(!el) return;
+  if(!FIN_VIEWS.includes(v)){ el.style.display='none'; return; }
+  const tabs=FIN_TABS.filter(([k])=>canFinance()||k==='quote');
+  el.style.display='flex';
+  el.innerHTML=`<span class="fin-t">💰 매출·정산</span><div class="tabs">${tabs.map(([k,l])=>`<button class="${v===k?'on':''}" data-fin="${k}">${l}</button>`).join('')}</div>${canFinance()?'':'<span class="dim" style="font-size:.8rem">매출·마진·유지보수는 대표·PM만 볼 수 있어요</span>'}`;
+  el.querySelectorAll('[data-fin]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.fin)));
+}
+function setView(v){
+  if(FIN_VIEWS.includes(v) && v!=='quote' && !canFinance()) v='quote';
+  if(FIN_VIEWS.includes(v)) lastFin=v;
+  view=v;
+  document.getElementById('tabFin').classList.toggle('on',FIN_VIEWS.includes(v));
+  renderFinTabs(v);
   document.getElementById('tabList').classList.toggle('on',v==='list');
   document.getElementById('tabBoard').classList.toggle('on',v==='board');
   document.getElementById('tabInsights').classList.toggle('on',v==='insights');
@@ -2085,7 +2114,7 @@ function openDetail(id){
       <div class="fld" style="margin-bottom:16px"><label>단계별 마감일 <span class="dim" style="font-weight:400;font-size:.74rem">· 완료 = 최종 마감</span></label>
         <div class="sdue-grid">${pipelineOf(r).map(s=>`<label class="sdue-item"><span>${s==='완료'?'완료(최종)':esc(s)}</span><input type="date" class="sdue" data-stage="${esc(s)}" value="${(r.stage_due&&r.stage_due[s])||(s==='접수·견적'?String(r.created_at||'').slice(0,10):'')}"></label>`).join('')}</div>
       </div>
-      ${moneyHTML(r)}
+      ${canFinance()?moneyHTML(r):''}
       <div class="fld" style="margin-bottom:16px"><label>제작 사이트 주소 ${r.site_url?`<a class="sitelink" href="${esc(/^https?:\/\//i.test(r.site_url)?r.site_url:'https://'+r.site_url)}" target="_blank" rel="noopener">↗ 사이트 열기</a>`:''}</label><input id="f_site" value="${esc(r.site_url||'')}" placeholder="https://koreayjk.github.io/aim/business/..."></div>
       <div class="fld" style="margin-bottom:6px"><label>진행 메모</label><textarea id="f_notes" placeholder="작업 진행 상황, 통화 내용 등">${esc(r.notes||'')}</textarea></div>
       <span class="saved" id="savedMsg">✓ 저장됨</span>
@@ -2132,7 +2161,7 @@ function openDetail(id){
         <button class="qbtn" id="quoteNew">🧾 새 견적서 만들기</button>
         <button class="copy" id="copyBtn">📋 내용 복사 (Claude에게 붙여넣기)</button>
         <button class="lnk" id="statusLinkBtn">🔗 고객 진행 링크 복사</button>
-        <button class="lnk" id="contractNewBtn">🔁 유지보수 계약 추가</button>
+        ${canFinance()?'<button class="lnk" id="contractNewBtn">🔁 유지보수 계약 추가</button>':''}
         ${isOwner()?'<button class="del" id="delBtn">🗑 휴지통으로</button>':''}
       </div>
     </div>`;
@@ -2581,7 +2610,7 @@ function buildText(r){
   add('기능',r.features); add('도메인 보유',r.domain); add('원하는 주소',r.domain_want); add('수정 선호',r.edit_pref);
   add('완료 시기',r.timeline); add('예산',r.budget); add('기타 요청',r.etc);
   add('제작 사이트',r.site_url); add('진행 메모',r.notes);
-  if(r.amount){ const m=moneyOf(r); add('계약금액',fmtMoney(m.amt,m.cur)); add('받은 금액',fmtMoney(m.received,m.cur)); }
+  if(r.amount && canFinance()){ const m=moneyOf(r); add('계약금액',fmtMoney(m.amt,m.cur)); add('받은 금액',fmtMoney(m.received,m.cur)); }
   return L.join('\n');
 }
 function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}

@@ -170,6 +170,7 @@ label.f textarea{height:auto;min-height:72px;padding:8px 10px;resize:vertical}
       <div class="seg" role="group" aria-label="화면">
         <button type="button" data-v="board" aria-pressed="true">상담 보드</button>
         <button type="button" data-v="docs" aria-pressed="false">출국 서류</button>
+        <button type="button" data-v="fin" aria-pressed="false" id="vFin" class="hide">💰 매출·정산</button>
         <button type="button" data-v="perm" aria-pressed="false" id="vPerm" class="hide">권한 관리</button>
       </div>
       <button class="ghost" id="btnSet" type="button">설정</button>
@@ -198,8 +199,24 @@ label.f textarea{height:auto;min-height:72px;padding:8px 10px;resize:vertical}
           <div class="tbox"><table class="dt wide" id="dTable"></table></div>
         </div>
         <div id="permView" class="hide" style="flex:1;display:flex;flex-direction:column;gap:10px">
-          <div class="dbar"><span>캠프 권한 — 운영: 학생·서류 전체 관리 / 재정: 운영 + 앞으로 추가될 정산 화면 / 파트너: 본인이 소개한 학생만 조회·등록. 파트너로 지정하면 회사 의뢰·견적 화면에는 들어갈 수 없습니다.</span></div>
+          <div class="dbar"><span>캠프 권한 — 운영: 학생·서류 전체 관리 / 재정: 운영 + 💰 매출·정산(계약금액·입금·지출·파트너 수수료) / 파트너: 본인이 소개한 학생만 조회·등록. 파트너로 지정하면 회사 의뢰·견적 화면에는 들어갈 수 없습니다.</span></div>
           <div class="tbox"><table class="dt stack" id="pTable"></table></div>
+        </div>
+        <div id="finView" class="hide" style="flex:1;display:flex;flex-direction:column;gap:12px">
+          <div class="dbar">
+            <div class="seg" id="finTabs" role="group" aria-label="정산 화면">
+              <button type="button" data-ft="students" aria-pressed="true">학생별 정산</button>
+              <button type="button" data-ft="expenses" aria-pressed="false">지출</button>
+              <button type="button" data-ft="partners" aria-pressed="false">파트너 수수료</button>
+              <button type="button" data-ft="programs" aria-pressed="false">프로그램별</button>
+            </div>
+            <span id="finScope" style="margin-right:auto"></span>
+            <button class="ghost" type="button" id="finRate">수수료율 설정</button>
+            <button class="btn" type="button" id="finExpAdd">+ 지출 기록</button>
+          </div>
+          <section class="stats" id="finStats" aria-label="정산 요약"></section>
+          <div class="tbox"><table class="dt stack" id="finTable"></table></div>
+          <p style="font-size:13px;color:var(--muted)">입금을 기록하면 학생의 납부 상태(미납 · 계약금 입금 · 완납 · 환불)가 자동으로 바뀝니다. 원화와 달러는 따로 합산합니다. 재정 권한자와 대표만 볼 수 있어요.</p>
         </div>
         <aside class="drawer" id="drawer" aria-label="학생 상세">
           <div class="dh"><h2 id="dTitle">새 상담</h2><span class="chip c-camp" id="dChip"></span><button class="x" id="dClose" type="button" aria-label="닫기">×</button></div>
@@ -232,6 +249,7 @@ label.f textarea{height:auto;min-height:72px;padding:8px 10px;resize:vertical}
               <label class="f">다음 연락일<input id="f-next_date" type="date"></label>
               <label class="f full">다음 할 일<input id="f-next" placeholder="예: 11/18 계약금 입금 확인"></label>
             </div>
+            <div id="dFin" class="hide"></div>
             <div class="sec">출국 서류</div>
             <div class="docgrid" id="docFields"></div>
             <div class="acts">
@@ -289,6 +307,55 @@ label.f textarea{height:auto;min-height:72px;padding:8px 10px;resize:vertical}
   </form>
 </div></div>
 
+<div class="modal" id="payModal" role="dialog" aria-modal="true" aria-labelledby="payH"><div class="box" style="width:min(620px,100%)">
+  <h2 id="payH">정산</h2><p id="paySub"></p>
+  <div class="sec" style="margin-top:4px">계약</div>
+  <div class="grid">
+    <label class="f">총 계약금액<input id="b-price" type="number" min="0" step="any" placeholder="예: 5990000"></label>
+    <label class="f">통화<select id="b-currency"><option value="KRW">₩ 원화</option><option value="USD">$ 달러</option></select></label>
+    <label class="f" id="b-rateWrap">파트너 수수료율 (%)<input id="b-rate" type="number" min="0" max="100" step="any" placeholder="비우면 기본값"></label>
+    <label class="f">메모<input id="b-memo" maxlength="300" placeholder="할인·특이사항"></label>
+  </div>
+  <div class="acts" style="margin-top:10px"><button class="ghost" type="button" id="b-save">계약 정보 저장</button></div>
+  <div class="sec">입금 기록 <span id="paySum" style="font-weight:500;color:var(--muted)"></span></div>
+  <div class="tbox"><table class="dt" id="payList"></table></div>
+  <div class="sec">입금 추가</div>
+  <form id="payForm" class="grid">
+    <label class="f">구분<select id="p2-kind"><option>계약금</option><option>잔금</option><option>추가</option><option>환불</option></select></label>
+    <label class="f">금액 *<input id="p2-amount" type="number" min="0" step="any" required></label>
+    <label class="f">통화<select id="p2-currency"><option value="KRW">₩ 원화</option><option value="USD">$ 달러</option></select></label>
+    <label class="f">입금일<input id="p2-date" type="date"></label>
+    <label class="f">방법<select id="p2-method"><option>계좌이체</option><option>카드</option><option>Stripe</option><option>현금</option><option>기타</option></select></label>
+    <label class="f">메모<input id="p2-memo" maxlength="300"></label>
+    <div class="acts full"><button class="btn" type="submit">입금 기록</button><button class="ghost" type="button" id="payClose">닫기</button></div>
+  </form>
+</div></div>
+
+<div class="modal" id="expModal" role="dialog" aria-modal="true" aria-labelledby="expH"><div class="box">
+  <h2 id="expH">지출 기록</h2><p>학교비 · 항공 · 숙소 · 파트너 수수료 등 캠프 운영에 쓴 돈을 기록합니다.</p>
+  <form id="expForm" class="grid">
+    <label class="f">분류<select id="e-category"><option>학교·프로그램</option><option>항공</option><option>숙소</option><option>현지 운영</option><option>보험</option><option>파트너 수수료</option><option>마케팅</option><option>기타</option></select></label>
+    <label class="f">프로그램<select id="e-program"></select></label>
+    <label class="f">학생 (선택)<select id="e-student"></select></label>
+    <label class="f">파트너 (수수료일 때)<select id="e-partner"></select></label>
+    <label class="f">금액 *<input id="e-amount" type="number" min="0" step="any" required></label>
+    <label class="f">통화<select id="e-currency"><option value="KRW">₩ 원화</option><option value="USD">$ 달러</option></select></label>
+    <label class="f">지출일<input id="e-date" type="date"></label>
+    <label class="f">거래처<input id="e-vendor" maxlength="120" placeholder="예: Cornerstone, 대한항공"></label>
+    <label class="f full">메모<input id="e-memo" maxlength="300"></label>
+    <div class="acts full"><button class="btn" type="submit">기록</button><button class="ghost" type="button" id="expClose">닫기</button></div>
+  </form>
+</div></div>
+
+<div class="modal" id="rateModal" role="dialog" aria-modal="true" aria-labelledby="rateH"><div class="box">
+  <h2 id="rateH">파트너 수수료율 기본값</h2><p>학생 입금액에 곱해 예상 수수료를 계산합니다. 학생별로 다른 비율은 정산 창에서 따로 넣을 수 있어요.</p>
+  <div class="grid">
+    <label class="f">개인 상담실장 (B2C) %<input id="r-b2c" type="number" min="0" max="100" step="any"></label>
+    <label class="f">학원 (B2B) %<input id="r-b2b" type="number" min="0" max="100" step="any"></label>
+  </div>
+  <div class="acts"><button class="btn" type="button" id="rateSave">저장</button><button class="ghost" type="button" id="rateClose">닫기</button></div>
+</div></div>
+
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -320,7 +387,7 @@ const late=s=>s.next_date&&s.next_date<today()&&!['done','hold'].includes(s.stag
 let me=null, level=null, students=[], cfg={...DEF}, people=[], names={}, staffAll=[];
 let selId=null, isNew=false, view='board', busy=false;
 const F={q:'',p:'',o:''};
-try{const s=JSON.parse(localStorage.getItem('into-f')||'{}');F.p=s.p||'';F.o=s.o||'';if(['board','docs','perm'].includes(s.v))view=s.v}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('into-f')||'{}');F.p=s.p||'';F.o=s.o||'';if(['board','docs','perm','fin'].includes(s.v))view=s.v}catch(e){}
 const saveF=()=>{try{localStorage.setItem('into-f',JSON.stringify({p:F.p,o:F.o,v:view}))}catch(e){}};
 const errMsg=e=>{const m=(e&&e.message)||'';return /permission|policy|42501/i.test(m+(e&&e.code))?'권한이 없습니다.':(m||'처리하지 못했습니다. 잠시 후 다시 시도해 주세요.')};
 
@@ -370,6 +437,8 @@ async function boot(){
   $('whoami').textContent='· '+(me.name||'')+' · '+({partner:'파트너',ops:'캠프 운영',finance:me.role==='owner'?'대표':'캠프 재정'}[level]||'');
   show($('opsTools'),!isP);show($('ptTools'),isP);show($('opsView'),!isP);show($('partnerView'),isP);show($('toAdmin'),!isP);
   show($('vPerm'),me.role==='owner');
+  show($('vFin'),level==='finance');
+  if(view==='fin'&&level!=='finance')view='board';
   if(view==='perm'&&me.role!=='owner')view='board';
   await reload();
 }
@@ -390,6 +459,7 @@ async function reload(){
   people=pp.data||[];
   staffAll=sf.data||[];
   names={};for(const s of staffAll)names[s.id]=s.name||s.email||'';for(const p of people)names[p.id]=p.name||names[p.id]||'';
+  if(level==='finance') await loadFin();
   fillSelects();setView(view);
   if(selId&&!isNew){const s=students.find(x=>x.id===selId);if(s)openDrawer(selId,true);else closeDrawer()}
 }
@@ -417,6 +487,7 @@ function render(){
   $('sLate').textContent=students.filter(late).length;
   if(view==='docs')renderDocs(list);
   if(view==='perm')renderPerm();
+  if(view==='fin')renderFin(list);
   if(view!=='board')return;
   if(!students.length){$('board').innerHTML='<div class="hero"><b>아직 등록된 상담이 없습니다</b>오른쪽 위 ‘+ 상담 등록’으로 첫 학생을 추가해 보세요.</div>';return}
   $('board').innerHTML=STAGES.map(([k,n,sub])=>{
@@ -434,7 +505,7 @@ function render(){
 $('board').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openDrawer(c.dataset.id)});
 function setView(v){view=v;saveF();
   for(const b of document.querySelectorAll('.seg [data-v]'))b.setAttribute('aria-pressed',b.dataset.v===v);
-  show($('boardView'),v==='board');show($('docsView'),v==='docs');show($('permView'),v==='perm');
+  show($('boardView'),v==='board');show($('docsView'),v==='docs');show($('permView'),v==='perm');show($('finView'),v==='fin');
   if(v!=='board')closeDrawer(true);
   render()}
 for(const b of document.querySelectorAll('.seg [data-v]'))b.onclick=()=>setView(b.dataset.v);
@@ -452,12 +523,12 @@ function openDrawer(id,keepForm){
   if(!keepForm){for(const k of FIELDS){const el=$('f-'+k);if(el)el.value=d[k]??''}for(const [k] of DOCS)$('d-'+k).value=docOf(d,k)}
   $('dTitle').textContent=s?s.name:'새 상담 등록';$('dChip').textContent=SN[d.stage]||'';
   show($('btnDel'),!!s);show($('logWrap'),!!s);show($('confirm'),false);
-  renderLog(s);$('drawer').classList.add('open');render();
+  renderLog(s);renderDrawerFin(s);$('drawer').classList.add('open');render();
   if(isNew)$('f-name').focus();
 }
 function closeDrawer(silent){$('drawer').classList.remove('open');selId=null;if(!silent)render()}
 $('dClose').onclick=()=>closeDrawer();
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const m of ['setModal','ptModal'])if($(m).classList.contains('on')){$(m).classList.remove('on');return}if($('drawer').classList.contains('open'))closeDrawer()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;for(const m of ['setModal','ptModal','payModal','expModal','rateModal'])if($(m).classList.contains('on')){$(m).classList.remove('on');return}if($('drawer').classList.contains('open'))closeDrawer()});
 function renderLog(s){const log=(s&&Array.isArray(s.log))?[...s.log].reverse():[];
   $('log').innerHTML=log.length?log.map(l=>'<li><small>'+esc(names[l.by]||'팀원')+' · '+esc(fmt(l.at))+'</small>'+esc(l.text)+'</li>').join(''):'<li><small>아직 기록이 없습니다</small></li>'}
 function readForm(){const o={};for(const k of FIELDS){const el=$('f-'+k);if(el)o[k]=el.value.trim()||null}o.name=o.name||'';o.stage=o.stage||'inquiry';
@@ -525,6 +596,161 @@ $('pTable').addEventListener('click',async e=>{
   if(s.role!=='partner'&&L==='partner'&&s.status==='approved'&&!b.dataset.sure){b.dataset.sure='1';b.textContent='회사 화면 차단됨 · 다시 눌러 확정';return}
   if(await run(()=>sb.from('staff').update(patch).eq('id',s.id),'권한을 저장했습니다'))reload();
 });
+
+
+/* ---------- 💰 매출 · 정산 (재정 권한 + 대표) ---------- */
+let fin={billing:{},payments:[],expenses:[],rates:{B2C:0,B2B:0},err:''}, finTab='students', payFor=null;
+const won=(n,c)=>(c==='USD'?'$'+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2}):'₩'+Number(n||0).toLocaleString('ko-KR'));
+const both=o=>{const k=o.KRW||0,u=o.USD||0;return (k||!u?won(k,'KRW'):'')+(u?(k?' + ':'')+won(u,'USD'):'')};
+const addTo=(o,c,v)=>{o[c||'KRW']=(o[c||'KRW']||0)+Number(v||0);return o};
+async function loadFin(){
+  const [b,p,e,r]=await Promise.all([
+    sb.from('into_billing').select('*'),
+    sb.from('into_payments').select('*').order('paid_on',{ascending:true}),
+    sb.from('into_expenses').select('*').order('paid_on',{ascending:false}),
+    sb.from('into_fin_settings').select('value').eq('key','commission').maybeSingle()
+  ]);
+  const er=b.error||p.error||e.error;
+  fin.err=er?('정산 데이터를 불러오지 못했습니다 — '+errMsg(er)+(/does not exist|relation|schema cache/i.test(er.message||'')?' (41_into_finance.sql 적용 전)':'')):'';
+  fin.billing={};(b.data||[]).forEach(x=>fin.billing[x.student_id]=x);
+  fin.payments=p.data||[];fin.expenses=e.data||[];
+  const v=r.data&&r.data.value;fin.rates={B2C:Number(v&&v.B2C)||0,B2B:Number(v&&v.B2B)||0};
+}
+function partnerKind(id){const p=people.find(x=>x.id===id)||staffAll.find(x=>x.id===id);return p&&p.partner_kind==='B2B'?'B2B':'B2C'}
+function sFin(s){
+  const b=fin.billing[s.id]||{}, cur=b.currency||'KRW', price=Number(b.price||0);
+  const pays=fin.payments.filter(x=>x.student_id===s.id);
+  const recv={};pays.forEach(x=>addTo(recv,x.currency,x.kind==='환불'?-x.amount:x.amount));
+  const got=recv[cur]||0;
+  const rate=s.partner_id?(b.commission_rate!=null?Number(b.commission_rate):fin.rates[partnerKind(s.partner_id)]||0):0;
+  return {b,cur,price,pays,recv,got,due:Math.max(0,price-got),rate,comm:s.partner_id?Math.max(0,got)*rate/100:0};
+}
+function finStudents(list){return list.filter(s=>fin.billing[s.id]||fin.payments.some(x=>x.student_id===s.id)||DOC_STAGES.includes(s.stage)||s.stage==='done')}
+function finExpenses(){return fin.expenses.filter(x=>!F.p||x.program===F.p)}
+function renderFin(list){
+  const T=$('finTable');
+  for(const b of document.querySelectorAll('#finTabs [data-ft]'))b.setAttribute('aria-pressed',b.dataset.ft===finTab);
+  $('finScope').textContent=F.p?('· '+F.p):'· 전체 프로그램';
+  if(fin.err){$('finStats').innerHTML='';T.innerHTML='<tr><td><span style="color:var(--warn)">'+esc(fin.err)+'</span></td></tr>';return}
+  const rows=finStudents(list), ex=finExpenses();
+  const price={},recv={},due={},spent={},comm={},commPaid={};
+  rows.forEach(s=>{const f=sFin(s);addTo(price,f.cur,f.price);Object.entries(f.recv).forEach(([c,v])=>addTo(recv,c,v));addTo(due,f.cur,f.due);addTo(comm,f.cur,f.comm)});
+  ex.forEach(x=>{addTo(spent,x.currency,x.amount);if(x.category==='파트너 수수료')addTo(commPaid,x.currency,x.amount)});
+  const net={KRW:(recv.KRW||0)-(spent.KRW||0),USD:(recv.USD||0)-(spent.USD||0)};
+  const commLeft={KRW:Math.max(0,(comm.KRW||0)-(commPaid.KRW||0)),USD:Math.max(0,(comm.USD||0)-(commPaid.USD||0))};
+  const st=(v,l,cls)=>'<div class="stat'+(cls?' '+cls:'')+'"><b style="font-size:20px">'+v+'</b><span>'+l+'</span></div>';
+  $('finStats').innerHTML=st(both(price),'계약금액 합계 · '+rows.filter(s=>fin.billing[s.id]&&fin.billing[s.id].price).length+'명')+st(both(recv),'입금 합계 (환불 차감)')+
+    st(both(due),'미수금',(due.KRW||due.USD)?'alert':'')+st(both(spent),'지출 합계')+st(both(net),'순이익 (입금 − 지출)')+st(both(commLeft),'파트너 수수료 미지급 (예상)');
+  if(finTab==='students'){
+    const srt=rows.slice().sort((a,b)=>sFin(b).due-sFin(a).due||(a.program||'').localeCompare(b.program||''));
+    T.innerHTML='<thead><tr><th>학생</th><th>파트너</th><th>계약금액</th><th>입금</th><th>미수</th><th>납부</th><th></th></tr></thead><tbody>'+
+      (srt.length?srt.map(s=>{const f=sFin(s);return '<tr><td class="nm"><b>'+esc(s.name)+'</b><span>'+esc([s.program,SN[s.stage]].filter(Boolean).join(' · '))+'</span></td>'+
+        '<td>'+esc(partnerName(s)||'-')+(f.rate?'<span style="display:block;font-size:12px;color:var(--muted)">수수료 '+f.rate+'%</span>':'')+'</td>'+
+        '<td class="nw">'+(f.price?won(f.price,f.cur):'<span style="color:var(--muted)">미입력</span>')+'</td>'+
+        '<td class="nw">'+both(f.recv)+'</td><td class="nw">'+(f.due?'<b style="color:var(--amb)">'+won(f.due,f.cur)+'</b>':'-')+'</td>'+
+        '<td>'+payChip(s.pay||'미납')+'</td><td class="nw"><button type="button" class="btn" style="height:34px" data-pay="'+esc(s.id)+'">정산</button></td></tr>'}).join('')
+       :'<tr><td colspan="7"><span style="color:var(--muted)">계약금 입금 이후 단계의 학생이나 금액이 입력된 학생이 여기에 나옵니다.</span></td></tr>')+'</tbody>';
+  }else if(finTab==='expenses'){
+    const sn=id=>{const x=students.find(s=>s.id===id);return x?x.name:''};
+    T.innerHTML='<thead><tr><th>지출일</th><th>분류</th><th>프로그램</th><th>학생 · 파트너</th><th>거래처</th><th>금액</th><th>메모</th><th></th></tr></thead><tbody>'+
+      (ex.length?ex.map(x=>'<tr><td class="nw">'+esc(x.paid_on||'')+'</td><td><span class="chip c-blu">'+esc(x.category)+'</span></td><td>'+esc(x.program||'-')+'</td>'+
+        '<td>'+esc([sn(x.student_id),x.partner_id?names[x.partner_id]:''].filter(Boolean).join(' · ')||'-')+'</td><td>'+esc(x.vendor||'')+'</td>'+
+        '<td class="nw"><b>'+won(x.amount,x.currency)+'</b></td><td><span style="font-size:13px;color:var(--muted)">'+esc(x.memo||'')+'</span></td>'+
+        '<td class="nw"><button type="button" class="ghost danger" style="height:34px" data-xdel="'+esc(x.id)+'">삭제</button></td></tr>').join('')
+       :'<tr><td colspan="8"><span style="color:var(--muted)">아직 기록된 지출이 없습니다. 오른쪽 위 ‘+ 지출 기록’으로 추가하세요.</span></td></tr>')+'</tbody>';
+  }else if(finTab==='partners'){
+    const ps=people.filter(p=>p.role==='partner');
+    const data=ps.map(p=>{const mine=rows.filter(s=>s.partner_id===p.id);const exp={},got={},paid={};
+      mine.forEach(s=>{const f=sFin(s);addTo(got,f.cur,Math.max(0,f.got));addTo(exp,f.cur,f.comm)});
+      fin.expenses.filter(x=>x.category==='파트너 수수료'&&x.partner_id===p.id).forEach(x=>addTo(paid,x.currency,x.amount));
+      const left={KRW:Math.max(0,(exp.KRW||0)-(paid.KRW||0)),USD:Math.max(0,(exp.USD||0)-(paid.USD||0))};
+      return {p,mine,got,exp,paid,left}}).filter(d=>d.mine.length||d.paid.KRW||d.paid.USD);
+    T.innerHTML='<thead><tr><th>파트너</th><th>소개 학생</th><th>학생 입금</th><th>기본 수수료율</th><th>예상 수수료</th><th>지급</th><th>남은 금액</th><th></th></tr></thead><tbody>'+
+      (data.length?data.map(d=>{const k=d.p.partner_kind==='B2B'?'B2B':'B2C';return '<tr><td class="nm"><b>'+esc(d.p.name||'')+'</b><span>'+esc(k+(d.p.partner_org?' · '+d.p.partner_org:''))+'</span></td>'+
+        '<td>'+d.mine.length+'명</td><td class="nw">'+both(d.got)+'</td><td>'+(fin.rates[k]||0)+'%</td><td class="nw">'+both(d.exp)+'</td><td class="nw">'+both(d.paid)+'</td>'+
+        '<td class="nw">'+((d.left.KRW||d.left.USD)?'<b style="color:var(--amb)">'+both(d.left)+'</b>':'-')+'</td>'+
+        '<td class="nw"><button type="button" class="btn" style="height:34px" data-comm="'+esc(d.p.id)+'">지급 기록</button></td></tr>'}).join('')
+       :'<tr><td colspan="8"><span style="color:var(--muted)">파트너가 소개한 학생이 아직 없습니다.</span></td></tr>')+'</tbody>';
+  }else{
+    const progs=[...new Set(rows.map(s=>s.program||'(프로그램 없음)').concat(ex.map(x=>x.program||'(프로그램 없음)')))];
+    T.innerHTML='<thead><tr><th>프로그램</th><th>등록 학생</th><th>계약금액</th><th>입금</th><th>미수</th><th>지출</th><th>순이익</th></tr></thead><tbody>'+
+      (progs.length?progs.map(pg=>{const ss=rows.filter(s=>(s.program||'(프로그램 없음)')===pg);const pr={},rc={},du={},sp={};
+        ss.forEach(s=>{const f=sFin(s);addTo(pr,f.cur,f.price);Object.entries(f.recv).forEach(([c,v])=>addTo(rc,c,v));addTo(du,f.cur,f.due)});
+        ex.filter(x=>(x.program||'(프로그램 없음)')===pg).forEach(x=>addTo(sp,x.currency,x.amount));
+        const nt={KRW:(rc.KRW||0)-(sp.KRW||0),USD:(rc.USD||0)-(sp.USD||0)};
+        return '<tr><td class="nm"><b>'+esc(pg)+'</b></td><td>'+ss.filter(s=>DOC_STAGES.includes(s.stage)||s.stage==='done').length+'명</td><td class="nw">'+both(pr)+'</td><td class="nw">'+both(rc)+'</td>'+
+          '<td class="nw">'+both(du)+'</td><td class="nw">'+both(sp)+'</td><td class="nw"><b style="color:'+((nt.KRW||0)<0||(nt.USD||0)<0?'var(--warn)':'var(--ok)')+'">'+both(nt)+'</b></td></tr>'}).join('')
+       :'<tr><td colspan="7"><span style="color:var(--muted)">데이터가 없습니다.</span></td></tr>')+'</tbody>';
+  }
+}
+for(const b of document.querySelectorAll('#finTabs [data-ft]'))b.onclick=()=>{finTab=b.dataset.ft;render()};
+$('finTable').addEventListener('click',async e=>{
+  const p=e.target.closest('[data-pay]');if(p)return openPay(p.dataset.pay);
+  const c=e.target.closest('[data-comm]');if(c)return openExp({category:'파트너 수수료',partner_id:c.dataset.comm});
+  const d=e.target.closest('[data-xdel]');
+  if(d){if(!d.dataset.sure){d.dataset.sure='1';d.textContent='확인';return}
+    if(await run(()=>sb.from('into_expenses').delete().eq('id',d.dataset.xdel),'지출을 삭제했습니다')){await loadFin();render()}}
+});
+function renderDrawerFin(s){
+  const el=$('dFin');if(level!=='finance'||!s||fin.err){show(el,false);return}
+  const f=sFin(s);show(el,true);
+  el.innerHTML='<div class="sec">💰 정산</div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px">'+
+    '<span>계약 <b>'+(f.price?won(f.price,f.cur):'미입력')+'</b></span><span>· 입금 <b>'+both(f.recv)+'</b></span>'+(f.due?'<span>· 미수 <b style="color:var(--amb)">'+won(f.due,f.cur)+'</b></span>':'')+
+    '<button type="button" class="ghost" style="height:34px;margin-left:auto" id="dFinOpen">정산 열기</button></div>'+
+    '<p style="font-size:12px;color:var(--muted);margin-top:6px">입금을 기록하면 아래 ‘납부’가 자동으로 바뀝니다.</p>';
+  $('dFinOpen').onclick=()=>openPay(s.id);
+}
+function openPay(id){
+  const s=students.find(x=>x.id===id);if(!s)return;payFor=id;const f=sFin(s);
+  $('payH').textContent=s.name+' · 정산';$('paySub').textContent=[s.program,SN[s.stage],partnerName(s)?'소개: '+partnerName(s):''].filter(Boolean).join(' · ');
+  $('b-price').value=f.b.price??'';$('b-currency').value=f.cur;$('b-rate').value=f.b.commission_rate??'';$('b-memo').value=f.b.memo||'';
+  show($('b-rateWrap'),!!s.partner_id);
+  $('p2-currency').value=f.cur;$('p2-date').value=today();$('p2-amount').value='';$('p2-memo').value='';
+  $('p2-kind').value=f.got>0?'잔금':'계약금';
+  renderPayList();$('payModal').classList.add('on');
+}
+async function afterPay(){await reload();const s=students.find(x=>x.id===payFor);
+  if(s&&selId===payFor){$('f-pay').value=s.pay||'미납';renderDrawerFin(s)}renderPayList()}
+function renderPayList(){
+  const s=students.find(x=>x.id===payFor);if(!s)return;const f=sFin(s);
+  $('paySum').textContent='· 입금 '+both(f.recv)+(f.price?' / 계약 '+won(f.price,f.cur):'')+(f.due?' · 미수 '+won(f.due,f.cur):'');
+  $('payList').innerHTML='<thead><tr><th>입금일</th><th>구분</th><th>금액</th><th>방법</th><th>메모</th><th></th></tr></thead><tbody>'+
+    (f.pays.length?f.pays.map(x=>'<tr><td class="nw">'+esc(x.paid_on)+'</td><td><span class="chip '+(x.kind==='환불'?'c-warn':'c-ok')+'">'+esc(x.kind)+'</span></td>'+
+      '<td class="nw"><b>'+(x.kind==='환불'?'− ':'')+won(x.amount,x.currency)+'</b></td><td>'+esc(x.method||'')+'</td><td><span style="font-size:13px;color:var(--muted)">'+esc(x.memo||'')+'</span></td>'+
+      '<td class="nw"><button type="button" class="ghost danger" style="height:32px" data-pdel="'+esc(x.id)+'">삭제</button></td></tr>').join('')
+     :'<tr><td colspan="6"><span style="color:var(--muted)">아직 입금 기록이 없습니다.</span></td></tr>')+'</tbody>';
+}
+$('payList').addEventListener('click',async e=>{const d=e.target.closest('[data-pdel]');if(!d)return;
+  if(!d.dataset.sure){d.dataset.sure='1';d.textContent='확인';return}
+  if(await run(()=>sb.from('into_payments').delete().eq('id',d.dataset.pdel),'입금 기록을 삭제했습니다'))await afterPay()});
+$('b-save').onclick=async()=>{if(!payFor)return;
+  const num=v=>v===''?null:Number(v);
+  const row={student_id:payFor,price:num($('b-price').value),currency:$('b-currency').value,commission_rate:num($('b-rate').value),memo:$('b-memo').value.trim()||null};
+  if(await run(()=>sb.from('into_billing').upsert(row,{onConflict:'student_id'}),'계약 정보를 저장했습니다'))await afterPay()};
+$('payForm').addEventListener('submit',async e=>{e.preventDefault();if(!payFor)return;
+  const amt=Number($('p2-amount').value);if(!(amt>0)){$('p2-amount').focus();return}
+  const row={student_id:payFor,kind:$('p2-kind').value,amount:amt,currency:$('p2-currency').value,paid_on:$('p2-date').value||today(),method:$('p2-method').value,memo:$('p2-memo').value.trim()||null};
+  if(await run(()=>sb.from('into_payments').insert(row),'입금을 기록했습니다')){$('p2-amount').value='';$('p2-memo').value='';await afterPay()}});
+$('payClose').onclick=()=>{$('payModal').classList.remove('on');payFor=null};
+function openExp(pre){pre=pre||{};
+  opts($('e-program'),cfg.programs,'(프로그램 없음)');$('e-program').value=pre.program||F.p||'';
+  $('e-student').innerHTML='<option value="">없음</option>'+students.filter(s=>DOC_STAGES.includes(s.stage)||s.stage==='done').map(s=>'<option value="'+esc(s.id)+'">'+esc(s.name+(s.program?' · '+s.program:''))+'</option>').join('');
+  $('e-partner').innerHTML='<option value="">없음</option>'+people.filter(p=>p.role==='partner').map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name||'')+'</option>').join('');
+  $('e-category').value=pre.category||'학교·프로그램';$('e-partner').value=pre.partner_id||'';$('e-student').value='';
+  $('e-amount').value='';$('e-currency').value='KRW';$('e-date').value=today();$('e-vendor').value='';$('e-memo').value='';
+  $('expModal').classList.add('on');$('e-amount').focus();
+}
+$('finExpAdd').onclick=()=>openExp();
+$('expClose').onclick=()=>$('expModal').classList.remove('on');
+$('expForm').addEventListener('submit',async e=>{e.preventDefault();
+  const amt=Number($('e-amount').value);if(!(amt>0)){$('e-amount').focus();return}
+  const row={category:$('e-category').value,program:$('e-program').value||null,student_id:$('e-student').value||null,partner_id:$('e-partner').value||null,
+    amount:amt,currency:$('e-currency').value,paid_on:$('e-date').value||today(),vendor:$('e-vendor').value.trim()||null,memo:$('e-memo').value.trim()||null};
+  if(await run(()=>sb.from('into_expenses').insert(row),'지출을 기록했습니다')){$('expModal').classList.remove('on');await loadFin();render()}});
+$('finRate').onclick=()=>{$('r-b2c').value=fin.rates.B2C;$('r-b2b').value=fin.rates.B2B;$('rateModal').classList.add('on')};
+$('rateClose').onclick=()=>$('rateModal').classList.remove('on');
+$('rateSave').onclick=async()=>{const v={B2C:Number($('r-b2c').value)||0,B2B:Number($('r-b2b').value)||0};
+  if(await run(()=>sb.from('into_fin_settings').upsert({key:'commission',value:v},{onConflict:'key'}),'수수료율을 저장했습니다')){$('rateModal').classList.remove('on');await loadFin();render()}};
 
 /* ---------- 설정 ---------- */
 $('btnSet').onclick=()=>{$('s-programs').value=cfg.programs.join('\n');$('s-owners').value=cfg.owners.join('\n');$('s-sources').value=cfg.sources.join('\n');$('setModal').classList.add('on')};

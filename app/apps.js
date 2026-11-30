@@ -108,7 +108,7 @@ window.APPS = [
     loc: { ko: "교육 공동체 통합 플랫폼", en: "All-in-one school community platform" },
     path: "koreayjk.github.io/imessenger",
     url: "https://koreayjk.github.io/imessenger/",
-    appStore: "", playStore: "",
+    appStore: "", playStore: "https://play.google.com/store/apps/details?id=io.github.koreayjk.tcs",
     cover: "",
     tags: ["앱", "학교 · 메신저", "2026"], tagsEn: ["App", "School · Messenger", "2026"],
     tagline: { ko: "학생 한 명 한 명을 온전히 품는 교육 공동체 플랫폼", en: "A school community platform that cares for every student as a whole person" },

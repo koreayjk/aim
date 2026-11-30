@@ -61,6 +61,21 @@ textarea{resize:vertical;min-height:96px}
 .done p{color:var(--ink2);margin-bottom:26px}
 .msg{font-size:.92rem;margin-top:14px;min-height:20px}
 .msg.err{color:#ff7a8a}
+.hpwrap{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
+.drop{display:flex;align-items:center;justify-content:center;gap:8px;min-height:96px;border:1.5px dashed var(--line2);border-radius:16px;background:rgba(255,255,255,.02);color:var(--ink2);cursor:pointer;transition:.2s;text-align:center;padding:16px}
+.drop:hover,.drop.over{border-color:var(--mint);color:var(--mint);background:rgba(63,227,160,.06)}
+.flist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.fi{display:flex;align-items:center;gap:10px;background:#141416;border:1px solid var(--line2);border-radius:12px;padding:9px 12px;font-size:.9rem}
+.fi .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
+.fi button{border:none;background:transparent;color:var(--muted);font-size:1.2rem;cursor:pointer;line-height:1}
+.fi button:hover{color:#ff7a8a}
+.slink{text-align:left;background:#141416;border:1px solid var(--line2);border-radius:16px;padding:16px;margin:0 0 22px}
+.slink-t{font-weight:600;color:#fff;font-size:.92rem;margin-bottom:10px}.slink-t span{color:var(--muted);font-weight:400;font-size:.82rem}
+.slink-row{display:flex;gap:8px}
+.slink-row input{flex:1;min-width:0;font-size:.8rem;padding:10px 12px}
+.slink-row button{border:1px solid var(--line2);background:transparent;color:#fff;border-radius:10px;padding:0 14px;cursor:pointer;font-family:inherit;font-weight:600}
+.slink a{display:inline-block;margin-top:10px;color:var(--mint);font-weight:600;font-size:.9rem}
+.fwarn{color:#f2c98a;font-size:.86rem;margin:-10px 0 18px}
 @media(max-width:620px){ .modes{grid-template-columns:1fr} .tysel{grid-template-columns:1fr 1fr!important} .card{padding:24px 20px} .fwrap{margin-top:36px} }
 @media(max-width:380px){ .tysel{grid-template-columns:1fr!important} }
 </style>
@@ -417,6 +432,18 @@ textarea{resize:vertical;min-height:96px}
       <div class="field"><textarea name="etc" placeholder="작은 바람이라도 좋습니다."></textarea></div>
     </div>
 
+    <!-- 10. 자료 첨부 (항상) -->
+    <div class="card type-hide" data-types="all">
+      <div class="sec-k">Files</div>
+      <h2>자료 첨부 <span class="hint">(선택)</span></h2>
+      <div class="field">
+        <label class="lab">로고 · 사진 · 소개서 · 참고 자료를 올려 주세요 <span class="hint">(파일당 10MB · 최대 10개 · 이미지/PDF/문서/ZIP)</span></label>
+        <label class="drop" id="drop"><input type="file" id="files" multiple hidden accept="image/*,.pdf,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.txt"><span>📎 파일 선택 또는 여기로 끌어다 놓기</span></label>
+        <div class="flist" id="flist"></div>
+      </div>
+    </div>
+    <div class="hpwrap" aria-hidden="true"><label>Website <input type="text" id="hp" name="website" tabindex="-1" autocomplete="off"></label></div>
+
     <div class="submit-row">
       <button type="submit" class="btn" id="submitBtn">제출하기 &#8599;</button>
       <div class="msg" id="msg"></div>
@@ -446,6 +473,12 @@ textarea{resize:vertical;min-height:96px}
     <div class="ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg></div>
     <h2>의뢰가 접수되었습니다</h2>
     <p>보내 주신 내용을 바탕으로 정성껏 검토하겠습니다. 빠른 시일 내에 연락드리겠습니다. 감사합니다.</p>
+    <div class="slink" id="slink" style="display:none">
+      <div class="slink-t">🔗 진행 상황 확인 링크 <span>· 저장해 두시면 언제든 확인할 수 있어요</span></div>
+      <div class="slink-row"><input type="text" readonly id="slinkIn"><button type="button" id="slinkCopy">복사</button></div>
+      <a href="#" id="slinkOpen" target="_blank" rel="noopener">진행 상황 보기 →</a>
+    </div>
+    <div class="fwarn" id="fwarn"></div>
     <a class="btn" href="./">홈으로 돌아가기</a>
   </div>
 </div>
@@ -494,7 +527,7 @@ modesEl.querySelectorAll('.mode').forEach(el=>{
 
 // ---- 유형(무엇을 만들까) 분기 ----
 let currentType = "";
-const TYPE_LABEL = { website:'홈페이지', app:'어플', program:'프로그램', promo:'홍보물' };
+const TYPE_LABEL = { website:'홈페이지', app:'어플', program:'어플', promo:'홍보물' };   // 프로그램은 '어플(앱·프로그램)'로 함께 접수
 const typesEl = document.getElementById('types');
 const typeCards = document.querySelectorAll('[data-types]');
 
@@ -527,6 +560,33 @@ document.querySelectorAll('.checks').forEach(group=>{
     });
   });
 });
+// ---- 자료 첨부 ----
+let FILES=[];
+const MAXF=10, MAXB=10*1024*1024;
+function escH(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function fsz(n){return n>1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';}
+function safeName(n){const m=String(n||'file').match(/^(.*?)(\.[A-Za-z0-9]{1,6})?$/);return ((m[1]||'file').normalize('NFKD').replace(/[^\w.-]+/g,'_').slice(0,60)||'file')+(m[2]||'');}
+function uuid(){ if(window.crypto&&crypto.randomUUID) return crypto.randomUUID(); const b=crypto.getRandomValues(new Uint8Array(16)); b[6]=(b[6]&15)|64; b[8]=(b[8]&63)|128; const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join(''); return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20); }
+function renderFiles(){
+  const el=document.getElementById('flist');
+  el.innerHTML=FILES.map((f,i)=>`<div class="fi"><span class="n">📎 ${escH(f.name)}</span><span class="hint">${fsz(f.size)}</span><button type="button" data-rm="${i}" aria-label="삭제">×</button></div>`).join('');
+  el.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{FILES.splice(Number(b.dataset.rm),1);renderFiles();}));
+}
+function addFiles(list){
+  for(const f of list){
+    if(FILES.length>=MAXF){ alert('파일은 최대 '+MAXF+'개까지 올릴 수 있어요.'); break; }
+    if(f.size>MAXB){ alert(`'${f.name}' 은(는) 10MB를 넘어요. 큰 파일은 이메일이나 링크로 보내 주세요.`); continue; }
+    FILES.push(f);
+  }
+  renderFiles();
+}
+(function(){
+  const inp=document.getElementById('files'), drop=document.getElementById('drop'); if(!inp||!drop)return;
+  inp.addEventListener('change',()=>{addFiles([...inp.files]); inp.value='';});
+  ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+  ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+  drop.addEventListener('drop',e=>{ if(e.dataTransfer&&e.dataTransfer.files) addFiles([...e.dataTransfer.files]); });
+})();
 function collectChecks(name){
   const g=document.querySelector(`.checks[data-name="${name}"]`);
   if(!g) return "";
@@ -550,6 +610,7 @@ function buildDetails(){
     add('핵심 기능', collectChecks('app_features'));
     add('예상 사용자', val('app_users'));
   } else if(currentType==='program'){
+    add('구분', '프로그램 (업무 시스템 · 자동화)');
     add('형태', collectChecks('prog_form'));
     add('처리 업무', val('prog_task'));
     add('주요 기능', collectChecks('prog_features'));
@@ -605,15 +666,33 @@ form.addEventListener('submit', async (e)=>{
   } else {
     row.details = buildDetails();
   }
+  row.hp = (document.getElementById('hp')||{}).value || null;   // 사람은 비워 둠 (봇 걸러내기)
+  const token = uuid(); row.public_token = token;
   btn.disabled=true; btn.textContent="보내는 중…";
   try{
+    // 1) 첨부파일 먼저 올리기 (비공개 저장소 · 직원만 열람)
+    const atts=[], failed=[]; const folder='req/'+uuid();
+    for(let i=0;i<FILES.length;i++){
+      const f=FILES[i]; btn.textContent=`파일 올리는 중… (${i+1}/${FILES.length})`;
+      const path=`${folder}/${Date.now()}-${safeName(f.name)}`;
+      const up=await sb.storage.from('request-files').upload(path,f,{contentType:f.type||'application/octet-stream',upsert:false});
+      if(up.error){ failed.push(f.name); continue; }
+      atts.push({path,name:f.name,size:f.size,type:f.type||'',at:new Date().toISOString(),who:'고객'});
+    }
+    row.attachments = atts;
+    btn.textContent="보내는 중…";
+    // 2) 의뢰 등록
     const { error } = await sb.from('requests').insert([row]);
     if(error) throw error;
+    const link=location.origin.replace(/\/$/,'')+'/status.html?t='+token;
+    const sl=document.getElementById('slink'); if(sl){ sl.style.display=''; document.getElementById('slinkIn').value=link; document.getElementById('slinkOpen').href=link;
+      document.getElementById('slinkCopy').onclick=async e=>{try{await navigator.clipboard.writeText(link);}catch(_){document.getElementById('slinkIn').select();document.execCommand('copy');} e.target.textContent='복사됨 ✓';}; }
+    if(failed.length){ const w=document.getElementById('fwarn'); if(w) w.textContent='올리지 못한 파일: '+failed.join(', ')+' — 이메일로 보내 주세요.'; }
     document.getElementById('done').classList.add('show');
     window.scrollTo({top:0,behavior:'smooth'});
   }catch(err){
     console.error(err);
-    msg.textContent="전송 중 문제가 발생했습니다. 잠시 후 다시 시도하거나 imamerica2414@gmail.com 으로 연락 주세요.";
+    msg.textContent=(err&&err.code==='P0001'&&err.message)?err.message:"전송 중 문제가 발생했습니다. 잠시 후 다시 시도하거나 imamerica2414@gmail.com 으로 연락 주세요.";
     msg.className="msg err";
     btn.disabled=false; btn.textContent="제출하기 ↗";
   }

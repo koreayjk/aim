@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>@IM — 진행 상황</title>
+<meta name="description" content="@IM 프로젝트 진행 상황">
+<meta name="theme-color" content="#121212">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<link rel="stylesheet" href="assets/im.css">
+<meta name="robots" content="noindex, nofollow">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+.stbox{margin-top:56px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:40px 40px 36px}
+.sthead{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:30px}
+.sthead .now{font-size:.82rem;color:var(--muted)}
+.sthead .now b{display:block;font-size:1.6rem;color:#fff;font-weight:600;letter-spacing:-.02em;margin-top:4px}
+.pct{min-width:220px}
+.pct .pbar{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+.pct .pbar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--mag1),var(--mag2))}
+.pct small{color:var(--muted);font-size:.82rem}
+.steps{display:grid;gap:0;position:relative}
+.step{display:grid;grid-template-columns:40px 1fr auto;gap:14px;align-items:center;padding:14px 0;position:relative}
+.step:not(:last-child)::after{content:"";position:absolute;left:19px;top:48px;bottom:-14px;width:2px;background:rgba(255,255,255,.1)}
+.step.done:not(:last-child)::after{background:var(--mint)}
+.dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(255,255,255,.16);color:var(--muted);font-weight:600;font-size:.86rem;background:var(--bg);position:relative;z-index:1}
+.step.done .dot{background:var(--mint);border-color:var(--mint);color:var(--mint-ink)}
+.step.cur .dot{border-color:var(--mag2);color:#fff;background:linear-gradient(90deg,var(--mag1),var(--mag2));box-shadow:0 0 0 6px rgba(224,84,159,.18)}
+.step .nm{font-weight:600;color:var(--ink2);font-size:1.04rem}
+.step.cur .nm{color:#fff}
+.step .ds{font-size:.82rem;color:var(--muted)}
+.step .tag{font-size:.74rem;font-weight:600;padding:4px 10px;border-radius:20px;background:rgba(224,84,159,.16);color:#f2a6cf}
+.hold{margin-bottom:24px;padding:14px 18px;border-radius:16px;border:1px dashed rgba(242,179,91,.5);background:rgba(242,179,91,.08);color:#f2c98a}
+.acts{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
+.msgbox{text-align:center;padding:30px 10px;color:var(--ink2)}
+.msgbox h2{color:#fff;font-size:1.5rem;margin-bottom:10px}
+@media(max-width:760px){ .stbox{padding:26px 20px;margin-top:36px} .sthead .now b{font-size:1.3rem} }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top sm" style="--tint:rgba(224,84,159,.2)">
+  <div class="top-bg" style="background-image:url('img/hero.jpg')"></div>
+  <nav class="nav">
+    <a class="brand" href="./"><span class="mk">@IM</span><span class="bn">IM Genesis</span></a>
+    <div class="links">
+      <a href="business/" data-i18n="nWeb">홈페이지</a>
+      <a href="app/" data-i18n="nApp">앱</a>
+      <a href="print/" data-i18n="nPrint">홍보물</a>
+      <a href="about.html" data-i18n="nAbout">소개</a>
+      <a href="org.html" data-i18n="nOrg">조직도</a>
+    </div>
+    <div class="nr">
+      <div class="lang" id="lang"><button data-lang="ko" class="on">KO</button><button data-lang="en">EN</button></div>
+      <a class="pill" href="request.html" data-i18n="nReq">제작 의뢰</a>
+    </div>
+  </nav>
+  <div class="top-copy">
+    <div class="kick" data-i18n="kick">진행 상황 · Project status</div>
+    <h1 id="hOrg">불러오는 중…</h1>
+    <p class="lead" id="hSub" data-i18n="sub">@IM 이 진행 중인 작업의 현재 단계를 보여 드려요.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="stbox rv in" id="box"><div class="msgbox" data-i18n="loading">불러오는 중…</div></div>
+  <footer class="ft">
+    <div class="fgrid">
+      <div class="fcol">
+        <a class="brand" href="./"><span class="mk">@IM</span><span>IM Genesis</span></a>
+        <p data-i18n="fAbout">텍사스의 AI 기반 IT 회사. 웹·앱·소프트웨어로 사람과 비즈니스를 돕습니다.</p>
+      </div>
+      <div class="fcol"><h5 data-i18n="fExplore">Explore</h5><a href="business/" data-i18n="nWeb">홈페이지</a><a href="app/" data-i18n="nApp">앱</a><a href="print/" data-i18n="nPrint">홍보물</a><a href="church/" data-i18n="fChurch">교회</a></div>
+      <div class="fcol"><h5 data-i18n="fStudio">Studio</h5><a href="about.html" data-i18n="nAbout">소개</a><a href="org.html" data-i18n="nOrg">조직도</a><a href="request.html" data-i18n="nReq">제작 의뢰</a></div>
+      <div class="fcol"><h5 data-i18n="fContact">Contact</h5><a href="mailto:admin@imamericagroup.com" data-i18n="fEmail">이메일 문의</a><a href="https://imamericagroup.com/">IM America Group</a><span style="color:var(--muted);font-size:.92rem" data-i18n="fLoc">Texas, USA</span></div>
+    </div>
+    <div class="foot">
+      <span data-i18n="fCopy">© 2026 IM America Group Corp · Texas, USA</span>
+      <a href="https://imamericagroup.com/"><span data-i18n="fDba">@IM은 IM America Group Corp의 영업명(DBA)입니다.</span></a>
+    </div>
+  </footer>
+</main>
+</div>
+<script src="assets/im.js"></script>
+<script>
+const sb=window.supabase.createClient("https://lnrugwschlcesaaertgc.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxucnVnd3NjaGxjZXNhYWVydGdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0ODczNzgsImV4cCI6MjA5NjA2MzM3OH0.JTpEUF2TO2NcuS1ak04hqd2IYfZ2bYn40L3EaLIwVGw",{db:{schema:'aim'},auth:{persistSession:false}});
+const PIPELINES={
+  '홈페이지':['접수·견적','계약','개발','검수','오픈','완료'],
+  '어플':['접수·견적','계약','기획','개발','테스트','스토어 출시','완료'],
+  '홍보물':['접수·견적','계약','시안','수정','인쇄·납품','완료']
+};
+const STEP_EN={'접수·견적':'Received · Quote','계약':'Contract','개발':'Development','검수':'Your review','오픈':'Launch','완료':'Done','기획':'Planning','테스트':'Testing','스토어 출시':'Store release','시안':'Draft','수정':'Revisions','인쇄·납품':'Print · Delivery'};
+const STEP_DESC={'접수·견적':'의뢰 내용을 확인하고 견적을 드려요','계약':'계약과 계약금 확인','개발':'디자인과 개발을 진행해요','검수':'고객님이 확인하고 수정 요청을 주세요','오픈':'도메인 연결 · 공개','완료':'모든 작업이 끝났어요','기획':'기능과 화면을 설계해요','테스트':'기기별로 테스트해요','스토어 출시':'App Store · Google Play 심사·출시','시안':'첫 시안을 보내 드려요','수정':'의견을 반영해 다듬어요','인쇄·납품':'인쇄 후 전달해 드려요'};
+const T=imMerge({ko:{kick:"진행 상황 · Project status",sub:"@IM 이 진행 중인 작업의 현재 단계를 보여 드려요.",loading:"불러오는 중…",title:"@IM — 진행 상황"},
+  en:{kick:"Project status",sub:"The current stage of your project with @IM.",loading:"Loading…",title:"@IM — Project status"}});
+let LANG='ko', DATA=null;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fmtD(d){ if(!d)return ''; const t=new Date(String(d).length<=10?d+'T00:00:00':d); return LANG==='en'?t.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):t.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'}); }
+function render(){
+  const box=document.getElementById('box'); const en=LANG==='en';
+  if(!DATA){ document.getElementById('hOrg').textContent=en?'Link not found':'링크를 찾을 수 없어요';
+    box.innerHTML=`<div class="msgbox"><h2>${en?'We could not find this project':'진행 정보를 찾을 수 없어요'}</h2><p>${en?'Please check the link, or contact us.':'링크가 정확한지 확인하시거나 아래로 문의해 주세요.'}</p><div class="acts" style="justify-content:center;border:none"><a class="btn-main" href="mailto:admin@imamericagroup.com"><span>${en?'Contact us':'문의하기'}</span><i>&rarr;</i></a></div></div>`; return; }
+  const d=DATA, pl=PIPELINES[d.request_type]||PIPELINES['홈페이지'];
+  const held=['보류','취소'].includes(d.status);
+  let ci=pl.indexOf(d.status); if(ci<0) ci=held?-1:1;
+  const doneAll=d.status==='완료';
+  document.getElementById('hOrg').textContent=d.org_name||(en?'Your project':'의뢰하신 작업');
+  document.getElementById('hSub').textContent=(en?'':'')+(d.request_type||'')+' · '+(en?'received ':'접수 ')+fmtD(d.created_at);
+  const pct=doneAll?100:Math.round(Math.max(0,ci)/(pl.length-1)*100);
+  const taskPct=d.tasks_total?Math.round(d.tasks_done/d.tasks_total*100):null;
+  const steps=pl.map((s,i)=>{const cls=(doneAll||i<ci)?'done':(i===ci&&!held?'cur':''); const due=d.stage_due&&d.stage_due[s];
+    return `<div class="step ${cls}"><div class="dot">${cls==='done'?'✓':i+1}</div><div><div class="nm">${en?esc(STEP_EN[s]||s):esc(s)}</div><div class="ds">${en?'':esc(STEP_DESC[s]||'')}${due?` · ${en?'target ':'목표일 '}${fmtD(due)}`:''}</div></div>${cls==='cur'?`<span class="tag">${en?'In progress':'진행 중'}</span>`:''}</div>`;}).join('');
+  box.innerHTML=`
+    ${held?`<div class="hold">${d.status==='취소'?(en?'✕ This project has been cancelled.':'✕ 이 작업은 취소되었어요.'):(en?'⏸ This project is on hold.':'⏸ 잠시 보류 중이에요.')}${d.hold_reason?' — '+esc(d.hold_reason):''}</div>`:''}
+    <div class="sthead">
+      <div class="now">${en?'Current stage':'현재 단계'}<b>${held?esc(d.status):(en?esc(STEP_EN[d.status]||d.status):esc(d.status))}</b></div>
+      <div class="pct"><small>${en?'Overall progress':'전체 진행률'} · ${pct}%</small><div class="pbar"><i style="width:${pct}%"></i></div>
+        ${taskPct!=null?`<small style="display:block;margin-top:10px">${en?'Tasks':'세부 작업'} ${d.tasks_done}/${d.tasks_total} · ${taskPct}%</small><div class="pbar"><i style="width:${taskPct}%;background:var(--mint)"></i></div>`:''}</div>
+    </div>
+    <div class="steps">${steps}</div>
+    <div class="acts">
+      ${d.site_url?`<a class="btn-main" href="${esc(/^https?:/i.test(d.site_url)?d.site_url:'https://'+d.site_url)}" target="_blank" rel="noopener"><span>${en?'Open your site':'제작 중인 사이트 보기'}</span><i>&#8599;</i></a>`:''}
+      <a class="btn-link" href="mailto:admin@imamericagroup.com?subject=${encodeURIComponent('[진행 문의] '+(d.org_name||''))}">${en?'Ask a question':'담당자에게 문의하기'}</a>
+    </div>`;
+}
+function setLang(l){const t=T[l];LANG=l;document.documentElement.lang=l;try{localStorage.setItem('imLang',l)}catch(e){}document.title=t.title;
+  document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.getAttribute('data-i18n');if(t[k]!==undefined)e.innerHTML=t[k];});
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l)); if(DATA!==undefined) render();}
+document.querySelectorAll('#lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
+(async function(){
+  var l='ko';try{var s=localStorage.getItem('imLang');if(s)l=s}catch(e){}var u=new URLSearchParams(location.search).get('lang');if(u)l=u;if(l!=='ko'&&l!=='en')l='ko';
+  DATA=undefined; setLang(l);
+  const tok=new URLSearchParams(location.search).get('t')||'';
+  if(!/^[0-9a-f-]{36}$/i.test(tok)){ DATA=null; render(); return; }
+  const {data,error}=await sb.rpc('public_status',{p_token:tok});
+  DATA=(!error&&data)?data:null; render();
+})();
+</script>
+</body>
+</html>

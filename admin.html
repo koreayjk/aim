@@ -628,6 +628,8 @@ a{color:var(--navy)}
       <div class="nav-sec">회사</div>
       <button id="tabOrg">🏢 조직도</button>
       <button id="tabTrain">🎓 직원 교육</button>
+      <div class="nav-sec" id="intoSec" style="display:none">캠프</div>
+      <button id="intoBtn" style="display:none" onclick="location.href='into.html'">🎒 INTO 상담관리</button>
       <div style="display:none" aria-hidden="true">
         <button id="tabRevenue"></button><button id="tabReport"></button><button id="tabQuote"></button><button id="tabContract"></button>
       </div>
@@ -817,7 +819,10 @@ async function loadMe(){
 }
 async function afterAuth(){
   await loadMe();
+  // 캠프 파트너(상담실장·학원장)는 회사 관리자 화면 대신 INTO 상담관리로
+  if(me && me.status==='approved' && me.role==='partner'){ location.replace('into.html'); return; }
   if(me && me.status==='approved'){
+    { const v=(me.role==='owner'||me.into_role)?'':'none'; for(const id of ['intoBtn','intoSec']){const el=document.getElementById(id); if(el) el.style.display=v;} }
     document.getElementById('staffBtn').style.display = me.role==='owner'?'inline-flex':'none';
   { const tb=document.getElementById('trashBtn'); if(tb) tb.style.display=isOwner()?'':'none'; }
     showAuth(); openApp();
@@ -998,7 +1003,7 @@ function renderOrgView(){
   el.innerHTML=`<div class="staff-head"><div><h2 style="margin:0">@IM 회사 조직도</h2><div class="dim" style="font-size:.84rem">이사회 · 대표 · 부서 · 크루 전체 구성</div></div></div>`+orgChart(true);
 }
 function orgChart(ro){
-  const appr=staffData.filter(s=>s.status==='approved');
+  const appr=staffData.filter(s=>s.status==='approved'&&s.role!=='partner');
   const isDir=s=>DIRECTORS.includes(s.rank||'');
   const boss=appr.filter(s=>(s.rank||'')==='대표');
   const pmAll=appr.filter(s=>isPMrank(s.rank));
@@ -1187,7 +1192,7 @@ async function renameAssignee(oldName,newName){
 async function loadAll(){
   const [r,a,q,ct,mn]=await Promise.all([
     sb.from('requests').select('*').order('created_at',{ascending:true}),
-    sb.from('staff').select('name,status').eq('status','approved').order('name'),
+    sb.from('staff').select('name,status').eq('status','approved').neq('role','partner').order('name'),
     sb.from('quotes').select('*').order('quoted_at',{ascending:false}),
     sb.from('contracts').select('*').order('renew_date',{ascending:true,nullsFirst:false}),
     sb.from('request_money').select('*')
@@ -1829,7 +1834,7 @@ async function loadTrainings(){
   if(error){el.innerHTML='<p class="dim" style="padding:20px">교육 목록 오류: '+esc(error.message)+'<br><span style="font-size:.8rem">(trainings 테이블이 없으면 18_trainings.sql 을 실행하세요)</span></p>';return;}
   trainings=data||[]; trainingsLoaded=true;
   if(trainSel && !trainings.find(t=>t.id===trainSel)) trainSel=null;
-  if(isOwner()){ const st=await sb.from('staff').select('name').eq('status','approved').order('name'); trainStaff=st.error?[]:(st.data||[]).map(x=>x.name).filter(Boolean); }
+  if(isOwner()){ const st=await sb.from('staff').select('name').eq('status','approved').neq('role','partner').order('name'); trainStaff=st.error?[]:(st.data||[]).map(x=>x.name).filter(Boolean); }
   renderTraining();
 }
 function trainModeToggle(){ return isOwner()?`<div class="tabs"><button class="${trainMode!=='status'?'on':''}" data-tmode="list">자료 목록</button><button class="${trainMode==='status'?'on':''}" data-tmode="status">수강 현황</button></div>`:''; }

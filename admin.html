@@ -554,6 +554,33 @@ a{color:var(--navy)}
 .trow-trash{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}
 .trow-trash .tt-main{flex:1;min-width:0;display:flex;flex-direction:column}
 @media(max-width:820px){ .mgrid{grid-template-columns:1fr 1fr} .ctrow{grid-template-columns:1fr 1fr;row-gap:4px} .ctrow.head{display:none} }
+
+.paylist{display:flex;flex-direction:column;gap:4px;max-height:160px;overflow:auto}
+.payrow{display:grid;grid-template-columns:96px 120px 1fr;gap:10px;font-size:.84rem;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.03)}
+.payrow b{color:var(--mint)}
+.rv-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.rv-fx{font-size:.8rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.rv-fx input{width:80px;background:#141416;border:1px solid var(--line2);color:var(--ink);border-radius:8px;padding:6px 8px}
+.rv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.rv-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px}
+.rv-card.big{grid-row:span 2;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(120deg,rgba(184,50,127,.22),rgba(27,27,29,0) 60%),linear-gradient(300deg,rgba(63,227,160,.12),rgba(27,27,29,0) 60%),var(--panel)}
+.rv-card.big .rv-v{font-size:2.2rem}
+.rv-l{font-size:.78rem;font-weight:600;color:var(--muted);letter-spacing:.02em}
+.rv-v{font-size:1.35rem;font-weight:700;color:#fff;margin-top:6px;letter-spacing:-.02em}
+.rv-usd{font-size:.8em;opacity:.8;font-weight:600}
+.rv-s{font-size:.78rem;color:var(--muted);margin-top:4px}
+.rv-card.good .rv-v{color:var(--mint)}.rv-card.warn .rv-v{color:#f2c98a}
+.rv-bars{display:flex;align-items:flex-end;gap:10px;height:220px;padding-top:24px}
+.rv-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;min-width:0}
+.rv-col{flex:1;width:100%;max-width:56px;display:flex;flex-direction:column-reverse;border-radius:8px 8px 0 0;overflow:hidden;background:rgba(255,255,255,.03)}
+.rv-col i{display:block;width:100%}
+.rv-col i.p{background:linear-gradient(180deg,var(--mag2),var(--mag1))}
+.rv-col i.c{background:var(--mint)}
+.rv-n{font-size:.72rem;color:var(--ink2);white-space:nowrap}
+.rv-k{font-size:.74rem;color:var(--muted)}
+.lg{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 8px;vertical-align:middle}
+.lg.p{background:var(--mag2)}.lg.c{background:var(--mint)}
+@media(max-width:820px){ .rv-grid{grid-template-columns:1fr 1fr} .rv-card.big{grid-column:1/-1;grid-row:auto} .rv-bars{gap:4px} }
 </style>
 </head>
 <body>
@@ -592,6 +619,7 @@ a{color:var(--navy)}
       <button id="tabQuote">🧾 견적 관리</button>
       <button id="tabContract">🔁 유지보수·계약</button>
       <button id="tabInsights">분석</button>
+      <button id="tabRevenue">📊 매출 현황</button>
       <button id="tabReport">월간 리포트</button>
       <button id="tabOrg">조직도</button>
       <button id="tabTrain">직원 교육</button>
@@ -626,6 +654,7 @@ a{color:var(--navy)}
   <div id="boardView" style="display:none"></div>
   <div id="insightsView" style="display:none"></div>
   <div id="reportView" style="display:none"></div>
+  <div id="revenueView" style="display:none"></div>
   <div id="quoteView" style="display:none"></div>
   <div id="contractView" style="display:none"></div>
   <div id="trashView" style="display:none"></div>
@@ -1273,6 +1302,7 @@ document.getElementById('tabList').addEventListener('click',()=>setView('list'))
 document.getElementById('tabBoard').addEventListener('click',()=>setView('board'));
 document.getElementById('tabInsights').addEventListener('click',()=>setView('insights'));
 document.getElementById('tabReport').addEventListener('click',()=>setView('report'));
+document.getElementById('tabRevenue').addEventListener('click',()=>setView('revenue'));
 document.getElementById('tabQuote').addEventListener('click',()=>setView('quote'));
 document.getElementById('tabContract').addEventListener('click',()=>setView('contract'));
 document.getElementById('trashBtn').addEventListener('click',()=>setView('trash'));
@@ -1298,6 +1328,8 @@ function setView(v){view=v;
   document.getElementById('tabBoard').classList.toggle('on',v==='board');
   document.getElementById('tabInsights').classList.toggle('on',v==='insights');
   document.getElementById('tabReport').classList.toggle('on',v==='report');
+  document.getElementById('tabRevenue').classList.toggle('on',v==='revenue');
+  document.getElementById('revenueView').style.display=v==='revenue'?'block':'none';
   document.getElementById('tabQuote').classList.toggle('on',v==='quote');
   document.getElementById('tabContract').classList.toggle('on',v==='contract');
   document.getElementById('trashBtn').classList.toggle('on',v==='trash');
@@ -1317,13 +1349,13 @@ function setView(v){view=v;
   const ab=document.getElementById('addBtn'); if(ab) ab.style.display=(v==='list')?'inline-flex':'none';
   const sm=document.getElementById('summary'); if(sm) sm.style.display=(v==='list'||v==='board')?'':'none';
   const sr=document.getElementById('scopeRow'); if(sr) sr.style.display=(v==='list'||v==='board')?'':'none';
-  const db=document.getElementById('dbaBar'); if(db) db.style.display=(v==='list'||v==='board'||v==='insights'||v==='report'||v==='quote'||v==='contract')?'flex':'none';
+  const db=document.getElementById('dbaBar'); if(db) db.style.display=(v==='list'||v==='board'||v==='insights'||v==='report'||v==='quote'||v==='contract'||v==='revenue')?'flex':'none';
   if(v==='staff'){ loadStaff(); }
   else if(v==='org'){ loadOrgView(); }
   else if(v==='train'){ loadTrainings(); }
   else render();
 }
-function render(){ if(view==='staff')renderStaff(); else if(view==='board')renderBoard(); else if(view==='insights')renderInsights(); else if(view==='report')renderReport(); else if(view==='quote')renderQuotes(); else if(view==='contract')renderContracts(); else if(view==='trash')renderTrash(); else if(view==='org')renderOrgView(); else if(view==='train')renderTraining(); else renderList(); }
+function render(){ if(view==='staff')renderStaff(); else if(view==='board')renderBoard(); else if(view==='insights')renderInsights(); else if(view==='report')renderReport(); else if(view==='revenue')renderRevenue(); else if(view==='quote')renderQuotes(); else if(view==='contract')renderContracts(); else if(view==='trash')renderTrash(); else if(view==='org')renderOrgView(); else if(view==='train')renderTraining(); else renderList(); }
 // ---- 월간 리포트 + 결산 ----
 function pad2(n){return String(n).padStart(2,'0');}
 function thisMonth(){const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1);}
@@ -2207,11 +2239,13 @@ function incomeEvents(r){
   if(r.paid&&m.amt>0&&r.paid_at) ev.push({date:r.paid_at,amt:Math.max(0,m.amt-m.depIn),cur:m.cur,kind:m.depIn?'잔금':'완납',r});
   return ev.filter(e=>e.amt>0);
 }
+function msumHTML(r){ const m=moneyOf(r), cur=m.cur;
+  return `받음 <b>${fmtMoney(m.received,cur)}</b> · 미수 <b class="${m.outstanding?'warn':''}">${fmtMoney(m.outstanding,cur)}</b>${m.cost?` · 외주 ${fmtMoney(m.cost,cur)} · 마진 <b>${fmtMoney(m.margin,cur)}</b>`:''}`; }
 function moneyHTML(r){
   const m=moneyOf(r), cur=m.cur;
   return `<div class="money">
     <div class="money-h"><label>💰 금액 · 정산</label>
-      <span class="msum">받음 <b>${fmtMoney(m.received,cur)}</b> · 미수 <b class="${m.outstanding?'warn':''}">${fmtMoney(m.outstanding,cur)}</b>${m.cost?` · 마진 <b>${fmtMoney(m.margin,cur)}</b>`:''}</span></div>
+      <span class="msum" id="mSum">${msumHTML(r)}</span></div>
     <div class="mgrid">
       <div class="fld"><label>통화</label><select id="f_cur"><option value="KRW" ${cur!=='USD'?'selected':''}>₩ 원화 (KRW)</option><option value="USD" ${cur==='USD'?'selected':''}>$ 달러 (USD)</option></select></div>
       <div class="fld"><label>총 계약금액</label><input type="number" id="f_amount" value="${r.amount??''}" placeholder="예: 1500000"></div>
@@ -2262,16 +2296,18 @@ async function copyText(t,btn){
 }
 function bindExtras(r){
   const num=v=>{v=String(v).trim();return v===''?null:Number(v);};
-  const save=async(patch)=>{ await saveField(r.id,patch); openDetail(r.id); };
+  // 저장 후 상세창 전체를 다시 그리지 않음 → 바로 다음 클릭(완납 체크 등)이 사라지지 않게
+  const save=async(patch)=>{ await saveField(r.id,patch); const ms=document.getElementById('mSum'); if(ms) ms.innerHTML=msumHTML(r); };
+  ['f_amount','f_deposit','f_cost','f_partner','f_invoice'].forEach(id=>{const e=document.getElementById(id); if(e) e.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();e.blur();}});});
   const on=(id,ev,fn)=>{const e=document.getElementById(id); if(e) e.addEventListener(ev,fn);};
-  on('f_cur','change',e=>save({currency:e.target.value}));
+  on('f_cur','change',async e=>{ await save({currency:e.target.value}); });
   on('f_amount','blur',e=>{const v=num(e.target.value); if(v!==(r.amount??null)) save({amount:v});});
   on('f_deposit','blur',e=>{const v=num(e.target.value); if(v!==(r.deposit??null)) save({deposit:v});});
   on('f_deposit_at','change',e=>save({deposit_paid_at:e.target.value||null}));
   on('f_cost','blur',e=>{const v=num(e.target.value); if(v!==(r.cost??null)) save({cost:v});});
   on('f_partner','blur',e=>{const v=e.target.value.trim()||null; if(v!==(r.partner||null)) save({partner:v});});
   on('f_invoice','blur',e=>{const v=e.target.value.trim()||null; if(v!==(r.invoice_no||null)) save({invoice_no:v});});
-  on('f_paid','change',e=>{const patch={paid:e.target.checked};const pa=document.getElementById('f_paid_at');if(e.target.checked&&pa&&!pa.value)patch.paid_at=todayStr();save(patch);});
+  on('f_paid','change',e=>{const patch={paid:e.target.checked};const pa=document.getElementById('f_paid_at');if(e.target.checked&&pa&&!pa.value){patch.paid_at=todayStr();pa.value=patch.paid_at;}save(patch);});
   on('f_paid_at','change',e=>save({paid_at:e.target.value||null}));
   on('f_upload','change',e=>{const fs=[...(e.target.files||[])]; if(fs.length) uploadFiles(r,fs);});
   sheet.querySelectorAll('.fitem[data-path]').forEach(b=>b.addEventListener('click',()=>openFile(b.dataset.path)));
@@ -2281,6 +2317,7 @@ function bindExtras(r){
 
 // ================= 유지보수 · 호스팅 · 도메인 계약 =================
 const CT_KINDS=['유지보수','호스팅','도메인','기타'];
+function ctPaid(c,from,to){ return (Array.isArray(c.payments)?c.payments:[]).filter(p=>(!from||p.date>=from)&&(!to||p.date<=to)).reduce((s,p)=>s+Number(p.amt||0),0); }
 function ctDue(c){ const ds=[c.renew_date,c.domain_expiry].filter(Boolean).sort(); return ds[0]||''; }
 function dbaContracts(){ return dba==='전체'?contracts:contracts.filter(c=>(c.dba||'@IM')===dba); }
 function renderContracts(){
@@ -2293,10 +2330,10 @@ function renderContracts(){
   el.innerHTML=`<div class="staff-head"><div><h2 style="margin:0">🔁 유지보수 · 계약</h2><div class="dim" style="font-size:.84rem">유지보수·호스팅·도메인 반복 매출 · 갱신 30일 전부터 알림(🔔 + 매일 아침 이메일)</div></div>
       <button class="btn-p" id="ctAdd">+ 계약 추가</button></div>
     <div class="summary" style="margin:0 0 16px">${kpi('활성 계약',act.length+'건')}${kpi('연 반복매출 (₩)',fmtMoney(yearly('KRW'),'KRW'))}${kpi('연 반복매출 ($)',fmtMoney(yearly('USD'),'USD'))}${kpi('30일 안 갱신',soon+'건',soon?'warn':'')}</div>
-    <div class="listwrap">${list.length?`<div class="ctrow head"><div>고객</div><div>종류</div><div>금액</div><div>갱신일</div><div>도메인 만료</div><div>상태</div></div>`+list.map(c=>{const rd=ddayInfo(c.renew_date),dd=ddayInfo(c.domain_expiry);return `<div class="ctrow${c.active?'':' off'}" data-ct="${c.id}">
+    <div class="listwrap">${list.length?`<div class="ctrow head"><div>고객</div><div>종류</div><div>금액 · 누적입금</div><div>갱신일</div><div>도메인 만료</div><div>상태</div></div>`+list.map(c=>{const rd=ddayInfo(c.renew_date),dd=ddayInfo(c.domain_expiry);return `<div class="ctrow${c.active?'':' off'}" data-ct="${c.id}">
         <div><b>${esc(c.org_name)}</b>${c.domain?`<span class="dim" style="display:block;font-size:.78rem">${esc(c.domain)}</span>`:''}</div>
         <div><span class="ctkind">${esc(c.kind)}</span></div>
-        <div>${c.fee?fmtMoney(c.fee,c.currency)+' / '+esc(c.cycle):'<span class="dim">-</span>'}</div>
+        <div>${c.fee?fmtMoney(c.fee,c.currency)+' / '+esc(c.cycle):'<span class="dim">-</span>'}<span class="dim" style="display:block;font-size:.76rem">누적 ${fmtMoney(ctPaid(c),c.currency)}</span></div>
         <div>${c.renew_date?`${c.renew_date}${rd&&c.active?` <span class="dday ${rd.tone==='normal'&&Number(rd.label.replace(/[^0-9]/g,''))<=30?'soon':rd.tone}">${rd.label}</span>`:''}`:'<span class="dim">-</span>'}</div>
         <div>${c.domain_expiry?`${c.domain_expiry}${dd&&c.active?` <span class="dday ${dd.tone==='normal'&&Number(dd.label.replace(/[^0-9]/g,''))<=30?'soon':dd.tone}">${dd.label}</span>`:''}`:'<span class="dim">-</span>'}</div>
         <div>${c.active?'<span class="badge st-개발">활성</span>':'<span class="badge st-취소">종료</span>'}${c.auto_renew?' <span class="dim" style="font-size:.74rem">자동갱신</span>':''}</div></div>`;}).join(''):'<div class="empty">아직 등록된 계약이 없어요. 의뢰 상세의 "🔁 유지보수 계약 추가" 또는 위 버튼으로 등록하세요.</div>'}</div>`;
@@ -2320,9 +2357,12 @@ function openContractForm(c){
       <div class="frow"><div class="fld"><label>도메인</label><input id="c_domain" value="${esc(c.domain||'')}" placeholder="example.com"></div>
         <div class="fld"><label>도메인 만료일</label><input type="date" id="c_dexp" value="${c.domain_expiry||''}"></div></div>
       <div class="frow"><label class="ck"><input type="checkbox" id="c_auto" ${c.auto_renew?'checked':''}> 자동 갱신</label><label class="ck"><input type="checkbox" id="c_active" ${c.active?'checked':''}> 활성 계약</label></div>
+      ${!isNew?`<div class="fld" style="margin:10px 0 6px"><label>입금 기록 <span class="dim" style="font-weight:400">· 누적 ${fmtMoney(ctPaid(c),c.currency)} · ${(c.payments||[]).length}회</span></label>
+        <div class="paylist">${(c.payments||[]).slice().reverse().map(p=>`<div class="payrow"><span>${esc(p.date||'')}</span><b>${fmtMoney(p.amt,p.cur||c.currency)}</b><span class="dim">${esc(p.note||'')}${p.who?' · '+esc(p.who):''}</span></div>`).join('')||'<span class="dim" style="font-size:.84rem">아직 입금 기록이 없어요. 받을 때마다 "💵 입금 기록"을 눌러 주세요.</span>'}</div></div>`:''}
       <div class="fld" style="margin:10px 0 16px"><label>메모</label><textarea id="c_notes" placeholder="호스팅 업체, 계정 위치, 포함 범위 등">${esc(c.notes||'')}</textarea></div>
       <div class="mfoot" style="margin-top:0">
         <button class="btn-p" id="c_save">${isNew?'추가하기':'저장'}</button>
+        ${!isNew?'<button class="lnk" id="c_pay">💵 입금 기록</button>':''}
         ${(!isNew&&c.renew_date)?'<button class="lnk" id="c_roll">↻ 갱신 처리 (다음 주기로)</button>':''}
         ${(!isNew&&isOwner())?'<button class="del" id="c_del">삭제</button>':''}
         <span class="err" id="c_err"></span></div>
@@ -2340,18 +2380,91 @@ function openContractForm(c){
     if(res.error){document.getElementById('c_err').textContent='저장 실패: '+res.error.message;return;}
     closeModal(); await loadAll(); setView('contract');
   });
+  const addPay=async(amt,date,note)=>{ const pay={date,amt:Number(amt),cur:c.currency||'KRW',note:note||'',who:(me&&me.name)||''};
+    const {error}=await sb.rpc('contract_add_payment',{p_id:c.id,p_pay:pay}); if(error){alert('입금 기록 실패: '+error.message);return false;} return true; };
+  const pb=document.getElementById('c_pay'); if(pb) pb.addEventListener('click',async()=>{
+    const amt=prompt('입금 금액 ('+(c.currency==='USD'?'$':'₩')+')', c.fee??''); if(amt===null||amt===''||isNaN(Number(amt)))return;
+    const date=prompt('입금일 (YYYY-MM-DD)', todayStr()); if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date)){ if(date!==null) alert('날짜 형식: 2026-11-30'); return; }
+    if(await addPay(amt,date,c.kind+' 입금')){ await loadAll(); const nc=contracts.find(x=>x.id===c.id); if(nc) openContractForm(nc); }
+  });
   const roll=document.getElementById('c_roll'); if(roll) roll.addEventListener('click',async()=>{
     const d=new Date(c.renew_date+'T00:00:00'); if(c.cycle==='월') d.setMonth(d.getMonth()+1); else d.setFullYear(d.getFullYear()+1);
     const nd=d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
     if(!confirm(`갱신 처리: 다음 갱신일을 ${nd} 로 바꿀까요?`))return;
     const {error}=await sb.from('contracts').update({renew_date:nd}).eq('id',c.id);
-    if(error){alert('실패: '+error.message);return;} closeModal(); await loadAll(); setView('contract');
+    if(error){alert('실패: '+error.message);return;}
+    if(c.fee && confirm(`갱신 금액 ${fmtMoney(c.fee,c.currency)} 입금도 오늘 날짜로 기록할까요?`)) await addPay(c.fee,todayStr(),c.kind+' 갱신');
+    closeModal(); await loadAll(); setView('contract');
   });
   const dl=document.getElementById('c_del'); if(dl) dl.addEventListener('click',async()=>{
     if(!confirm('이 계약을 삭제할까요? (종료된 계약은 "활성" 체크를 끄는 것을 권장해요)'))return;
     const {error}=await sb.from('contracts').delete().eq('id',c.id);
     if(error){alert('삭제 실패: '+error.message);return;} closeModal(); await loadAll(); setView('contract');
   });
+}
+
+
+// ================= 📊 매출 현황 (전체 기간 · 연도별 · 유지보수 포함) =================
+let revPeriod='all';
+function fxRate(){ try{ const v=Number(localStorage.getItem('aim_fx')); return v>0?v:1400; }catch(e){ return 1400; } }
+function revEvents(){
+  const ev=[];
+  dbaRows().filter(r=>r.status!=='취소').forEach(r=>incomeEvents(r).forEach(e=>ev.push({date:e.date,amt:e.amt,cur:e.cur,src:'project',kind:e.kind,name:r.org_name||'(이름없음)',type:r.request_type||'홈페이지',dba:r.dba||'@IM',id:r.id})));
+  dbaContracts().forEach(c=>(Array.isArray(c.payments)?c.payments:[]).forEach(p=>{ if(!p.date||!Number(p.amt))return;
+    ev.push({date:p.date,amt:Number(p.amt),cur:p.cur||c.currency||'KRW',src:'contract',kind:c.kind,name:c.org_name,type:'유지보수·'+c.kind,dba:c.dba||'@IM',cid:c.id}); }));
+  return ev.filter(e=>e.date);
+}
+function renderRevenue(){
+  const el=document.getElementById('revenueView'); const fx=fxRate();
+  const all=revEvents();
+  const years=[...new Set(all.map(e=>e.date.slice(0,4)))].sort().reverse();
+  const inP=e=>revPeriod==='all'||e.date.slice(0,4)===revPeriod;
+  const ev=all.filter(inP);
+  const sum=(list,cur)=>list.filter(e=>e.cur===cur).reduce((s,e)=>s+e.amt,0);
+  const krw=list=>sum(list,'KRW')+sum(list,'USD')*fx;
+  const proj=ev.filter(e=>e.src==='project'), ctr=ev.filter(e=>e.src==='contract');
+  // 외주비: 완납일(없으면 완료일) 기준으로 기간에 포함
+  const costRows=dbaRows().filter(r=>r.status!=='취소'&&Number(r.cost)>0).filter(r=>{const d=r.paid_at||r.done_at;return d&&(revPeriod==='all'||String(d).slice(0,4)===revPeriod);});
+  const costK=costRows.filter(r=>(r.currency||'KRW')==='KRW').reduce((s,r)=>s+Number(r.cost),0), costU=costRows.filter(r=>r.currency==='USD').reduce((s,r)=>s+Number(r.cost),0);
+  const outRows=dbaRows().filter(r=>r.status!=='취소'&&moneyOf(r).outstanding>0);
+  const outK=outRows.filter(r=>(r.currency||'KRW')==='KRW').reduce((s,r)=>s+moneyOf(r).outstanding,0), outU=outRows.filter(r=>r.currency==='USD').reduce((s,r)=>s+moneyOf(r).outstanding,0);
+  const both=(k,u)=>`${fmtMoney(k,'KRW')}${u?`<span class="rv-usd"> + ${fmtMoney(u,'USD')}</span>`:''}`;
+  const totalK=krw(ev), profitK=totalK-(costK+costU*fx);
+  const card=(l,v,sub,tone)=>`<div class="rv-card ${tone||''}"><div class="rv-l">${l}</div><div class="rv-v">${v}</div>${sub?`<div class="rv-s">${sub}</div>`:''}</div>`;
+  // 막대: 전체=연도별, 연도 선택=월별 (프로젝트/유지보수 누적)
+  let bars=[];
+  if(revPeriod==='all'){ bars=[...years].reverse().map(y=>({k:y+'년',p:krw(all.filter(e=>e.src==='project'&&e.date.startsWith(y))),c:krw(all.filter(e=>e.src==='contract'&&e.date.startsWith(y)))})); }
+  else { for(let m=1;m<=12;m++){ const ym=revPeriod+'-'+pad2(m); bars.push({k:m+'월',p:krw(ev.filter(e=>e.src==='project'&&e.date.startsWith(ym))),c:krw(ev.filter(e=>e.src==='contract'&&e.date.startsWith(ym)))}); } }
+  const maxB=Math.max(1,...bars.map(b=>b.p+b.c));
+  const fmtShort=v=>v>=1e8?(v/1e8).toFixed(1)+'억':v>=1e4?Math.round(v/1e4).toLocaleString()+'만':Math.round(v).toLocaleString();
+  const barHTML=bars.length?`<div class="rv-bars">${bars.map(b=>`<div class="rv-bar" title="${b.k} · 프로젝트 ${fmtMoney(Math.round(b.p),'KRW')} · 유지보수 ${fmtMoney(Math.round(b.c),'KRW')}"><div class="rv-col"><i class="c" style="height:${b.c/maxB*100}%"></i><i class="p" style="height:${b.p/maxB*100}%"></i></div><span class="rv-n">${(b.p+b.c)?fmtShort(b.p+b.c):''}</span><span class="rv-k">${b.k}</span></div>`).join('')}</div>`:'<p class="dim">아직 입금 기록이 없어요.</p>';
+  const group=(keyFn)=>{const m={};ev.forEach(e=>{const k=keyFn(e);m[k]=(m[k]||0)+(e.cur==='USD'?e.amt*fx:e.amt);});return Object.entries(m).sort((a,b)=>b[1]-a[1]);};
+  const listCard=(title,rows,color,lim)=>{const mx=Math.max(1,...rows.map(x=>x[1]));return `<div class="ins-card"><h3>${title}</h3>${rows.length?rows.slice(0,lim||8).map(([k,v])=>`<div class="insbar"><div class="insbar-l"><span>${esc(k)}</span><span>${fmtMoney(Math.round(v),'KRW')}</span></div><div class="insbar-t"><i style="width:${v/mx*100}%;background:${color}"></i></div></div>`).join(''):'<p class="dim">기록이 없어요.</p>'}</div>`;};
+  const recent=ev.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,12);
+  el.innerHTML=`
+    <div class="staff-head"><div><h2 style="margin:0">📊 매출 현황</h2><div class="dim" style="font-size:.84rem">실제 입금 기준 · 프로젝트(계약금+잔금) + 유지보수 입금 · 사업부 필터 적용</div></div>
+      <div class="rv-tools"><div class="tabs">${['all',...years].map(y=>`<button class="${revPeriod===y?'on':''}" data-rp="${y}">${y==='all'?'전체':y+'년'}</button>`).join('')}</div>
+      <label class="rv-fx">환율 $1 = ₩<input type="number" id="rvFx" value="${fx}"></label></div></div>
+    <div class="rv-grid">
+      ${card(revPeriod==='all'?'총 매출 (전체 기간)':revPeriod+'년 매출', fmtMoney(Math.round(totalK),'KRW'), `원화 ${fmtMoney(sum(ev,'KRW'),'KRW')}${sum(ev,'USD')?' + '+fmtMoney(sum(ev,'USD'),'USD'):''} · 환산`,'big')}
+      ${card('프로젝트 매출', both(sum(proj,'KRW'),sum(proj,'USD')), proj.length+'건 입금')}
+      ${card('유지보수 매출', both(sum(ctr,'KRW'),sum(ctr,'USD')), ctr.length+'건 입금')}
+      ${card('외주비', both(costK,costU), costRows.length+'개 프로젝트')}
+      ${card('순이익 (환산)', fmtMoney(Math.round(profitK),'KRW'), '매출 − 외주비', profitK<0?'warn':'good')}
+      ${card('미수금 (현재)', both(outK,outU), outRows.length+'건', (outK||outU)?'warn':'')}
+    </div>
+    <div class="ins-card ins-wide" style="margin-bottom:16px"><h3>${revPeriod==='all'?'연도별':'월별'} 매출 <span class="dim" style="font-weight:500;font-size:.78rem">· <i class="lg p"></i>프로젝트 <i class="lg c"></i>유지보수 · 원화 환산</span></h3>${barHTML}</div>
+    <div class="insgrid">
+      ${listCard('유형별 매출',group(e=>e.src==='contract'?'유지보수':e.type),'#7fa8ff')}
+      ${listCard('사업부별 매출',group(e=>e.dba),'#c79bff')}
+      ${listCard('고객별 매출 TOP 10',group(e=>e.name),'#3fe3a0',10)}
+      <div class="ins-card"><h3>최근 입금</h3>${recent.length?recent.map(e=>`<div class="insrow" ${e.id?`data-id="${e.id}"`:'data-ct="1"'}><span class="t">${esc(e.name)} <span class="ctkind">${esc(e.kind)}</span></span><span class="dim">${e.date}</span><span style="font-weight:800;color:var(--mint)">${fmtMoney(e.amt,e.cur)}</span></div>`).join(''):'<p class="dim">입금 기록이 없어요.</p>'}</div>
+    </div>
+    <p class="dim" style="font-size:.8rem;margin-top:14px">※ 프로젝트: 의뢰 상세의 계약금 입금일 / 완납일 기준. 유지보수: 계약의 "💵 입금 기록" 기준. 달러는 위 환율로 환산해 합산합니다.</p>`;
+  el.querySelectorAll('[data-rp]').forEach(b=>b.addEventListener('click',()=>{revPeriod=b.dataset.rp;renderRevenue();}));
+  const fxIn=document.getElementById('rvFx'); if(fxIn) fxIn.addEventListener('change',()=>{const v=Number(fxIn.value);if(v>0){try{localStorage.setItem('aim_fx',String(v))}catch(e){} renderRevenue();}});
+  el.querySelectorAll('.insrow[data-id]').forEach(x=>x.addEventListener('click',()=>openDetail(Number(x.dataset.id))));
+  el.querySelectorAll('.insrow[data-ct]').forEach(x=>x.addEventListener('click',()=>setView('contract')));
 }
 
 function flashSaved(){const m=document.getElementById('savedMsg');if(!m)return;m.classList.add('show');setTimeout(()=>m.classList.remove('show'),1200);}

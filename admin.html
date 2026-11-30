@@ -644,7 +644,6 @@ a{color:var(--navy)}
     </div>
   </aside>
   <main class="main">
-    <div class="dbabar" id="dbaBar"></div>
     <div class="main-top">
       <div class="summary" id="summary"></div>
       <div class="main-actions">
@@ -762,7 +761,8 @@ const MODE_LABEL={keep:"기존 그대로",similar:"참고 제작",new:"새로 �
 let rows=[], trash=[], contracts=[], extRev=[], pendingReq=null, quotes=[], assignees=[], selId=null, view='list', scope='all', showAllDone=false, boardType='전체', listQ='';
 // ---- 사업부(DBA) ----
 const DBAS=[{k:'@IM',label:'@IM',c:'#1f3f73'},{k:'무역',label:'무역',c:'#1e7d6b'},{k:'캠프',label:'캠프',c:'#b9760a'},{k:'여행',label:'여행',c:'#6a48c0'}];
-let dba=(function(){try{return localStorage.getItem('tcs_dba')||'@IM'}catch(e){return '@IM'}})();
+// 사업부 필터 바는 제거됨 — 항상 전체 사업부를 표시 (무역·여행·캠프는 각자 별도 화면으로 운영)
+let dba='전체'; try{localStorage.removeItem('tcs_dba')}catch(e){}
 function dbaColor(k){const d=DBAS.find(x=>x.k===k);return d?d.c:'#5b6675';}
 function dbaRows(){ return dba==='전체'?rows:rows.filter(r=>(r.dba||'@IM')===dba); }
 function renderDbaBar(){
@@ -1338,7 +1338,7 @@ document.getElementById('tabContract').addEventListener('click',()=>setView('con
 document.getElementById('trashBtn').addEventListener('click',()=>setView('trash'));
 document.getElementById('tabOrg').addEventListener('click',()=>setView('org'));
 document.getElementById('tabTrain').addEventListener('click',()=>setView('train'));
-document.getElementById('intoBtn').addEventListener('click',()=>{ if(dba!=='캠프'){ dba='캠프'; try{localStorage.setItem('tcs_dba',dba)}catch(e){} renderDbaBar(); renderSummary(); } setView('into'); });
+document.getElementById('intoBtn').addEventListener('click',()=>setView('into'));
 document.getElementById('scAll').addEventListener('click',()=>setScope('all'));
 document.getElementById('scMine').addEventListener('click',()=>setScope('mine'));
 (function(){

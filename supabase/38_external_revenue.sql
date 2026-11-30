@@ -32,3 +32,6 @@ revoke all on aim.ingest_tokens from anon, authenticated;
 -- insert into aim.ingest_tokens values ('imnewsroom', '<sha256 of vault secret>');  (적용됨)
 
 -- aim.ingest_external(...) 본문은 MCP 마이그레이션 aim_38_external_revenue 참고 (security definer, anon 실행 허용 · 키로 보호)
+
+-- [2026-11-30 추가 · imcms] 내부 체험용 매체 'IM 체험뉴스'(outlet d444b098-a94d-432e-96ae-2bf57555004a)는 매출에서 제외.
+--   private.aim_revenue_rows() 에서 해당 매체 결제는 amount 0 으로 보내 aim 쪽에서 삭제되게 함.

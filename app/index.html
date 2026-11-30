@@ -4,181 +4,139 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>@IM — 앱 개발</title>
-<meta name="description" content="@IM이 개발한 모바일·웹 앱 모음.">
+<meta name="description" content="@IM이 개발한 모바일·웹 앱 모음 — App Store · Google Play.">
+<meta name="theme-color" content="#121212">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<link rel="stylesheet" href="../assets/im.css">
 <style>
-:root{
-  --bg:#eef2f9; --panel:#ffffff; --ink:#15294d; --muted:#6e7891; --line:#dde3ec;
-  --violet:#1f3f73; --violet2:#15294d; --soft:#e9eef7;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{font-family:'Pretendard','Hanken Grotesk','Noto Sans KR',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;word-break:keep-all;overflow-wrap:break-word;overflow-x:hidden;-webkit-font-smoothing:antialiased;
-  background-image:radial-gradient(760px 460px at 86% -6%,rgba(31,63,115,.12),transparent 60%),radial-gradient(640px 460px at 4% 16%,rgba(31,63,115,.07),transparent 56%)}
-h1,h2,h3,.serif{font-family:'Fraunces','Pretendard','Noto Sans KR',serif}
-a{text-decoration:none;color:inherit}
-img{display:block;max-width:100%}
-.wrap{max-width:1180px;margin:0 auto;padding:0 26px}
-
-header{position:sticky;top:0;z-index:50;background:rgba(247,246,251,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-nav{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 26px;max-width:1180px;margin:0 auto}
-.brand{display:flex;align-items:center;gap:11px}
-.blogo{height:40px;width:auto;border-radius:9px;display:block}
-.frow .blogo{height:30px;border-radius:7px}
-
-.brand .mk{width:38px;height:38px;border-radius:11px;background:var(--ink);display:grid;place-items:center}
-.brand .mk b{font-family:'Fraunces',serif;font-weight:700;font-size:1rem;color:#fff;letter-spacing:.4px}
-.brand .nm b{font-family:'Fraunces',serif;font-weight:600;font-size:1.1rem}
-.brand .nm span{display:block;font-size:.6rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);font-weight:700;margin-top:1px}
-.nav-right{display:flex;align-items:center;gap:12px}
-.home-link{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:.85rem;color:var(--muted);border:1px solid var(--line);background:var(--panel);padding:8px 15px;border-radius:30px;transition:.2s}
-.home-link:hover{color:var(--violet);border-color:var(--violet)}
-.lang{display:inline-flex;border:1px solid var(--line);border-radius:30px;padding:3px;background:var(--panel)}
-.lang button{border:none;background:transparent;color:var(--muted);font-family:inherit;font-weight:700;font-size:.78rem;padding:7px 12px;border-radius:24px;cursor:pointer;transition:.2s}
-.lang button.on{background:var(--ink);color:#fff}
-
-.hero{padding:78px 0 50px;text-align:center}
-.eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:.72rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--violet);background:var(--panel);border:1px solid var(--line);padding:8px 16px;border-radius:30px}
-.hero h1{font-size:clamp(2.4rem,5.4vw,4rem);line-height:1.05;font-weight:500;letter-spacing:-1.2px;margin:22px 0 16px}
-.hero h1 em{font-style:italic;color:var(--violet)}
-.hero p{font-size:1.06rem;color:var(--muted);max-width:540px;margin:0 auto}
-
-.sec{padding:30px 0 40px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
-.proj{opacity:0;transform:translateY(24px);transition:.7s cubic-bezier(.2,.7,.2,1)}
-.proj.in{opacity:1;transform:none}
-.win{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;height:100%;box-shadow:0 24px 50px -34px rgba(27,24,48,.3);transition:.35s}
-.proj:hover .win{transform:translateY(-8px);border-color:rgba(31,63,115,.35);box-shadow:0 40px 70px -36px rgba(27,24,48,.4)}
-.bar{display:flex;align-items:center;gap:12px;padding:12px 15px;background:#f6f4fb;border-bottom:1px solid var(--line)}
-.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;display:block}
-.dots i:nth-child(1){background:#e08b82}.dots i:nth-child(2){background:#e6c266}.dots i:nth-child(3){background:#6cc189}
-.url{flex:1;background:#fff;border:1px solid var(--line);border-radius:7px;padding:5px 12px;font-size:.76rem;color:var(--muted);white-space:nowrap;overflow:hidden}
-.url b{color:var(--ink);font-weight:600}
-.shot{position:relative;aspect-ratio:16/10;background:linear-gradient(135deg,#e3def4,#efedf7);overflow:hidden}
-.shot img{width:100%;height:100%;object-fit:cover}
-.shot .ph{position:absolute;inset:0;display:grid;place-items:center;color:#b3aad2}
-.shot .ph svg{width:50px;height:50px}
-.meta{padding:20px}
-.meta h3{font-size:1.3rem;font-weight:600}
-.meta .loc{font-size:.85rem;color:var(--muted);margin-top:2px}
-.tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
-.tag{font-size:.72rem;font-weight:600;color:var(--muted);border:1px solid var(--line);padding:4px 11px;border-radius:20px}
-.avail{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:.78rem;font-weight:700;color:var(--muted)}
-.avail.on{color:var(--violet)}
-.avail .go{color:var(--violet)}
-
-.ghost .win{background:transparent;border:1.5px dashed #cfc9e6;box-shadow:none;display:flex;align-items:center;justify-content:center;min-height:300px}
-.proj.ghost:hover .win{transform:translateY(-6px);border-color:var(--violet)}
-.gin{text-align:center;padding:40px 26px}
-.gin .plus{width:56px;height:56px;margin:0 auto 16px;border-radius:50%;border:1.5px dashed #bbb1de;display:grid;place-items:center;color:var(--violet);font-size:1.6rem;font-family:'Fraunces',serif}
-.gin h3{font-size:1.12rem;font-weight:600;margin-bottom:6px}
-.gin p{color:var(--muted);font-size:.86rem}
-
-.cta{margin:60px 0 80px}
-.cta-box{border:1px solid var(--line);border-radius:26px;padding:64px 40px;text-align:center;background:linear-gradient(140deg,rgba(31,63,115,.08),rgba(31,63,115,.02))}
-.cta-box h2{font-size:clamp(1.8rem,3.6vw,2.6rem);font-weight:500;letter-spacing:-.8px;margin-bottom:12px}
-.cta-box h2 em{font-style:italic;color:var(--violet)}
-.cta-box p{color:var(--muted);max-width:460px;margin:0 auto 26px}
-.cta-box .btn{display:inline-flex;align-items:center;gap:9px;background:var(--violet);color:#fff;font-weight:700;padding:14px 30px;border-radius:40px;transition:.25s;box-shadow:0 16px 32px -14px rgba(31,63,115,.6)}
-.cta-box .btn:hover{background:var(--violet2);transform:translateY(-2px)}
-
-footer{border-top:1px solid var(--line);padding:34px 0}
-.frow{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.84rem}
-
-@media(max-width:900px){ .grid{grid-template-columns:1fr 1fr} }
-@media(max-width:620px){ .grid{grid-template-columns:1fr} .home-link span{display:none} }
+.avail{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:16px;font-size:.8rem;font-weight:600}
+.avail .st{display:flex;gap:6px;flex-wrap:wrap}
+.avail .go{display:inline-flex;align-items:center;gap:6px;color:#fff;white-space:nowrap}
+.avail .go svg{transition:.25s}.proj:hover .avail .go svg{transform:translateX(3px)}
+.meta .tags{margin-bottom:4px}
 </style>
 </head>
 <body>
-
-<header>
-  <nav>
-    <a class="brand" href="../"><img class="blogo" src="logo.jpg" alt="@IM — IM America Group Corp"></a>
-    <div class="nav-right">
-      <a class="home-link" href="../">&larr; <span data-i18n="home">홈</span></a>
-      <div class="lang" id="lang"><button data-lang="ko" class="on">한국어</button><button data-lang="en">EN</button></div>
+<div class="page">
+<header class="top" style="--tint:rgba(199,155,255,.26)">
+  <div class="top-bg" style="background-image:url('../img/hero.jpg')"></div>
+  <nav class="nav">
+    <a class="brand" href="../"><span class="mk">@IM</span><span class="bn">IM Genesis</span></a>
+    <div class="links">
+      <a href="../business/" data-i18n="nWeb">홈페이지</a>
+      <a href="../app/" class="on" data-i18n="nApp">앱</a>
+      <a href="../print/" data-i18n="nPrint">홍보물</a>
+      <a href="../about.html" data-i18n="nAbout">소개</a>
+      <a href="../org.html" data-i18n="nOrg">조직도</a>
+    </div>
+    <div class="nr">
+      <div class="lang" id="lang"><button data-lang="ko" class="on">KO</button><button data-lang="en">EN</button></div>
+      <a class="pill" href="../request.html" data-i18n="nReq">제작 의뢰</a>
     </div>
   </nav>
+  <div class="top-copy">
+    <div class="kick" data-i18n="eyebrow">@IM Apps</div>
+    <h1 data-i18n="h1">앱 <em>개발</em></h1>
+    <p class="lead" data-i18n="sub">모바일·웹 앱을 기획하고 개발합니다. App Store · Google Play 출시까지, @IM이 만든 앱을 이곳에 모읍니다.</p>
+    <div class="stats"><span><b id="cAll">0</b><span data-i18n="sApps">앱</span></span><span><b id="cLive">0</b><span data-i18n="sLive">스토어 출시</span></span><span><b id="cDev">0</b><span data-i18n="sDev">개발 · 준비 중</span></span></div>
+  </div>
 </header>
 
-<main>
-  <section class="hero wrap">
-    <span class="eyebrow">&#10022; <span data-i18n="eyebrow">@IM Apps</span></span>
-    <h1 data-i18n="h1">앱 <em>개발</em></h1>
-    <p data-i18n="sub">모바일·웹 앱을 기획하고 개발합니다. @IM이 만든 앱을 이곳에 모읍니다.</p>
-  </section>
+<main class="wrap">
+  <div class="toolbar">
+    <div class="filters" id="filters">
+      <button data-f="all" class="on"><span data-i18n="fAll">전체</span><em id="fcAll"></em></button>
+      <button data-f="live"><span data-i18n="sLive">스토어 출시</span><em id="fcLive"></em></button>
+      <button data-f="dev"><span data-i18n="sDev">개발 · 준비 중</span><em id="fcDev"></em></button>
+    </div>
+    <span class="hint" data-i18n="hint">카드를 누르면 앱 소개와 설치 버튼이 있는 페이지로 이동합니다.</span>
+  </div>
+  <div class="grid" id="grid"></div>
 
-  <section class="sec wrap"><div class="grid" id="grid"></div></section>
-
-  <section class="cta wrap">
-    <div class="cta-box">
-      <h2 data-i18n="ctaTitle">앱 아이디어가 <em>있으신가요?</em></h2>
-      <p data-i18n="ctaSub">모바일·웹 앱, @IM이 기획부터 출시까지 함께합니다.</p>
-      <a class="btn" href="mailto:?subject=@IM 앱 개발 문의"><span data-i18n="ctaBtn">앱 개발 문의</span> &#8599;</a>
+  <section class="sec">
+    <div class="band rv">
+      <div>
+        <div class="kick" data-i18n="ctaKick">Start an app</div>
+        <h2 data-i18n="ctaTitle">앱 아이디어가 <em>있으신가요?</em></h2>
+        <p data-i18n="ctaSub">모바일·웹 앱, @IM이 기획부터 App Store · Google Play 출시까지 함께합니다.</p>
+      </div>
+      <a class="btn-main" href="../request.html"><span data-i18n="ctaBtn">앱 개발 문의</span><i>&rarr;</i></a>
     </div>
   </section>
 
-  <footer class="wrap">
-    <div class="frow"><img class="blogo flogo" src="logo.jpg" alt="@IM"><span data-i18n="copyright">© 2026 IM America Group Corp · Texas, USA</span></div>
+  <footer class="ft">
+    <div class="fgrid">
+      <div class="fcol">
+        <a class="brand" href="../"><span class="mk">@IM</span><span>IM Genesis</span></a>
+        <p data-i18n="fAbout">텍사스의 AI 기반 IT 회사. 웹·앱·소프트웨어로 사람과 비즈니스를 돕습니다.</p>
+      </div>
+      <div class="fcol"><h5 data-i18n="fExplore">Explore</h5><a href="../business/" data-i18n="nWeb">홈페이지</a><a href="../app/" data-i18n="nApp">앱</a><a href="../print/" data-i18n="nPrint">홍보물</a><a href="../church/" data-i18n="fChurch">교회</a></div>
+      <div class="fcol"><h5 data-i18n="fStudio">Studio</h5><a href="../about.html" data-i18n="nAbout">소개</a><a href="../org.html" data-i18n="nOrg">조직도</a><a href="../request.html" data-i18n="nReq">제작 의뢰</a></div>
+      <div class="fcol"><h5 data-i18n="fContact">Contact</h5><a href="mailto:admin@imamericagroup.com" data-i18n="fEmail">이메일 문의</a><a href="https://imamericagroup.com/">IM America Group</a><span style="color:var(--muted);font-size:.92rem" data-i18n="fLoc">Texas, USA</span></div>
+    </div>
+    <div class="foot">
+      <span data-i18n="fCopy">© 2026 IM America Group Corp · Texas, USA</span>
+      <a href="https://imamericagroup.com/"><span data-i18n="fDba">@IM은 IM America Group Corp의 영업명(DBA)입니다.</span></a>
+    </div>
   </footer>
 </main>
+</div>
 
+<script src="../assets/im.js"></script>
 <script src="apps.js"></script>
 <script>
-/* ====================================================
-   앱 목록은 apps.js 의 APPS 에서 관리합니다.
-   카드를 누르면 detail.html?id=… 소개 페이지로 이동하고,
-   소개 페이지에서 App Store · Google Play 로 설치합니다.
-   ==================================================== */
+/* 앱 목록은 apps.js 의 APPS 에서 관리합니다.
+   카드를 누르면 detail.html?id=… 소개 페이지로 이동하고, 소개 페이지에서 App Store · Google Play 로 설치합니다. */
 const PROJECTS = window.APPS || [];
 const pick=(v,l)=>v&&typeof v==='object'&&!Array.isArray(v)?(v[l]||v.ko||''):(v||'');
-const T = {
-  ko:{ title:"@IM — 앱 개발", home:"홈", eyebrow:"@IM Apps",
-       h1:"앱 <em>개발</em>",
-       sub:"모바일·웹 앱을 기획하고 개발합니다. @IM이 만든 앱을 이곳에 모읍니다.",
-       visit:"자세히 보기", onStore:"App Store · Google Play", soon:"스토어 출시 예정", ghostT:"준비 중", ghostP:"곧 새로운 앱이 올라옵니다.",
-       ctaTitle:"앱 아이디어가 <em>있으신가요?</em>", ctaSub:"모바일·웹 앱, @IM이 기획부터 출시까지 함께합니다.",
-       ctaBtn:"앱 개발 문의", copyright:"© 2026 IM America Group Corp · Texas, USA" },
-  en:{ title:"@IM — App Development", home:"Home", eyebrow:"@IM Apps",
-       h1:"App <em>development</em>",
-       sub:"We design and develop mobile & web apps. @IM's apps live here.",
-       visit:"Learn more", onStore:"App Store · Google Play", soon:"Coming to app stores", ghostT:"Coming soon", ghostP:"New apps will appear here shortly.",
-       ctaTitle:"Got an <em>app idea?</em>", ctaSub:"Mobile & web apps — @IM takes you from concept to launch.",
-       ctaBtn:"Start an app", copyright:"© 2025 @IM · Web & Software · Texas, USA" }
-};
-
+const live=p=>!!(p.appStore||p.playStore);
+const T = imMerge({
+  ko:{ title:"@IM — 앱 개발", eyebrow:"@IM Apps", h1:"앱 <em>개발</em>",
+       sub:"모바일·웹 앱을 기획하고 개발합니다. App Store · Google Play 출시까지, @IM이 만든 앱을 이곳에 모읍니다.",
+       sApps:"앱", sLive:"스토어 출시", sDev:"개발 · 준비 중", fAll:"전체", hint:"카드를 누르면 앱 소개와 설치 버튼이 있는 페이지로 이동합니다.",
+       visit:"자세히 보기", soon:"출시 예정", ghostT:"다음 앱을 준비 중", ghostP:"새로운 앱이 곧 올라옵니다.", ghostA:"앱 개발 문의 →",
+       ctaKick:"Start an app", ctaTitle:"앱 아이디어가 <em>있으신가요?</em>", ctaSub:"모바일·웹 앱, @IM이 기획부터 App Store · Google Play 출시까지 함께합니다.", ctaBtn:"앱 개발 문의" },
+  en:{ title:"@IM — App Development", eyebrow:"@IM Apps", h1:"App <em>development</em>",
+       sub:"We design and build mobile and web apps — all the way to the App Store and Google Play. @IM's apps live here.",
+       sApps:"apps", sLive:"On the stores", sDev:"In development", fAll:"All", hint:"Each card opens the app's page with install buttons.",
+       visit:"Learn more", soon:"Coming soon", ghostT:"Next app in the works", ghostP:"New apps are on the way.", ghostA:"Start an app →",
+       ctaKick:"Start an app", ctaTitle:"Got an <em>app idea?</em>", ctaSub:"Mobile and web apps — @IM takes you from concept to App Store and Google Play launch.", ctaBtn:"Start an app" }
+});
+let FILTER='all', LANG='ko';
 const grid=document.getElementById('grid');
-let firstPaint=true;
-function renderGrid(lang){
-  grid.innerHTML=''; const t=T[lang];
-  PROJECTS.forEach(p=>{
-    const shot=(p.cover||p.url)?`<img src="${p.cover||('https://image.thum.io/get/width/1200/crop/800/'+p.url)}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'">`:`<div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div>`;
-    const tg=(lang==='en'?(p.tagsEn||p.tags):p.tags)||[];
-    const tags=tg.map(x=>`<span class="tag">${x}</span>`).join('');
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function counts(){const l=PROJECTS.filter(live).length,d=PROJECTS.length-l;
+  [['cAll',PROJECTS.length],['cLive',l],['cDev',d],['fcAll',PROJECTS.length],['fcLive',l],['fcDev',d]].forEach(([i,v])=>{const e=document.getElementById(i);if(e)e.textContent=v;});}
+function renderGrid(){
+  const t=T[LANG]; grid.innerHTML='';
+  PROJECTS.filter(p=>FILTER==='all'||(FILTER==='live')===live(p)).forEach(p=>{
+    const src=p.cover||(p.url?('https://image.thum.io/get/width/1200/crop/800/'+p.url):'');
+    const shot=src?`<img src="${esc(src)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none'">`:'';
+    const tg=(LANG==='en'?(p.tagsEn||p.tags):p.tags)||[];
+    const st=[p.appStore&&'App Store',p.playStore&&'Google Play'].filter(Boolean);
     const el=document.createElement('a'); el.className='proj'; el.href='detail.html?id='+encodeURIComponent(p.id);
-    el.innerHTML=`<div class="win"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url"><b>${p.path}</b></span></div><div class="shot">${shot}</div><div class="meta"><h3>${p.name}</h3><div class="loc">${pick(p.loc,lang)}</div><div class="tags">${tags}</div><div class="avail${(p.appStore||p.playStore)?' on':''}"><span>${(p.appStore||p.playStore)?[p.appStore&&'App Store',p.playStore&&'Google Play'].filter(Boolean).join(' · '):t.soon}</span><span class="go">${t.visit} &rarr;</span></div></div></div>`;
+    el.innerHTML=`<div class="win"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url"><b>${esc(p.path)}</b></span></div><div class="shot"><div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></div>${shot}</div><div class="meta"><h3>${esc(p.name)}</h3><div class="loc">${esc(pick(p.loc,LANG))}</div><div class="tags">${tg.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div><div class="avail"><span class="st">${st.length?st.map(s=>`<span class="chip live">${s}</span>`).join(''):`<span class="chip soon">${t.soon}</span>`}</span><span class="go">${t.visit}<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></div></div>`;
     grid.appendChild(el);
   });
-  const ghostN = PROJECTS.length ? 1 : 3;
-  for(let i=0;i<ghostN;i++){
-    const g=document.createElement('div'); g.className='proj ghost';
-    g.innerHTML=`<div class="win"><div class="gin"><div class="plus">+</div><h3>${t.ghostT}</h3><p>${t.ghostP}</p></div></div>`;
-    grid.appendChild(g);
-  }
+  const g=document.createElement('div'); g.className='proj ghost';
+  g.innerHTML=`<div class="win"><div class="gin"><div class="plus">+</div><h3>${t.ghostT}</h3><p>${t.ghostP}</p><a href="../request.html">${t.ghostA}</a></div></div>`;
+  grid.appendChild(g);
   const cards=grid.querySelectorAll('.proj');
-  if(firstPaint){ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.1}); cards.forEach(c=>io.observe(c)); firstPaint=false; }
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.08});cards.forEach(c=>io.observe(c));}
   else cards.forEach(c=>c.classList.add('in'));
 }
-function setLang(l){ const t=T[l]; document.documentElement.lang=l; try{localStorage.setItem('imLang',l)}catch(e){} document.title=t.title;
+document.querySelectorAll('#filters button').forEach(b=>b.addEventListener('click',()=>{FILTER=b.dataset.f;document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===b));renderGrid();}));
+function setLang(l){ const t=T[l]; LANG=l; document.documentElement.lang=l; try{localStorage.setItem('imLang',l)}catch(e){} document.title=t.title;
   document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.getAttribute('data-i18n'); if(t[k]!==undefined) e.innerHTML=t[k];});
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
-  renderGrid(l);
+  counts(); renderGrid();
 }
 document.querySelectorAll('#lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
 (function(){var l='ko';try{var s=localStorage.getItem('imLang');if(s)l=s}catch(e){}var u=new URLSearchParams(location.search).get('lang');if(u)l=u;if(l!=='ko'&&l!=='en')l='ko';setLang(l)})();
+imReveal();
 </script>
 </body>
 </html>

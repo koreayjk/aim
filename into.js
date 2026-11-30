@@ -30,7 +30,7 @@ const errMsg=e=>{const m=(e&&e.message)||'';return /permission|policy|42501/i.te
 let ctx=null, sb=null, me=null, level=null;
 let students=[], cfg={...DEF}, people=[], names={}, staffAll=[];
 let selId=null, isNew=false, tab='dash', busy=false, built=false;
-let programs=[], tasks=[], docsList=[], payments=[], comms=[], progSel=null, progKind='camp', workMode='tasks', workRegion='', finMode='pay';
+let programs=[], tasks=[], docsList=[], payments=[], comms=[], expenses=[], expErr=false, progSel=null, progKind='camp', workMode='tasks', workRegion='', finMode='pay';
 const F={q:'',p:'',o:'',all:false};
 try{const s=JSON.parse(localStorage.getItem('into-embed')||'{}');F.p=s.p||'';F.o=s.o||'';if(TABS.includes(s.t))tab=s.t}catch(e){}
 const saveF=()=>{try{localStorage.setItem('into-embed',JSON.stringify({p:F.p,o:F.o,t:tab}))}catch(e){}};
@@ -336,14 +336,15 @@ async function reload(){
     me&&me.role==='owner'?sb.from('staff').select('id,name,email,role,status,into_role,partner_kind,partner_org,created_at').order('created_at',{ascending:true}):Promise.resolve({data:[]})
   ]);
   const fin=level==='finance';
-  const [pg,tk,dc,py,cm]=await Promise.all([
+  const [pg,tk,dc,py,cm,ex]=await Promise.all([
     sb.from('into_programs').select('*').order('start_date',{ascending:true}),
     sb.from('into_tasks').select('*').order('created_at',{ascending:true}),
     sb.from('into_docs').select('*').order('updated_at',{ascending:false}),
     fin?sb.from('into_payments').select('*').order('paid_at',{ascending:true}):Promise.resolve({data:[]}),
-    fin?sb.from('into_commissions').select('*').order('created_at',{ascending:true}):Promise.resolve({data:[]})
+    fin?sb.from('into_commissions').select('*').order('created_at',{ascending:true}):Promise.resolve({data:[]}),
+    fin?sb.from('into_expenses').select('*').order('paid_at',{ascending:false}):Promise.resolve({data:[]})
   ]);
-  programs=pg.data||[];tasks=tk.data||[];docsList=dc.data||[];payments=py.data||[];comms=cm.data||[];
+  programs=pg.data||[];tasks=tk.data||[];docsList=dc.data||[];payments=py.data||[];comms=cm.data||[];expenses=ex.data||[];expErr=!!ex.error;
   if(pg.error||tk.error)note('일부 데이터를 불러오지 못했습니다. DB 업데이트(41_into_more.sql)가 적용됐는지 확인해 주세요.');
   if(st.error){note('학생 목록을 불러오지 못했습니다: '+errMsg(st.error));students=[]}else students=st.data||[];
   const v=cf.data&&cf.data.value;
@@ -659,20 +660,57 @@ function renderFin(){
   const rows=students.filter(s=>[...DOC_STAGES,'done'].includes(s.stage)||payments.some(p=>p.student_id===s.id));
   const L=rows.map(s=>({s,...ledger(s.id)}));
   const tc=L.reduce((a,x)=>a+x.c,0),tr=L.reduce((a,x)=>a+x.r,0),td=L.reduce((a,x)=>a+Math.max(0,x.due),0);
+  const allR=students.reduce((a,s)=>a+ledger(s.id).r,0);
+  const spent=expenses.reduce((a,x)=>a+Number(x.amount||0),0)+comCost(comms);const profit=allR-spent;
   const due=comms.filter(c=>c.status==='지급 예정'||c.status==='대기');const dueNet=due.reduce((a,c)=>a+Number(c.net_amount||0),0);
-  const head='<div class="iv-stats"><div class="iv-stat"><b>'+won(tc)+'</b><span>청구액</span></div><div class="iv-stat"><b>'+won(tr)+'</b><span>입금 (환불 차감)</span></div><div class="iv-stat alert"><b>'+won(td)+'</b><span>미수금</span></div><div class="iv-stat"><b>'+won(dueNet)+'</b><span>커미션 지급 예정·대기 (실수령) · 총비용 '+won(due.reduce((a,c)=>a+gross(c.net_amount),0))+'</span></div></div>'+
-    '<div class="iv-prow" style="margin-bottom:12px"><div class="iv-seg2"><button type="button" data-fm="pay" class="'+(finMode==='pay'?'on':'')+'">입금 · 미수</button><button type="button" data-fm="com" class="'+(finMode==='com'?'on':'')+'">파트너 커미션</button></div>'+
-    (finMode==='com'?'<button type="button" class="iv-btn" id="iv-cNew" style="margin-left:auto">+ 커미션 추가</button>':'<span class="iv-muted" style="margin-left:auto">학생 행의 ‘+ 기록’으로 청구·입금·환불을 남기세요.</span>')+'</div>';
+  const head='<div class="iv-stats"><div class="iv-stat"><b>'+won(tc)+'</b><span>청구액</span></div><div class="iv-stat"><b>'+won(tr)+'</b><span>입금 (환불 차감)</span></div><div class="iv-stat alert"><b>'+won(td)+'</b><span>미수금</span></div><div class="iv-stat"><b>'+won(dueNet)+'</b><span>커미션 지급 예정·대기 (실수령) · 총비용 '+won(due.reduce((a,c)=>a+gross(c.net_amount),0))+'</span></div>'+
+    '<div class="iv-stat"><b>'+won(spent)+'</b><span>지출 + 커미션 비용</span></div><div class="iv-stat"><b style="color:'+(profit<0?'#ff8a7a':'#3fe3a0')+'">'+won(profit)+'</b><span>순이익 (입금 − 지출 − 커미션)</span></div></div>'+
+    '<div class="iv-prow" style="margin-bottom:12px"><div class="iv-seg2"><button type="button" data-fm="pay" class="'+(finMode==='pay'?'on':'')+'">입금 · 미수</button><button type="button" data-fm="com" class="'+(finMode==='com'?'on':'')+'">파트너 커미션</button><button type="button" data-fm="exp" class="'+(finMode==='exp'?'on':'')+'">지출</button><button type="button" data-fm="prog" class="'+(finMode==='prog'?'on':'')+'">프로그램별 순이익</button></div>'+
+    (finMode==='com'?'<button type="button" class="iv-btn" id="iv-cNew" style="margin-left:auto">+ 커미션 추가</button>':finMode==='exp'?'<button type="button" class="iv-btn" id="iv-xNew" style="margin-left:auto">+ 지출 기록</button>':finMode==='prog'?'<span class="iv-muted" style="margin-left:auto">학생의 ‘프로그램’과 지출의 ‘프로그램’ 이름으로 묶어 계산합니다.</span>':'<span class="iv-muted" style="margin-left:auto">학생 행의 ‘+ 기록’으로 청구·입금·환불을 남기세요.</span>')+'</div>';
   if(finMode==='pay'){
     $('finV').innerHTML=head+'<div class="iv-tbox"><table class="iv-dt"><thead><tr><th>학생</th><th>프로그램</th><th style="text-align:right">청구</th><th style="text-align:right">입금</th><th style="text-align:right">미수</th><th>최근 기록</th><th></th></tr></thead><tbody>'+
       (L.length?L.sort((a,b)=>b.due-a.due).map(x=>{const last=x.ps[x.ps.length-1];return '<tr><td class="nm"><b>'+esc(x.s.name)+'</b><span>'+esc(SN[x.s.stage])+'</span></td><td>'+esc(x.s.program||'')+'</td><td class="nw" style="text-align:right">'+won(x.c)+'</td><td class="nw" style="text-align:right">'+won(x.r)+'</td><td class="nw" style="text-align:right;'+(x.due>0?'color:#ff8a7a;font-weight:700':'')+'">'+won(x.due)+'</td><td><span class="iv-muted">'+(last?esc(dshort(last.paid_at||'')+' '+({charge:'청구',receipt:'입금',refund:'환불'}[last.kind])+' '+won(last.amount)+(last.label?' · '+last.label:'')):'-')+'</span></td><td class="nw"><button type="button" class="iv-ghost" data-pay="'+esc(x.s.id)+'" style="height:32px">+ 기록</button></td></tr>'}).join('')
         :'<tr><td colspan="7"><span class="iv-muted">계약금 입금 이후 단계의 학생이 여기에 나옵니다.</span></td></tr>')+'</tbody></table></div>';
+  }else if(finMode==='exp'){
+    $('finV').innerHTML=head+(expErr?'<p class="iv-muted" style="color:#ff8a7a;margin-bottom:8px">지출 표가 아직 없습니다 (DB 업데이트 42_into_expenses.sql 적용 필요).</p>':'')+
+      '<div class="iv-tbox"><table class="iv-dt"><thead><tr><th>날짜</th><th>분류</th><th>프로그램</th><th>거래처 · 학생</th><th style="text-align:right">금액</th><th>메모</th></tr></thead><tbody>'+
+      (expenses.length?expenses.map(x=>'<tr><td class="nw">'+esc(dshort(x.paid_at||''))+'</td><td><button type="button" class="iv-linkb" data-xid="'+esc(x.id)+'"><span class="iv-chip c-blu">'+esc(x.category)+'</span></button></td><td>'+esc(x.program||'공통')+'</td><td>'+esc([x.vendor,sName(x.student_id)].filter(Boolean).join(' · ')||'-')+'</td><td class="nw" style="text-align:right"><b>'+won(x.amount)+'</b></td><td><span class="iv-muted">'+esc(x.memo||'')+'</span></td></tr>').join('')
+        :'<tr><td colspan="6"><span class="iv-muted">기록된 지출이 없습니다. 학교·프로그램비, 항공, 숙소 같은 비용을 ‘+ 지출 기록’으로 남기세요.</span></td></tr>')+'</tbody></table></div>'+
+      '<p class="iv-muted" style="margin-top:8px">파트너 커미션은 ‘파트너 커미션’ 탭 기록이 비용으로 자동 반영되니 여기 다시 넣지 마세요. 프로그램을 비우면 공통 비용으로 잡힙니다.</p>';
+  }else if(finMode==='prog'){
+    const P={};const g=k=>P[k]||(P[k]={n:0,c:0,r:0,due:0,x:0,cm:0});
+    for(const s of students){const lg=ledger(s.id);if(!lg.ps.length&&![...DOC_STAGES,'done'].includes(s.stage))continue;const o=g(s.program||'(프로그램 없음)');o.n++;o.c+=lg.c;o.r+=lg.r;o.due+=Math.max(0,lg.due)}
+    for(const x of expenses){g(x.program||'공통 비용').x+=Number(x.amount||0)}
+    for(const c of comms){if(c.status==='제외')continue;const s=students.find(k=>k.id===c.student_id);g(s?(s.program||'(프로그램 없음)'):'공통 비용').cm+=gross(c.net_amount)}
+    const keys=Object.keys(P).sort((a,b)=>(a==='공통 비용')-(b==='공통 비용')||a.localeCompare(b));
+    const tot=keys.reduce((t,k)=>{for(const f in P[k])t[f]=(t[f]||0)+P[k][f];return t},{});
+    const row=(k,o,b)=>{const net=o.r-o.x-o.cm,exp=o.c-o.x-o.cm;const pct=o.r>0?Math.round(net/o.r*100)+'%':'-';const col=v=>v<0?'color:#ff8a7a':'color:#3fe3a0';
+      return '<tr'+(b?' style="font-weight:700"':'')+'><td class="nm"><b>'+esc(k)+'</b>'+(k!=='공통 비용'&&o.n?'<span>학생 '+o.n+'명</span>':'')+'</td><td class="nw" style="text-align:right">'+won(o.c)+'</td><td class="nw" style="text-align:right">'+won(o.r)+'</td><td class="nw" style="text-align:right">'+won(o.due)+'</td><td class="nw" style="text-align:right">'+won(o.x)+'</td><td class="nw" style="text-align:right">'+won(o.cm)+'</td>'+
+        '<td class="nw" style="text-align:right;'+col(net)+'"><b>'+won(net)+'</b></td><td class="nw" style="text-align:right">'+pct+'</td><td class="nw" style="text-align:right;'+col(exp)+'">'+won(exp)+'</td></tr>'};
+    $('finV').innerHTML=head+(expErr?'<p class="iv-muted" style="color:#ff8a7a;margin-bottom:8px">지출 표가 아직 없어 지출 0원으로 계산했습니다 (42_into_expenses.sql 적용 필요).</p>':'')+
+      '<div class="iv-tbox"><table class="iv-dt"><thead><tr><th>프로그램</th><th style="text-align:right">청구</th><th style="text-align:right">입금</th><th style="text-align:right">미수</th><th style="text-align:right">지출</th><th style="text-align:right">커미션 비용</th><th style="text-align:right">순이익</th><th style="text-align:right">이익률</th><th style="text-align:right">예상 순이익</th></tr></thead><tbody>'+
+      (keys.length?keys.map(k=>row(k,P[k])).join('')+(keys.length>1?row('합계',tot,true):''):'<tr><td colspan="9"><span class="iv-muted">아직 정산 데이터가 없습니다.</span></td></tr>')+'</tbody></table></div>'+
+      '<p class="iv-muted" style="margin-top:8px">순이익 = 입금(환불 차감) − 지출 − 커미션 비용(원천세 포함, ‘제외’ 빼고). 예상 순이익은 입금 대신 청구액으로 계산한 값으로, 미수금이 다 들어왔을 때의 순이익입니다. 이익률은 입금 대비 순이익입니다.</p>';
   }else{
     const pn=c=>c.partner_id?(names[c.partner_id]||'파트너'):(c.payee_name||'');
     $('finV').innerHTML=head+'<div class="iv-tbox"><table class="iv-dt"><thead><tr><th>지급 대상</th><th>학생</th><th style="text-align:right">실수령 보장</th><th style="text-align:right">원천세 3.3%</th><th style="text-align:right">총 지급 비용</th><th>지급일</th><th>상태</th></tr></thead><tbody>'+
       (comms.length?comms.slice().sort((a,b)=>String(a.due_date||'9').localeCompare(String(b.due_date||'9'))).map(c=>'<tr><td class="nm"><button type="button" class="iv-linkb" data-cid="'+esc(c.id)+'"><b>'+esc(pn(c))+'</b></button><span>'+esc(c.payee_kind||'')+'</span></td><td>'+esc(sName(c.student_id))+'</td><td class="nw" style="text-align:right">'+won(c.net_amount)+'</td><td class="nw" style="text-align:right">'+won(gross(c.net_amount)-Number(c.net_amount||0))+'</td><td class="nw" style="text-align:right"><b>'+won(gross(c.net_amount))+'</b></td><td class="nw">'+esc(c.paid_at?('지급 '+dshort(c.paid_at)):(c.due_date?('예정 '+dshort(c.due_date)):'-'))+'</td><td><span class="iv-chip '+({'지급 완료':'c-ok','지급 예정':'c-blu','제외':'c-mute'}[c.status]||'c-amb')+'">'+esc(c.status)+'</span></td></tr>').join('')
         :'<tr><td colspan="7"><span class="iv-muted">커미션이 없습니다. 파트너가 소개한 학생이 등록되면 ‘+ 커미션 추가’로 기록하세요.</span></td></tr>')+'</tbody></table></div><p class="iv-muted" style="margin-top:8px">원천세는 실수령액을 보장하도록 역산(실수령 ÷ 0.967)한 값입니다. 실제 신고 방식은 세무사 확인이 필요합니다. 파트너는 본인 커미션만 자기 화면에서 봅니다.</p>';
   }
+}
+const comCost=list=>list.filter(c=>c.status!=='제외').reduce((a,c)=>a+gross(c.net_amount),0);
+const XCAT=['학교·프로그램비','항공','숙소','현지 운영·식비','보험','인솔·인건비','마케팅·홍보','세미나 대관','기타'];
+function expModal(x){
+  const isNewX=!x;x=x||{paid_at:today(),category:'학교·프로그램비',program:F.p||''};
+  const progs=[...new Set([...progOptions(),...(x.program?[x.program]:[])])];
+  editModal({title:isNewX?'지출 기록':'지출',sub:'캠프·세미나 운영에 쓴 비용 (원). 파트너 커미션은 커미션 탭에서 기록합니다.',values:x,
+    fields:[{k:'category',label:'분류',type:'select',opts:XCAT},{k:'program',label:'프로그램',type:'select',opts:[['','공통 비용 (프로그램 없음)'],...progs.map(p=>[p,p])]},
+      {k:'amount',label:'금액 (원) *',type:'number'},{k:'paid_at',label:'지출일',type:'date'},
+      {k:'vendor',label:'거래처',ph:'예: 학교명, 항공사, 숙소'},{k:'student_id',label:'학생 (특정 학생 비용일 때)',type:'select',opts:studentOpts()},
+      {k:'memo',label:'메모',type:'textarea',full:true,rows:2}],
+    onSave:async v=>{if(!v.amount||v.amount<=0){toast('금액을 입력해 주세요');return false}v.paid_at=v.paid_at||today();
+      return isNewX?run(()=>sb.from('into_expenses').insert(v),'지출을 기록했습니다'):run(()=>sb.from('into_expenses').update(v).eq('id',x.id),'저장했습니다')},
+    onDelete:isNewX?null:()=>run(()=>sb.from('into_expenses').delete().eq('id',x.id),'삭제했습니다')});
 }
 function payModal(sid){const s=students.find(x=>x.id===sid);if(!s)return;const lg=ledger(sid);
   editModal({title:s.name+' · 청구·입금 기록',sub:'청구 '+won(lg.c)+' · 입금 '+won(lg.r)+' · 미수 '+won(lg.due),values:{kind:'receipt',paid_at:today()},
@@ -699,6 +737,8 @@ function comModal(c){
 function onFinClick(e){
   const fm=e.target.closest('[data-fm]');if(fm){finMode=fm.dataset.fm;return renderFin()}
   if(e.target.closest('#iv-cNew'))return comModal(null);
+  if(e.target.closest('#iv-xNew')){if(expErr)return toast('지출 표가 아직 없습니다 (42_into_expenses.sql 적용 필요)');return expModal(null)}
+  const xb=e.target.closest('[data-xid]');if(xb){const x=expenses.find(k=>k.id===xb.dataset.xid);if(x)return expModal(x)}
   const p=e.target.closest('[data-pay]');if(p)return payModal(p.dataset.pay);
   const c=e.target.closest('[data-cid]');if(c){const x=comms.find(k=>k.id===c.dataset.cid);if(x)comModal(x)}
 }

@@ -631,7 +631,7 @@ a{color:var(--navy)}
       <button id="tabOrg">🏢 조직도</button>
       <button id="tabTrain">🎓 직원 교육</button>
       <div class="nav-sec" id="intoSec" style="display:none">캠프</div>
-      <button id="intoBtn" style="display:none" onclick="location.href='into.html'">🎒 INTO 상담관리</button>
+      <button id="intoBtn" style="display:none">🎒 INTO 상담관리</button>
       <div style="display:none" aria-hidden="true">
         <button id="tabRevenue"></button><button id="tabReport"></button><button id="tabQuote"></button><button id="tabContract"></button>
       </div>
@@ -674,6 +674,7 @@ a{color:var(--navy)}
   <div id="orgView" style="display:none"></div>
   <div id="trainView" style="display:none"></div>
   <div id="staffView" style="display:none"></div>
+  <div id="intoView" style="display:none"></div>
   </main>
 </div>
 
@@ -731,6 +732,7 @@ a{color:var(--navy)}
   </div>
 </div></div>
 
+<script src="into.js"></script>
 <script>
 const SUPABASE_URL = "https://lnrugwschlcesaaertgc.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxucnVnd3NjaGxjZXNhYWVydGdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0ODczNzgsImV4cCI6MjA5NjA2MzM3OH0.JTpEUF2TO2NcuS1ak04hqd2IYfZ2bYn40L3EaLIwVGw";
@@ -770,7 +772,9 @@ function renderDbaBar(){
   el.innerHTML='<span class="dbalab">사업부</span>'+chip('전체','전체')+DBAS.map(d=>chip(d.k,d.label)).join('');
   el.querySelectorAll('[data-dba]').forEach(b=>b.addEventListener('click',()=>{dba=b.dataset.dba;try{localStorage.setItem('tcs_dba',dba)}catch(e){}renderDbaBar();renderSummary();
     // 캠프는 견적 업무 중심 → 견적 관리 화면으로
-    if(dba==='캠프' && ['list','board','insights','report','quote'].includes(view)){ setView('quote'); }
+    if(dba==='캠프' && window.INTO && INTO.canUse() && view!=='quote'){ setView('into'); }
+    else if(dba==='캠프' && ['list','board','insights','report','quote'].includes(view)){ setView('quote'); }
+    else if(view==='into' && dba!=='캠프'){ setView('list'); }
     else { render(); }
   }));
 }
@@ -798,6 +802,7 @@ function routeDeepLink(){
     const rq=p.get('req'); if(rq) pendingReq=Number(rq);
     const tid=p.get('train');
     if(tid){ trainSel=Number(tid); setView('train'); }
+    if(p.get('view')==='into' && window.INTO && INTO.canUse()) setView('into');
   }catch(e){}
 }
 function closeApp(){app.classList.remove('show');gate.style.display='flex';showAuth();}
@@ -825,6 +830,7 @@ async function afterAuth(){
   if(me && me.status==='approved' && me.role==='partner'){ location.replace('into.html'); return; }
   if(me && me.status==='approved'){
     { const v=(me.role==='owner'||me.into_role)?'':'none'; for(const id of ['intoBtn','intoSec']){const el=document.getElementById(id); if(el) el.style.display=v;} }
+    if(window.INTO && (me.role==='owner'||me.into_role)) await INTO.init({sb, me, setView:(x)=>setView(x)});
     document.getElementById('staffBtn').style.display = me.role==='owner'?'inline-flex':'none';
   { const tb=document.getElementById('trashBtn'); if(tb) tb.style.display=isOwner()?'':'none'; }
     showAuth(); openApp();
@@ -1211,7 +1217,7 @@ async function loadAll(){
   assignees=(a.data||[]).map(x=>x.name).filter(Boolean);
   quotes = q.error ? [] : (q.data||[]);   // quotes 테이블(29) 미적용 시 빈 배열
   renderDbaBar(); renderSummary();
-  if(loadAll._first && dba==='캠프' && view==='list'){ loadAll._first=false; setView('quote'); }
+  if(loadAll._first && dba==='캠프' && view==='list'){ loadAll._first=false; setView(window.INTO&&INTO.canUse()?'into':'quote'); }
   else { loadAll._first=false; render(); }
   if(selId){const x=rows.find(v=>v.id===selId); if(x) openDetail(x.id);}
   if(pendingReq){ const x=rows.find(v=>v.id===pendingReq); pendingReq=null; if(x) openDetail(x.id); }
@@ -1332,6 +1338,7 @@ document.getElementById('tabContract').addEventListener('click',()=>setView('con
 document.getElementById('trashBtn').addEventListener('click',()=>setView('trash'));
 document.getElementById('tabOrg').addEventListener('click',()=>setView('org'));
 document.getElementById('tabTrain').addEventListener('click',()=>setView('train'));
+document.getElementById('intoBtn').addEventListener('click',()=>{ if(dba!=='캠프'){ dba='캠프'; try{localStorage.setItem('tcs_dba',dba)}catch(e){} renderDbaBar(); renderSummary(); } setView('into'); });
 document.getElementById('scAll').addEventListener('click',()=>setScope('all'));
 document.getElementById('scMine').addEventListener('click',()=>setScope('mine'));
 (function(){
@@ -1388,17 +1395,21 @@ function setView(v){
   document.getElementById('orgView').style.display=v==='org'?'block':'none';
   document.getElementById('trainView').style.display=v==='train'?'block':'none';
   document.getElementById('staffView').style.display=v==='staff'?'block':'none';
+  document.getElementById('intoView').style.display=v==='into'?'block':'none';
+  { const ib=document.getElementById('intoBtn'); if(ib) ib.classList.toggle('on',v==='into'); }
+  if(v!=='into' && window.INTO) INTO.hide();
   document.getElementById('staffBtn').classList.toggle('on',v==='staff');
   const ab=document.getElementById('addBtn'); if(ab) ab.style.display=(v==='list')?'inline-flex':'none';
   const sm=document.getElementById('summary'); if(sm) sm.style.display=(v==='list'||v==='board')?'':'none';
   const sr=document.getElementById('scopeRow'); if(sr) sr.style.display=(v==='list'||v==='board')?'':'none';
-  const db=document.getElementById('dbaBar'); if(db) db.style.display=(v==='list'||v==='board'||v==='insights'||v==='report'||v==='quote'||v==='contract'||v==='revenue')?'flex':'none';
+  const db=document.getElementById('dbaBar'); if(db) db.style.display=(v==='list'||v==='board'||v==='insights'||v==='report'||v==='quote'||v==='contract'||v==='revenue'||v==='into')?'flex':'none';
+  if(v==='into'){ if(window.INTO) INTO.show(); return; }
   if(v==='staff'){ loadStaff(); }
   else if(v==='org'){ loadOrgView(); }
   else if(v==='train'){ loadTrainings(); }
   else render();
 }
-function render(){ if(view==='staff')renderStaff(); else if(view==='board')renderBoard(); else if(view==='insights')renderInsights(); else if(view==='report')renderReport(); else if(view==='revenue')renderRevenue(); else if(view==='quote')renderQuotes(); else if(view==='contract')renderContracts(); else if(view==='trash')renderTrash(); else if(view==='org')renderOrgView(); else if(view==='train')renderTraining(); else renderList(); }
+function render(){ if(view==='into'){ if(window.INTO) INTO.show(); return; } if(view==='staff')renderStaff(); else if(view==='board')renderBoard(); else if(view==='insights')renderInsights(); else if(view==='report')renderReport(); else if(view==='revenue')renderRevenue(); else if(view==='quote')renderQuotes(); else if(view==='contract')renderContracts(); else if(view==='trash')renderTrash(); else if(view==='org')renderOrgView(); else if(view==='train')renderTraining(); else renderList(); }
 // ---- 월간 리포트 + 결산 ----
 function pad2(n){return String(n).padStart(2,'0');}
 function thisMonth(){const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1);}

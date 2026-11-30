@@ -105,7 +105,10 @@ async function onDaily() {
   if (!(await claim("daily", d))) return { skipped: "already sent today" };
   const { data: reqs } = await sb.from("requests").select("*").is("deleted_at", null);
   const { data: cts } = await sb.from("contracts").select("*").eq("active", true);
-  const rows = reqs || [];
+  const { data: money } = await sb.from("request_money").select("*");   // 금액은 별도 테이블 (37)
+  const mm: Record<number, any> = {};
+  (money || []).forEach((m: any) => (mm[m.request_id] = m));
+  const rows = (reqs || []).map((r: any) => ({ ...r, ...(mm[r.id] || { amount: null, paid: false, currency: "KRW" }) }));
   const open = rows.filter((r) => !CLOSED.includes(r.status || ""));
   const over = open.filter((r) => dueOf(r) && dueOf(r) < d).sort((a, b) => dueOf(a).localeCompare(dueOf(b)));
   const soon = open.filter((r) => dueOf(r) && dueOf(r) >= d && dueOf(r) <= addDays(d, 3));

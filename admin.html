@@ -1185,14 +1185,19 @@ async function renameAssignee(oldName,newName){
 }
 
 async function loadAll(){
-  const [r,a,q,ct]=await Promise.all([
+  const [r,a,q,ct,mn]=await Promise.all([
     sb.from('requests').select('*').order('created_at',{ascending:true}),
     sb.from('staff').select('name,status').eq('status','approved').order('name'),
     sb.from('quotes').select('*').order('quoted_at',{ascending:false}),
-    sb.from('contracts').select('*').order('renew_date',{ascending:true,nullsFirst:false})
+    sb.from('contracts').select('*').order('renew_date',{ascending:true,nullsFirst:false}),
+    sb.from('request_money').select('*')
   ]);
   if(r.error){alert('불러오기 실패: '+r.error.message);return;}
-  { const all=r.data||[]; rows=all.filter(x=>!x.deleted_at); trash=all.filter(x=>x.deleted_at); }
+  { const all=r.data||[];
+    // 금액·정산은 별도 테이블(request_money) — DB 권한상 대표·PM에게만 내려옴
+    const money={}; ((mn&&!mn.error)?(mn.data||[]):[]).forEach(m=>money[m.request_id]=m);
+    all.forEach(x=>{ const m=money[x.id]||{}; MONEY_KEYS.forEach(k=>{ x[k]=(m[k]!==undefined)?m[k]:(k==='currency'?'KRW':k==='paid'?false:null); }); });
+    rows=all.filter(x=>!x.deleted_at); trash=all.filter(x=>x.deleted_at); }
   contracts=(ct&&!ct.error)?(ct.data||[]):[];
   assignees=(a.data||[]).map(x=>x.name).filter(Boolean);
   quotes = q.error ? [] : (q.data||[]);   // quotes 테이블(29) 미적용 시 빈 배열
@@ -2497,9 +2502,19 @@ function renderRevenue(){
 }
 
 function flashSaved(){const m=document.getElementById('savedMsg');if(!m)return;m.classList.add('show');setTimeout(()=>m.classList.remove('show'),1200);}
+const MONEY_KEYS=['currency','amount','deposit','deposit_paid_at','paid','paid_at','cost','partner','invoice_no'];
 async function saveField(id,patch){
-  const {error}=await sb.from('requests').update(patch).eq('id',id);
-  if(error){alert('저장 실패: '+error.message);return;}
+  const mp={}, rp={};
+  Object.keys(patch).forEach(k=>{ (MONEY_KEYS.includes(k)?mp:rp)[k]=patch[k]; });
+  if(Object.keys(mp).length){
+    if(!canFinance()){ alert('금액·정산은 대표·PM만 수정할 수 있어요.'); return; }
+    const {error}=await sb.from('request_money').upsert(Object.assign({request_id:id},mp),{onConflict:'request_id'});
+    if(error){alert('금액 저장 실패: '+error.message);return;}
+  }
+  if(Object.keys(rp).length){
+    const {error}=await sb.from('requests').update(rp).eq('id',id);
+    if(error){alert('저장 실패: '+error.message);return;}
+  }
   const r=rows.find(x=>x.id===id); if(r)Object.assign(r,patch);
   flashSaved(); renderSummary(); if(view==='list')renderList();else renderBoard();
 }

@@ -510,7 +510,7 @@ async function saveQuote(silent){
   } else {
     ({error}=await sbq.from('requests').update({quote_data:serializeQuote()}).eq('id',Number(rid)));  // 레거시
   }
-  if(error){ if(!silent)alert('저장 실패: '+error.message); return; }
+  if(error){ if(!silent)alert(error.code==='23505'?'견적번호 '+(g('m_qno')||'')+' 는 이미 사용 중이에요.\n번호를 바꿔서 다시 저장해 주세요.':'저장 실패: '+error.message); return; }
   if(!silent){const b=document.getElementById('saveBtn'); if(b){const t=b.textContent;b.textContent='저장됨 ✓';setTimeout(()=>b.textContent=t,1500);}}
 }
 

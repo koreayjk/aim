@@ -14,7 +14,7 @@ const DORDER=['todo','prog','done','need','na'];
 const DOC_STAGES=['deposit','paid','prep','onsite'];
 const DEF={programs:['2026 가을 스쿨링','2027 겨울 스쿨링 1차','2027 겨울 스쿨링 2차'],owners:['본사 상담팀'],sources:['지인 소개','상담실장 소개 (B2C)','학원 연계 (B2B)','기타']};
 const TABS=['dash','board','docs','prog','work','fin','perm'];
-const TNAME={dash:'캠프 대시보드',board:'상담 보드',docs:'출국 서류',prog:'캠프·세미나',work:'업무·매뉴얼',fin:'캠프 정산',perm:'캠프 권한'};
+const TNAME={dash:'대시보드',board:'상담 보드',docs:'출국 서류',prog:'캠프·세미나',work:'업무·매뉴얼',fin:'매출·정산',perm:'권한 관리'};
 const AG=[['flight','항공권'],['esta','ESTA'],['ins','여행자보험']];
 const agFee=n=>n>=3?60000:n===2?50000:n===1?30000:0;
 const won=n=>Number(n||0).toLocaleString('ko-KR')+'원';
@@ -357,7 +357,7 @@ function fillSelects(){
 
 /* ---------- 화면 ---------- */
 function setTab(t){if(!TABS.includes(t))t='dash';if(t==='perm'&&!(me&&me.role==='owner'))t='dash';if(t==='fin'&&level!=='finance')t='dash';tab=t;saveF();
-  $('title').innerHTML='🎒 '+esc(TNAME[t])+'<small>캠프 · INTO Global Education</small>';
+  $('title').innerHTML='🎒 캠프 · '+esc(TNAME[t])+'<small>INTO Global Education</small>';
   if(ctx&&ctx.onTab)ctx.onTab(t);
   for(const x of TABS)$(x==='board'?'boardV':x+'V').classList.toggle('iv-hide',t!==x);
   $('filters').classList.toggle('iv-hide',!['board','docs'].includes(t));

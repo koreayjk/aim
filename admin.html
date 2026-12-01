@@ -587,7 +587,10 @@ a{color:var(--navy)}
 .side-nav .nav-sec:first-child{padding-top:2px}
 .fintabs{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 16px;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
 .fin-t{font-weight:700;color:#fff;font-size:.95rem}
-@media(max-width:820px){ .nav-sec{display:none} }
+.nav-sec.biz{display:flex;align-items:center;gap:8px;font-size:.78rem;letter-spacing:.04em;color:var(--ink2);padding-top:18px}
+.nav-sec.biz::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dot,var(--muted));flex:none}
+.side-nav .nav-sec.biz:first-child{padding-top:2px}
+@media(max-width:820px){ .nav-sec{display:none} .side-nav .nav-sec.biz{display:flex;width:100%;padding:10px 4px 2px} .side-nav .nav-sec.biz:first-child{padding-top:0} }
 </style>
 </head>
 <body>
@@ -621,21 +624,20 @@ a{color:var(--navy)}
     <div class="brandrow"><span class="mk">@IM</span><strong>IM Genesis · Admin</strong></div>
     </div>
     <nav class="side-nav">
-      <div class="nav-sec">@IM 업무</div>
+      <div class="nav-sec biz" style="--dot:var(--mag2)">@IM</div>
       <button id="tabList" class="on">📋 리스트</button>
       <button id="tabBoard">🗂 작업진행</button>
       <button id="tabInsights">📈 분석</button>
-      <div class="nav-sec">@IM 재무</div>
       <button id="tabFin">💰 매출·정산</button>
-      <div class="nav-sec into-nav" id="intoSec" style="display:none">캠프 · INTO</div>
-      <button class="into-nav" data-into="dash" style="display:none">🎒 캠프 대시보드</button>
+      <div class="nav-sec biz into-nav" id="intoSec" style="display:none;--dot:#e0a23a">캠프 · INTO</div>
+      <button class="into-nav" data-into="dash" style="display:none">📊 대시보드</button>
       <button class="into-nav" data-into="board" style="display:none">💬 상담 보드</button>
       <button class="into-nav" data-into="docs" style="display:none">✈️ 출국 서류</button>
       <button class="into-nav" data-into="prog" style="display:none">🏕 캠프·세미나</button>
       <button class="into-nav" data-into="work" style="display:none">📝 업무·매뉴얼</button>
-      <button class="into-nav" data-into="fin" style="display:none">💰 캠프 정산</button>
-      <button class="into-nav" data-into="perm" style="display:none">🔐 캠프 권한</button>
-      <div class="nav-sec">회사 공통</div>
+      <button class="into-nav" data-into="fin" style="display:none">💰 매출·정산</button>
+      <button class="into-nav" data-into="perm" style="display:none">🔐 권한 관리</button>
+      <div class="nav-sec biz">회사 공통</div>
       <button id="tabOrg">🏢 조직도</button>
       <button id="tabTrain">🎓 직원 교육</button>
       <div style="display:none" aria-hidden="true">

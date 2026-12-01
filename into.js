@@ -14,6 +14,7 @@ const DORDER=['todo','prog','done','need','na'];
 const DOC_STAGES=['deposit','paid','prep','onsite'];
 const DEF={programs:['2026 가을 스쿨링','2027 겨울 스쿨링 1차','2027 겨울 스쿨링 2차'],owners:['본사 상담팀'],sources:['지인 소개','상담실장 소개 (B2C)','학원 연계 (B2B)','기타']};
 const TABS=['dash','board','docs','prog','work','fin','perm'];
+const TNAME={dash:'캠프 대시보드',board:'상담 보드',docs:'출국 서류',prog:'캠프·세미나',work:'업무·매뉴얼',fin:'캠프 정산',perm:'캠프 권한'};
 const AG=[['flight','항공권'],['esta','ESTA'],['ins','여행자보험']];
 const agFee=n=>n>=3?60000:n===2?50000:n===1?30000:0;
 const won=n=>Number(n||0).toLocaleString('ko-KR')+'원';
@@ -49,9 +50,6 @@ function css(){
 #intoView .iv-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:14px}
 #intoView .iv-head h2{margin:0;font-size:1.35rem;margin-right:auto}
 #intoView .iv-head h2 small{font-size:.84rem;color:var(--muted);font-weight:600;margin-left:6px}
-#intoView .iv-tabs{display:flex;gap:3px;background:var(--panel2);border:1px solid var(--line2);border-radius:11px;padding:3px;flex-wrap:wrap}
-#intoView .iv-tabs button{height:34px;padding:0 13px;border:0;border-radius:8px;background:transparent;color:var(--ink2);font-weight:600;font-size:.88rem}
-#intoView .iv-tabs button.on{background:var(--camp);color:#1a1206}
 #intoView .iv-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
 #intoView .iv-bar input,#intoView .iv-bar select{height:38px;border-radius:9px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);padding:0 12px;font-size:16px}
 #intoView .iv-bar input[type=search]{width:220px}
@@ -202,17 +200,7 @@ function css(){
 function build(){
   const r=R();
   r.innerHTML=`
-  <div class="iv-head"><h2>🎒 INTO 상담관리<small>캠프 · INTO Global Education</small></h2>
-    <div class="iv-tabs" role="tablist" aria-label="캠프 화면">
-      <button type="button" data-t="dash">대시보드</button>
-      <button type="button" data-t="board">상담 보드</button>
-      <button type="button" data-t="docs">출국 서류</button>
-      <button type="button" data-t="prog">캠프·세미나</button>
-      <button type="button" data-t="work">업무·매뉴얼</button>
-      <button type="button" data-t="fin" id="iv-tfin">정산</button>
-      <button type="button" data-t="perm" id="iv-tperm">권한 관리</button>
-      <button type="button" data-go="quote">🧾 견적</button>
-    </div></div>
+  <div class="iv-head"><h2 id="iv-title">🎒 캠프</h2></div>
   <div class="iv-note" id="iv-note" role="status"></div>
   <section class="iv-stats" aria-label="요약">
     <div class="iv-stat"><b id="iv-sTotal">–</b><span>진행 중 (종료·보류 제외)</span></div>
@@ -291,8 +279,6 @@ function build(){
 }
 
 function wireView(){
-  for(const b of R().querySelectorAll('.iv-tabs [data-t]'))b.onclick=()=>setTab(b.dataset.t);
-  R().querySelector('.iv-tabs [data-go=quote]').onclick=()=>{closeDrawer(true);ctx.setView('quote')};
   $('q').oninput=e=>{F.q=e.target.value;render()};
   $('fp').onchange=e=>{F.p=e.target.value;saveF();render()};
   $('fo').onchange=e=>{F.o=e.target.value;saveF();render()};
@@ -371,7 +357,8 @@ function fillSelects(){
 
 /* ---------- 화면 ---------- */
 function setTab(t){if(!TABS.includes(t))t='dash';if(t==='perm'&&!(me&&me.role==='owner'))t='dash';if(t==='fin'&&level!=='finance')t='dash';tab=t;saveF();
-  for(const b of R().querySelectorAll('.iv-tabs [data-t]'))b.classList.toggle('on',b.dataset.t===t);
+  $('title').innerHTML='🎒 '+esc(TNAME[t])+'<small>캠프 · INTO Global Education</small>';
+  if(ctx&&ctx.onTab)ctx.onTab(t);
   for(const x of TABS)$(x==='board'?'boardV':x+'V').classList.toggle('iv-hide',t!==x);
   $('filters').classList.toggle('iv-hide',!['board','docs'].includes(t));
   if(t!=='board')closeDrawer(true);
@@ -775,11 +762,11 @@ async function show(){
   const r=R();if(!r)return;css();
   if(!level||level==='partner'){r.innerHTML='<div class="iv-hero" style="margin-top:10px"><b>캠프 권한이 없습니다</b>INTO 상담관리는 캠프 권한이 있는 직원만 볼 수 있습니다. 대표에게 요청해 주세요.</div>';built=false;return}
   if(!built||!document.getElementById('iv-board'))build();
-  document.getElementById('iv-tperm').classList.toggle('iv-hide',!(me&&me.role==='owner'));
-  document.getElementById('iv-tfin').classList.toggle('iv-hide',level!=='finance');
   setTab(tab);
   await reload();
 }
 function hide(){closeDrawer(true)}
-window.INTO={init,show,hide,canUse:()=>!!level&&level!=='partner',count:()=>students.filter(s=>!['done','hold'].includes(s.stage)).length};
+// 왼쪽 메뉴에서 캠프 화면 고르기 (admin.html)
+function go(t){if(!TABS.includes(t))return;tab=t;saveF();if(built&&document.getElementById('iv-board'))setTab(t)}
+window.INTO={init,show,hide,go,current:()=>tab,canFin:()=>level==='finance',canUse:()=>!!level&&level!=='partner',count:()=>students.filter(s=>!['done','hold'].includes(s.stage)).length};
 })();

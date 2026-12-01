@@ -627,8 +627,14 @@ a{color:var(--navy)}
       <button id="tabInsights">📈 분석</button>
       <div class="nav-sec">@IM 재무</div>
       <button id="tabFin">💰 매출·정산</button>
-      <div class="nav-sec" id="intoSec" style="display:none">캠프 · INTO</div>
-      <button id="intoBtn" style="display:none">🎒 캠프 관리 (상담·정산)</button>
+      <div class="nav-sec into-nav" id="intoSec" style="display:none">캠프 · INTO</div>
+      <button class="into-nav" data-into="dash" style="display:none">🎒 캠프 대시보드</button>
+      <button class="into-nav" data-into="board" style="display:none">💬 상담 보드</button>
+      <button class="into-nav" data-into="docs" style="display:none">✈️ 출국 서류</button>
+      <button class="into-nav" data-into="prog" style="display:none">🏕 캠프·세미나</button>
+      <button class="into-nav" data-into="work" style="display:none">📝 업무·매뉴얼</button>
+      <button class="into-nav" data-into="fin" style="display:none">💰 캠프 정산</button>
+      <button class="into-nav" data-into="perm" style="display:none">🔐 캠프 권한</button>
       <div class="nav-sec">회사 공통</div>
       <button id="tabOrg">🏢 조직도</button>
       <button id="tabTrain">🎓 직원 교육</button>
@@ -829,8 +835,8 @@ async function afterAuth(){
   // 캠프 파트너(상담실장·학원장)는 회사 관리자 화면 대신 INTO 상담관리로
   if(me && me.status==='approved' && me.role==='partner'){ location.replace('into.html'); return; }
   if(me && me.status==='approved'){
-    { const v=(me.role==='owner'||me.into_role)?'':'none'; for(const id of ['intoBtn','intoSec']){const el=document.getElementById(id); if(el) el.style.display=v;} }
-    if(window.INTO && (me.role==='owner'||me.into_role)) await INTO.init({sb, me, setView:(x)=>setView(x)});
+    if(window.INTO && (me.role==='owner'||me.into_role)) await INTO.init({sb, me, setView:(x)=>setView(x), onTab:()=>markInto()});
+    syncIntoNav();
     document.getElementById('staffBtn').style.display = me.role==='owner'?'inline-flex':'none';
   { const tb=document.getElementById('trashBtn'); if(tb) tb.style.display=isOwner()?'':'none'; }
     showAuth(); openApp();
@@ -1338,7 +1344,14 @@ document.getElementById('tabContract').addEventListener('click',()=>setView('con
 document.getElementById('trashBtn').addEventListener('click',()=>setView('trash'));
 document.getElementById('tabOrg').addEventListener('click',()=>setView('org'));
 document.getElementById('tabTrain').addEventListener('click',()=>setView('train'));
-document.getElementById('intoBtn').addEventListener('click',()=>setView('into'));
+// 캠프 메뉴 (왼쪽): 권한에 맞게 보이기 · 누르면 해당 캠프 화면
+function syncIntoNav(){
+  const ok=!!(me&&(me.role==='owner'||me.into_role)&&window.INTO&&INTO.canUse());
+  document.querySelectorAll('.into-nav').forEach(el=>{const k=el.dataset.into;
+    const show=ok&&(k==='fin'?INTO.canFin():k==='perm'?me.role==='owner':true);el.style.display=show?'':'none';});
+}
+function markInto(){ document.querySelectorAll('[data-into]').forEach(b=>b.classList.toggle('on',view==='into'&&!!window.INTO&&INTO.current()===b.dataset.into)); }
+document.querySelectorAll('[data-into]').forEach(b=>b.addEventListener('click',()=>{ if(!window.INTO)return; INTO.go(b.dataset.into); if(view!=='into') setView('into'); else markInto(); }));
 document.getElementById('scAll').addEventListener('click',()=>setScope('all'));
 document.getElementById('scMine').addEventListener('click',()=>setScope('mine'));
 (function(){
@@ -1396,7 +1409,7 @@ function setView(v){
   document.getElementById('trainView').style.display=v==='train'?'block':'none';
   document.getElementById('staffView').style.display=v==='staff'?'block':'none';
   document.getElementById('intoView').style.display=v==='into'?'block':'none';
-  { const ib=document.getElementById('intoBtn'); if(ib) ib.classList.toggle('on',v==='into'); }
+  markInto();
   if(v!=='into' && window.INTO) INTO.hide();
   document.getElementById('staffBtn').classList.toggle('on',v==='staff');
   const ab=document.getElementById('addBtn'); if(ab) ab.style.display=(v==='list')?'inline-flex':'none';

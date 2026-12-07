@@ -621,16 +621,33 @@ async function moveStage(id,k){
     if(!dep){const v=window.prompt(s.name+' 학생 계약금 금액(원)을 적어 주세요.\n(이 차수에 계약금이 아직 설정되지 않았어요. 캠프·세미나 → 수정에서 기본값을 넣을 수 있어요)','1000000');
       if(v===null)return; dep=Math.max(0,Number(String(v).replace(/[^\d]/g,''))||0); if(!dep)return toast('금액이 없어 옮기지 않았습니다')}
   }
-  const patch={stage:k,log:[...(s.log||[]),{at:now,by:me.id,text:'단계 변경: '+SN[s.stage]+' → '+SN[k]+(dep?' · 계약금 '+won(dep)+' 입금 ('+dshort(d)+')':'')}]};
+  // 완납으로 옮기면 남은 잔금을 오늘(옮긴 날) 날짜 입금으로 자동 기록 (계약금 기록이 없으면 계약금+잔금으로 나눠서)
+  let bal=null;
+  if(k==='paid'&&level==='finance'){
+    let fee=m.campFee;
+    if(!fee){const v=window.prompt(s.name+' 학생 캠프비(원)를 적어 주세요.\n(이 차수에 캠프비가 아직 설정되지 않았어요)','');
+      if(v===null)return; fee=Math.max(0,Number(String(v).replace(/[^\d]/g,''))||0); if(!fee)return toast('금액이 없어 옮기지 않았습니다')}
+    const noPay=!(m.dep>0)&&!(m.campPaid>0);
+    if(noPay&&Number(p.deposit_amount)>0&&Number(p.deposit_amount)<fee)dep=Number(p.deposit_amount);
+    bal=Math.max(0,fee-m.campPaid-(dep||0));
+    if(!m.campFee)s._fee=fee;
+  }
+  const paidTxt=[dep?'계약금 '+won(dep):'',bal?'잔금 '+won(bal):''].filter(Boolean).join(' · ');
+  const patch={stage:k,log:[...(s.log||[]),{at:now,by:me.id,text:'단계 변경: '+SN[s.stage]+' → '+SN[k]+(paidTxt?' · '+paidTxt+' 입금 ('+dshort(d)+')':'')}]};
   if(k==='deposit'&&(!s.pay||s.pay==='미납'))patch.pay='계약금 입금';
   if(k==='paid'&&s.pay!=='환불')patch.pay='완납';
   Object.assign(s,patch); render();
   const ok=await run(async()=>{
     const r=await sb.from('into_students').update(patch).eq('id',id); if(r.error)return r;
-    if(dep)return sb.from('into_payments').insert({student_id:id,kind:'receipt',item:'계약금',label:'계약금',amount:dep,paid_at:d});
-    return r;},SN[k]+'(으)로 옮겼습니다'+(dep?' · 계약금 '+won(dep)+' 입금 기록':(needDep&&level!=='finance'?' · 입금 금액은 재정 권한자가 기록합니다':'')));
+    const rows=[];
+    if(s._fee)rows.push({student_id:id,kind:'charge',item:'캠프비',label:'캠프비',amount:s._fee,paid_at:d});
+    if(dep)rows.push({student_id:id,kind:'receipt',item:'계약금',label:'계약금',amount:dep,paid_at:d});
+    if(bal)rows.push({student_id:id,kind:'receipt',item:'잔금',label:'잔금',amount:bal,paid_at:d});
+    delete s._fee;
+    if(rows.length)return sb.from('into_payments').insert(rows);
+    return r;},SN[k]+'(으)로 옮겼습니다'+(paidTxt?' · '+paidTxt+' 입금 기록':((needDep||k==='paid')&&level!=='finance'?' · 입금 금액은 재정 권한자가 기록합니다':'')));
   await reload();
-  if(ok&&dep){const s2=students.find(x=>x.id===id);if(s2){await autoAfterPay(s2);await reload()}}
+  if(ok&&(dep||bal)){const s2=students.find(x=>x.id===id);if(s2){await autoAfterPay(s2);await reload()}}
 }
 
 /* ---------- 캠프·세미나 ---------- */

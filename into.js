@@ -711,9 +711,8 @@ function onWorkClick(e){
 }
 
 /* ---------- 정산 (재정 권한) ---------- */
-// 소개 수수료: 입력한 금액이 그대로 비용 (원천세 3.3%는 그 안에서 공제)
+// 소개 수수료: 입력한 금액이 그대로 비용이자 지급액 (원천세는 회사가 별도 부담, 여기 비용에는 넣지 않음)
 const gross=n=>Number(n||0);
-const wht=n=>Math.round(Number(n||0)*0.033);
 // 통화: 원화(KRW)·달러(USD)를 따로 합산 + 환율(aim_fx)로 원화 환산 합계 표시. 커미션은 원화만.
 const CURS=[['KRW','₩ 원화'],['USD','$ 달러']];
 const M=()=>({KRW:0,USD:0});
@@ -789,9 +788,9 @@ function renderFin(){
       '<p class="iv-muted" style="margin-top:8px">순이익 = 입금(환불 차감) − 지출 − 소개 수수료(‘제외’ 빼고). 예상 순이익은 입금 대신 청구액으로 계산한 값으로, 미수금이 다 들어왔을 때의 순이익입니다. 이익률은 입금 대비 순이익입니다. 원화와 달러는 따로 계산하고, 달러가 있으면 ‘≈ 환산’ 줄에 위 환율로 합친 값을 보여 줍니다.</p>';
   }else{
     const pn=c=>c.partner_id?(names[c.partner_id]||'파트너'):(c.payee_name||'');
-    $('finV').innerHTML=head+'<div class="iv-tbox"><table class="iv-dt"><thead><tr><th>지급 대상</th><th>학생</th><th style="text-align:right">소개 수수료</th><th style="text-align:right">원천세 3.3% (공제)</th><th style="text-align:right">실지급액</th><th>지급일</th><th>상태</th></tr></thead><tbody>'+
-      (comms.length?comms.slice().sort((a,b)=>String(a.due_date||'9').localeCompare(String(b.due_date||'9'))).map(c=>'<tr><td class="nm"><button type="button" class="iv-linkb" data-cid="'+esc(c.id)+'"><b>'+esc(pn(c))+'</b></button><span>'+esc(c.payee_kind||'')+'</span></td><td>'+esc(sName(c.student_id))+'</td><td class="nw" style="text-align:right"><b>'+won(c.net_amount)+'</b></td><td class="nw" style="text-align:right">'+won(wht(c.net_amount))+'</td><td class="nw" style="text-align:right">'+won(Number(c.net_amount||0)-wht(c.net_amount))+'</td><td class="nw">'+esc(c.paid_at?('지급 '+dshort(c.paid_at)):(c.due_date?('예정 '+dshort(c.due_date)):'-'))+'</td><td><span class="iv-chip '+({'지급 완료':'c-ok','지급 예정':'c-blu','제외':'c-mute'}[c.status]||'c-amb')+'">'+esc(c.status)+'</span></td></tr>').join('')
-        :'<tr><td colspan="7"><span class="iv-muted">커미션이 없습니다. 파트너가 소개한 학생이 등록되면 ‘+ 커미션 추가’로 기록하세요.</span></td></tr>')+'</tbody></table></div><p class="iv-muted" style="margin-top:8px">입력한 소개 수수료가 그대로 비용으로 잡힙니다. 원천세 3.3%는 그 안에서 떼고 지급하는 기준으로 참고용 실지급액을 보여 줍니다. 실제 신고 방식은 세무사 확인이 필요합니다. 파트너는 본인 커미션만 자기 화면에서 봅니다. 커미션은 원화(₩)로만 기록합니다.</p>';
+    $('finV').innerHTML=head+'<div class="iv-tbox"><table class="iv-dt"><thead><tr><th>지급 대상</th><th>학생</th><th style="text-align:right">소개 수수료 (지급액)</th><th>지급일</th><th>상태</th></tr></thead><tbody>'+
+      (comms.length?comms.slice().sort((a,b)=>String(a.due_date||'9').localeCompare(String(b.due_date||'9'))).map(c=>'<tr><td class="nm"><button type="button" class="iv-linkb" data-cid="'+esc(c.id)+'"><b>'+esc(pn(c))+'</b></button><span>'+esc(c.payee_kind||'')+'</span></td><td>'+esc(sName(c.student_id))+'</td><td class="nw" style="text-align:right"><b>'+won(c.net_amount)+'</b></td><td class="nw">'+esc(c.paid_at?('지급 '+dshort(c.paid_at)):(c.due_date?('예정 '+dshort(c.due_date)):'-'))+'</td><td><span class="iv-chip '+({'지급 완료':'c-ok','지급 예정':'c-blu','제외':'c-mute'}[c.status]||'c-amb')+'">'+esc(c.status)+'</span></td></tr>').join('')
+        :'<tr><td colspan="5"><span class="iv-muted">커미션이 없습니다. 파트너가 소개한 학생이 등록되면 ‘+ 커미션 추가’로 기록하세요.</span></td></tr>')+'</tbody></table></div><p class="iv-muted" style="margin-top:8px">입력한 소개 수수료가 그대로 비용이자 소개자에게 지급하는 금액입니다. 원천세는 회사가 별도로 부담하며 여기 비용에는 넣지 않습니다. 실제 신고 방식은 세무사 확인이 필요합니다. 파트너는 본인 커미션만 자기 화면에서 봅니다. 커미션은 원화(₩)로만 기록합니다.</p>';
   }
 }
 const XCAT=['학교·프로그램비','항공','숙소','현지 운영·식비','보험','인솔·인건비','마케팅·홍보','세미나 대관','기타'];
@@ -819,7 +818,7 @@ function payModal(sid){const s=students.find(x=>x.id===sid);if(!s)return;const l
 function comModal(c,asNew){
   const isNewC=!c||!!asNew;c=c||{status:'대기'};
   const parts=people.filter(p=>p.role==='partner');
-  editModal({title:isNewC?'커미션 추가':'커미션',sub:'입력한 소개 수수료(원)가 그대로 비용으로 기록됩니다. 원천세 3.3%를 떼면 실지급액이 됩니다.',values:c,
+  editModal({title:isNewC?'커미션 추가':'커미션',sub:'입력한 소개 수수료(원)를 소개자에게 그대로 지급합니다. 원천세는 회사가 별도 부담합니다.',values:c,
     fields:[{k:'student_id',label:'학생',type:'select',opts:studentOpts()},{k:'partner_id',label:'파트너 (계정)',type:'select',opts:[['','(계정 없음)'],...parts.map(p=>[p.id,(p.name||'')+(p.partner_kind?' · '+p.partner_kind:'')])]},
       {k:'payee_name',label:'지급 대상 (계정 없을 때)',ph:'예: 새봄어학원'},{k:'payee_kind',label:'구분',type:'select',opts:[['','-'],['B2C','개인 상담실장 (B2C)'],['B2B','학원 (B2B)']]},
       {k:'net_amount',label:'소개 수수료 (원) *',type:'number'},{k:'status',label:'상태',type:'select',opts:['대기','지급 예정','지급 완료','제외']},

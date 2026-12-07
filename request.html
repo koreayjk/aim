@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>@IM — 제작 의뢰</title>
-<meta name="description" content="@IM 제작 의뢰서 — 홈페이지·앱·프로그램·홍보물. 간단히 작성해 주시면 정성껏 만들어 드립니다.">
+<title>@IM — Start a Project</title>
+<meta name="description" content="Start a project with @IM — websites, apps, software and print materials. Tell us a little about what you need, and we'll take great care building it.">
 <meta name="theme-color" content="#121212">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -98,15 +98,15 @@ textarea{resize:vertical;min-height:96px}
       <a href="org.html" data-i18n="nOrg">조직도</a>
     </div>
     <div class="nr">
-      <div class="lang" id="lang"><button data-lang="ko" class="on">KO</button><button data-lang="en">EN</button></div>
+      <div class="lang" id="lang"><button data-lang="ko">KO</button><button data-lang="en" class="on">EN</button></div>
       <a class="pill" href="request.html" data-i18n="nReq">제작 의뢰</a>
     </div>
   </nav>
   <div class="top-copy">
-    <div class="kick">제작 의뢰 · Start a project</div>
-    <h1>무엇을 <em>만들어 드릴까요?</em></h1>
-    <p class="lead">홈페이지·앱·프로그램·홍보물까지. 먼저 종류를 골라 주시면, 거기에 맞는 질문만 보여 드립니다. 모든 칸을 다 채우지 않으셔도 괜찮습니다.</p>
-    <div class="stats"><span><b>01</b><span>종류 선택</span></span><span><b>02</b><span>간단한 질문</span></span><span><b>03</b><span>검토 후 연락</span></span></div>
+    <div class="kick" data-i18n="kick">제작 의뢰 · Start a project</div>
+    <h1 data-i18n="hTitle">무엇을 <em>만들어 드릴까요?</em></h1>
+    <p class="lead" data-i18n="hLead">홈페이지·앱·프로그램·홍보물까지. 먼저 종류를 골라 주시면, 거기에 맞는 질문만 보여 드립니다. 모든 칸을 다 채우지 않으셔도 괜찮습니다.</p>
+    <div class="stats"><span><b>01</b><span data-i18n="st1">종류 선택</span></span><span><b>02</b><span data-i18n="st2">간단한 질문</span></span><span><b>03</b><span data-i18n="st3">검토 후 연락</span></span></div>
   </div>
 </header>
 
@@ -115,28 +115,28 @@ textarea{resize:vertical;min-height:96px}
 
     <!-- 유형 선택 (항상) -->
     <div class="card">
-      <div class="sec-k">시작하기</div>
-      <h2>어떤 의뢰인가요?</h2>
+      <div class="sec-k" data-i18n="sStart">시작하기</div>
+      <h2 data-i18n="typeH">어떤 의뢰인가요?</h2>
       <div class="modes tysel" id="types">
         <div class="mode" data-type="website" tabindex="0">
           <span class="num">01</span>
-          <div class="mt">홈페이지</div>
-          <div class="md">기업·교회·브랜드 웹사이트, 랜딩 페이지.</div>
+          <div class="mt" data-i18n="tWebT">홈페이지</div>
+          <div class="md" data-i18n="tWebD">기업·교회·브랜드 웹사이트, 랜딩 페이지.</div>
         </div>
         <div class="mode" data-type="app" tabindex="0">
           <span class="num">02</span>
-          <div class="mt">어플 (앱)</div>
-          <div class="md">모바일·웹 앱 기획과 개발.</div>
+          <div class="mt" data-i18n="tAppT">어플 (앱)</div>
+          <div class="md" data-i18n="tAppD">모바일·웹 앱 기획과 개발.</div>
         </div>
         <div class="mode" data-type="program" tabindex="0">
           <span class="num">03</span>
-          <div class="mt">프로그램</div>
-          <div class="md">업무 자동화·맞춤 시스템·소프트웨어.</div>
+          <div class="mt" data-i18n="tProgT">프로그램</div>
+          <div class="md" data-i18n="tProgD">업무 자동화·맞춤 시스템·소프트웨어.</div>
         </div>
         <div class="mode" data-type="promo" tabindex="0">
           <span class="num">04</span>
-          <div class="mt">홍보물</div>
-          <div class="md">포스터·브로셔·팸플릿·명함 등 인쇄·홍보물.</div>
+          <div class="mt" data-i18n="tPromoT">홍보물</div>
+          <div class="md" data-i18n="tPromoD">포스터·브로셔·팸플릿·명함 등 인쇄·홍보물.</div>
         </div>
       </div>
       <input type="hidden" id="request_type" name="request_type" value="">
@@ -144,83 +144,81 @@ textarea{resize:vertical;min-height:96px}
 
     <!-- 0. 제작 방식 분기 (홈페이지) -->
     <div class="card type-hide" data-types="website">
-      <div class="sec-k">시작하기</div>
-      <h2>어떻게 만들어 드릴까요?</h2>
+      <div class="sec-k" data-i18n="sStart">시작하기</div>
+      <h2 data-i18n="modeH">어떻게 만들어 드릴까요?</h2>
       <div class="modes" id="modes">
         <div class="mode" data-mode="keep" tabindex="0">
           <span class="num">01</span>
-          <div class="mt">기존 홈페이지 그대로</div>
-          <div class="md">이미 있는 홈페이지의 내용을 그대로 옮기고 싶어요. 주소만 알려주세요.</div>
+          <div class="mt" data-i18n="mKeepT">기존 홈페이지 그대로</div>
+          <div class="md" data-i18n="mKeepD">이미 있는 홈페이지의 내용을 그대로 옮기고 싶어요. 주소만 알려주세요.</div>
         </div>
         <div class="mode" data-mode="similar" tabindex="0">
           <span class="num">02</span>
-          <div class="mt">이런 느낌으로</div>
-          <div class="md">참고하고 싶은 홈페이지가 있어요. 비슷한 느낌으로 새로 만들래요.</div>
+          <div class="mt" data-i18n="mSimT">이런 느낌으로</div>
+          <div class="md" data-i18n="mSimD">참고하고 싶은 홈페이지가 있어요. 비슷한 느낌으로 새로 만들래요.</div>
         </div>
         <div class="mode" data-mode="new" tabindex="0">
           <span class="num">03</span>
-          <div class="mt">새로 제작</div>
-          <div class="md">처음부터 새로 만들고 싶어요.</div>
+          <div class="mt" data-i18n="mNewT">새로 제작</div>
+          <div class="md" data-i18n="mNewD">처음부터 새로 만들고 싶어요.</div>
         </div>
       </div>
       <input type="hidden" id="mode" name="mode" value="">
 
       <!-- 참고/기존 주소 입력 (keep, similar 일 때만) -->
       <div class="field collapsible hidden" id="refUrlField" style="margin-top:18px">
-        <label class="lab" id="refUrlLab">홈페이지 주소</label>
+        <label class="lab" id="refUrlLab" data-i18n="refUrl">홈페이지 주소</label>
         <input type="url" id="ref_url" name="ref_url" placeholder="https://example.com">
       </div>
-      <div class="note collapsible hidden" id="keepNote" style="margin-top:16px">
-        기존 내용을 그대로 옮기실 거라, 아래 상세 질문은 건너뛰셔도 됩니다. <b>디자인·분위기</b>만 골라 주세요. 🙂
-      </div>
+      <div class="note collapsible hidden" id="keepNote" style="margin-top:16px" data-i18n="keepNote">기존 내용을 그대로 옮기실 거라, 아래 상세 질문은 건너뛰셔도 됩니다. <b>디자인·분위기</b>만 골라 주세요. 🙂</div>
     </div>
 
     <!-- 1. 기본 정보 (항상) -->
     <div class="card type-hide" data-types="all">
       <div class="sec-k">Basic</div>
-      <h2>기본 정보</h2>
-      <div class="field"><label class="lab">단체 / 사업체명 <span class="req">*</span></label><input type="text" name="org_name" required></div>
-      <div class="field"><label class="lab">대표자 성함</label><input type="text" name="contact_name"></div>
-      <div class="field"><label class="lab">연락처 (전화)</label><input type="tel" name="phone" placeholder="010-0000-0000"></div>
-      <div class="field"><label class="lab">이메일</label><input type="email" name="email"></div>
-      <div class="field"><label class="lab">분야 / 업종</label><input type="text" name="field" placeholder="예: 교회, 학원, 카페, 제조업"></div>
+      <h2 data-i18n="basicH">기본 정보</h2>
+      <div class="field"><label class="lab" data-i18n="lOrg">단체 / 사업체명 <span class="req">*</span></label><input type="text" name="org_name" required></div>
+      <div class="field"><label class="lab" data-i18n="lName">대표자 성함</label><input type="text" name="contact_name"></div>
+      <div class="field"><label class="lab" data-i18n="lPhone">연락처 (전화)</label><input type="tel" name="phone" data-i18n-ph="phPhone" placeholder="010-0000-0000"></div>
+      <div class="field"><label class="lab" data-i18n="lEmail">이메일</label><input type="email" name="email"></div>
+      <div class="field"><label class="lab" data-i18n="lField">분야 / 업종</label><input type="text" name="field" data-i18n-ph="phField" placeholder="예: 교회, 학원, 카페, 제조업"></div>
     </div>
 
     <!-- 2. 목적 (similar/new) -->
     <div class="card collapsible detail type-hide" data-types="website">
       <div class="sec-k">Purpose</div>
-      <h2>홈페이지의 목적</h2>
+      <h2 data-i18n="purposeH">홈페이지의 목적</h2>
       <div class="field">
-        <label class="lab">왜 만들고 싶으신가요? <span class="hint">(여러 개 선택 가능)</span></label>
+        <label class="lab" data-i18n="lPurpose">왜 만들고 싶으신가요? <span class="hint">(여러 개 선택 가능)</span></label>
         <div class="checks" data-name="purpose">
-          <label class="chk"><input type="checkbox" value="소개 / 신뢰">소개 / 신뢰</label>
-          <label class="chk"><input type="checkbox" value="홍보 / 모객">홍보 / 모객</label>
-          <label class="chk"><input type="checkbox" value="공지·소식 전달">공지·소식 전달</label>
-          <label class="chk"><input type="checkbox" value="문의·신청 받기">문의·신청 받기</label>
-          <label class="chk"><input type="checkbox" value="후원·헌금">후원·헌금</label>
+          <label class="chk"><input type="checkbox" value="소개 / 신뢰"><span data-i18n="o_purpose_1">소개 / 신뢰</span></label>
+          <label class="chk"><input type="checkbox" value="홍보 / 모객"><span data-i18n="o_purpose_2">홍보 / 모객</span></label>
+          <label class="chk"><input type="checkbox" value="공지·소식 전달"><span data-i18n="o_purpose_3">공지·소식 전달</span></label>
+          <label class="chk"><input type="checkbox" value="문의·신청 받기"><span data-i18n="o_purpose_4">문의·신청 받기</span></label>
+          <label class="chk"><input type="checkbox" value="후원·헌금"><span data-i18n="o_purpose_5">후원·헌금</span></label>
         </div>
       </div>
-      <div class="field"><label class="lab">방문하는 사람들은 누구일까요? <span class="hint">(예: 교인, 학부모, 잠재 고객, 청년)</span></label><input type="text" name="audience"></div>
-      <div class="field"><label class="lab">방문자가 무엇을 하길 바라시나요? <span class="hint">(예: 전화 걸기, 방문, 신청서 작성, 위치 확인)</span></label><input type="text" name="goal"></div>
+      <div class="field"><label class="lab" data-i18n="lAudience">방문하는 사람들은 누구일까요? <span class="hint">(예: 교인, 학부모, 잠재 고객, 청년)</span></label><input type="text" name="audience"></div>
+      <div class="field"><label class="lab" data-i18n="lGoal">방문자가 무엇을 하길 바라시나요? <span class="hint">(예: 전화 걸기, 방문, 신청서 작성, 위치 확인)</span></label><input type="text" name="goal"></div>
     </div>
 
     <!-- 3. 메뉴 (similar/new) -->
     <div class="card collapsible detail type-hide" data-types="website">
       <div class="sec-k">Pages</div>
-      <h2>페이지(메뉴) 구성</h2>
+      <h2 data-i18n="pagesH">페이지(메뉴) 구성</h2>
       <div class="field">
-        <label class="lab">필요한 메뉴를 선택해 주세요</label>
+        <label class="lab" data-i18n="lPages">필요한 메뉴를 선택해 주세요</label>
         <div class="checks" data-name="pages">
-          <label class="chk"><input type="checkbox" value="메인(홈)">메인(홈)</label>
-          <label class="chk"><input type="checkbox" value="소개·인사말">소개·인사말</label>
-          <label class="chk"><input type="checkbox" value="사역/사업 안내">사역/사업 안내</label>
-          <label class="chk"><input type="checkbox" value="공지·소식">공지·소식</label>
-          <label class="chk"><input type="checkbox" value="갤러리">갤러리(사진)</label>
-          <label class="chk"><input type="checkbox" value="오시는 길">오시는 길</label>
-          <label class="chk"><input type="checkbox" value="문의하기">문의하기</label>
-          <label class="chk"><input type="checkbox" value="신청·예약">신청·예약</label>
-          <label class="chk"><input type="checkbox" value="후원·헌금">후원·헌금</label>
-          <label class="chk"><input type="checkbox" value="자주 묻는 질문">자주 묻는 질문</label>
+          <label class="chk"><input type="checkbox" value="메인(홈)"><span data-i18n="o_pages_1">메인(홈)</span></label>
+          <label class="chk"><input type="checkbox" value="소개·인사말"><span data-i18n="o_pages_2">소개·인사말</span></label>
+          <label class="chk"><input type="checkbox" value="사역/사업 안내"><span data-i18n="o_pages_3">사역/사업 안내</span></label>
+          <label class="chk"><input type="checkbox" value="공지·소식"><span data-i18n="o_pages_4">공지·소식</span></label>
+          <label class="chk"><input type="checkbox" value="갤러리"><span data-i18n="o_pages_5">갤러리(사진)</span></label>
+          <label class="chk"><input type="checkbox" value="오시는 길"><span data-i18n="o_pages_6">오시는 길</span></label>
+          <label class="chk"><input type="checkbox" value="문의하기"><span data-i18n="o_pages_7">문의하기</span></label>
+          <label class="chk"><input type="checkbox" value="신청·예약"><span data-i18n="o_pages_8">신청·예약</span></label>
+          <label class="chk"><input type="checkbox" value="후원·헌금"><span data-i18n="o_pages_9">후원·헌금</span></label>
+          <label class="chk"><input type="checkbox" value="자주 묻는 질문"><span data-i18n="o_pages_10">자주 묻는 질문</span></label>
         </div>
       </div>
     </div>
@@ -228,172 +226,170 @@ textarea{resize:vertical;min-height:96px}
     <!-- 4. 자료 (similar/new) -->
     <div class="card collapsible detail type-hide" data-types="website">
       <div class="sec-k">Content</div>
-      <h2>준비해 주실 자료</h2>
+      <h2 data-i18n="contentH">준비해 주실 자료</h2>
       <div class="field">
-        <label class="lab">가지고 계신 자료 <span class="hint">(있다면 이메일로 함께 보내 주세요)</span></label>
+        <label class="lab" data-i18n="lAssets">가지고 계신 자료 <span class="hint">(있다면 이메일로 함께 보내 주세요)</span></label>
         <div class="checks" data-name="assets">
-          <label class="chk"><input type="checkbox" value="로고">로고</label>
-          <label class="chk"><input type="checkbox" value="소개글/인사말">소개글 / 인사말</label>
-          <label class="chk"><input type="checkbox" value="사진">사진</label>
-          <label class="chk"><input type="checkbox" value="영상">영상</label>
-          <label class="chk"><input type="checkbox" value="기존 인쇄물">기존 인쇄물·홍보물</label>
+          <label class="chk"><input type="checkbox" value="로고"><span data-i18n="o_assets_1">로고</span></label>
+          <label class="chk"><input type="checkbox" value="소개글/인사말"><span data-i18n="o_assets_2">소개글 / 인사말</span></label>
+          <label class="chk"><input type="checkbox" value="사진"><span data-i18n="o_assets_3">사진</span></label>
+          <label class="chk"><input type="checkbox" value="영상"><span data-i18n="o_assets_4">영상</span></label>
+          <label class="chk"><input type="checkbox" value="기존 인쇄물"><span data-i18n="o_assets_5">기존 인쇄물·홍보물</span></label>
         </div>
       </div>
-      <div class="field"><label class="lab">우리 단체를 한두 문장으로 소개한다면? <span class="hint">(소개글이 없다면)</span></label><textarea name="intro"></textarea></div>
-      <div class="field"><label class="lab">주소 · 운영시간 · 대표 연락처</label><textarea name="contact_info"></textarea></div>
+      <div class="field"><label class="lab" data-i18n="lIntro">우리 단체를 한두 문장으로 소개한다면? <span class="hint">(소개글이 없다면)</span></label><textarea name="intro"></textarea></div>
+      <div class="field"><label class="lab" data-i18n="lContactInfo">주소 · 운영시간 · 대표 연락처</label><textarea name="contact_info"></textarea></div>
     </div>
 
     <!-- ===== 어플(앱) ===== -->
     <div class="card type-hide" data-types="app">
       <div class="sec-k">App</div>
-      <h2>어떤 앱인가요?</h2>
+      <h2 data-i18n="appH">어떤 앱인가요?</h2>
       <div class="field">
-        <label class="lab">앱을 어떤 용도로 쓰실 건가요? <span class="hint">(가장 가까운 것 하나)</span></label>
+        <label class="lab" data-i18n="lAppPurpose">앱을 어떤 용도로 쓰실 건가요? <span class="hint">(가장 가까운 것 하나)</span></label>
         <div class="checks" data-name="app_purpose" data-single="1">
-          <label class="chk"><input type="checkbox" value="단순 홍보용">단순 홍보·소개용</label>
-          <label class="chk"><input type="checkbox" value="업무용(직원·기사) + 관리자">업무용(직원·기사) + 관리자</label>
-          <label class="chk"><input type="checkbox" value="둘 다">둘 다</label>
-          <label class="chk"><input type="checkbox" value="잘 모르겠음">잘 모르겠음</label>
+          <label class="chk"><input type="checkbox" value="단순 홍보용"><span data-i18n="o_app_purpose_1">단순 홍보·소개용</span></label>
+          <label class="chk"><input type="checkbox" value="업무용(직원·기사) + 관리자"><span data-i18n="o_app_purpose_2">업무용(직원·기사) + 관리자</span></label>
+          <label class="chk"><input type="checkbox" value="둘 다"><span data-i18n="o_app_purpose_3">둘 다</span></label>
+          <label class="chk"><input type="checkbox" value="잘 모르겠음"><span data-i18n="o_app_purpose_4">잘 모르겠음</span></label>
         </div>
-        <div class="note" style="margin-top:12px">
-          · <b>단순 홍보·소개용</b> — 회사·매장·브랜드를 소개하고 알리는 앱이에요. (소개, 서비스·메뉴, 위치, 연락처 등을 보여주는 정도)<br>
-          · <b>업무용(직원·기사) + 관리자</b> — 현장에서 일하는 직원이나 기사(예: 설치·수리·청소·배달 기사)가 휴대폰으로 <b>오늘 할 일·고객 정보·작업 내용</b>을 확인하고 처리하는 앱이에요. 사장님·관리자는 따로 <b>관리자 화면</b>에서 직원·고객·일감을 배정하고 관리합니다.
-        </div>
+        <div class="note" style="margin-top:12px" data-i18n="appNote">· <b>단순 홍보·소개용</b> — 회사·매장·브랜드를 소개하고 알리는 앱이에요. (소개, 서비스·메뉴, 위치, 연락처 등을 보여주는 정도)<br>
+          · <b>업무용(직원·기사) + 관리자</b> — 현장에서 일하는 직원이나 기사(예: 설치·수리·청소·배달 기사)가 휴대폰으로 <b>오늘 할 일·고객 정보·작업 내용</b>을 확인하고 처리하는 앱이에요. 사장님·관리자는 따로 <b>관리자 화면</b>에서 직원·고객·일감을 배정하고 관리합니다.</div>
       </div>
       <div class="field">
-        <label class="lab">플랫폼 <span class="hint">(여러 개 선택 가능)</span></label>
+        <label class="lab" data-i18n="lPlatform">플랫폼 <span class="hint">(여러 개 선택 가능)</span></label>
         <div class="checks" data-name="app_platform">
-          <label class="chk"><input type="checkbox" value="iOS(아이폰)">iOS(아이폰)</label>
-          <label class="chk"><input type="checkbox" value="Android(안드로이드)">Android(안드로이드)</label>
-          <label class="chk"><input type="checkbox" value="둘 다">둘 다</label>
-          <label class="chk"><input type="checkbox" value="웹앱(브라우저)">웹앱(브라우저)</label>
-          <label class="chk"><input type="checkbox" value="아직 모름">아직 모름</label>
+          <label class="chk"><input type="checkbox" value="iOS(아이폰)"><span data-i18n="o_app_platform_1">iOS(아이폰)</span></label>
+          <label class="chk"><input type="checkbox" value="Android(안드로이드)"><span data-i18n="o_app_platform_2">Android(안드로이드)</span></label>
+          <label class="chk"><input type="checkbox" value="둘 다"><span data-i18n="o_app_platform_3">둘 다</span></label>
+          <label class="chk"><input type="checkbox" value="웹앱(브라우저)"><span data-i18n="o_app_platform_4">웹앱(브라우저)</span></label>
+          <label class="chk"><input type="checkbox" value="아직 모름"><span data-i18n="o_app_platform_5">아직 모름</span></label>
         </div>
       </div>
-      <div class="field"><label class="lab">어떤 앱인가요? <span class="hint">(예: 쇼핑, 교육, 예약, 커뮤니티)</span></label><input type="text" name="app_kind"></div>
-      <div class="field"><label class="lab">참고하고 싶은 앱 <span class="hint">(예: 배민 비슷한 주문 앱)</span></label><input type="text" name="app_ref"></div>
+      <div class="field"><label class="lab" data-i18n="lAppKind">어떤 앱인가요? <span class="hint">(예: 쇼핑, 교육, 예약, 커뮤니티)</span></label><input type="text" name="app_kind"></div>
+      <div class="field"><label class="lab" data-i18n="lAppRef">참고하고 싶은 앱 <span class="hint">(예: 배민 비슷한 주문 앱)</span></label><input type="text" name="app_ref"></div>
       <div class="field">
-        <label class="lab">핵심 기능 <span class="hint">(여러 개 선택 가능)</span></label>
+        <label class="lab" data-i18n="lAppFeat">핵심 기능 <span class="hint">(여러 개 선택 가능)</span></label>
         <div class="checks" data-name="app_features">
-          <label class="chk"><input type="checkbox" value="회원가입·로그인">회원가입·로그인</label>
-          <label class="chk"><input type="checkbox" value="결제">결제</label>
-          <label class="chk"><input type="checkbox" value="푸시 알림">푸시 알림</label>
-          <label class="chk"><input type="checkbox" value="지도·위치">지도·위치</label>
-          <label class="chk"><input type="checkbox" value="채팅·메시지">채팅·메시지</label>
-          <label class="chk"><input type="checkbox" value="게시판·피드">게시판·피드</label>
-          <label class="chk"><input type="checkbox" value="사진·영상 업로드">사진·영상 업로드</label>
-          <label class="chk"><input type="checkbox" value="예약·신청">예약·신청</label>
-          <label class="chk"><input type="checkbox" value="관리자 페이지">관리자 페이지</label>
-          <label class="chk"><input type="checkbox" value="통계·리포트">통계·리포트</label>
+          <label class="chk"><input type="checkbox" value="회원가입·로그인"><span data-i18n="o_app_features_1">회원가입·로그인</span></label>
+          <label class="chk"><input type="checkbox" value="결제"><span data-i18n="o_app_features_2">결제</span></label>
+          <label class="chk"><input type="checkbox" value="푸시 알림"><span data-i18n="o_app_features_3">푸시 알림</span></label>
+          <label class="chk"><input type="checkbox" value="지도·위치"><span data-i18n="o_app_features_4">지도·위치</span></label>
+          <label class="chk"><input type="checkbox" value="채팅·메시지"><span data-i18n="o_app_features_5">채팅·메시지</span></label>
+          <label class="chk"><input type="checkbox" value="게시판·피드"><span data-i18n="o_app_features_6">게시판·피드</span></label>
+          <label class="chk"><input type="checkbox" value="사진·영상 업로드"><span data-i18n="o_app_features_7">사진·영상 업로드</span></label>
+          <label class="chk"><input type="checkbox" value="예약·신청"><span data-i18n="o_app_features_8">예약·신청</span></label>
+          <label class="chk"><input type="checkbox" value="관리자 페이지"><span data-i18n="o_app_features_9">관리자 페이지</span></label>
+          <label class="chk"><input type="checkbox" value="통계·리포트"><span data-i18n="o_app_features_10">통계·리포트</span></label>
         </div>
       </div>
-      <div class="field"><label class="lab">예상 사용자 규모 <span class="hint">(예: 100명, 1만명)</span></label><input type="text" name="app_users"></div>
+      <div class="field"><label class="lab" data-i18n="lAppUsers">예상 사용자 규모 <span class="hint">(예: 100명, 1만명)</span></label><input type="text" name="app_users"></div>
     </div>
 
     <!-- ===== 프로그램 ===== -->
     <div class="card type-hide" data-types="program">
       <div class="sec-k">Software</div>
-      <h2>어떤 프로그램인가요?</h2>
+      <h2 data-i18n="progH">어떤 프로그램인가요?</h2>
       <div class="field">
-        <label class="lab">형태</label>
+        <label class="lab" data-i18n="lProgForm">형태</label>
         <div class="checks" data-name="prog_form" data-single="1">
-          <label class="chk"><input type="checkbox" value="웹 시스템">웹 시스템</label>
-          <label class="chk"><input type="checkbox" value="데스크톱 프로그램">데스크톱 프로그램</label>
-          <label class="chk"><input type="checkbox" value="업무 자동화(매크로·봇)">업무 자동화</label>
-          <label class="chk"><input type="checkbox" value="기타">기타</label>
+          <label class="chk"><input type="checkbox" value="웹 시스템"><span data-i18n="o_prog_form_1">웹 시스템</span></label>
+          <label class="chk"><input type="checkbox" value="데스크톱 프로그램"><span data-i18n="o_prog_form_2">데스크톱 프로그램</span></label>
+          <label class="chk"><input type="checkbox" value="업무 자동화(매크로·봇)"><span data-i18n="o_prog_form_3">업무 자동화</span></label>
+          <label class="chk"><input type="checkbox" value="기타"><span data-i18n="o_prog_form_4">기타</span></label>
         </div>
       </div>
-      <div class="field"><label class="lab">어떤 업무를 처리하고 싶으신가요? <span class="hint">(지금은 어떻게 하고 계신지도 적어 주세요)</span></label><textarea name="prog_task"></textarea></div>
+      <div class="field"><label class="lab" data-i18n="lProgTask">어떤 업무를 처리하고 싶으신가요? <span class="hint">(지금은 어떻게 하고 계신지도 적어 주세요)</span></label><textarea name="prog_task"></textarea></div>
       <div class="field">
-        <label class="lab">주요 기능 <span class="hint">(여러 개 선택 가능)</span></label>
+        <label class="lab" data-i18n="lProgFeat">주요 기능 <span class="hint">(여러 개 선택 가능)</span></label>
         <div class="checks" data-name="prog_features">
-          <label class="chk"><input type="checkbox" value="데이터 입력·관리">데이터 입력·관리</label>
-          <label class="chk"><input type="checkbox" value="자동화">자동화</label>
-          <label class="chk"><input type="checkbox" value="엑셀·문서 처리">엑셀·문서 처리</label>
-          <label class="chk"><input type="checkbox" value="통계·리포트">통계·리포트</label>
-          <label class="chk"><input type="checkbox" value="결제·정산">결제·정산</label>
-          <label class="chk"><input type="checkbox" value="재고·주문 관리">재고·주문 관리</label>
-          <label class="chk"><input type="checkbox" value="고객·회원 관리">고객·회원 관리</label>
-          <label class="chk"><input type="checkbox" value="알림(메일·문자)">알림(메일·문자)</label>
-          <label class="chk"><input type="checkbox" value="권한·계정 관리">권한·계정 관리</label>
+          <label class="chk"><input type="checkbox" value="데이터 입력·관리"><span data-i18n="o_prog_features_1">데이터 입력·관리</span></label>
+          <label class="chk"><input type="checkbox" value="자동화"><span data-i18n="o_prog_features_2">자동화</span></label>
+          <label class="chk"><input type="checkbox" value="엑셀·문서 처리"><span data-i18n="o_prog_features_3">엑셀·문서 처리</span></label>
+          <label class="chk"><input type="checkbox" value="통계·리포트"><span data-i18n="o_prog_features_4">통계·리포트</span></label>
+          <label class="chk"><input type="checkbox" value="결제·정산"><span data-i18n="o_prog_features_5">결제·정산</span></label>
+          <label class="chk"><input type="checkbox" value="재고·주문 관리"><span data-i18n="o_prog_features_6">재고·주문 관리</span></label>
+          <label class="chk"><input type="checkbox" value="고객·회원 관리"><span data-i18n="o_prog_features_7">고객·회원 관리</span></label>
+          <label class="chk"><input type="checkbox" value="알림(메일·문자)"><span data-i18n="o_prog_features_8">알림(메일·문자)</span></label>
+          <label class="chk"><input type="checkbox" value="권한·계정 관리"><span data-i18n="o_prog_features_9">권한·계정 관리</span></label>
         </div>
       </div>
-      <div class="field"><label class="lab">사용 인원 <span class="hint">(예: 나 혼자, 직원 5명)</span></label><input type="text" name="prog_users"></div>
-      <div class="field"><label class="lab">연동이 필요한 것 <span class="hint">(예: 엑셀, 카카오, 기존 DB, 결제사)</span></label><input type="text" name="prog_integrate"></div>
-      <div class="field"><label class="lab">데이터 규모 <span class="hint">(예: 월 1천 건, 고객 5만 명)</span></label><input type="text" name="prog_scale"></div>
+      <div class="field"><label class="lab" data-i18n="lProgUsers">사용 인원 <span class="hint">(예: 나 혼자, 직원 5명)</span></label><input type="text" name="prog_users"></div>
+      <div class="field"><label class="lab" data-i18n="lProgInt">연동이 필요한 것 <span class="hint">(예: 엑셀, 카카오, 기존 DB, 결제사)</span></label><input type="text" name="prog_integrate"></div>
+      <div class="field"><label class="lab" data-i18n="lProgScale">데이터 규모 <span class="hint">(예: 월 1천 건, 고객 5만 명)</span></label><input type="text" name="prog_scale"></div>
     </div>
 
     <!-- ===== 홍보물 ===== -->
     <div class="card type-hide" data-types="promo">
       <div class="sec-k">Print</div>
-      <h2>어떤 홍보물인가요?</h2>
+      <h2 data-i18n="promoH">어떤 홍보물인가요?</h2>
       <div class="field">
-        <label class="lab">종류 <span class="hint">(여러 개 선택 가능)</span></label>
+        <label class="lab" data-i18n="lPromoKind">종류 <span class="hint">(여러 개 선택 가능)</span></label>
         <div class="checks" data-name="promo_kind">
-          <label class="chk"><input type="checkbox" value="포스터">포스터</label>
-          <label class="chk"><input type="checkbox" value="브로셔·리플렛">브로셔·리플렛</label>
-          <label class="chk"><input type="checkbox" value="팸플릿">팸플릿</label>
-          <label class="chk"><input type="checkbox" value="명함">명함</label>
-          <label class="chk"><input type="checkbox" value="배너·현수막">배너·현수막</label>
-          <label class="chk"><input type="checkbox" value="메뉴판">메뉴판</label>
-          <label class="chk"><input type="checkbox" value="전단지">전단지</label>
-          <label class="chk"><input type="checkbox" value="로고">로고</label>
-          <label class="chk"><input type="checkbox" value="굿즈·기타">굿즈·기타</label>
+          <label class="chk"><input type="checkbox" value="포스터"><span data-i18n="o_promo_kind_1">포스터</span></label>
+          <label class="chk"><input type="checkbox" value="브로셔·리플렛"><span data-i18n="o_promo_kind_2">브로셔·리플렛</span></label>
+          <label class="chk"><input type="checkbox" value="팸플릿"><span data-i18n="o_promo_kind_3">팸플릿</span></label>
+          <label class="chk"><input type="checkbox" value="명함"><span data-i18n="o_promo_kind_4">명함</span></label>
+          <label class="chk"><input type="checkbox" value="배너·현수막"><span data-i18n="o_promo_kind_5">배너·현수막</span></label>
+          <label class="chk"><input type="checkbox" value="메뉴판"><span data-i18n="o_promo_kind_6">메뉴판</span></label>
+          <label class="chk"><input type="checkbox" value="전단지"><span data-i18n="o_promo_kind_7">전단지</span></label>
+          <label class="chk"><input type="checkbox" value="로고"><span data-i18n="o_promo_kind_8">로고</span></label>
+          <label class="chk"><input type="checkbox" value="굿즈·기타"><span data-i18n="o_promo_kind_9">굿즈·기타</span></label>
         </div>
       </div>
-      <div class="field"><label class="lab">수량 <span class="hint">(예: 100장, 1종)</span></label><input type="text" name="promo_qty"></div>
-      <div class="field"><label class="lab">규격 · 크기 <span class="hint">(예: A4, A3, 명함 표준)</span></label><input type="text" name="promo_size"></div>
+      <div class="field"><label class="lab" data-i18n="lPromoQty">수량 <span class="hint">(예: 100장, 1종)</span></label><input type="text" name="promo_qty"></div>
+      <div class="field"><label class="lab" data-i18n="lPromoSize">규격 · 크기 <span class="hint">(예: A4, A3, 명함 표준)</span></label><input type="text" name="promo_size"></div>
       <div class="field">
-        <label class="lab">인쇄까지 필요하신가요?</label>
+        <label class="lab" data-i18n="lPromoPrint">인쇄까지 필요하신가요?</label>
         <div class="checks" data-name="promo_print" data-single="1">
-          <label class="chk"><input type="checkbox" value="디자인만">디자인만</label>
-          <label class="chk"><input type="checkbox" value="인쇄까지 필요">인쇄까지 필요</label>
+          <label class="chk"><input type="checkbox" value="디자인만"><span data-i18n="o_promo_print_1">디자인만</span></label>
+          <label class="chk"><input type="checkbox" value="인쇄까지 필요"><span data-i18n="o_promo_print_2">인쇄까지 필요</span></label>
         </div>
       </div>
       <div class="field">
-        <label class="lab">문구 · 내용이 준비되어 있나요?</label>
+        <label class="lab" data-i18n="lPromoContent">문구 · 내용이 준비되어 있나요?</label>
         <div class="checks" data-name="promo_content" data-single="1">
-          <label class="chk"><input type="checkbox" value="준비되어 있음">준비되어 있음</label>
-          <label class="chk"><input type="checkbox" value="도움이 필요함">도움이 필요함</label>
+          <label class="chk"><input type="checkbox" value="준비되어 있음"><span data-i18n="o_promo_content_1">준비되어 있음</span></label>
+          <label class="chk"><input type="checkbox" value="도움이 필요함"><span data-i18n="o_promo_content_2">도움이 필요함</span></label>
         </div>
       </div>
-      <div class="field"><label class="lab">어디에 쓰시나요? <span class="hint">(예: 매장 비치, 온라인·SNS, 행사)</span></label><input type="text" name="promo_use"></div>
+      <div class="field"><label class="lab" data-i18n="lPromoUse">어디에 쓰시나요? <span class="hint">(예: 매장 비치, 온라인·SNS, 행사)</span></label><input type="text" name="promo_use"></div>
     </div>
 
     <!-- 5. 디자인 (홈페이지·앱·홍보물) -->
     <div class="card type-hide" data-types="website app promo">
       <div class="sec-k">Look &amp; Feel</div>
-      <h2>디자인 · 분위기</h2>
+      <h2 data-i18n="designH">디자인 · 분위기</h2>
       <div class="field">
-        <label class="lab">원하는 느낌 <span class="hint">(여러 개 선택 가능)</span></label>
+        <label class="lab" data-i18n="lMood">원하는 느낌 <span class="hint">(여러 개 선택 가능)</span></label>
         <div class="checks" data-name="mood">
-          <label class="chk"><input type="checkbox" value="깔끔·심플">깔끔·심플</label>
-          <label class="chk"><input type="checkbox" value="따뜻·친근">따뜻·친근</label>
-          <label class="chk"><input type="checkbox" value="전문·신뢰">전문·신뢰</label>
-          <label class="chk"><input type="checkbox" value="고급·세련">고급·세련</label>
-          <label class="chk"><input type="checkbox" value="활기·밝음">활기·밝음</label>
+          <label class="chk"><input type="checkbox" value="깔끔·심플"><span data-i18n="o_mood_1">깔끔·심플</span></label>
+          <label class="chk"><input type="checkbox" value="따뜻·친근"><span data-i18n="o_mood_2">따뜻·친근</span></label>
+          <label class="chk"><input type="checkbox" value="전문·신뢰"><span data-i18n="o_mood_3">전문·신뢰</span></label>
+          <label class="chk"><input type="checkbox" value="고급·세련"><span data-i18n="o_mood_4">고급·세련</span></label>
+          <label class="chk"><input type="checkbox" value="활기·밝음"><span data-i18n="o_mood_5">활기·밝음</span></label>
         </div>
       </div>
-      <div class="field"><label class="lab">좋아하는 색 / 피하고 싶은 색</label><input type="text" name="colors"></div>
-      <div class="field"><label class="lab">참고하고 싶은 디자인 / 사이트 <span class="hint">(마음에 드는 곳 1~2개)</span></label><textarea name="ref_sites" style="min-height:60px"></textarea></div>
+      <div class="field"><label class="lab" data-i18n="lColors">좋아하는 색 / 피하고 싶은 색</label><input type="text" name="colors"></div>
+      <div class="field"><label class="lab" data-i18n="lRefSites">참고하고 싶은 디자인 / 사이트 <span class="hint">(마음에 드는 곳 1~2개)</span></label><textarea name="ref_sites" style="min-height:60px"></textarea></div>
     </div>
 
     <!-- 6. 기능 (similar/new) -->
     <div class="card collapsible detail type-hide" data-types="website">
       <div class="sec-k">Features</div>
-      <h2>필요한 기능</h2>
+      <h2 data-i18n="featH">필요한 기능</h2>
       <div class="field">
         <div class="checks" data-name="features">
-          <label class="chk"><input type="checkbox" value="문의 양식">문의 양식</label>
-          <label class="chk"><input type="checkbox" value="지도(위치)">지도(위치)</label>
-          <label class="chk"><input type="checkbox" value="SNS 연결">SNS 연결</label>
-          <label class="chk"><input type="checkbox" value="온라인 신청·예약">온라인 신청·예약</label>
-          <label class="chk"><input type="checkbox" value="게시판">게시판</label>
-          <label class="chk"><input type="checkbox" value="후원·결제">후원·결제</label>
-          <label class="chk"><input type="checkbox" value="유튜브·영상">유튜브·영상</label>
-          <label class="chk"><input type="checkbox" value="다국어(한/영)">다국어(한/영)</label>
-          <label class="chk"><input type="checkbox" value="사진 갤러리">사진 갤러리</label>
-          <label class="chk"><input type="checkbox" value="방문자 통계">방문자 통계</label>
+          <label class="chk"><input type="checkbox" value="문의 양식"><span data-i18n="o_features_1">문의 양식</span></label>
+          <label class="chk"><input type="checkbox" value="지도(위치)"><span data-i18n="o_features_2">지도(위치)</span></label>
+          <label class="chk"><input type="checkbox" value="SNS 연결"><span data-i18n="o_features_3">SNS 연결</span></label>
+          <label class="chk"><input type="checkbox" value="온라인 신청·예약"><span data-i18n="o_features_4">온라인 신청·예약</span></label>
+          <label class="chk"><input type="checkbox" value="게시판"><span data-i18n="o_features_5">게시판</span></label>
+          <label class="chk"><input type="checkbox" value="후원·결제"><span data-i18n="o_features_6">후원·결제</span></label>
+          <label class="chk"><input type="checkbox" value="유튜브·영상"><span data-i18n="o_features_7">유튜브·영상</span></label>
+          <label class="chk"><input type="checkbox" value="다국어(한/영)"><span data-i18n="o_features_8">다국어(한/영)</span></label>
+          <label class="chk"><input type="checkbox" value="사진 갤러리"><span data-i18n="o_features_9">사진 갤러리</span></label>
+          <label class="chk"><input type="checkbox" value="방문자 통계"><span data-i18n="o_features_10">방문자 통계</span></label>
         </div>
       </div>
     </div>
@@ -401,22 +397,22 @@ textarea{resize:vertical;min-height:96px}
     <!-- 7. 도메인/운영 (similar/new) -->
     <div class="card collapsible detail type-hide" data-types="website">
       <div class="sec-k">Domain</div>
-      <h2>도메인 · 운영</h2>
+      <h2 data-i18n="domainH">도메인 · 운영</h2>
       <div class="field">
-        <label class="lab">도메인(홈페이지 주소)을 가지고 계신가요?</label>
+        <label class="lab" data-i18n="lDomain">도메인(홈페이지 주소)을 가지고 계신가요?</label>
         <div class="checks" data-name="domain" data-single="1">
-          <label class="chk"><input type="checkbox" value="이미 있음">이미 있음</label>
-          <label class="chk"><input type="checkbox" value="새로 필요함">새로 필요함</label>
-          <label class="chk"><input type="checkbox" value="잘 모르겠음">잘 모르겠음</label>
+          <label class="chk"><input type="checkbox" value="이미 있음"><span data-i18n="o_domain_1">이미 있음</span></label>
+          <label class="chk"><input type="checkbox" value="새로 필요함"><span data-i18n="o_domain_2">새로 필요함</span></label>
+          <label class="chk"><input type="checkbox" value="잘 모르겠음"><span data-i18n="o_domain_3">잘 모르겠음</span></label>
         </div>
       </div>
-      <div class="field"><label class="lab">원하는 주소가 있다면 <span class="hint">(예: www.example.com)</span></label><input type="text" name="domain_want"></div>
+      <div class="field"><label class="lab" data-i18n="lDomainWant">원하는 주소가 있다면 <span class="hint">(예: www.example.com)</span></label><input type="text" name="domain_want"></div>
       <div class="field">
-        <label class="lab">완성 후 직접 수정하길 원하시나요?</label>
+        <label class="lab" data-i18n="lEdit">완성 후 직접 수정하길 원하시나요?</label>
         <div class="checks" data-name="edit_pref" data-single="1">
-          <label class="chk"><input type="checkbox" value="직접 수정하고 싶음">직접 수정</label>
-          <label class="chk"><input type="checkbox" value="맡기고 싶음">맡기고 싶음</label>
-          <label class="chk"><input type="checkbox" value="상의해서 결정">상의해서 결정</label>
+          <label class="chk"><input type="checkbox" value="직접 수정하고 싶음"><span data-i18n="o_edit_pref_1">직접 수정</span></label>
+          <label class="chk"><input type="checkbox" value="맡기고 싶음"><span data-i18n="o_edit_pref_2">맡기고 싶음</span></label>
+          <label class="chk"><input type="checkbox" value="상의해서 결정"><span data-i18n="o_edit_pref_3">상의해서 결정</span></label>
         </div>
       </div>
     </div>
@@ -424,32 +420,32 @@ textarea{resize:vertical;min-height:96px}
     <!-- 8. 일정/예산 (항상) -->
     <div class="card type-hide" data-types="all">
       <div class="sec-k">Timeline</div>
-      <h2>일정 · 예산</h2>
-      <div class="field"><label class="lab">희망 완료 시기</label><input type="text" name="timeline" placeholder="예: 한 달 안에, 급하지 않음"></div>
-      <div class="field"><label class="lab">생각하시는 예산</label><input type="text" name="budget"></div>
+      <h2 data-i18n="timeH">일정 · 예산</h2>
+      <div class="field"><label class="lab" data-i18n="lTimeline">희망 완료 시기</label><input type="text" name="timeline" data-i18n-ph="phTimeline" placeholder="예: 한 달 안에, 급하지 않음"></div>
+      <div class="field"><label class="lab" data-i18n="lBudget">생각하시는 예산</label><input type="text" name="budget"></div>
     </div>
 
     <!-- 9. 기타 (항상) -->
     <div class="card type-hide" data-types="all">
       <div class="sec-k">Anything Else</div>
-      <h2>기타 요청사항</h2>
-      <div class="field"><textarea name="etc" placeholder="작은 바람이라도 좋습니다."></textarea></div>
+      <h2 data-i18n="etcH">기타 요청사항</h2>
+      <div class="field"><textarea name="etc" data-i18n-ph="phEtc" placeholder="작은 바람이라도 좋습니다."></textarea></div>
     </div>
 
     <!-- 10. 자료 첨부 (항상) -->
     <div class="card type-hide" data-types="all">
       <div class="sec-k">Files</div>
-      <h2>자료 첨부 <span class="hint">(선택)</span></h2>
+      <h2 data-i18n="filesH">자료 첨부 <span class="hint">(선택)</span></h2>
       <div class="field">
-        <label class="lab">로고 · 사진 · 소개서 · 참고 자료를 올려 주세요 <span class="hint">(파일당 10MB · 최대 10개 · 이미지/PDF/문서/ZIP)</span></label>
-        <label class="drop" id="drop"><input type="file" id="files" multiple hidden accept="image/*,.pdf,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.txt"><span>📎 파일 선택 또는 여기로 끌어다 놓기</span></label>
+        <label class="lab" data-i18n="lFiles">로고 · 사진 · 소개서 · 참고 자료를 올려 주세요 <span class="hint">(파일당 10MB · 최대 10개 · 이미지/PDF/문서/ZIP)</span></label>
+        <label class="drop" id="drop"><input type="file" id="files" multiple hidden accept="image/*,.pdf,.zip,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.hwp,.txt"><span data-i18n="dropTxt">📎 파일 선택 또는 여기로 끌어다 놓기</span></label>
         <div class="flist" id="flist"></div>
       </div>
     </div>
     <div class="hpwrap" aria-hidden="true"><label>Website <input type="text" id="hp" name="website" tabindex="-1" autocomplete="off"></label></div>
 
     <div class="submit-row">
-      <button type="submit" class="btn" id="submitBtn">제출하기 &#8599;</button>
+      <button type="submit" class="btn" id="submitBtn" data-i18n="submit">제출하기 &#8599;</button>
       <div class="msg" id="msg"></div>
     </div>
   </form>
@@ -475,26 +471,421 @@ textarea{resize:vertical;min-height:96px}
 <div class="done" id="done">
   <div class="box">
     <div class="ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg></div>
-    <h2>의뢰가 접수되었습니다</h2>
-    <p>보내 주신 내용을 바탕으로 정성껏 검토하겠습니다. 빠른 시일 내에 연락드리겠습니다. 감사합니다.</p>
+    <h2 data-i18n="doneH">의뢰가 접수되었습니다</h2>
+    <p data-i18n="doneP">보내 주신 내용을 바탕으로 정성껏 검토하겠습니다. 빠른 시일 내에 연락드리겠습니다. 감사합니다.</p>
     <div class="slink" id="slink" style="display:none">
-      <div class="slink-t">🔗 진행 상황 확인 링크 <span>· 저장해 두시면 언제든 확인할 수 있어요</span></div>
-      <div class="slink-row"><input type="text" readonly id="slinkIn"><button type="button" id="slinkCopy">복사</button></div>
-      <a href="#" id="slinkOpen" target="_blank" rel="noopener">진행 상황 보기 →</a>
+      <div class="slink-t" data-i18n="slinkT">🔗 진행 상황 확인 링크 <span>· 저장해 두시면 언제든 확인할 수 있어요</span></div>
+      <div class="slink-row"><input type="text" readonly id="slinkIn"><button type="button" id="slinkCopy" data-i18n="copy">복사</button></div>
+      <a href="#" id="slinkOpen" target="_blank" rel="noopener" data-i18n="slinkOpen">진행 상황 보기 →</a>
     </div>
     <div class="fwarn" id="fwarn"></div>
-    <a class="btn" href="./">홈으로 돌아가기</a>
+    <a class="btn" href="./" data-i18n="homeBtn">홈으로 돌아가기</a>
   </div>
 </div>
 
 <script src="assets/im.js"></script>
 <script>
-const T=imMerge({ko:{},en:{}});
-function setLang(l){const t=T[l];document.documentElement.lang=l;try{localStorage.setItem('imLang',l)}catch(e){}
+var LANG='en';
+// 화면 표시 문구만 번역합니다. DB 로 저장되는 값(옵션 value, request_type 등)은 한국어 그대로 유지.
+const T=imMerge({
+ko:{
+  kick:"제작 의뢰 · Start a project",
+  hTitle:"무엇을 <em>만들어 드릴까요?</em>",
+  hLead:"홈페이지·앱·프로그램·홍보물까지. 먼저 종류를 골라 주시면, 거기에 맞는 질문만 보여 드립니다. 모든 칸을 다 채우지 않으셔도 괜찮습니다.",
+  st1:"종류 선택",
+  st2:"간단한 질문",
+  st3:"검토 후 연락",
+  sStart:"시작하기",
+  typeH:"어떤 의뢰인가요?",
+  tWebT:"홈페이지",
+  tWebD:"기업·교회·브랜드 웹사이트, 랜딩 페이지.",
+  tAppT:"어플 (앱)",
+  tAppD:"모바일·웹 앱 기획과 개발.",
+  tProgT:"프로그램",
+  tProgD:"업무 자동화·맞춤 시스템·소프트웨어.",
+  tPromoT:"홍보물",
+  tPromoD:"포스터·브로셔·팸플릿·명함 등 인쇄·홍보물.",
+  modeH:"어떻게 만들어 드릴까요?",
+  mKeepT:"기존 홈페이지 그대로",
+  mKeepD:"이미 있는 홈페이지의 내용을 그대로 옮기고 싶어요. 주소만 알려주세요.",
+  mSimT:"이런 느낌으로",
+  mSimD:"참고하고 싶은 홈페이지가 있어요. 비슷한 느낌으로 새로 만들래요.",
+  mNewT:"새로 제작",
+  mNewD:"처음부터 새로 만들고 싶어요.",
+  refUrl:"홈페이지 주소",
+  keepNote:"기존 내용을 그대로 옮기실 거라, 아래 상세 질문은 건너뛰셔도 됩니다. <b>디자인·분위기</b>만 골라 주세요. 🙂",
+  basicH:"기본 정보",
+  lOrg:"단체 / 사업체명 <span class=\"req\">*</span>",
+  lName:"대표자 성함",
+  lPhone:"연락처 (전화)",
+  lEmail:"이메일",
+  lField:"분야 / 업종",
+  purposeH:"홈페이지의 목적",
+  lPurpose:"왜 만들고 싶으신가요? <span class=\"hint\">(여러 개 선택 가능)</span>",
+  o_purpose_1:"소개 / 신뢰",
+  o_purpose_2:"홍보 / 모객",
+  o_purpose_3:"공지·소식 전달",
+  o_purpose_4:"문의·신청 받기",
+  o_purpose_5:"후원·헌금",
+  lAudience:"방문하는 사람들은 누구일까요? <span class=\"hint\">(예: 교인, 학부모, 잠재 고객, 청년)</span>",
+  lGoal:"방문자가 무엇을 하길 바라시나요? <span class=\"hint\">(예: 전화 걸기, 방문, 신청서 작성, 위치 확인)</span>",
+  pagesH:"페이지(메뉴) 구성",
+  lPages:"필요한 메뉴를 선택해 주세요",
+  o_pages_1:"메인(홈)",
+  o_pages_2:"소개·인사말",
+  o_pages_3:"사역/사업 안내",
+  o_pages_4:"공지·소식",
+  o_pages_5:"갤러리(사진)",
+  o_pages_6:"오시는 길",
+  o_pages_7:"문의하기",
+  o_pages_8:"신청·예약",
+  o_pages_9:"후원·헌금",
+  o_pages_10:"자주 묻는 질문",
+  contentH:"준비해 주실 자료",
+  lAssets:"가지고 계신 자료 <span class=\"hint\">(있다면 이메일로 함께 보내 주세요)</span>",
+  o_assets_1:"로고",
+  o_assets_2:"소개글 / 인사말",
+  o_assets_3:"사진",
+  o_assets_4:"영상",
+  o_assets_5:"기존 인쇄물·홍보물",
+  lIntro:"우리 단체를 한두 문장으로 소개한다면? <span class=\"hint\">(소개글이 없다면)</span>",
+  lContactInfo:"주소 · 운영시간 · 대표 연락처",
+  appH:"어떤 앱인가요?",
+  lAppPurpose:"앱을 어떤 용도로 쓰실 건가요? <span class=\"hint\">(가장 가까운 것 하나)</span>",
+  o_app_purpose_1:"단순 홍보·소개용",
+  o_app_purpose_2:"업무용(직원·기사) + 관리자",
+  o_app_purpose_3:"둘 다",
+  o_app_purpose_4:"잘 모르겠음",
+  appNote:"· <b>단순 홍보·소개용</b> — 회사·매장·브랜드를 소개하고 알리는 앱이에요. (소개, 서비스·메뉴, 위치, 연락처 등을 보여주는 정도)<br>\n· <b>업무용(직원·기사) + 관리자</b> — 현장에서 일하는 직원이나 기사(예: 설치·수리·청소·배달 기사)가 휴대폰으로 <b>오늘 할 일·고객 정보·작업 내용</b>을 확인하고 처리하는 앱이에요. 사장님·관리자는 따로 <b>관리자 화면</b>에서 직원·고객·일감을 배정하고 관리합니다.",
+  lPlatform:"플랫폼 <span class=\"hint\">(여러 개 선택 가능)</span>",
+  o_app_platform_1:"iOS(아이폰)",
+  o_app_platform_2:"Android(안드로이드)",
+  o_app_platform_3:"둘 다",
+  o_app_platform_4:"웹앱(브라우저)",
+  o_app_platform_5:"아직 모름",
+  lAppKind:"어떤 앱인가요? <span class=\"hint\">(예: 쇼핑, 교육, 예약, 커뮤니티)</span>",
+  lAppRef:"참고하고 싶은 앱 <span class=\"hint\">(예: 배민 비슷한 주문 앱)</span>",
+  lAppFeat:"핵심 기능 <span class=\"hint\">(여러 개 선택 가능)</span>",
+  o_app_features_1:"회원가입·로그인",
+  o_app_features_2:"결제",
+  o_app_features_3:"푸시 알림",
+  o_app_features_4:"지도·위치",
+  o_app_features_5:"채팅·메시지",
+  o_app_features_6:"게시판·피드",
+  o_app_features_7:"사진·영상 업로드",
+  o_app_features_8:"예약·신청",
+  o_app_features_9:"관리자 페이지",
+  o_app_features_10:"통계·리포트",
+  lAppUsers:"예상 사용자 규모 <span class=\"hint\">(예: 100명, 1만명)</span>",
+  progH:"어떤 프로그램인가요?",
+  lProgForm:"형태",
+  o_prog_form_1:"웹 시스템",
+  o_prog_form_2:"데스크톱 프로그램",
+  o_prog_form_3:"업무 자동화",
+  o_prog_form_4:"기타",
+  lProgTask:"어떤 업무를 처리하고 싶으신가요? <span class=\"hint\">(지금은 어떻게 하고 계신지도 적어 주세요)</span>",
+  lProgFeat:"주요 기능 <span class=\"hint\">(여러 개 선택 가능)</span>",
+  o_prog_features_1:"데이터 입력·관리",
+  o_prog_features_2:"자동화",
+  o_prog_features_3:"엑셀·문서 처리",
+  o_prog_features_4:"통계·리포트",
+  o_prog_features_5:"결제·정산",
+  o_prog_features_6:"재고·주문 관리",
+  o_prog_features_7:"고객·회원 관리",
+  o_prog_features_8:"알림(메일·문자)",
+  o_prog_features_9:"권한·계정 관리",
+  lProgUsers:"사용 인원 <span class=\"hint\">(예: 나 혼자, 직원 5명)</span>",
+  lProgInt:"연동이 필요한 것 <span class=\"hint\">(예: 엑셀, 카카오, 기존 DB, 결제사)</span>",
+  lProgScale:"데이터 규모 <span class=\"hint\">(예: 월 1천 건, 고객 5만 명)</span>",
+  promoH:"어떤 홍보물인가요?",
+  lPromoKind:"종류 <span class=\"hint\">(여러 개 선택 가능)</span>",
+  o_promo_kind_1:"포스터",
+  o_promo_kind_2:"브로셔·리플렛",
+  o_promo_kind_3:"팸플릿",
+  o_promo_kind_4:"명함",
+  o_promo_kind_5:"배너·현수막",
+  o_promo_kind_6:"메뉴판",
+  o_promo_kind_7:"전단지",
+  o_promo_kind_8:"로고",
+  o_promo_kind_9:"굿즈·기타",
+  lPromoQty:"수량 <span class=\"hint\">(예: 100장, 1종)</span>",
+  lPromoSize:"규격 · 크기 <span class=\"hint\">(예: A4, A3, 명함 표준)</span>",
+  lPromoPrint:"인쇄까지 필요하신가요?",
+  o_promo_print_1:"디자인만",
+  o_promo_print_2:"인쇄까지 필요",
+  lPromoContent:"문구 · 내용이 준비되어 있나요?",
+  o_promo_content_1:"준비되어 있음",
+  o_promo_content_2:"도움이 필요함",
+  lPromoUse:"어디에 쓰시나요? <span class=\"hint\">(예: 매장 비치, 온라인·SNS, 행사)</span>",
+  designH:"디자인 · 분위기",
+  lMood:"원하는 느낌 <span class=\"hint\">(여러 개 선택 가능)</span>",
+  o_mood_1:"깔끔·심플",
+  o_mood_2:"따뜻·친근",
+  o_mood_3:"전문·신뢰",
+  o_mood_4:"고급·세련",
+  o_mood_5:"활기·밝음",
+  lColors:"좋아하는 색 / 피하고 싶은 색",
+  lRefSites:"참고하고 싶은 디자인 / 사이트 <span class=\"hint\">(마음에 드는 곳 1~2개)</span>",
+  featH:"필요한 기능",
+  o_features_1:"문의 양식",
+  o_features_2:"지도(위치)",
+  o_features_3:"SNS 연결",
+  o_features_4:"온라인 신청·예약",
+  o_features_5:"게시판",
+  o_features_6:"후원·결제",
+  o_features_7:"유튜브·영상",
+  o_features_8:"다국어(한/영)",
+  o_features_9:"사진 갤러리",
+  o_features_10:"방문자 통계",
+  domainH:"도메인 · 운영",
+  lDomain:"도메인(홈페이지 주소)을 가지고 계신가요?",
+  o_domain_1:"이미 있음",
+  o_domain_2:"새로 필요함",
+  o_domain_3:"잘 모르겠음",
+  lDomainWant:"원하는 주소가 있다면 <span class=\"hint\">(예: www.example.com)</span>",
+  lEdit:"완성 후 직접 수정하길 원하시나요?",
+  o_edit_pref_1:"직접 수정",
+  o_edit_pref_2:"맡기고 싶음",
+  o_edit_pref_3:"상의해서 결정",
+  timeH:"일정 · 예산",
+  lTimeline:"희망 완료 시기",
+  lBudget:"생각하시는 예산",
+  etcH:"기타 요청사항",
+  filesH:"자료 첨부 <span class=\"hint\">(선택)</span>",
+  lFiles:"로고 · 사진 · 소개서 · 참고 자료를 올려 주세요 <span class=\"hint\">(파일당 10MB · 최대 10개 · 이미지/PDF/문서/ZIP)</span>",
+  dropTxt:"📎 파일 선택 또는 여기로 끌어다 놓기",
+  submit:"제출하기 ↗",
+  doneH:"의뢰가 접수되었습니다",
+  doneP:"보내 주신 내용을 바탕으로 정성껏 검토하겠습니다. 빠른 시일 내에 연락드리겠습니다. 감사합니다.",
+  slinkT:"🔗 진행 상황 확인 링크 <span>· 저장해 두시면 언제든 확인할 수 있어요</span>",
+  copy:"복사",
+  slinkOpen:"진행 상황 보기 →",
+  homeBtn:"홈으로 돌아가기",
+  phPhone:"010-0000-0000",
+  phField:"예: 교회, 학원, 카페, 제조업",
+  phTimeline:"예: 한 달 안에, 급하지 않음",
+  phEtc:"작은 바람이라도 좋습니다.",
+  pgTitle:"@IM — 제작 의뢰",
+  pgDesc:"@IM 제작 의뢰서 — 홈페이지·앱·프로그램·홍보물. 간단히 작성해 주시면 정성껏 만들어 드립니다.",
+  refKeep:"기존 홈페이지 주소",
+  refSimilar:"참고할 홈페이지 주소",
+  errType:"먼저 '어떤 의뢰인가요?'에서 종류를 골라 주세요.",
+  errMode:"'어떻게 만들어 드릴까요?'에서 하나를 골라 주세요.",
+  sending:"보내는 중…",
+  uploading:"파일 올리는 중… ({i}/{n})",
+  errSend:"전송 중 문제가 발생했습니다. 잠시 후 다시 시도하거나 imamerica2414@gmail.com 으로 연락 주세요.",
+  errBusy:"요청이 많아 잠시 접수를 멈췄습니다. 잠시 후 다시 시도해 주세요.",
+  fileMax:"파일은 최대 {n}개까지 올릴 수 있어요.",
+  fileBig:"'{name}' 은(는) 10MB를 넘어요. 큰 파일은 이메일이나 링크로 보내 주세요.",
+  fileRm:"삭제",
+  fwarn:"올리지 못한 파일: {list} — 이메일로 보내 주세요.",
+  copied:"복사됨 ✓"
+},
+en:{
+  kick:"Start a project",
+  hTitle:"What can we <em>build for you?</em>",
+  hLead:"Websites, apps, software and print materials. Choose a project type first, and we'll show you only the questions that apply. You don't need to fill in every field.",
+  st1:"Choose a type",
+  st2:"A few quick questions",
+  st3:"We review &amp; follow up",
+  sStart:"Get started",
+  typeH:"What kind of project is this?",
+  tWebT:"Website",
+  tWebD:"Websites for businesses, churches and brands, plus landing pages.",
+  tAppT:"App",
+  tAppD:"Mobile and web app planning and development.",
+  tProgT:"Software",
+  tProgD:"Workflow automation, custom systems and software.",
+  tPromoT:"Print &amp; Promo",
+  tPromoD:"Posters, brochures, pamphlets, business cards and other print and promotional materials.",
+  modeH:"How would you like us to build it?",
+  mKeepT:"Keep my current site",
+  mKeepD:"I want to move my existing website's content over as-is. Just tell us the address.",
+  mSimT:"Something like this",
+  mSimD:"There's a website I like. I'd like a new one with a similar look and feel.",
+  mNewT:"Build from scratch",
+  mNewD:"I want something brand new, built from the ground up.",
+  refUrl:"Website URL",
+  keepNote:"Since we'll carry over your existing content, feel free to skip the detailed questions below. Just pick a <b>design &amp; mood</b>. 🙂",
+  basicH:"Basic information",
+  lOrg:"Organization / business name <span class=\"req\">*</span>",
+  lName:"Your name",
+  lPhone:"Phone",
+  lEmail:"Email",
+  lField:"Industry",
+  purposeH:"Website goals",
+  lPurpose:"Why do you want a website? <span class=\"hint\">(select all that apply)</span>",
+  o_purpose_1:"Introduce us / build trust",
+  o_purpose_2:"Promote / attract customers",
+  o_purpose_3:"Share news &amp; announcements",
+  o_purpose_4:"Take inquiries &amp; sign-ups",
+  o_purpose_5:"Donations / giving",
+  lAudience:"Who will be visiting? <span class=\"hint\">(e.g. church members, parents, potential customers, young adults)</span>",
+  lGoal:"What would you like visitors to do? <span class=\"hint\">(e.g. call you, visit in person, fill out a form, find your location)</span>",
+  pagesH:"Pages (menu)",
+  lPages:"Select the pages you need",
+  o_pages_1:"Home",
+  o_pages_2:"About / Welcome",
+  o_pages_3:"Ministries / Services",
+  o_pages_4:"News &amp; announcements",
+  o_pages_5:"Photo gallery",
+  o_pages_6:"Directions",
+  o_pages_7:"Contact us",
+  o_pages_8:"Sign-ups / Bookings",
+  o_pages_9:"Donations / Giving",
+  o_pages_10:"FAQ",
+  contentH:"Materials to prepare",
+  lAssets:"Materials you already have <span class=\"hint\">(if you have them, please email them to us as well)</span>",
+  o_assets_1:"Logo",
+  o_assets_2:"About text / Welcome message",
+  o_assets_3:"Photos",
+  o_assets_4:"Videos",
+  o_assets_5:"Existing print &amp; promo materials",
+  lIntro:"How would you describe your organization in a sentence or two? <span class=\"hint\">(if you don't have an intro yet)</span>",
+  lContactInfo:"Address · Hours · Main contact number",
+  appH:"What kind of app is it?",
+  lAppPurpose:"What will the app be used for? <span class=\"hint\">(choose the closest one)</span>",
+  o_app_purpose_1:"Promotion / showcase",
+  o_app_purpose_2:"Operations (staff / field techs) + admin",
+  o_app_purpose_3:"Both",
+  o_app_purpose_4:"Not sure",
+  appNote:"· <b>Promotion / showcase</b> — An app that introduces and promotes your company, store or brand (showing things like your story, services or menu, location and contact info).<br>\n· <b>Operations (staff / field techs) + admin</b> — An app your on-site staff or field technicians (e.g. installation, repair, cleaning or delivery crews) use on their phones to check and complete <b>today's jobs, customer info and work details</b>. Owners and managers get a separate <b>admin dashboard</b> to assign and manage staff, customers and jobs.",
+  lPlatform:"Platform <span class=\"hint\">(select all that apply)</span>",
+  o_app_platform_1:"iOS (iPhone)",
+  o_app_platform_2:"Android",
+  o_app_platform_3:"Both",
+  o_app_platform_4:"Web app (browser)",
+  o_app_platform_5:"Not sure yet",
+  lAppKind:"What type of app is it? <span class=\"hint\">(e.g. shopping, education, booking, community)</span>",
+  lAppRef:"Apps you'd like to use as a reference <span class=\"hint\">(e.g. an ordering app like DoorDash)</span>",
+  lAppFeat:"Key features <span class=\"hint\">(select all that apply)</span>",
+  o_app_features_1:"Sign-up / Login",
+  o_app_features_2:"Payments",
+  o_app_features_3:"Push notifications",
+  o_app_features_4:"Maps / Location",
+  o_app_features_5:"Chat / Messaging",
+  o_app_features_6:"Posts / Feed",
+  o_app_features_7:"Photo &amp; video uploads",
+  o_app_features_8:"Bookings / Sign-ups",
+  o_app_features_9:"Admin dashboard",
+  o_app_features_10:"Analytics / Reports",
+  lAppUsers:"Expected number of users <span class=\"hint\">(e.g. 100, 10,000)</span>",
+  progH:"What kind of software is it?",
+  lProgForm:"Type",
+  o_prog_form_1:"Web-based system",
+  o_prog_form_2:"Desktop software",
+  o_prog_form_3:"Workflow automation",
+  o_prog_form_4:"Other",
+  lProgTask:"What work would you like it to handle? <span class=\"hint\">(please also tell us how you handle it today)</span>",
+  lProgFeat:"Main features <span class=\"hint\">(select all that apply)</span>",
+  o_prog_features_1:"Data entry &amp; management",
+  o_prog_features_2:"Automation",
+  o_prog_features_3:"Excel / document processing",
+  o_prog_features_4:"Analytics / Reports",
+  o_prog_features_5:"Payments &amp; billing",
+  o_prog_features_6:"Inventory &amp; order management",
+  o_prog_features_7:"Customer / member management",
+  o_prog_features_8:"Notifications (email / text)",
+  o_prog_features_9:"User roles &amp; accounts",
+  lProgUsers:"Number of users <span class=\"hint\">(e.g. just me, 5 employees)</span>",
+  lProgInt:"Integrations needed <span class=\"hint\">(e.g. Excel, QuickBooks, an existing database, a payment processor)</span>",
+  lProgScale:"Data volume <span class=\"hint\">(e.g. 1,000 records a month, 50,000 customers)</span>",
+  promoH:"What kind of print or promo material?",
+  lPromoKind:"Type <span class=\"hint\">(select all that apply)</span>",
+  o_promo_kind_1:"Posters",
+  o_promo_kind_2:"Brochures / Leaflets",
+  o_promo_kind_3:"Pamphlets",
+  o_promo_kind_4:"Business cards",
+  o_promo_kind_5:"Banners / Signs",
+  o_promo_kind_6:"Menus",
+  o_promo_kind_7:"Flyers",
+  o_promo_kind_8:"Logo",
+  o_promo_kind_9:"Merch / Other",
+  lPromoQty:"Quantity <span class=\"hint\">(e.g. 100 copies, 1 design)</span>",
+  lPromoSize:"Size / dimensions <span class=\"hint\">(e.g. Letter, Tabloid, standard business card)</span>",
+  lPromoPrint:"Do you need printing as well?",
+  o_promo_print_1:"Design only",
+  o_promo_print_2:"Design + printing",
+  lPromoContent:"Is your copy (text and content) ready?",
+  o_promo_content_1:"Yes, it's ready",
+  o_promo_content_2:"I need help with it",
+  lPromoUse:"Where will you use it? <span class=\"hint\">(e.g. in-store display, online / social media, events)</span>",
+  designH:"Design &amp; mood",
+  lMood:"The look you want <span class=\"hint\">(select all that apply)</span>",
+  o_mood_1:"Clean &amp; simple",
+  o_mood_2:"Warm &amp; friendly",
+  o_mood_3:"Professional &amp; trustworthy",
+  o_mood_4:"Premium &amp; refined",
+  o_mood_5:"Bright &amp; energetic",
+  lColors:"Colors you like / colors to avoid",
+  lRefSites:"Designs or websites you'd like us to reference <span class=\"hint\">(1–2 you really like)</span>",
+  featH:"Features you need",
+  o_features_1:"Contact form",
+  o_features_2:"Map (location)",
+  o_features_3:"Social media links",
+  o_features_4:"Online sign-ups / bookings",
+  o_features_5:"Message board",
+  o_features_6:"Donations / payments",
+  o_features_7:"YouTube / video",
+  o_features_8:"Multilingual (Korean / English)",
+  o_features_9:"Photo gallery",
+  o_features_10:"Visitor analytics",
+  domainH:"Domain &amp; maintenance",
+  lDomain:"Do you already have a domain (web address)?",
+  o_domain_1:"Yes, I have one",
+  o_domain_2:"I need a new one",
+  o_domain_3:"Not sure",
+  lDomainWant:"Preferred address, if you have one in mind <span class=\"hint\">(e.g. www.example.com)</span>",
+  lEdit:"Would you like to make updates yourself after launch?",
+  o_edit_pref_1:"I'll update it myself",
+  o_edit_pref_2:"I'd rather leave it to you",
+  o_edit_pref_3:"Let's decide together",
+  timeH:"Timeline &amp; budget",
+  lTimeline:"When would you like it done?",
+  lBudget:"Your budget",
+  etcH:"Other requests",
+  filesH:"Attachments <span class=\"hint\">(optional)</span>",
+  lFiles:"Upload your logo, photos, company profile or reference materials <span class=\"hint\">(10MB per file · up to 10 files · images / PDF / documents / ZIP)</span>",
+  dropTxt:"📎 Choose files or drag and drop them here",
+  submit:"Submit ↗",
+  doneH:"Your request has been received",
+  doneP:"We'll carefully review everything you sent and get back to you soon. Thank you!",
+  slinkT:"🔗 Project status link <span>· Save it to check on your project anytime</span>",
+  copy:"Copy",
+  slinkOpen:"View status →",
+  homeBtn:"Back to home",
+  phPhone:"(555) 123-4567",
+  phField:"e.g. church, tutoring center, café, manufacturing",
+  phTimeline:"e.g. within a month, no rush",
+  phEtc:"Anything at all — even small wishes are welcome.",
+  pgTitle:"@IM — Start a Project",
+  pgDesc:"Start a project with @IM — websites, apps, software and print materials. Tell us a little about what you need, and we'll take great care building it.",
+  refKeep:"Current website URL",
+  refSimilar:"Reference website URL",
+  errType:"Please choose a project type under “What kind of project is this?” first.",
+  errMode:"Please choose an option under “How would you like us to build it?”",
+  sending:"Sending…",
+  uploading:"Uploading files… ({i}/{n})",
+  errSend:"Something went wrong while sending your request. Please try again in a moment, or email us at imamerica2414@gmail.com.",
+  errBusy:"We're receiving a high volume of requests right now. Please try again in a moment.",
+  fileMax:"You can upload up to {n} files.",
+  fileBig:"“{name}” is larger than 10MB. Please send large files by email or as a link.",
+  fileRm:"Remove",
+  fwarn:"These files couldn't be uploaded: {list} — please send them to us by email.",
+  copied:"Copied ✓"
+}
+});
+function tr(k,v){const t=T[LANG]||T.en;let s=t[k]!==undefined?t[k]:(T.ko[k]!==undefined?T.ko[k]:k);
+  if(v)s=String(s).replace(/\{(\w+)\}/g,(m,x)=>v[x]!==undefined?v[x]:m);return s;}
+function setLang(l){const t=T[l];LANG=l;document.documentElement.lang=l;try{localStorage.setItem('imLang',l)}catch(e){}
   document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.getAttribute('data-i18n');if(t[k]!==undefined)e.innerHTML=t[k];});
-  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));}
+  document.querySelectorAll('[data-i18n-ph]').forEach(e=>{const k=e.getAttribute('data-i18n-ph');if(t[k]!==undefined)e.placeholder=t[k];});
+  if(t.pgTitle)document.title=t.pgTitle;
+  const md=document.querySelector('meta[name="description"]');if(md&&t.pgDesc)md.setAttribute('content',t.pgDesc);
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
+  if(typeof window.onImLang==='function')window.onImLang(l);}
 document.querySelectorAll('#lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
-(function(){var l='ko';try{var s=localStorage.getItem('imLang');if(s)l=s}catch(e){}var u=new URLSearchParams(location.search).get('lang');if(u)l=u;if(l!=='ko'&&l!=='en')l='ko';setLang(l)})();
+(function(){var l='en';try{var s=localStorage.getItem('imLang');if(s)l=s}catch(e){}var u=new URLSearchParams(location.search).get('lang');if(u)l=u;if(l!=='ko'&&l!=='en')l='en';setLang(l)})();
 </script>
 <script>
 const SUPABASE_URL = "https://lnrugwschlcesaaertgc.supabase.co";
@@ -517,7 +908,8 @@ function applyMode(m){
   // ref url field: keep + similar
   const showRef = (m==='keep'||m==='similar');
   refField.classList.toggle('hidden', !showRef);
-  refLab.textContent = (m==='keep') ? '기존 홈페이지 주소' : '참고할 홈페이지 주소';
+  refLab.setAttribute('data-i18n', (m==='keep') ? 'refKeep' : 'refSimilar');
+  refLab.innerHTML = tr(refLab.getAttribute('data-i18n'));
   document.getElementById('ref_url').required = showRef;
   // keep note
   keepNote.classList.toggle('hidden', m!=='keep');
@@ -573,13 +965,13 @@ function safeName(n){const m=String(n||'file').match(/^(.*?)(\.[A-Za-z0-9]{1,6})
 function uuid(){ if(window.crypto&&crypto.randomUUID) return crypto.randomUUID(); const b=crypto.getRandomValues(new Uint8Array(16)); b[6]=(b[6]&15)|64; b[8]=(b[8]&63)|128; const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join(''); return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20); }
 function renderFiles(){
   const el=document.getElementById('flist');
-  el.innerHTML=FILES.map((f,i)=>`<div class="fi"><span class="n">📎 ${escH(f.name)}</span><span class="hint">${fsz(f.size)}</span><button type="button" data-rm="${i}" aria-label="삭제">×</button></div>`).join('');
+  el.innerHTML=FILES.map((f,i)=>`<div class="fi"><span class="n">📎 ${escH(f.name)}</span><span class="hint">${fsz(f.size)}</span><button type="button" data-rm="${i}" aria-label="${escH(tr('fileRm'))}">×</button></div>`).join('');
   el.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{FILES.splice(Number(b.dataset.rm),1);renderFiles();}));
 }
 function addFiles(list){
   for(const f of list){
-    if(FILES.length>=MAXF){ alert('파일은 최대 '+MAXF+'개까지 올릴 수 있어요.'); break; }
-    if(f.size>MAXB){ alert(`'${f.name}' 은(는) 10MB를 넘어요. 큰 파일은 이메일이나 링크로 보내 주세요.`); continue; }
+    if(FILES.length>=MAXF){ alert(tr('fileMax',{n:MAXF})); break; }
+    if(f.size>MAXB){ alert(tr('fileBig',{name:f.name})); continue; }
     FILES.push(f);
   }
   renderFiles();
@@ -602,6 +994,16 @@ const form=document.getElementById('reqForm');
 const msg=document.getElementById('msg');
 const btn=document.getElementById('submitBtn');
 function val(name){ const el=form.elements[name]; return el?String(el.value).trim():''; }
+// 오류 메시지: data-i18n 키로 표시해 언어 전환 시 함께 바뀌도록 함 (raw = 서버가 보낸 한국어 원문)
+function showErr(k, raw){ msg.setAttribute('data-i18n',k); if(raw) msg.dataset.raw=raw; else delete msg.dataset.raw;
+  msg.innerHTML=tr(k); if(raw && LANG==='ko') msg.textContent=raw; msg.className="msg err"; }
+let FAILED=[];
+function renderFwarn(){ const w=document.getElementById('fwarn'); if(w) w.textContent=FAILED.length?tr('fwarn',{list:FAILED.join(', ')}):''; }
+window.onImLang=function(){
+  renderFiles(); renderFwarn();
+  if(btn.disabled) btn.textContent=tr('sending');
+  if(msg.dataset.raw && LANG==='ko') msg.textContent=msg.dataset.raw;
+};
 
 // 유형별 상세 답변을 사람이 읽기 좋은 텍스트로 모음 (details 컬럼에 저장)
 function buildDetails(){
@@ -634,9 +1036,9 @@ function buildDetails(){
 
 form.addEventListener('submit', async (e)=>{
   e.preventDefault();
-  msg.textContent=""; msg.className="msg";
-  if(!currentType){ msg.textContent="먼저 '어떤 의뢰인가요?'에서 종류를 골라 주세요."; msg.className="msg err"; document.getElementById('types').scrollIntoView({behavior:'smooth'}); return; }
-  if(currentType==='website' && !currentMode){ msg.textContent="'어떻게 만들어 드릴까요?'에서 하나를 골라 주세요."; msg.className="msg err"; document.getElementById('modes').scrollIntoView({behavior:'smooth'}); return; }
+  msg.removeAttribute('data-i18n'); delete msg.dataset.raw; msg.textContent=""; msg.className="msg";
+  if(!currentType){ showErr('errType'); document.getElementById('types').scrollIntoView({behavior:'smooth'}); return; }
+  if(currentType==='website' && !currentMode){ showErr('errMode'); document.getElementById('modes').scrollIntoView({behavior:'smooth'}); return; }
   const f=form;
   const row={
     status:'접수·견적',
@@ -672,33 +1074,32 @@ form.addEventListener('submit', async (e)=>{
   }
   row.hp = (document.getElementById('hp')||{}).value || null;   // 사람은 비워 둠 (봇 걸러내기)
   const token = uuid(); row.public_token = token;
-  btn.disabled=true; btn.textContent="보내는 중…";
+  btn.disabled=true; btn.textContent=tr('sending');
   try{
     // 1) 첨부파일 먼저 올리기 (비공개 저장소 · 직원만 열람)
     const atts=[], failed=[]; const folder='req/'+uuid();
     for(let i=0;i<FILES.length;i++){
-      const f=FILES[i]; btn.textContent=`파일 올리는 중… (${i+1}/${FILES.length})`;
+      const f=FILES[i]; btn.textContent=tr('uploading',{i:i+1,n:FILES.length});
       const path=`${folder}/${Date.now()}-${safeName(f.name)}`;
       const up=await sb.storage.from('request-files').upload(path,f,{contentType:f.type||'application/octet-stream',upsert:false});
       if(up.error){ failed.push(f.name); continue; }
       atts.push({path,name:f.name,size:f.size,type:f.type||'',at:new Date().toISOString(),who:'고객'});
     }
     row.attachments = atts;
-    btn.textContent="보내는 중…";
+    btn.textContent=tr('sending');
     // 2) 의뢰 등록
     const { error } = await sb.from('requests').insert([row]);
     if(error) throw error;
     const link=location.origin.replace(/\/$/,'')+'/status.html?t='+token;
     const sl=document.getElementById('slink'); if(sl){ sl.style.display=''; document.getElementById('slinkIn').value=link; document.getElementById('slinkOpen').href=link;
-      document.getElementById('slinkCopy').onclick=async e=>{try{await navigator.clipboard.writeText(link);}catch(_){document.getElementById('slinkIn').select();document.execCommand('copy');} e.target.textContent='복사됨 ✓';}; }
-    if(failed.length){ const w=document.getElementById('fwarn'); if(w) w.textContent='올리지 못한 파일: '+failed.join(', ')+' — 이메일로 보내 주세요.'; }
+      document.getElementById('slinkCopy').onclick=async e=>{try{await navigator.clipboard.writeText(link);}catch(_){document.getElementById('slinkIn').select();document.execCommand('copy');} e.target.setAttribute('data-i18n','copied'); e.target.textContent=tr('copied');}; }
+    FAILED=failed; renderFwarn();
     document.getElementById('done').classList.add('show');
     window.scrollTo({top:0,behavior:'smooth'});
   }catch(err){
     console.error(err);
-    msg.textContent=(err&&err.code==='P0001'&&err.message)?err.message:"전송 중 문제가 발생했습니다. 잠시 후 다시 시도하거나 imamerica2414@gmail.com 으로 연락 주세요.";
-    msg.className="msg err";
-    btn.disabled=false; btn.textContent="제출하기 ↗";
+    if(err&&err.code==='P0001'&&err.message) showErr('errBusy', err.message); else showErr('errSend');
+    btn.disabled=false; btn.textContent=tr('submit');
   }
 });
 </script>

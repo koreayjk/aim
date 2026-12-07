@@ -125,5 +125,35 @@
   }
   const kdate = s => { if (!s) return ''; const t = new Date(s + 'T00:00:00'); return (t.getMonth() + 1) + '/' + t.getDate() + '(' + '일월화수목금토'[t.getDay()] + ')'; };
 
-  window.INTOFORM = { sb, $, $$, esc, picked, initDrops, upload, validate, collect, submit, digitsOnly, upperEn, stepper, kdate };
+  /* 사진 샘플 그림 (좋은 예 / 나쁜 예) — kind: 'passport' | 'selfie' */
+  function samples(sel, kind){
+    const el = $(sel); if (!el) return;
+  const MRZ1 = 'P&lt;KORHONG&lt;&lt;GILDONG&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;', MRZ2 = 'M123456788KOR1305104M3101012&lt;&lt;&lt;&lt;';
+    const badge = ok => '<g transform="translate(176 16)"><circle r="13" fill="' + (ok ? '#13795b' : '#c8102e') + '"/><path d="' + (ok ? 'M-6 0l4 4 8-8' : 'M-5-5l10 10M5-5l-10 10') + '" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>';
+    const person = (cx, cy, r) => '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#e8c4a2"/><path d="M' + (cx - r * 1.9) + ' ' + (cy + r * 3) + 'q' + (r * 1.9) + ' ' + (-r * 2.2) + ' ' + (r * 3.8) + ' 0z" fill="#3e5c8a"/><path d="M' + (cx - r) + ' ' + (cy - r * .2) + 'q' + r + ' ' + (-r * 1.5) + ' ' + (r * 2) + ' 0q-.2-' + (r * .9) + '-' + r + '-' + (r * .95) + 'q-' + (r * .8) + ' 0-' + r + ' ' + (r * .95) + 'z" fill="#2b2118"/>';
+    const page = () => '<rect x="8" y="10" width="184" height="124" rx="8" fill="#f4efe2" stroke="#d8cfba"/><rect x="8" y="10" width="184" height="16" rx="8" fill="#173463"/><text x="16" y="21.5" font-size="8" font-weight="700" fill="#fff" font-family="sans-serif">REPUBLIC OF KOREA · PASSPORT</text><rect x="16" y="32" width="40" height="50" rx="3" fill="#dfe6ee"/>' + person(36, 52, 9) +
+      '<g fill="#c9c0aa"><rect x="64" y="34" width="70" height="5" rx="2"/><rect x="64" y="45" width="96" height="5" rx="2"/><rect x="64" y="56" width="58" height="5" rx="2"/><rect x="64" y="67" width="84" height="5" rx="2"/><rect x="64" y="78" width="46" height="5" rx="2"/></g>' +
+      '<rect x="12" y="98" width="176" height="32" rx="3" fill="#fff" stroke="#e8e2d2"/><text x="16" y="110" font-size="7.6" font-family="monospace" fill="#111">' + MRZ1 + '</text><text x="16" y="124" font-size="7.6" font-family="monospace" fill="#111">' + MRZ2 + '</text>';
+    const PP = [
+      ['ok', '좋아요', '면 전체 · 아래 두 줄이 가로로 다 보임', page()],
+      ['cut', '안 돼요', '아래 기계판독줄이 잘림', '<g transform="translate(0 34)">' + page() + '</g>'],
+      ['glare', '안 돼요', '빛 반사로 글자가 안 보임', page() + '<ellipse cx="110" cy="112" rx="70" ry="22" fill="#fff" opacity=".92"/>'],
+      ['tilt', '안 돼요', '비스듬히 찍힘', '<g transform="rotate(-16 100 72) scale(.86) translate(16 12)">' + page() + '</g>']];
+    const SF = [
+      ['ok', '좋아요', '정면 · 얼굴 전체 · 밝은 빛 · 단색 배경', ''],
+      ['acc', '안 돼요', '모자 · 선글라스', '<path d="M68 44q32-30 64 0z" fill="#c8102e"/><rect x="60" y="42" width="80" height="6" rx="3" fill="#a50d26"/><rect x="77" y="58" width="19" height="9" rx="4" fill="#111"/><rect x="104" y="58" width="19" height="9" rx="4" fill="#111"/><rect x="96" y="61" width="8" height="2" fill="#111"/>'],
+      ['dark', '안 돼요', '너무 어둡거나 그림자', '<rect x="0" y="0" width="200" height="140" fill="#000" opacity=".62"/>'],
+      ['far', '안 돼요', '너무 멀거나 다른 사람이 함께', 'FAR']];
+    const face = extra => {
+      if (extra === 'FAR') return '<rect width="200" height="140" fill="#dfe7f1"/>' + person(78, 70, 9) + person(126, 72, 9);
+      return '<rect width="200" height="140" fill="#dfe7f1"/><ellipse cx="100" cy="66" rx="40" ry="50" fill="none" stroke="#7b8aa3" stroke-dasharray="4 4"/>' +
+        '<path d="M44 140q56-62 112 0z" fill="#3e5c8a"/><rect x="90" y="88" width="20" height="16" fill="#e8c4a2"/><ellipse cx="100" cy="64" rx="27" ry="33" fill="#e8c4a2"/>' +
+        '<path d="M72 60q2-34 28-35q26 1 28 35q-6-16-28-17q-22 1-28 17z" fill="#2b2118"/><circle cx="89" cy="63" r="2.6" fill="#2b2118"/><circle cx="111" cy="63" r="2.6" fill="#2b2118"/><path d="M93 82q7 3 14 0" stroke="#9c5b44" stroke-width="2" fill="none" stroke-linecap="round"/>' + extra;
+    };
+    const card = (k, t, c, inner) => '<figure class="smp ' + (k === 'ok' ? 'good' : 'bad') + '"><svg viewBox="0 0 200 140" role="img" aria-label="' + esc(t + ' — ' + c) + '"><defs><clipPath id="c' + k + t.length + c.length + '"><rect width="200" height="140" rx="10"/></clipPath></defs><g clip-path="url(#c' + k + t.length + c.length + ')"><rect width="200" height="140" fill="#eef2f7"/>' + inner + '</g>' + badge(k === 'ok') + '</svg><figcaption><b>' + t + '</b>' + c + '</figcaption></figure>';
+
+    el.innerHTML = kind === 'passport' ? PP.map(([k, t, c, inner]) => card(k, t, c, inner)).join('') : SF.map(([k, t, c, extra]) => card(k, t, c, face(extra))).join('');
+  }
+
+  window.INTOFORM = { sb, $, $$, esc, picked, initDrops, upload, validate, collect, submit, digitsOnly, upperEn, stepper, kdate, samples };
 })();

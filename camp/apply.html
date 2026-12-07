@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <link rel="preload" as="image" href="img/campus.webp">
-<link rel="stylesheet" href="form.css?v=3">
+<link rel="stylesheet" href="form.css?v=4">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -61,6 +61,15 @@
             <div class="pcheck" id="pcheck" aria-live="polite"></div>
             <p class="err" data-keep></p>
           </div>
+          <details class="guide" open><summary>📘 여권 사진은 이렇게 찍어 주세요 <small>ESTA 공식 안내 기준</small></summary>
+            <div class="samples" id="ppSamples"></div>
+            <ul class="tips">
+              <li>사진이 있는 면 <b>전체</b>가 나오게 찍어 주세요.</li>
+              <li>아래쪽 <b>‹‹‹ 기계판독줄 두 줄</b>이 가로로, 사진 폭 안에 다 들어와야 해요.</li>
+              <li>흔들리거나 어둡지 않게, <b>빛 반사 없이</b> 글자가 잘 읽혀야 해요.</li>
+              <li>파일은 <b>JPG · PNG</b>가 좋아요. 이 사진으로 항공권·ESTA까지 한 번에 진행해요.</li>
+            </ul>
+          </details>
         </div>
         <div class="row">
           <div class="f" data-req><label for="name">학생 이름 (한글)<span class="req">*</span></label><input id="name" name="name" type="text" autocomplete="name" maxlength="40" placeholder="홍길동"><p class="err"></p></div>
@@ -105,9 +114,25 @@
         <div class="nav"><button class="btn ghost" type="button" data-nav="back" aria-label="이전">←</button><button class="btn" type="button" data-nav="next">다음 <span class="ar">→</span></button></div>
       </section>
 
-      <!-- 4. 확인 · 제출 -->
+      <!-- 4. 출국 준비 대행 -->
+      <section class="step hide" data-title="대행">
+        <div class="shead"><p class="k">Step 04 · Travel Services</p><h2>출국 준비, 저희가 대신 해 드릴까요?</h2><p>인투유학을 통해 아래 3가지를 대행해 드릴 수 있어요. 필요한 것만 골라 주세요. 안 고르셔도 돼요.</p></div>
+        <div class="svcs">
+          <label class="svc"><input type="checkbox" name="agency" data-multi value="flight"><span class="n">1</span><span><b>항공권 발권</b><small>공항 픽업 포함</small></span><span class="ck">✓</span></label>
+          <label class="svc"><input type="checkbox" name="agency" data-multi value="esta"><span class="n">2</span><span><b>여행비자(ESTA) 신청</b><small>제출 후 바로 ESTA 신청서로 이어져요 · 셀피만 찍으면 돼요</small></span><span class="ck">✓</span></label>
+          <label class="svc"><input type="checkbox" name="agency" data-multi value="ins"><span class="n">3</span><span><b>여행자보험 가입</b><small>캠프 기간 동안</small></span><span class="ck">✓</span></label>
+        </div>
+        <div class="fee">
+          <div class="fee-h">▶ 대행료 <small>(1인 기준)</small></div>
+          <ul><li data-n="1">1개 선택<b>30,000원</b></li><li data-n="2">2개 선택<b>50,000원</b></li><li data-n="3">3개 모두<b>60,000원</b></li></ul>
+          <p class="fee-now" id="feeNow">선택한 대행이 없어요</p>
+        </div>
+        <div class="nav"><button class="btn ghost" type="button" data-nav="back" aria-label="이전">←</button><button class="btn" type="button" data-nav="next">다음 <span class="ar">→</span></button></div>
+      </section>
+
+      <!-- 5. 확인 · 제출 -->
       <section class="step hide" data-title="확인">
-        <div class="shead"><p class="k">Step 04 · Review</p><h2>마지막으로 확인해 주세요</h2><p>고칠 곳이 있으면 ‘수정’을 눌러 주세요.</p></div>
+        <div class="shead"><p class="k">Step 05 · Review</p><h2>마지막으로 확인해 주세요</h2><p>고칠 곳이 있으면 ‘수정’을 눌러 주세요.</p></div>
         <dl class="review" id="review"></dl>
         <details class="pol"><summary>개인정보 수집 및 이용 안내</summary><div class="policy">
           <h4>수집·이용 목적</h4><p>캠프 참가 접수와 상담, 항공권·학교 등록·숙소 예약, ESTA 등 출국 서류 준비, 현지 안전 관리와 보호자 연락</p>
@@ -153,15 +178,16 @@
     <p>담당 선생님이 확인한 뒤 카카오톡으로<br>계약금과 다음 일정을 안내해 드릴게요.</p>
     <div class="next hide" id="estaBox" style="--img:url(img/liberty.webp)">
       <h3>Next — ESTA</h3>
-      <p>미국에 들어가려면 ESTA(전자여행허가)가 필요해요. 지금 이어서 작성하시면 INTO가 대신 신청해 드려요. 나중에 하셔도 괜찮아요.</p>
-      <a class="btn" id="estaLink" href="esta.html">ESTA 신청서 이어서 작성하기 →</a>
+      <p>ESTA 대행을 선택하셨어요. 여권 사진은 방금 받았으니, 셀피만 찍으면 끝나요.</p>
+      <a class="btn" id="estaLink" href="esta.html">ESTA 신청서로 바로 가기 →</a>
+      <p id="estaCount" style="margin:10px 0 0;font-size:.84rem"></p>
     </div>
   </div>
 
   <p class="foot"><b>INTO 인투유학</b> · USA Schooling Camp<br>입력하신 정보는 캠프 준비에만 쓰이며, 여권 사본은 캠프가 끝나면 자동으로 파기돼요.</p>
 </main>
 
-<script src="form.js?v=3"></script>
+<script src="form.js?v=4"></script>
 <script src="passport.js?v=2"></script>
 <script>
 (function(){
@@ -172,7 +198,7 @@
     spec: [{label:'영문 이름',sel:'#name_en',kind:'fullname'},{label:'생년월일',sel:'#birth',kind:'birth'},{label:'성별',sel:'input[name=sex]',kind:'sex'}] });
 
   const val = n => { const radio = fm.querySelector('input[type=radio][name="' + n + '"]'); const el = fm.querySelector('[name="' + n + '"]' + (radio ? ':checked' : '')); return el ? (el.value || '').trim() : ''; };
-  const S = F.stepper(fm, { bar: '#stepbar', top: '#formCard', onShow: (i) => { if (i === 3) review(); } });
+  const S = F.stepper(fm, { bar: '#stepbar', top: '#formCard', onShow: (i) => { if (i === 4) review(); } });
   function review(){
     const progs = $$('input[name=programs]:checked').map(b => b.value);
     const rel = val('guardian_relation') === '기타' ? (val('guardian_relation_other') || '기타') : val('guardian_relation');
@@ -183,9 +209,22 @@
       ['생년월일', (val('birth') || '').replace(/-/g, '.') + (val('age') ? ' (만 ' + val('age') + '세)' : '') + ' · ' + val('sex'), 1],
       ['학년', val('school'), 1],
       ['여권', (F.picked.passport || []).length + '개 파일' + (pc === 'match' ? ' · 여권 정보 일치 ✓' : pc === 'mismatch' ? ' · ⚠️ 여권과 다른 곳 있음' : ''), 1],
-      ['보호자', val('guardian_name') + (rel ? ' (' + rel + ')' : '') + ' · ' + val('guardian_phone'), 2]];
+      ['보호자', val('guardian_name') + (rel ? ' (' + rel + ')' : '') + ' · ' + val('guardian_phone'), 2],
+      ['대행', agSel().length ? agSel().map(k => AGN[k]).join(' · ') + ' — 대행료 ' + AGF(agSel().length).toLocaleString('ko-KR') + '원' : '선택 안 함', 3]];
     $('#review').innerHTML = rows.map(([k, v, s]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd><button type="button" class="edit" data-edit="' + s + '">수정</button></div>').join('');
   }
+
+  // 출국 준비 대행
+  const AGN = { flight: '항공권 발권', esta: 'ESTA 신청', ins: '여행자보험' };
+  const AGF = n => n >= 3 ? 60000 : n === 2 ? 50000 : n === 1 ? 30000 : 0;
+  const agSel = () => $$('input[name=agency]:checked').map(b => b.value);
+  const paintFee = () => {
+    const n = agSel().length;
+    $$('.fee li').forEach(li => li.classList.toggle('on', +li.dataset.n === n));
+    $('#feeNow').innerHTML = n ? '선택 ' + n + '개 · 대행료 <b>' + AGF(n).toLocaleString('ko-KR') + '원</b>' + (agSel().includes('esta') ? '<br><small>신청서를 내면 바로 ESTA 신청서로 넘어가요.</small>' : '') : '선택한 대행이 없어요';
+  };
+  $$('input[name=agency]').forEach(b => b.addEventListener('change', paintFee)); paintFee();
+  F.samples('#ppSamples', 'passport');
 
   // 모집 중인 캠프
   const PH = ['img/class.webp', 'img/flag.webp', 'img/capitol.webp', 'img/campus.webp'];
@@ -239,7 +278,13 @@
       btn.textContent = '제출하는 중…';
       const r = await F.submit('camp', data, files);
       $('#formCard').classList.add('hide'); $('#done').classList.remove('hide');
-      if (r.token) { $('#estaLink').href = 'esta.html?t=' + encodeURIComponent(r.token); $('#estaBox').classList.remove('hide'); }
+      if (r.token && (data.agency || []).includes('esta')) {
+        const url = 'esta.html?t=' + encodeURIComponent(r.token);
+        $('#estaLink').href = url; $('#estaBox').classList.remove('hide');
+        let n = 5; const cd = $('#estaCount');
+        const tick = () => { if (n <= 0) { location.href = url; return; } cd.textContent = n + '초 뒤 ESTA 신청서로 넘어가요'; n--; setTimeout(tick, 1000); };
+        tick();
+      }
       $('#sheet').scrollIntoView({ behavior: 'smooth' });
     } catch (x) {
       err.textContent = x.message; err.classList.remove('hide');

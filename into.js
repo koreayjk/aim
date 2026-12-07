@@ -895,7 +895,7 @@ function onFinClick(e){
 /* ---------- 캠프 진행 자동화: 결제 · 분배 · 안내 일정 ---------- */
 const REG_ST=['deposit','paid','prep','onsite'];
 const ANCHORS={signup:'신청일(등록일)',refund_cutoff:'계약금 환불 마감일',airfare_due:'항공비 마감일',balance_due:'잔금 마감일',start_date:'출발(시작)일',end_date:'종료일'};
-const CONDS={always:'항상 보냄',unpaid_deposit:'계약금 미납일 때만',unpaid_airfare:'항공비 미납일 때만',unpaid_balance:'잔금 미납일 때만',no_esta:'ESTA 신청서를 아직 안 받았을 때만'};
+const CONDS={always:'항상 보냄',unpaid_deposit:'계약금 미납일 때만',unpaid_airfare:'항공비 미납일 때만',unpaid_balance:'잔금 미납일 때만',no_esta:'ESTA 대행을 고른 학생 중 ESTA 신청서를 아직 안 받았을 때만'};
 const PAY_ITEMS=['계약금','잔금','항공비','기타'];
 const progOf=s=>programs.find(p=>p.title===s.program)||null;
 const addDays=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
@@ -935,7 +935,7 @@ function noticeItems(){
         if(t.cond==='unpaid_deposit'&&m.depositOk) continue;
         if(t.cond==='unpaid_airfare'&&m.airfareOk) continue;
         if(t.cond==='unpaid_balance'&&m.balanceOk) continue;
-        if(t.cond==='no_esta'&&(['done','prog','na'].includes(docOf(s,'esta'))||apps.some(a=>a.kind==='esta'&&a.student_id===s.id))) continue; }
+        if(t.cond==='no_esta'&&(!(s.agency&&s.agency.esta)||['done','prog','na'].includes(docOf(s,'esta'))||apps.some(a=>a.kind==='esta'&&a.student_id===s.id))) continue; }
       out.push({s,t,due,sent,st:sent?'sent':(due<T?'late':(due===T?'today':'soon'))});
     }}
   return out.sort((x,y)=>x.due.localeCompare(y.due)||String(x.s.name).localeCompare(String(y.s.name)));
@@ -1104,11 +1104,11 @@ const APPLY_URL=SITE+'/camp/apply.html';
 const estaUrl=s=>SITE+'/camp/esta.html'+(s&&s.apply_token?'?t='+s.apply_token:'');
 function whoBy(id){return id?(names[id]||'팀원'):'학부모 (온라인)'}
 const AKIND={camp:'📝 캠프 신청서',esta:'🛂 ESTA 신청서'};
-const AF={camp:[['programs','희망 프로그램'],['name','지원자'],['name_en','영문 성명'],['sex','성별'],['birth','생년월일'],['age','만 나이'],['phone','지원자 연락처'],['school','현재 학력'],['addr_ko','주소'],['addr_en','영문 주소'],['guardian_name','주 보호자'],['guardian_name_en','보호자 영문'],['guardian_phone','보호자 연락처'],['guardian_relation','관계'],['source','알게 된 경로'],['consent','개인정보 동의'],['refund_ack','환불 규정 확인']],
+const AF={camp:[['programs','희망 프로그램'],['name','지원자'],['name_en','영문 성명'],['sex','성별'],['birth','생년월일'],['age','만 나이'],['phone','지원자 연락처'],['school','현재 학력'],['addr_ko','주소'],['addr_en','영문 주소'],['guardian_name','주 보호자'],['guardian_name_en','보호자 영문'],['guardian_phone','보호자 연락처'],['guardian_relation','관계'],['source','알게 된 경로'],['agency','출국 대행'],['consent','개인정보 동의'],['refund_ack','환불 규정 확인']],
   esta:[['student_name','학생'],['surname_en','영문 성'],['given_en','영문 이름'],['other_names','다른 이름'],['sex','성별'],['birth','생년월일'],['birth_city','출생 도시'],['birth_country','출생 국가'],['passport_no','여권번호'],['passport_country','발급 국가'],['passport_issue','발급일'],['passport_expiry','만료일'],['other_nat','다른 국적'],['email','이메일'],['phone','전화'],['addr_en','영문 주소'],['city_en','시·구'],['state_en','시·도'],['sns','SNS'],['father_sur','아버지 성'],['father_given','아버지 이름'],['mother_sur','어머니 성'],['mother_given','어머니 이름'],['school_en','학교'],['school_addr','학교 주소'],['emer_name','비상연락 성함'],['emer_phone','비상연락 전화'],['emer_email','비상연락 이메일']]};
 function aVal(v){if(Array.isArray(v))return v.join(' + ');if(v===true)return '예';if(v===false)return '아니요';return v==null?'':String(v)}
 function appBody(a){const d=a.data||{};const rows=(AF[a.kind]||[]).filter(([k])=>d[k]!==undefined&&d[k]!==''&&!(Array.isArray(d[k])&&!d[k].length));
-  let h='<table class="iv-atab">'+rows.map(([k,n])=>'<tr><th>'+esc(n)+'</th><td>'+esc(aVal(d[k]))+'</td></tr>').join('');
+  let h='<table class="iv-atab">'+rows.map(([k,n])=>'<tr><th>'+esc(n)+'</th><td>'+esc(k==='agency'&&Array.isArray(d[k])?(d[k].map(x=>(AG.find(g=>g[0]===x)||[x,x])[1]).join(' · ')+' — 대행료 '+won(agFee(d[k].length))):aVal(d[k]))+'</td></tr>').join('');
   if(a.kind==='esta'){const yes=[1,2,3,4,5,6,7,8,9].filter(i=>d['q'+i]==='예');h+='<tr><th>자격 질문</th><td>'+(yes.length?'<b style="color:#c8412f">‘예’ 응답: '+yes.join(', ')+'번 — 확인 필요</b>':'모두 ‘아니요’')+'</td></tr>'}
   h+='</table>';
   h+=pcBody(a);
@@ -1131,8 +1131,8 @@ function appDashHtml(){if(appsErr)return '';
   const fresh=apps.filter(a=>!a.reviewed||pcState(a)==='mismatch');
   const mis=apps.filter(a=>pcState(a)==='mismatch').length;
   return '<div class="iv-panel"><div class="iv-prow" style="flex-wrap:wrap"><h3 style="margin:0">온라인 신청서'+(fresh.length?' <span class="iv-chip c-amb">새 신청 '+apps.filter(a=>!a.reviewed).length+'건</span>':'')+(mis?' <span class="iv-chip c-warn">⚠️ 여권 불일치 '+mis+'건</span>':'')+'</h3>'+
-    '<button type="button" class="iv-ghost sm" data-act="lk:apply" style="margin-left:auto">📝 캠프 신청서 링크 복사</button><button type="button" class="iv-ghost sm" data-act="lk:esta0">🛂 ESTA 신청서 링크 복사</button></div>'+
-    (fresh.length?'<div style="margin-top:10px">'+fresh.slice(0,20).map(a=>appCard(a,true)).join('')+'</div>':'<p class="iv-muted" style="margin-top:8px">새로 들어온 신청서가 없습니다. 위 링크를 학부모님께 보내면 작성하는 즉시 여기와 캠프생 진행에 올라옵니다.</p>')+'</div>'}
+    '<button type="button" class="iv-ghost sm" data-act="lk:apply" style="margin-left:auto">📝 캠프 신청서 링크 복사</button></div>'+
+    (fresh.length?'<div style="margin-top:10px">'+fresh.slice(0,20).map(a=>appCard(a,true)).join('')+'</div>':'<p class="iv-muted" style="margin-top:8px">새로 들어온 신청서가 없습니다. 캠프 신청서 링크를 학부모님께 보내면 작성하는 즉시 여기와 캠프생 진행에 올라옵니다.</p>')+'</div>'}
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'복사했어요')}catch(e){window.prompt('아래 내용을 복사하세요',t)}}
 async function onAppClick(e){
   const f=e.target.closest('[data-afile]');

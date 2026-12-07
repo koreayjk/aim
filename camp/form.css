@@ -228,3 +228,27 @@ details.guide[open] summary::after{content:'–'}
 .smp.bad figcaption b{color:var(--red)}
 .tips{margin:10px 0 0;padding:0 14px 14px 30px;font-size:.86rem;color:var(--ink2);line-height:1.6}
 .tips b{color:var(--ink)}
+
+/* 출국 준비 대행 선택 */
+.svcs{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.svc{display:flex;align-items:center;gap:14px;border:1.5px solid var(--line2);border-radius:16px;padding:16px;background:#fff;cursor:pointer;transition:border-color .15s,background .15s}
+.svc input{position:absolute;opacity:0;pointer-events:none}
+.svc .n{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--sky);color:var(--navy2);font-weight:800}
+.svc b{display:block;font-size:1rem}
+.svc small{display:block;color:var(--muted);font-size:.84rem;margin-top:2px}
+.svc .ck{margin-left:auto;flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--line2);display:grid;place-items:center;color:transparent;font-weight:900}
+.svc:has(input:checked){border-color:var(--navy2);background:var(--sky)}
+.svc:has(input:checked) .n{background:var(--navy2);color:#fff}
+.svc:has(input:checked) .ck{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.svc:has(input:focus-visible){outline:2px solid var(--navy2);outline-offset:2px}
+.fee{margin-top:16px;border-radius:16px;background:#faf8f4;border:1px solid var(--line);padding:16px}
+.fee-h{font-weight:800;font-size:.95rem}
+.fee-h small{color:var(--muted);font-weight:600}
+.fee ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.fee li{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:.84rem;color:var(--muted);background:#fff}
+.fee li b{display:block;font-size:1.02rem;color:var(--ink);margin-top:2px}
+.fee li.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(200,16,46,.15);color:var(--red)}
+.fee li.on b{color:var(--red)}
+.fee-now{margin-top:12px;font-size:.9rem;color:var(--ink2)}
+.fee-now b{color:var(--red)}
+@media(max-width:420px){.fee ul{grid-template-columns:1fr}}

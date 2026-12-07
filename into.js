@@ -14,7 +14,7 @@ const DORDER=['todo','prog','done','need','na'];
 const DOC_STAGES=['deposit','paid','prep','onsite'];
 const DEF={programs:['2026 가을 스쿨링','2027 겨울 스쿨링 1차','2027 겨울 스쿨링 2차'],owners:['본사 상담팀'],sources:['지인 소개','상담실장 소개 (B2C)','학원 연계 (B2B)','기타']};
 const TABS=['dash','board','docs','notice','prog','work','fin','perm'];
-const TNAME={notice:'안내 일정',dash:'대시보드',board:'상담 보드',docs:'출국 서류',prog:'캠프·세미나',work:'업무·매뉴얼',fin:'매출·정산',perm:'권한 관리'};
+const TNAME={notice:'안내 일정',dash:'대시보드',board:'캠프생 진행',docs:'출국 서류',prog:'캠프·세미나',work:'업무·매뉴얼',fin:'매출·정산',perm:'권한 관리'};
 const AG=[['flight','항공권'],['esta','ESTA'],['ins','여행자보험']];
 const agFee=n=>n>=3?60000:n===2?50000:n===1?30000:0;
 const won=n=>Number(n||0).toLocaleString('ko-KR')+'원';
@@ -105,6 +105,8 @@ function css(){
 #intoView .iv-card{text-align:left;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;color:var(--ink)}
 #intoView .iv-card:hover{border-color:var(--camp)}
 #intoView .iv-card.sel{outline:2px solid var(--camp);outline-offset:-1px}
+#intoView .iv-card[draggable=true]{cursor:grab}#intoView .iv-card.dragging{opacity:.4;cursor:grabbing}
+#intoView .iv-col.over{outline:2px dashed var(--camp);outline-offset:-2px;background:var(--campBg)}
 #intoView .iv-cname{font-weight:700;font-size:.95rem}
 #intoView .iv-cname small{font-weight:400;color:var(--muted);font-size:.75rem;margin-left:4px}
 #intoView .iv-cprog{font-size:.75rem;font-weight:600;color:var(--camp)}
@@ -247,7 +249,7 @@ function build(){
     <label for="iv-fo" style="position:absolute;left:-9999px">담당자</label><select id="iv-fo"></select>
     <span class="sp"></span>
     <button type="button" class="iv-ghost" id="iv-set">목록 설정</button>
-    <button type="button" class="iv-btn" id="iv-new">+ 상담 등록</button>
+    <button type="button" class="iv-btn" id="iv-new">+ 학생 등록</button>
   </div>
   <div id="iv-boardV" class="iv-boardwrap"><div class="iv-board" id="iv-board" aria-label="상담 단계 보드"></div></div>
   <div id="iv-docsV" class="iv-hide">
@@ -323,6 +325,14 @@ function wireView(){
   $('new').onclick=()=>{if(tab!=='board')setTab('board');openDrawer(null)};
   $('set').onclick=()=>{$('s-programs').value=cfg.programs.join('\n');$('s-owners').value=cfg.owners.join('\n');$('s-sources').value=cfg.sources.join('\n');$('setM').classList.add('on')};
   $('board').addEventListener('click',e=>{const c=e.target.closest('.iv-card');if(c)openDrawer(c.dataset.id)});
+  $('board').addEventListener('keydown',e=>{const c=e.target.closest('.iv-card[data-id]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDrawer(c.dataset.id)}});
+  // 카드를 끌어 다른 단계로
+  let dragId=null;
+  $('board').addEventListener('dragstart',e=>{const c=e.target.closest('.iv-card[data-id]');if(!c)return;dragId=c.dataset.id;e.dataTransfer.setData('text/plain',dragId);e.dataTransfer.effectAllowed='move';c.classList.add('dragging')});
+  $('board').addEventListener('dragend',e=>{const c=e.target.closest('.iv-card');if(c)c.classList.remove('dragging');document.querySelectorAll('#intoView .iv-col.over').forEach(x=>x.classList.remove('over'))});
+  $('board').addEventListener('dragover',e=>{const col=e.target.closest('.iv-col[data-stage]');if(!col||!dragId)return;e.preventDefault();e.dataTransfer.dropEffect='move';document.querySelectorAll('#intoView .iv-col.over').forEach(x=>{if(x!==col)x.classList.remove('over')});col.classList.add('over')});
+  $('board').addEventListener('dragleave',e=>{const col=e.target.closest('.iv-col');if(col&&!col.contains(e.relatedTarget))col.classList.remove('over')});
+  $('board').addEventListener('drop',e=>{const col=e.target.closest('.iv-col[data-stage]');if(!col)return;e.preventDefault();col.classList.remove('over');const id=e.dataTransfer.getData('text/plain')||dragId;dragId=null;if(id)moveStage(id,col.dataset.stage)});
   $('dTable').addEventListener('click',onDocCell);
   $('pTable').addEventListener('change',e=>{const sel=e.target.closest('select[data-f=lvl]');if(!sel)return;const tr=sel.closest('tr');const p=sel.value==='partner';
     tr.querySelector('[data-f=kind]').disabled=!p;tr.querySelector('[data-f=org]').disabled=!p});
@@ -437,17 +447,17 @@ function render(){
   if(tab==='work')return renderWork();
   if(tab==='fin')return renderFin();
   if(tab==='notice')return renderNotice();
-  if(!students.length){$('board').innerHTML='<div class="iv-hero"><b>아직 등록된 상담이 없습니다</b>오른쪽 위 ‘+ 상담 등록’으로 첫 학생을 추가해 보세요.</div>';return}
+  if(!students.length){$('board').innerHTML='<div class="iv-hero"><b>아직 등록된 학생이 없습니다</b>오른쪽 위 ‘+ 학생 등록’으로 첫 학생을 추가해 보세요.</div>';return}
   $('board').innerHTML=STAGES.map(([k,n,sub])=>{
     const items=list.filter(s=>s.stage===k).sort((a,b)=>(a.next_date||'9999').localeCompare(b.next_date||'9999'));
-    return '<section class="iv-col" aria-label="'+esc(n)+'"><div class="iv-colh">'+esc(n)+'<em>'+items.length+'</em></div><div class="iv-colsub">'+esc(sub)+'</div>'+
+    return '<section class="iv-col" data-stage="'+k+'" aria-label="'+esc(n)+'"><div class="iv-colh">'+esc(n)+'<em>'+items.length+'</em></div><div class="iv-colsub">'+esc(sub)+'</div>'+
     (items.length?items.map(s=>{const [d,t]=docProg(s);const pn=partnerName(s);
-      return '<button type="button" class="iv-card'+(s.id===selId?' sel':'')+'" data-id="'+esc(s.id)+'">'+
+      return '<div role="button" tabindex="0" draggable="true" class="iv-card'+(s.id===selId?' sel':'')+'" data-id="'+esc(s.id)+'" title="끌어서 다른 단계로 옮길 수 있어요">'+
       '<span class="iv-cname">'+esc(s.name)+(s.grade?'<small>'+esc(s.grade)+'</small>':'')+'</span>'+
       (s.program?'<span class="iv-cprog">'+esc(s.program)+'</span>':'')+(s.next?'<span class="iv-cnext">'+esc(s.next)+'</span>':'')+
       '<span class="iv-cfoot">'+(DOC_STAGES.includes(s.stage)?'<span class="iv-chip '+(d===t?'c-ok':'c-mute')+'">서류 '+d+'/'+t+'</span>':'')+
       (s.next_date?'<span class="iv-chip '+(late(s)?'c-warn':'c-blu')+'">'+(late(s)?'지연 ':'')+esc(s.next_date.slice(5).replace('-','.'))+'</span>':'')+payChip(s.pay)+
-      (s.owner?'<span>'+esc(s.owner)+'</span>':'')+(pn?'<span>· '+esc(pn)+'</span>':'')+'</span></button>'}).join(''):'<div class="iv-empty">없음</div>')+'</section>';
+      (s.owner?'<span>'+esc(s.owner)+'</span>':'')+(pn?'<span>· '+esc(pn)+'</span>':'')+'</span></div>'}).join(''):'<div class="iv-empty">없음</div>')+'</section>';
   }).join('');
 }
 function renderDocs(list){
@@ -495,7 +505,7 @@ function openDrawer(id,keepForm){
   const d=s||{stage:'inquiry',region:'KR',pay:'미납',channel:'카카오톡',program:F.p||cfg.programs[0],owner:F.o||cfg.owners[0],source:cfg.sources[0]};
   if(!keepForm){for(const k of FIELDS){const el=$('f-'+k);if(el)el.value=d[k]??''}for(const [k] of DOCS)$('d-'+k).value=docOf(d,k);for(const [k] of AG)$('ag-'+k).checked=!!(d.agency&&d.agency[k]);showAgFee();
     const pf=d.profile||{};for(const [k] of PROF)$('p-'+k).value=pf[k]??'';showAge()}
-  $('dTitle').textContent=s?s.name:'새 상담 등록';$('dChip').textContent=SN[d.stage]||'';
+  $('dTitle').textContent=s?s.name:'새 학생 등록';$('dChip').textContent=SN[d.stage]||'';
   $('del').classList.toggle('iv-hide',!s);$('logWrap').classList.toggle('iv-hide',!s);$('confirm').classList.add('iv-hide');
   renderLog(s);renderPayBox(s);renderAppBox(s);$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('shade').classList.add('on');render();
   if(isNew&&!keepForm)setTimeout(()=>$('f-name').focus(),60);
@@ -598,6 +608,30 @@ function onDashClick(e){if(e.target.closest('[data-afile]'))return onAppClick(e)
   if(k==='n')return setTab('notice');
   if(['ap','ad','lk','pf','pr','pok'].includes(k))return onAppClick(e);
   if(k==='s'){setTab('board');openDrawer(id)}else if(k==='t'){const t=tasks.find(x=>x.id===id);if(t)editTask(t)}else if(k==='p'){progSel=id;setTab('prog')}}
+
+
+// 보드에서 단계 이동: 계약금 입금으로 옮기면 차수 계약금을 오늘(옮긴 날) 날짜 입금으로 자동 기록
+async function moveStage(id,k){
+  const s=students.find(x=>x.id===id); if(!s||s.stage===k) return;
+  const m=money(s), p=m.p||{}, d=today(), now=new Date().toISOString();
+  let dep=null;
+  const needDep=k==='deposit'&&!(m.dep>0)&&!(m.campPaid>0);
+  if(needDep&&level==='finance'){
+    dep=Number(p.deposit_amount)||0;
+    if(!dep){const v=window.prompt(s.name+' 학생 계약금 금액(원)을 적어 주세요.\n(이 차수에 계약금이 아직 설정되지 않았어요. 캠프·세미나 → 수정에서 기본값을 넣을 수 있어요)','1000000');
+      if(v===null)return; dep=Math.max(0,Number(String(v).replace(/[^\d]/g,''))||0); if(!dep)return toast('금액이 없어 옮기지 않았습니다')}
+  }
+  const patch={stage:k,log:[...(s.log||[]),{at:now,by:me.id,text:'단계 변경: '+SN[s.stage]+' → '+SN[k]+(dep?' · 계약금 '+won(dep)+' 입금 ('+dshort(d)+')':'')}]};
+  if(k==='deposit'&&(!s.pay||s.pay==='미납'))patch.pay='계약금 입금';
+  if(k==='paid'&&s.pay!=='환불')patch.pay='완납';
+  Object.assign(s,patch); render();
+  const ok=await run(async()=>{
+    const r=await sb.from('into_students').update(patch).eq('id',id); if(r.error)return r;
+    if(dep)return sb.from('into_payments').insert({student_id:id,kind:'receipt',item:'계약금',label:'계약금',amount:dep,paid_at:d});
+    return r;},SN[k]+'(으)로 옮겼습니다'+(dep?' · 계약금 '+won(dep)+' 입금 기록':(needDep&&level!=='finance'?' · 입금 금액은 재정 권한자가 기록합니다':'')));
+  await reload();
+  if(ok&&dep){const s2=students.find(x=>x.id===id);if(s2){await autoAfterPay(s2);await reload()}}
+}
 
 /* ---------- 캠프·세미나 ---------- */
 const PSTAT=['준비 중','모집 중','모집 마감','진행 중','종료'];
@@ -1081,7 +1115,7 @@ function appDashHtml(){if(appsErr)return '';
   const mis=apps.filter(a=>pcState(a)==='mismatch').length;
   return '<div class="iv-panel"><div class="iv-prow" style="flex-wrap:wrap"><h3 style="margin:0">온라인 신청서'+(fresh.length?' <span class="iv-chip c-amb">새 신청 '+apps.filter(a=>!a.reviewed).length+'건</span>':'')+(mis?' <span class="iv-chip c-warn">⚠️ 여권 불일치 '+mis+'건</span>':'')+'</h3>'+
     '<button type="button" class="iv-ghost sm" data-act="lk:apply" style="margin-left:auto">📝 캠프 신청서 링크 복사</button><button type="button" class="iv-ghost sm" data-act="lk:esta0">🛂 ESTA 신청서 링크 복사</button></div>'+
-    (fresh.length?'<div style="margin-top:10px">'+fresh.slice(0,20).map(a=>appCard(a,true)).join('')+'</div>':'<p class="iv-muted" style="margin-top:8px">새로 들어온 신청서가 없습니다. 위 링크를 학부모님께 보내면 작성하는 즉시 여기와 상담 보드에 올라옵니다.</p>')+'</div>'}
+    (fresh.length?'<div style="margin-top:10px">'+fresh.slice(0,20).map(a=>appCard(a,true)).join('')+'</div>':'<p class="iv-muted" style="margin-top:8px">새로 들어온 신청서가 없습니다. 위 링크를 학부모님께 보내면 작성하는 즉시 여기와 캠프생 진행에 올라옵니다.</p>')+'</div>'}
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'복사했어요')}catch(e){window.prompt('아래 내용을 복사하세요',t)}}
 async function onAppClick(e){
   const f=e.target.closest('[data-afile]');

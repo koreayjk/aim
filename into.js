@@ -48,12 +48,12 @@ function css(){
   st.textContent=`
 #intoView .iv-ncard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--panel2)}
 #intoView .iv-ncard.late{border-color:rgba(255,138,122,.55)}
-#intoView .iv-nmsg{white-space:pre-wrap;font:inherit;font-size:.86rem;line-height:1.6;color:var(--ink2);background:rgba(255,255,255,.03);border-radius:10px;padding:10px 12px;margin:10px 0;max-height:220px;overflow:auto}
+#intoView .iv-nmsg{white-space:pre-wrap;font:inherit;font-size:.86rem;line-height:1.6;color:var(--ink2);background:rgba(16,32,64,0.03);border-radius:10px;padding:10px 12px;margin:10px 0;max-height:220px;overflow:auto}
 #intoView .iv-nbanner{display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--ink);margin-bottom:14px}
 #intoView .iv-nbanner.late{border-color:rgba(255,138,122,.55)}
 #iv-drawer .iv-paystat{display:flex;gap:10px;align-items:center;font-size:.84rem}
 #iv-drawer .iv-paysum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
-#iv-drawer .iv-paysum div{background:rgba(255,255,255,.04);border-radius:10px;padding:8px 10px}#iv-drawer .iv-paysum small{display:block;font-size:.7rem;color:var(--muted)}#iv-drawer .iv-paysum b{font-size:.86rem}
+#iv-drawer .iv-paysum div{background:rgba(16,32,64,0.04);border-radius:10px;padding:8px 10px}#iv-drawer .iv-paysum small{display:block;font-size:.7rem;color:var(--muted)}#iv-drawer .iv-paysum b{font-size:.86rem}
 #iv-drawer .iv-payadd{display:grid;grid-template-columns:88px 1fr 132px auto;gap:6px}
 #iv-drawer .iv-payadd select,#iv-drawer .iv-payadd input{min-width:0}
 #iv-drawer .iv-split2 > div{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.86rem}
@@ -61,7 +61,7 @@ function css(){
 #iv-drawer .iv-split2 .iv-ghost{height:30px;padding:0 10px;font-size:.78rem}
 #iv-drawer .iv-split2 .iv-spin{width:118px;height:32px;padding:0 8px;text-align:right;font-weight:700;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink)}
 @media(max-width:560px){#iv-drawer .iv-split2>div{flex-wrap:wrap}#iv-drawer .iv-split2 .iv-spin{width:110px}}
-.iv-app{border:1px solid var(--line2);border-radius:11px;padding:0 12px;margin:6px 0;background:rgba(255,255,255,.02)}
+.iv-app{border:1px solid var(--line2);border-radius:11px;padding:0 12px;margin:6px 0;background:rgba(16,32,64,0.02)}
 .iv-app.new{border-color:rgba(224,162,58,.55);background:rgba(224,162,58,.07)}
 .iv-app summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0;cursor:pointer;font-size:.88rem;list-style:none}
 .iv-app summary::-webkit-details-marker{display:none}
@@ -72,13 +72,13 @@ function css(){
 .iv-atab th{text-align:left;font-weight:600;color:var(--muted);padding:4px 10px 4px 0;white-space:nowrap;vertical-align:top;width:1%}
 .iv-atab td{padding:4px 0;border-bottom:1px solid var(--line);word-break:break-all;user-select:text}
 #intoView .iv-ghost.sm,#iv-drawer .iv-ghost.sm{height:32px;padding:0 11px;font-size:.8rem}
-.iv-pchk{border-radius:10px;padding:9px 11px;margin-top:8px;background:rgba(255,255,255,.04);font-size:.84rem}
+.iv-pchk{border-radius:10px;padding:9px 11px;margin-top:8px;background:rgba(16,32,64,0.04);font-size:.84rem}
 .iv-pchk.bad{background:rgba(255,122,106,.12);border:1px solid rgba(255,138,122,.45)}
-.iv-pchk.bad>b{color:#ff8a7a}
+.iv-pchk.bad>b{color:#c8412f}
 .iv-asel{height:32px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);padding:0 8px;font-size:.82rem;max-width:100%}
 @media(max-width:560px){#iv-drawer .iv-paysum{grid-template-columns:repeat(2,minmax(0,1fr))}#iv-drawer .iv-payadd{grid-template-columns:1fr 1fr}}
 
-#intoView{--camp:#e0a23a;--campBg:rgba(224,162,58,.14);--warnc:#ff8a7a;--warnBg:rgba(255,122,106,.14);--okc:#3fe3a0;--okBg:rgba(63,227,160,.12);--ambc:#f0c38e;--ambBg:rgba(240,195,142,.13);--bluc:#a9c4ff;--bluBg:rgba(127,168,255,.14);--mutBg:rgba(255,255,255,.06);--colbg:#18181a}
+#intoView{--camp:#c27c0e;--campBg:rgba(224,162,58,.14);--warnc:#c8412f;--warnBg:rgba(255,122,106,.14);--okc:#12936a;--okBg:rgba(63,227,160,.12);--ambc:#a8741a;--ambBg:rgba(240,195,142,.13);--bluc:#1f4fb8;--bluBg:rgba(127,168,255,.14);--mutBg:rgba(16,32,64,0.06);--colbg:#eef1f6}
 #intoView *{min-width:0}
 #intoView .iv-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-bottom:14px}
 #intoView .iv-head h2{margin:0;font-size:1.35rem;margin-right:auto}
@@ -87,7 +87,7 @@ function css(){
 #intoView .iv-bar input,#intoView .iv-bar select{height:38px;border-radius:9px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);padding:0 12px;font-size:16px}
 #intoView .iv-bar input[type=search]{width:220px}
 #intoView .iv-bar .sp{flex:1}
-#intoView .iv-btn{height:38px;padding:0 15px;border-radius:9px;border:0;background:var(--camp);color:#1a1206;font-weight:700;white-space:nowrap}
+#intoView .iv-btn{height:38px;padding:0 15px;border-radius:9px;border:0;background:var(--camp);color:#ffffff;font-weight:700;white-space:nowrap}
 #intoView .iv-ghost,#iv-drawer .iv-ghost,.iv-modal .iv-ghost{height:38px;padding:0 13px;border-radius:9px;border:1px solid var(--line2);background:transparent;color:var(--ink);font-weight:600;white-space:nowrap}
 #intoView .iv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 #intoView .iv-stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
@@ -114,7 +114,7 @@ function css(){
 #intoView .iv-hero{background:var(--panel);border:1px dashed var(--line2);border-radius:14px;padding:28px;text-align:center;color:var(--muted);flex:1}
 #intoView .iv-hero b{display:block;color:var(--ink);font-size:1.05rem;margin-bottom:4px}
 .iv-chip{display:inline-flex;align-items:center;font-size:.75rem;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
-.iv-chip.c-warn{background:rgba(255,122,106,.14);color:#ff8a7a}.iv-chip.c-ok{background:rgba(63,227,160,.12);color:#3fe3a0}.iv-chip.c-amb{background:rgba(240,195,142,.13);color:#f0c38e}.iv-chip.c-blu{background:rgba(127,168,255,.14);color:#a9c4ff}.iv-chip.c-mute{background:rgba(255,255,255,.06);color:rgba(245,243,239,.6)}.iv-chip.c-camp{background:rgba(224,162,58,.14);color:#e0a23a}
+.iv-chip.c-warn{background:rgba(255,122,106,.14);color:#c8412f}.iv-chip.c-ok{background:rgba(63,227,160,.12);color:#12936a}.iv-chip.c-amb{background:rgba(240,195,142,.13);color:#a8741a}.iv-chip.c-blu{background:rgba(127,168,255,.14);color:#1f4fb8}.iv-chip.c-mute{background:rgba(16,32,64,0.06);color:#6b7487}.iv-chip.c-camp{background:rgba(224,162,58,.14);color:#c27c0e}
 #intoView .iv-tbox{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
 #intoView .iv-dt{border-collapse:collapse;width:100%;font-size:.88rem}
 #intoView .iv-dt.wide{min-width:980px}
@@ -131,7 +131,7 @@ function css(){
 #intoView .iv-bar2 i{display:block;height:100%;background:var(--okc)}
 #intoView .iv-help{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.84rem;color:var(--muted);margin-bottom:10px}
 #intoView .iv-help label{display:flex;gap:6px;align-items:center;min-height:40px}
-#intoView .iv-help input{width:18px;height:18px;accent-color:#e0a23a}
+#intoView .iv-help input{width:18px;height:18px;accent-color:#c27c0e}
 #iv-drawer{position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--panel);border-left:1px solid var(--line2);z-index:70;overflow-y:auto;padding:18px;transform:translateX(105%);transition:transform .18s;box-shadow:-30px 0 60px -30px rgba(0,0,0,.6)}
 #iv-drawer.open{transform:none}
 #iv-drawer .dh{display:flex;align-items:center;gap:8px;margin-bottom:12px}
@@ -147,12 +147,12 @@ function css(){
 #iv-drawer .stagebar select{flex:1;height:40px;border:1px solid var(--line2);border-radius:9px;background:var(--panel2);color:var(--ink);padding:0 10px;font-size:16px}
 #iv-drawer .arrow{width:40px;height:40px;border-radius:9px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink)}
 #iv-drawer .acts,.iv-modal .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-#iv-drawer .iv-btn,.iv-modal .iv-btn{height:38px;padding:0 15px;border-radius:9px;border:0;background:#e0a23a;color:#1a1206;font-weight:700}
-#iv-drawer .danger,#intoView .danger{color:#ff8a7a;border-color:#ff8a7a}
-#iv-drawer .confirm{margin-top:10px;padding:12px;border-radius:10px;background:rgba(255,122,106,.14);color:#ff8a7a;font-size:.88rem}
+#iv-drawer .iv-btn,.iv-modal .iv-btn{height:38px;padding:0 15px;border-radius:9px;border:0;background:#c27c0e;color:#ffffff;font-weight:700}
+#iv-drawer .danger,#intoView .danger{color:#c8412f;border-color:#c8412f}
+#iv-drawer .confirm{margin-top:10px;padding:12px;border-radius:10px;background:rgba(255,122,106,.14);color:#c8412f;font-size:.88rem}
 #iv-drawer .log{list-style:none;padding:0 0 0 14px;border-left:2px solid var(--line2)}
 #iv-drawer .log li{position:relative;padding:0 0 12px 4px;font-size:.88rem;white-space:pre-wrap;overflow-wrap:anywhere}
-#iv-drawer .log li::before{content:"";position:absolute;left:-21px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--panel);border:2px solid #e0a23a}
+#iv-drawer .log li::before{content:"";position:absolute;left:-21px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--panel);border:2px solid #c27c0e}
 #iv-drawer .log small{display:block;color:var(--muted);font-size:.75rem}
 #iv-shade{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:69;display:none}
 #iv-shade.on{display:block}
@@ -161,18 +161,18 @@ function css(){
 .iv-modal .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;width:min(520px,100%);max-height:90vh;overflow-y:auto}
 .iv-modal h2{font-size:1.1rem;margin:0 0 6px}.iv-modal p{font-size:.82rem;color:var(--muted);margin:0 0 12px}
 .iv-hide{display:none!important}
-#iv-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a2a2d;border:1px solid var(--line2);color:#fff;padding:10px 16px;border-radius:10px;font-size:.88rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:90}
+#iv-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#1d2433;border:1px solid var(--line2);color:#fff;padding:10px 16px;border-radius:10px;font-size:.88rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:90}
 #iv-toast.on{opacity:1}
 #iv-drawer .iv-agrow{display:flex;flex-wrap:wrap;gap:14px}
 .iv-ag,.iv-ckrow{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:.9rem;color:var(--ink)!important;min-height:40px}
-.iv-ag input,.iv-ckrow input{width:18px;height:18px;accent-color:#e0a23a}
+.iv-ag input,.iv-ckrow input{width:18px;height:18px;accent-color:#c27c0e}
 .iv-modal label.f input,.iv-modal label.f select{height:40px;border:1px solid var(--line2);border-radius:9px;background:var(--panel2);padding:0 10px;font-size:16px;color:var(--ink)}
-.iv-modal .danger{color:#ff8a7a;border-color:#ff8a7a}
+.iv-modal .danger{color:#c8412f;border-color:#c8412f}
 .iv-modal h4,#intoView h4{font-size:.82rem;margin:14px 0 6px;color:var(--muted)}
 .iv-hist{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}
 .iv-hrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.86rem}
 .iv-x{border:0;background:transparent;color:var(--muted);font-size:1rem;min-width:28px;min-height:28px;border-radius:6px;cursor:pointer}
-.iv-x:hover{color:#ff8a7a}
+.iv-x:hover{color:#c8412f}
 .iv-muted{color:var(--muted);font-size:.85rem}
 #intoView .iv-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
 #intoView .iv-panel h3{font-size:.95rem;margin:0 0 12px}
@@ -185,15 +185,15 @@ function css(){
 #intoView .iv-tllab{flex:0 0 190px;text-align:left;background:none;border:0;color:var(--ink);padding:4px 8px 4px 0;cursor:pointer}
 #intoView .iv-tllab b{display:block;font-size:.85rem}#intoView .iv-tllab span{font-size:.72rem;color:var(--muted)}
 #intoView .iv-tltrack{flex:1;position:relative;height:44px}
-#intoView .iv-today{position:absolute;top:0;bottom:0;width:2px;background:#ff8a7a}
-#intoView .iv-tlbar{position:absolute;top:10px;height:24px;border-radius:7px;background:#e0a23a;color:#1a1206;font-size:.72rem;font-weight:700;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
-#intoView .iv-tlbar.sem{background:#7fa8ff}
+#intoView .iv-today{position:absolute;top:0;bottom:0;width:2px;background:#c8412f}
+#intoView .iv-tlbar{position:absolute;top:10px;height:24px;border-radius:7px;background:#c27c0e;color:#ffffff;font-size:.72rem;font-weight:700;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+#intoView .iv-tlbar.sem{background:#2c5fd6}
 #intoView .iv-dl,#intoView .iv-act,#intoView .iv-doc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:10px 2px;cursor:pointer;font-size:.88rem}
 #intoView .iv-dl:last-child,#intoView .iv-act:last-child,#intoView .iv-doc:last-child{border-bottom:0}
 #intoView .iv-dl b,#intoView .iv-doc b{display:block}#intoView .iv-dl small,#intoView .iv-doc small,#intoView .iv-act small{display:block;color:var(--muted);font-size:.75rem}
 #intoView .iv-doc .iv-chip{margin-left:auto}
 #intoView .iv-act{display:block}
-#intoView .iv-dd{flex:0 0 64px;font-weight:700;font-size:.8rem;color:#e0a23a}#intoView .iv-dd.late{color:#ff8a7a}
+#intoView .iv-dd{flex:0 0 64px;font-weight:700;font-size:.8rem;color:#c27c0e}#intoView .iv-dd.late{color:#c8412f}
 #intoView .iv-team{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 54px;gap:12px;align-items:center;padding:8px 0}
 #intoView .iv-team b{display:block;font-size:.88rem}#intoView .iv-team small{color:var(--muted);font-size:.72rem}
 #intoView .iv-bar2.wide{width:100%;margin:0}
@@ -203,9 +203,9 @@ function css(){
 #intoView .iv-pright{flex:999 1 480px;min-width:0}
 #intoView .iv-seg2{display:inline-flex;gap:3px;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:3px;flex-wrap:wrap}
 #intoView .iv-seg2 button{height:32px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--ink2);font-weight:600;font-size:.84rem}
-#intoView .iv-seg2 button.on{background:var(--ink);color:#121212}
+#intoView .iv-seg2 button.on{background:var(--ink);color:#fff}
 #intoView .iv-pcard{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);display:flex;flex-direction:column;gap:4px;cursor:pointer}
-#intoView .iv-pcard.sel{outline:2px solid #e0a23a;outline-offset:-1px}
+#intoView .iv-pcard.sel{outline:2px solid #c27c0e;outline-offset:-1px}
 #intoView .iv-pcard small{color:var(--muted);font-size:.75rem}
 #intoView .iv-prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #intoView .iv-prow .iv-chip{margin-left:auto}
@@ -215,12 +215,12 @@ function css(){
 #intoView .iv-facts small{display:block;color:var(--muted);font-size:.72rem}#intoView .iv-facts b{display:block;font-size:.95rem;margin-top:2px}
 #intoView .iv-pre{white-space:pre-wrap;font-size:.86rem;color:var(--ink2);margin:0}
 #intoView .iv-chk{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.88rem}
-#intoView .iv-chk input{width:18px;height:18px;accent-color:#e0a23a}
+#intoView .iv-chk input{width:18px;height:18px;accent-color:#c27c0e}
 #intoView .iv-chk small{margin-left:auto;color:var(--muted);font-size:.75rem}
 #intoView .iv-inline{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 #intoView .iv-inline input,#intoView .iv-inline select{height:36px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2);color:var(--ink);padding:0 10px;font-size:16px}
 #intoView .iv-inline input{flex:1 1 180px}
-#intoView .iv-card.late{border-left:3px solid #ff8a7a}
+#intoView .iv-card.late{border-left:3px solid #c8412f}
 #intoView .iv-linkb{background:none;border:0;color:var(--ink);padding:0;cursor:pointer;text-align:left}
 #intoView .iv-linkb:hover b{text-decoration:underline}
 @media(prefers-reduced-motion:reduce){#iv-drawer,#iv-toast{transition:none}}
@@ -287,11 +287,11 @@ function build(){
         <label class="f full">다음 할 일<input id="iv-f-next" placeholder="예: 11/18 계약금 입금 확인"></label></div>
       <div id="iv-payWrap"></div>
       <div class="sec">출국 서류</div><div class="grid" id="iv-docFields"></div>
-      <div class="sec">출국 행정 대행 <small id="iv-agFee" style="font-weight:600;color:#e0a23a;margin-left:6px"></small></div>
+      <div class="sec">출국 행정 대행 <small id="iv-agFee" style="font-weight:600;color:#c27c0e;margin-left:6px"></small></div>
       <div class="iv-agrow" id="iv-agBox"></div>
       <div class="grid" style="margin-top:8px"><label class="f full">항공편 메모<input id="iv-f-flight" placeholder="예: 1/29 KE031 ICN→IAH 10:00 도착"></label></div>
       <div class="acts"><button class="iv-btn" type="submit">저장</button><button class="iv-ghost danger" type="button" id="iv-del">삭제</button></div>
-      <div class="confirm iv-hide" id="iv-confirm">이 학생 기록을 삭제할까요? 되돌릴 수 없습니다.<div class="acts"><button class="iv-btn" type="button" id="iv-delYes" style="background:#ff8a7a">삭제</button><button class="iv-ghost" type="button" id="iv-delNo">취소</button></div></div>
+      <div class="confirm iv-hide" id="iv-confirm">이 학생 기록을 삭제할까요? 되돌릴 수 없습니다.<div class="acts"><button class="iv-btn" type="button" id="iv-delYes" style="background:#c8412f">삭제</button><button class="iv-ghost" type="button" id="iv-delNo">취소</button></div></div>
     </form>
     <div id="iv-logWrap"><div class="sec">상담 기록</div>
       <label class="f"><span style="position:absolute;left:-9999px">상담 메모</span><textarea id="iv-logText" placeholder="통화 내용, 학부모 요청 등"></textarea></label>
@@ -590,7 +590,7 @@ function renderDash(){
   acts.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   const actHtml=acts.length?acts.slice(0,8).map(a=>'<button type="button" class="iv-act" data-act="s:'+esc(a.id)+'"><b>'+esc(whoBy(a.by))+'</b> · '+esc(a.name)+' — '+esc(String(a.text).split('\n')[0].slice(0,80))+'<small>'+esc(fmt(a.at))+'</small></button>').join(''):'<p class="iv-muted">아직 활동이 없습니다.</p>';
   const ac=alertCounts();
-  const nHtml=noticeErr?'':'<button type="button" class="iv-panel iv-nbanner'+(ac.late?' late':'')+'" data-act="n:">🔔 <b>오늘 보낼 안내 '+ac.today+'건</b>'+(ac.late?' · <b style="color:#ff8a7a">놓친 안내 '+ac.late+'건</b>':'')+'<span class="iv-muted" style="margin-left:auto">안내 일정 열기 →</span></button>';
+  const nHtml=noticeErr?'':'<button type="button" class="iv-panel iv-nbanner'+(ac.late?' late':'')+'" data-act="n:">🔔 <b>오늘 보낼 안내 '+ac.today+'건</b>'+(ac.late?' · <b style="color:#c8412f">놓친 안내 '+ac.late+'건</b>':'')+'<span class="iv-muted" style="margin-left:auto">안내 일정 열기 →</span></button>';
   $('dashV').innerHTML=nHtml+appDashHtml()+'<div class="iv-panel"><h3>캠프·세미나 타임라인</h3>'+tlHtml+'</div><div class="iv-grid2"><div class="iv-panel"><h3>다가오는 마감 (2주)</h3>'+dlHtml+'</div><div class="iv-panel"><h3>팀 진행상황</h3>'+teamHtml+'</div></div><div class="iv-panel"><h3>최근 활동</h3>'+actHtml+'</div>';
 }
 function onDashClick(e){if(e.target.closest('[data-afile]'))return onAppClick(e);const b=e.target.closest('[data-act],[data-prog]');if(!b)return;
@@ -699,7 +699,7 @@ function editDoc(d){
     fields:[{k:'title',label:'제목 *',full:true,ph:'예: 환불 매뉴얼'},{k:'kind',label:'구분',type:'select',opts:[['manual','운영 매뉴얼'],['resource','자료실 · 홍보물']]},{k:'status',label:'상태',type:'select',opts:['초안','검토 중','확정']},
       {k:'category',label:'분류',ph:'예: 상담 / 환불 / 출국 행정 / 포스터'},{k:'url',label:'링크 (https://…)',ph:'https://drive.google.com/…'},
       {k:'body',label:'내용',type:'textarea',full:true,rows:8},{k:'partner_visible',label:'파트너(상담실장·학원장)에게 공개 — 홍보자료로 다운로드',type:'check',full:true}],
-    extra:(!isNewD&&d.url&&/^https:\/\//.test(d.url))?'<p style="margin-top:10px"><a href="'+esc(d.url)+'" target="_blank" rel="noopener" style="color:#e0a23a">링크 열기 ↗</a></p>':'',
+    extra:(!isNewD&&d.url&&/^https:\/\//.test(d.url))?'<p style="margin-top:10px"><a href="'+esc(d.url)+'" target="_blank" rel="noopener" style="color:#c27c0e">링크 열기 ↗</a></p>':'',
     onSave:async v=>{if(!v.title){toast('제목을 입력해 주세요');return false}if(v.url&&!/^https:\/\//.test(v.url)){toast('링크는 https:// 로 시작해야 합니다');return false}
       v.updated_by=me.id;return isNewD?run(()=>sb.from('into_docs').insert(v),'추가했습니다'):run(()=>sb.from('into_docs').update(v).eq('id',d.id),'저장했습니다')},
     onDelete:isNewD?null:()=>run(()=>sb.from('into_docs').delete().eq('id',d.id),'삭제했습니다')});
@@ -744,14 +744,14 @@ function renderFin(){
   const hasUSD=payments.some(p=>cu(p.currency)==='USD')||expenses.some(x=>cu(x.currency)==='USD');
   const due=comms.filter(c=>c.status==='지급 예정'||c.status==='대기');const dueNet=due.reduce((a,c)=>a+Number(c.net_amount||0),0);
   const head='<div class="iv-stats"><div class="iv-stat"><b>'+mx(tc)+'</b><span>청구액</span></div><div class="iv-stat"><b>'+mx(tr)+'</b><span>입금 (환불 차감)</span></div><div class="iv-stat alert"><b>'+mx(td)+'</b><span>미수금</span></div><div class="iv-stat"><b>'+won(dueNet)+'</b><span>소개 수수료 지급 예정·대기</span></div>'+
-    '<div class="iv-stat"><b>'+mx(spent)+'</b><span>지출 + 커미션 비용</span></div><div class="iv-stat"><b style="color:'+((hasUSD?conv(profit)<0:mneg(profit))?'#ff8a7a':'#3fe3a0')+'">'+mx(profit)+'</b><span>순이익 (입금 − 지출 − 커미션)</span></div></div>'+
+    '<div class="iv-stat"><b>'+mx(spent)+'</b><span>지출 + 커미션 비용</span></div><div class="iv-stat"><b style="color:'+((hasUSD?conv(profit)<0:mneg(profit))?'#c8412f':'#12936a')+'">'+mx(profit)+'</b><span>순이익 (입금 − 지출 − 커미션)</span></div></div>'+
     (hasUSD?'<div class="iv-prow" style="margin:-4px 0 12px"><label class="iv-muted" style="display:inline-flex;align-items:center;gap:6px">환율 $1 = ₩<input type="number" id="iv-fx" min="1" step="any" value="'+fx()+'" style="width:96px;height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink)"></label><span class="iv-muted" style="font-size:.8rem">≈ 표시는 이 환율로 달러를 원화로 바꿔 더한 값입니다. @IM 매출 현황의 환율과 같은 값을 씁니다.</span></div>':'')+
     '<div class="iv-prow" style="margin-bottom:12px"><div class="iv-seg2"><button type="button" data-fm="pay" class="'+(finMode==='pay'?'on':'')+'">입금 · 미수</button><button type="button" data-fm="com" class="'+(finMode==='com'?'on':'')+'">파트너 커미션</button><button type="button" data-fm="exp" class="'+(finMode==='exp'?'on':'')+'">지출</button><button type="button" data-fm="prog" class="'+(finMode==='prog'?'on':'')+'">프로그램별 순이익</button><button type="button" data-fm="split" class="'+(finMode==='split'?'on':'')+'">분배 · 송금</button></div>'+
     (finMode==='com'?'<button type="button" class="iv-btn" id="iv-cNew" style="margin-left:auto">+ 커미션 추가</button>':finMode==='exp'?'<button type="button" class="iv-btn" id="iv-xNew" style="margin-left:auto">+ 지출 기록</button>':finMode==='prog'?'<span class="iv-muted" style="margin-left:auto">학생의 ‘프로그램’과 지출의 ‘프로그램’ 이름으로 묶어 계산합니다.</span>':'<span class="iv-muted" style="margin-left:auto">학생 행의 ‘+ 기록’으로 청구·입금·환불을 남기세요.</span>')+'</div>';
   const curNote='<p class="iv-muted" style="margin-top:8px">원화(₩)와 달러($)는 따로 합산하고, 위 요약의 ‘≈ 환산’은 설정한 환율로 합친 값입니다. 파트너 커미션은 원화만 기록합니다.</p>';
   if(finMode==='pay'){
     $('finV').innerHTML=head+'<div class="iv-tbox"><table class="iv-dt"><thead><tr><th>학생</th><th>프로그램</th><th style="text-align:right">청구</th><th style="text-align:right">입금</th><th style="text-align:right">미수</th><th>최근 기록</th><th></th></tr></thead><tbody>'+
-      (L.length?L.sort((a,b)=>mw(b.due)-mw(a.due)).map(x=>{const last=x.ps[x.ps.length-1];return '<tr><td class="nm"><b>'+esc(x.s.name)+'</b><span>'+esc(SN[x.s.stage])+'</span></td><td>'+esc(x.s.program||'')+'</td><td class="nw" style="text-align:right">'+ms(x.c)+'</td><td class="nw" style="text-align:right">'+ms(x.r)+'</td><td class="nw" style="text-align:right;'+(mpos(x.due)?'color:#ff8a7a;font-weight:700':'')+'">'+ms(x.due)+'</td><td><span class="iv-muted">'+(last?esc(dshort(last.paid_at||'')+' '+({charge:'청구',receipt:'입금',refund:'환불'}[last.kind])+' '+mf(last.amount,last.currency)+(last.label?' · '+last.label:'')):'-')+'</span></td><td class="nw"><button type="button" class="iv-ghost" data-pay="'+esc(x.s.id)+'" style="height:32px">+ 기록</button></td></tr>'}).join('')
+      (L.length?L.sort((a,b)=>mw(b.due)-mw(a.due)).map(x=>{const last=x.ps[x.ps.length-1];return '<tr><td class="nm"><b>'+esc(x.s.name)+'</b><span>'+esc(SN[x.s.stage])+'</span></td><td>'+esc(x.s.program||'')+'</td><td class="nw" style="text-align:right">'+ms(x.c)+'</td><td class="nw" style="text-align:right">'+ms(x.r)+'</td><td class="nw" style="text-align:right;'+(mpos(x.due)?'color:#c8412f;font-weight:700':'')+'">'+ms(x.due)+'</td><td><span class="iv-muted">'+(last?esc(dshort(last.paid_at||'')+' '+({charge:'청구',receipt:'입금',refund:'환불'}[last.kind])+' '+mf(last.amount,last.currency)+(last.label?' · '+last.label:'')):'-')+'</span></td><td class="nw"><button type="button" class="iv-ghost" data-pay="'+esc(x.s.id)+'" style="height:32px">+ 기록</button></td></tr>'}).join('')
         :'<tr><td colspan="7"><span class="iv-muted">계약금 입금 이후 단계의 학생이 여기에 나옵니다.</span></td></tr>')+'</tbody></table></div>'+curNote;
   }else if(finMode==='split'){
     const reg=students.filter(s=>REG_ST.includes(s.stage)||s.stage==='done').map(s=>({s,...splitOf(s)}));
@@ -768,7 +768,7 @@ function renderFin(){
        :'<tr><td colspan="7"><span class="iv-muted">계약금 입금 이후 단계의 학생이 여기에 나옵니다.</span></td></tr>')+'</tbody></table></div>'+
       '<p class="iv-muted" style="margin-top:8px">미국 송금 = 받은 캠프비 − 소개 수수료 − 인투마케팅. 각 학생의 ‘열기’에서 입금 기록과 지급·송금 완료를 체크합니다. 차수의 소개 수수료·인투마케팅 금액은 캠프·세미나 → 수정에서 정합니다.</p>';
   }else if(finMode==='exp'){
-    $('finV').innerHTML=head+(expErr?'<p class="iv-muted" style="color:#ff8a7a;margin-bottom:8px">지출 표가 아직 없습니다 (DB 업데이트 42_into_expenses.sql 적용 필요).</p>':'')+
+    $('finV').innerHTML=head+(expErr?'<p class="iv-muted" style="color:#c8412f;margin-bottom:8px">지출 표가 아직 없습니다 (DB 업데이트 42_into_expenses.sql 적용 필요).</p>':'')+
       '<div class="iv-tbox"><table class="iv-dt"><thead><tr><th>날짜</th><th>분류</th><th>프로그램</th><th>거래처 · 학생</th><th style="text-align:right">금액</th><th>메모</th></tr></thead><tbody>'+
       (expenses.length?expenses.map(x=>'<tr><td class="nw">'+esc(dshort(x.paid_at||''))+'</td><td><button type="button" class="iv-linkb" data-xid="'+esc(x.id)+'"><span class="iv-chip c-blu">'+esc(x.category)+'</span></button></td><td>'+esc(x.program||'공통')+'</td><td>'+esc([x.vendor,sName(x.student_id)].filter(Boolean).join(' · ')||'-')+'</td><td class="nw" style="text-align:right"><b>'+mf(x.amount,x.currency)+'</b></td><td><span class="iv-muted">'+esc(x.memo||'')+'</span></td></tr>').join('')
         :'<tr><td colspan="6"><span class="iv-muted">기록된 지출이 없습니다. 학교·프로그램비, 항공, 숙소 같은 비용을 ‘+ 지출 기록’으로 남기세요.</span></td></tr>')+'</tbody></table></div>'+
@@ -781,10 +781,10 @@ function renderFin(){
     const keys=Object.keys(P).sort((a,b)=>(a==='공통 비용')-(b==='공통 비용')||a.localeCompare(b));
     const tot={n:0,c:M(),r:M(),due:M(),x:M(),cm:M()};for(const k of keys){const o=P[k];tot.n+=o.n;for(const f of ['c','r','due','x','cm'])tot[f]=mplus(tot[f],o[f])}
     const pctOf=(net,r)=>{const p=[];for(const [c,sym] of [['KRW','₩'],['USD','$']])if(r[c]>0)p.push((r.KRW>0&&r.USD>0?sym+' ':'')+Math.round(net[c]/r[c]*100)+'%');if(r.KRW>0&&r.USD>0&&conv(r)>0)p.push('<span class="iv-muted" style="font-size:.75rem">환산 '+Math.round(conv(net)/conv(r)*100)+'%</span>');return p.join('<br>')||'-'};
-    const row=(k,o,b)=>{const net=mminus(mminus(o.r,o.x),o.cm),exp=mminus(mminus(o.c,o.x),o.cm);const col=v=>(v.USD&&v.KRW?conv(v)<0:mneg(v))?'color:#ff8a7a':'color:#3fe3a0';
+    const row=(k,o,b)=>{const net=mminus(mminus(o.r,o.x),o.cm),exp=mminus(mminus(o.c,o.x),o.cm);const col=v=>(v.USD&&v.KRW?conv(v)<0:mneg(v))?'color:#c8412f':'color:#12936a';
       return '<tr'+(b?' style="font-weight:700"':'')+'><td class="nm"><b>'+esc(k)+'</b>'+(k!=='공통 비용'&&o.n?'<span>학생 '+o.n+'명</span>':'')+'</td><td class="nw" style="text-align:right">'+ms(o.c)+'</td><td class="nw" style="text-align:right">'+ms(o.r)+'</td><td class="nw" style="text-align:right">'+ms(o.due)+'</td><td class="nw" style="text-align:right">'+ms(o.x)+'</td><td class="nw" style="text-align:right">'+ms(o.cm)+'</td>'+
         '<td class="nw" style="text-align:right;'+col(net)+'"><b>'+mx(net)+'</b></td><td class="nw" style="text-align:right">'+pctOf(net,o.r)+'</td><td class="nw" style="text-align:right;'+col(exp)+'">'+mx(exp)+'</td></tr>'};
-    $('finV').innerHTML=head+(expErr?'<p class="iv-muted" style="color:#ff8a7a;margin-bottom:8px">지출 표가 아직 없어 지출 0원으로 계산했습니다 (42_into_expenses.sql 적용 필요).</p>':'')+
+    $('finV').innerHTML=head+(expErr?'<p class="iv-muted" style="color:#c8412f;margin-bottom:8px">지출 표가 아직 없어 지출 0원으로 계산했습니다 (42_into_expenses.sql 적용 필요).</p>':'')+
       '<div class="iv-tbox"><table class="iv-dt"><thead><tr><th>프로그램</th><th style="text-align:right">청구</th><th style="text-align:right">입금</th><th style="text-align:right">미수</th><th style="text-align:right">지출</th><th style="text-align:right">커미션 비용</th><th style="text-align:right">순이익</th><th style="text-align:right">이익률</th><th style="text-align:right">예상 순이익</th></tr></thead><tbody>'+
       (keys.length?keys.map(k=>row(k,P[k])).join('')+(keys.length>1?row('합계',tot,true):''):'<tr><td colspan="9"><span class="iv-muted">아직 정산 데이터가 없습니다.</span></td></tr>')+'</tbody></table></div>'+
       '<p class="iv-muted" style="margin-top:8px">순이익 = 입금(환불 차감) − 지출 − 소개 수수료(‘제외’ 빼고). 예상 순이익은 입금 대신 청구액으로 계산한 값으로, 미수금이 다 들어왔을 때의 순이익입니다. 이익률은 입금 대비 순이익입니다. 원화와 달러는 따로 계산하고, 달러가 있으면 ‘≈ 환산’ 줄에 위 환율로 합친 값을 보여 줍니다.</p>';
@@ -972,7 +972,7 @@ function renderPayBox(s){
   const sp=splitOf(s), ps=studentPays(s.id).slice().sort((a,b)=>String(b.paid_at||'').localeCompare(String(a.paid_at||'')));
   const nextItem=!m.depositOk?'계약금':(!m.airfareOk&&m.airC?'항공비':(!m.balanceOk?'잔금':'기타'));
   const sugg=nextItem==='계약금'?m.depAmt:nextItem==='잔금'?m.balanceLeft:nextItem==='항공비'?m.airLeft:'';
-  h+='<div class="iv-paysum"><div><small>캠프비</small><b>'+won(m.campFee)+'</b></div><div><small>받음</small><b>'+won(m.campPaid)+'</b></div><div><small>남은 잔금</small><b'+(m.balanceLeft?' style="color:#ff8a7a"':'')+'>'+won(m.balanceLeft)+'</b></div><div><small>항공비 (별도)</small><b>'+won(m.airP)+' / '+won(m.airC)+'</b></div></div>'+
+  h+='<div class="iv-paysum"><div><small>캠프비</small><b>'+won(m.campFee)+'</b></div><div><small>받음</small><b>'+won(m.campPaid)+'</b></div><div><small>남은 잔금</small><b'+(m.balanceLeft?' style="color:#c8412f"':'')+'>'+won(m.balanceLeft)+'</b></div><div><small>항공비 (별도)</small><b>'+won(m.airP)+' / '+won(m.airC)+'</b></div></div>'+
    '<div class="grid"><label class="f">캠프비 (원)<input id="iv-pf-fee" type="number" min="0" value="'+(m.campFee||'')+'"></label><label class="f">항공비 (원, 발권 후)<input id="iv-pf-air" type="number" min="0" value="'+(m.airC||'')+'" placeholder="별도"></label></div>'+
    '<div class="acts" style="margin-top:6px"><button type="button" class="iv-ghost" id="iv-pf-save">금액 저장</button></div>'+
    '<div class="sec" style="margin-top:12px">입금 기록</div><div class="iv-payadd"><select id="iv-pa-item">'+PAY_ITEMS.map(x=>'<option'+(x===nextItem?' selected':'')+'>'+x+'</option>').join('')+'</select>'+
@@ -1058,7 +1058,7 @@ const AF={camp:[['programs','희망 프로그램'],['name','지원자'],['name_e
 function aVal(v){if(Array.isArray(v))return v.join(' + ');if(v===true)return '예';if(v===false)return '아니요';return v==null?'':String(v)}
 function appBody(a){const d=a.data||{};const rows=(AF[a.kind]||[]).filter(([k])=>d[k]!==undefined&&d[k]!==''&&!(Array.isArray(d[k])&&!d[k].length));
   let h='<table class="iv-atab">'+rows.map(([k,n])=>'<tr><th>'+esc(n)+'</th><td>'+esc(aVal(d[k]))+'</td></tr>').join('');
-  if(a.kind==='esta'){const yes=[1,2,3,4,5,6,7,8,9].filter(i=>d['q'+i]==='예');h+='<tr><th>자격 질문</th><td>'+(yes.length?'<b style="color:#ff8a7a">‘예’ 응답: '+yes.join(', ')+'번 — 확인 필요</b>':'모두 ‘아니요’')+'</td></tr>'}
+  if(a.kind==='esta'){const yes=[1,2,3,4,5,6,7,8,9].filter(i=>d['q'+i]==='예');h+='<tr><th>자격 질문</th><td>'+(yes.length?'<b style="color:#c8412f">‘예’ 응답: '+yes.join(', ')+'번 — 확인 필요</b>':'모두 ‘아니요’')+'</td></tr>'}
   h+='</table>';
   h+=pcBody(a);
   if(d.files_purged_at)h+='<p class="iv-muted" style="font-size:.8rem;margin-top:6px">🗑 여권 사본 자동 파기됨 · '+esc(fmt(d.files_purged_at))+(d.files_purged_reason?' ('+esc(d.files_purged_reason)+')':'')+'</p>';

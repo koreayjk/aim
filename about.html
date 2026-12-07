@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>@IM — 회사 소개 · About</title>
-<meta name="description" content="@IM은 텍사스의 AI 기반 IT 회사입니다. 기술로 사람을 돕습니다.">
+<title>@IM — About</title>
+<meta name="description" content="@IM is an AI-driven IT company in Texas. Technology that helps people.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IM Genesis">
+<meta property="og:title" content="@IM — About">
+<meta property="og:description" content="@IM is an AI-driven IT company in Texas. Technology that helps people.">
+<meta property="og:url" content="https://im.imamericagroup.com/about.html">
+<meta property="og:image" content="https://im.imamericagroup.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#121212">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,7 +79,7 @@ html:lang(ko) .belief blockquote{font-weight:600;line-height:1.4;max-width:30ch}
       <a href="org.html" data-i18n="nOrg">조직도</a>
     </div>
     <div class="nr">
-      <div class="lang" id="lang"><button data-lang="ko" class="on">KO</button><button data-lang="en">EN</button></div>
+      <div class="lang" id="lang"><button data-lang="ko">KO</button><button data-lang="en" class="on">EN</button></div>
       <a class="pill" href="request.html" data-i18n="nReq">제작 의뢰</a>
     </div>
   </nav>
@@ -159,6 +169,7 @@ html:lang(ko) .belief blockquote{font-weight:600;line-height:1.4;max-width:30ch}
     </div>
     <div class="foot">
       <span data-i18n="fCopy">© 2026 IM America Group Corp · Texas, USA</span>
+      <span data-i18n="fMy">Malaysia Representative · Johan Choi</span>
       <a href="https://imamericagroup.com/"><span data-i18n="fDba">@IM은 IM America Group Corp의 영업명(DBA)입니다.</span></a>
     </div>
   </footer>
@@ -250,7 +261,7 @@ function setLang(l){ const t=T[l]; document.documentElement.lang=l; try{localSto
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));
 }
 document.querySelectorAll('#lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
-(function(){var l='ko';try{var s=localStorage.getItem('imLang');if(s)l=s}catch(e){}var u=new URLSearchParams(location.search).get('lang');if(u)l=u;if(l!=='ko'&&l!=='en')l='ko';setLang(l)})();
+(function(){var l='en';try{var s=localStorage.getItem('imLang');if(s)l=s}catch(e){}var u=new URLSearchParams(location.search).get('lang');if(u)l=u;if(l!=='ko'&&l!=='en')l='en';setLang(l)})();
 imReveal();
 </script>
 </body>

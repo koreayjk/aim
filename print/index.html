@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>@IM — 홍보물 · Print Portfolio</title>
-<meta name="description" content="@IM이 제작한 인쇄·홍보물 작업물 모음. 포스터·브로셔·팸플릿·명함.">
+<title>@IM — Print Portfolio</title>
+<meta name="description" content="Print and promotional work by @IM — posters, brochures, pamphlets and business cards.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IM Genesis">
+<meta property="og:title" content="@IM — Print Portfolio">
+<meta property="og:description" content="Print and promotional work by @IM — posters, brochures, pamphlets and business cards.">
+<meta property="og:url" content="https://im.imamericagroup.com/print/">
+<meta property="og:image" content="https://im.imamericagroup.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#121212">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -88,7 +98,7 @@
       <a href="../org.html" data-i18n="nOrg">조직도</a>
     </div>
     <div class="nr">
-      <div class="lang" id="lang"><button data-lang="ko" class="on">KO</button><button data-lang="en">EN</button></div>
+      <div class="lang" id="lang"><button data-lang="ko">KO</button><button data-lang="en" class="on">EN</button></div>
       <a class="pill" href="../request.html" data-i18n="nReq">제작 의뢰</a>
     </div>
   </nav>
@@ -127,6 +137,7 @@
     </div>
     <div class="foot">
       <span data-i18n="fCopy">© 2026 IM America Group Corp · Texas, USA</span>
+      <span data-i18n="fMy">Malaysia Representative · Johan Choi</span>
       <a href="https://imamericagroup.com/"><span data-i18n="fDba">@IM은 IM America Group Corp의 영업명(DBA)입니다.</span></a>
     </div>
   </footer>
@@ -335,10 +346,10 @@ document.querySelectorAll('#lang button').forEach(b=>{
 });
 // init
 (function(){
-  let l='ko';
+  let l='en';
   try{ const s=localStorage.getItem('imLang'); if(s)l=s; }catch(e){}
   const u=new URLSearchParams(location.search).get('lang'); if(u)l=u;
-  if(l!=='ko'&&l!=='en')l='ko';
+  if(l!=='ko'&&l!=='en')l='en';
   setLang(l);
 })();
 </script>

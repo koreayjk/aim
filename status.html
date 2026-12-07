@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>@IM — 진행 상황</title>
-<meta name="description" content="@IM 프로젝트 진행 상황">
+<title>@IM — Project status</title>
+<meta name="description" content="@IM project status">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IM Genesis">
+<meta property="og:title" content="@IM — Project status">
+<meta property="og:description" content="@IM project status">
+<meta property="og:url" content="https://im.imamericagroup.com/status.html">
+<meta property="og:image" content="https://im.imamericagroup.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#121212">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -58,7 +68,7 @@
       <a href="org.html" data-i18n="nOrg">조직도</a>
     </div>
     <div class="nr">
-      <div class="lang" id="lang"><button data-lang="ko" class="on">KO</button><button data-lang="en">EN</button></div>
+      <div class="lang" id="lang"><button data-lang="ko">KO</button><button data-lang="en" class="on">EN</button></div>
       <a class="pill" href="request.html" data-i18n="nReq">제작 의뢰</a>
     </div>
   </nav>
@@ -83,6 +93,7 @@
     </div>
     <div class="foot">
       <span data-i18n="fCopy">© 2026 IM America Group Corp · Texas, USA</span>
+      <span data-i18n="fMy">Malaysia Representative · Johan Choi</span>
       <a href="https://imamericagroup.com/"><span data-i18n="fDba">@IM은 IM America Group Corp의 영업명(DBA)입니다.</span></a>
     </div>
   </footer>
@@ -135,7 +146,7 @@ function setLang(l){const t=T[l];LANG=l;document.documentElement.lang=l;try{loca
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l)); if(DATA!==undefined) render();}
 document.querySelectorAll('#lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
 (async function(){
-  var l='ko';try{var s=localStorage.getItem('imLang');if(s)l=s}catch(e){}var u=new URLSearchParams(location.search).get('lang');if(u)l=u;if(l!=='ko'&&l!=='en')l='ko';
+  var l='en';try{var s=localStorage.getItem('imLang');if(s)l=s}catch(e){}var u=new URLSearchParams(location.search).get('lang');if(u)l=u;if(l!=='ko'&&l!=='en')l='en';
   DATA=undefined; setLang(l);
   const tok=new URLSearchParams(location.search).get('t')||'';
   if(!/^[0-9a-f-]{36}$/i.test(tok)){ DATA=null; render(); return; }

@@ -714,7 +714,7 @@ a{color:var(--navy)}
     </div>
     <div class="frow">
       <div class="fld"><label>담당자</label><input id="a_assignee" placeholder="비워두면 미지정"></div>
-      <div class="fld"><label>지역 (PM)</label><select id="a_region"><option value="">미설정</option><option value="GP">🌐 글로벌</option><option value="KP">🇰🇷 한국</option></select></div>
+      <div class="fld"><label>지역 (PM)</label><select id="a_region"><option value="">미설정</option></select></div>
     </div>
     <div class="frow">
       <div class="fld"><label>연락처</label><input id="a_phone"></div>
@@ -807,11 +807,22 @@ function renderDbaBar(){
 let logDate=null, logMonth=null;   // 일별 활동(캘린더) 선택 상태
 let trainings=[], trainCat='전체', trainSel=null, trainAdding=false, trainMode='list', trainStaff=[], trainingsLoaded=false;   // 직원 교육
 const DONE_CAP=5;
-// 프로젝트 지역: 글로벌(GP) = 글로벌 PM 관리 / 한국(KP) = 한국 PM 관리
-const REGIONS=[['GP','🌐 글로벌'],['KP','🇰🇷 한국']];
-const REGION_LABEL={GP:'글로벌',KP:'한국'};
-const REGION_COLOR={GP:'#8ebeb5',KP:'#99a8be'};
-function myRegion(){ const rk=me&&me.rank; if(rk==='글로벌 PM')return 'GP'; if(rk==='한국 PM')return 'KP'; return null; }
+// 프로젝트 지역 = 국가 (aim.countries). 각 나라 PM(직급 'PM' + staff.country)이 그 나라 프로젝트를 관리
+let countries=[{code:'US',name_en:'United States',name_ko:'미국'},{code:'KR',name_en:'Korea',name_ko:'한국'},{code:'MY',name_en:'Malaysia',name_ko:'말레이시아'}];
+const flagOf=c=>(c&&/^[A-Z]{2}$/.test(c))?String.fromCodePoint(...[...c].map(ch=>0x1F1E6+ch.charCodeAt(0)-65)):'🌐';
+const C_PALETTE=['#8ebeb5','#99a8be','#d8a19c','#b4a4e0','#dcba84','#8fb8e0','#c9a3c4'];
+let REGIONS=[], REGION_LABEL={}, REGION_COLOR={};
+function buildRegions(){
+  REGIONS=countries.map(c=>[c.code, flagOf(c.code)+' '+(c.name_ko||c.name_en)]);
+  REGION_LABEL={}; REGION_COLOR={};
+  countries.forEach((c,i)=>{REGION_LABEL[c.code]=c.name_ko||c.name_en; REGION_COLOR[c.code]=C_PALETTE[i%C_PALETTE.length];});
+  const sel=document.getElementById('a_region');
+  if(sel) sel.innerHTML='<option value="">미설정</option>'+REGIONS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+}
+buildRegions();
+const LEGACY_PM_COUNTRY={'글로벌 PM':'US','미국 PM':'US','한국 PM':'KR'};
+const pmCountry=s=>(s&&(s.country||LEGACY_PM_COUNTRY[s.rank]))||null;
+function myRegion(){ return (me && isPMrank(me.rank||'')) ? pmCountry(me) : null; }
 // "내 작업": 내가 담당(assignee)이거나, 내가 그 지역 PM이면 해당 지역 프로젝트 전부
 function mineMatch(r){ if(!me||!me.name)return false; if(r.assignee===me.name)return true; const reg=myRegion(); return !!(reg && (r.region||'')===reg); }
 function scopedRows(){ const base=dbaRows(); return (scope==='mine' && me && me.name) ? base.filter(mineMatch) : base; }
@@ -893,11 +904,15 @@ document.getElementById('staffBtn').addEventListener('click',()=>setView('staff'
 (async()=>{const {data}=await sb.auth.getSession();if(data&&data.session)afterAuth();})();
 
 // ---- 직원 관리 (owner 전용, 정식 화면) ----
-const RANKS=['대표','한국 PM','글로벌 PM','디자인 디렉터','테크 디렉터','마케팅 디렉터','크루'];
-const RANK_DESC={'대표':'대표 · CEO','한국 PM':'PM · Korea','글로벌 PM':'PM · Global','디자인 디렉터':'Design','테크 디렉터':'Tech','마케팅 디렉터':'Marketing','크루':'Crew'};
-const RANK_COLOR={'대표':['#1f3f73','#fff'],'한국 PM':['rgba(255,255,255,.045)','#99a8be'],'글로벌 PM':['rgba(65,174,140,.17)','#8ebeb5'],'미국 PM':['rgba(255,255,255,.045)','#d8a19c'],'프로젝트 매니저':['rgba(255,255,255,.045)','#99a8be'],'디자인 디렉터':['rgba(117,65,220,.17)','#b4a4e0'],'테크 디렉터':['rgba(65,120,206,.17)','#8f9fb9'],'마케팅 디렉터':['rgba(255,182,65,.17)','#dcba84'],'크루':['rgba(255,255,255,.045)','#adb2ba']};
+const RANKS=['대표','PM','디자인 디렉터','테크 디렉터','마케팅 디렉터','크루'];
+const RANK_DESC={'대표':'대표 · CEO','PM':'PM · 국가 담당','한국 PM':'PM · Korea','글로벌 PM':'PM · Global','디자인 디렉터':'Design','테크 디렉터':'Tech','마케팅 디렉터':'Marketing','크루':'Crew'};
+const RANK_COLOR={'대표':['#1f3f73','#fff'],'PM':['rgba(65,174,140,.17)','#8ebeb5'],'한국 PM':['rgba(255,255,255,.045)','#99a8be'],'글로벌 PM':['rgba(65,174,140,.17)','#8ebeb5'],'미국 PM':['rgba(255,255,255,.045)','#d8a19c'],'프로젝트 매니저':['rgba(255,255,255,.045)','#99a8be'],'디자인 디렉터':['rgba(117,65,220,.17)','#b4a4e0'],'테크 디렉터':['rgba(65,120,206,.17)','#8f9fb9'],'마케팅 디렉터':['rgba(255,182,65,.17)','#dcba84'],'크루':['rgba(255,255,255,.045)','#adb2ba']};
 const DIRECTORS=['디자인 디렉터','테크 디렉터','마케팅 디렉터'];
-const PM_RANKS=['한국 PM','글로벌 PM','미국 PM','프로젝트 매니저'];
+const PM_RANKS=['PM','한국 PM','글로벌 PM','미국 PM','프로젝트 매니저'];
+// 조직도는 영어로 표시 (DB 값은 그대로)
+const RANK_EN={'대표':'CEO','PM':'Project Manager','디자인 디렉터':'Design Director','테크 디렉터':'Tech Director','마케팅 디렉터':'Marketing Director','크루':'Crew','한국 PM':'Project Manager','글로벌 PM':'Project Manager','미국 PM':'Project Manager','프로젝트 매니저':'Project Manager'};
+const DEPT_EN={'디자인':'Design','테크':'Tech','마케팅':'Marketing'};
+const cName=code=>{const c=countries.find(x=>x.code===code);return c?c.name_en:(code||'');};
 const isPMrank=r=>PM_RANKS.includes(r||'');
 let staffData=[], staffMode='list', staffSel=null, orgMembers=[], staffFilter='전체';
 function initials(n){n=(n||'').trim();return n?n[0].toUpperCase():'?';}
@@ -927,7 +942,8 @@ function renderStaff(){
   el.querySelectorAll('[data-staff]').forEach(c=>c.addEventListener('click',()=>{staffSel=c.dataset.staff;renderStaff();}));
   el.querySelectorAll('[data-approve]').forEach(b=>b.addEventListener('click',()=>setStaff(b.dataset.approve,{status:'approved'})));
   el.querySelectorAll('[data-reject]').forEach(b=>b.addEventListener('click',()=>setStaff(b.dataset.reject,{status:'rejected'})));
-  const rk=el.querySelector('#staffRank'); if(rk)rk.addEventListener('change',()=>setStaff(rk.dataset.id,{rank:rk.value}));
+  const rk=el.querySelector('#staffRank'); if(rk)rk.addEventListener('change',()=>setStaff(rk.dataset.id,isPMrank(rk.value)?{rank:rk.value}:{rank:rk.value,country:null}));
+  const sc=el.querySelector('#staffCountry'); if(sc)sc.addEventListener('change',()=>setStaff(sc.dataset.id,{rank:'PM',country:sc.value||null}));
   const nm=el.querySelector('#staffName'); if(nm)nm.addEventListener('blur',()=>{const v=nm.value.trim();if(v&&v!==(staffData.find(x=>x.id===nm.dataset.id)||{}).name)setStaff(nm.dataset.id,{name:v});});
   const dp=el.querySelector('#staffDept'); if(dp)dp.addEventListener('change',()=>moveDept(dp.dataset.id,dp.value));
   el.querySelectorAll('.workrow[data-id]').forEach(w=>w.addEventListener('click',()=>openDetail(Number(w.dataset.id))));
@@ -965,7 +981,8 @@ function staffDetail(s){
   </div>
   <div class="sd-grid">
     <div class="sd-fld"><label>이름</label><input id="staffName" data-id="${s.id}" value="${esc(s.name||'')}"></div>
-    <div class="sd-fld"><label>직급</label><select id="staffRank" data-id="${s.id}">${RANKS.map(r=>`<option ${((s.rank||'크루')===r)?'selected':''}>${r}</option>`).join('')}</select></div>
+    <div class="sd-fld"><label>직급</label><select id="staffRank" data-id="${s.id}">${RANKS.map(r=>`<option ${((s.rank||'크루')===r||(r==='PM'&&isPMrank(s.rank)))?'selected':''}>${r}</option>`).join('')}</select></div>
+    ${isPMrank(s.rank)?`<div class="sd-fld"><label>담당 국가 (PM)</label><select id="staffCountry" data-id="${s.id}"><option value="">미지정</option>${countries.map(c=>`<option value="${c.code}" ${pmCountry(s)===c.code?'selected':''}>${flagOf(c.code)} ${esc(c.name_ko||c.name_en)}</option>`).join('')}</select></div>`:''}
     <div class="sd-fld"><label>상태</label><div style="padding-top:6px">${statusDot(s.status)}${owner?' <span class="dim" style="font-size:.74rem">· 관리자 권한</span>':''}</div></div>
     <div class="sd-fld"><label>소속 부서 ${s.dept_since?`<span class="dim" style="font-weight:400">· 이 부서 ${daysSince(s.dept_since)}일차</span>`:''}</label><select id="staffDept" data-id="${s.id}"><option value="">미배정</option>${DEPTS.map(d=>`<option ${((s.department||'')===d)?'selected':''}>${d}</option>`).join('')}</select></div>
   </div>
@@ -1006,15 +1023,15 @@ function deptTotals(s){
 function orgPersonCard(s,draggable,isDir){
   const days=daysSince(s.dept_since);
   const totals=deptTotals(s);
-  const brk=Object.entries(totals).filter(([,v])=>v>0).map(([k,v])=>`${k} ${v}일`).join(' · ');
-  const role=isDir?'디렉터':((s.rank||'크루')==='크루'?'크루':esc(s.rank||''));
+  const brk=Object.entries(totals).filter(([,v])=>v>0).map(([k,v])=>`${DEPT_EN[k]||k} ${v}d`).join(' · ');
+  const role=isDir?'Director':(isPMrank(s.rank)?'PM':esc(RANK_EN[s.rank||'크루']||s.rank||''));
   const daysLine=days!=null
-    ? `<div class="opers-days">이 부서 <b>${days}일</b>${brk?` · <span class="dim">누적 ${brk}</span>`:''}</div>`
-    : (brk?`<div class="opers-days dim">누적 ${brk}</div>`:'');
+    ? `<div class="opers-days"><b>${days}</b> days in team${brk?` · <span class="dim">total ${brk}</span>`:''}</div>`
+    : (brk?`<div class="opers-days dim">total ${brk}</div>`:'');
   return `<div class="opers${isDir?' odir':''}${draggable?' drg':''}" ${draggable?'draggable="true" ':''}data-sid="${s.id}">
     <span class="avatar">${esc(initials(s.name))}</span>
     <div class="opers-b">
-      <div class="opers-n">${esc(s.name||'(이름없음)')}<span class="opers-role">${role}</span></div>
+      <div class="opers-n">${esc(s.name||'(No name)')}<span class="opers-role">${role}</span></div>
       ${daysLine}
     </div>
   </div>`;
@@ -1034,7 +1051,7 @@ async function loadOrgView(){
 }
 function renderOrgView(){
   const el=document.getElementById('orgView'); if(!el)return;
-  el.innerHTML=`<div class="staff-head"><div><h2 style="margin:0">@IM 회사 조직도</h2><div class="dim" style="font-size:.84rem">이사회 · 대표 · 부서 · 크루 전체 구성</div></div></div>`+orgChart(true);
+  el.innerHTML=`<div class="staff-head"><div><h2 style="margin:0">IM Genesis Organization</h2><div class="dim" style="font-size:.84rem">Board · CEO · Branches · Project Managers · Teams</div></div></div>`+orgChart(true);
 }
 function orgChart(ro){
   const appr=staffData.filter(s=>s.status==='approved'&&s.role!=='partner');
@@ -1044,37 +1061,38 @@ function orgChart(ro){
   const members=appr.filter(s=>(s.rank||'')!=='대표'&&!isPMrank(s.rank));   // 디렉터 + 크루 (부서로 배치)
   const unassigned=members.filter(s=>!s.department);
   const chair=orgMembers.filter(m=>m.tier==='chair');
-  const boardM=orgMembers.filter(m=>m.tier!=='chair'&&m.tier!=='advisory'&&m.tier!=='ceo');
+  const boardM=orgMembers.filter(m=>!['chair','advisory','ceo','branch'].includes(m.tier));
+  const branchM=orgMembers.filter(m=>m.tier==='branch');
   const ceoM=orgMembers.filter(m=>m.tier==='ceo');
   const advisory=orgMembers.filter(m=>m.tier==='advisory');
   const cols=DEPTS.map(d=>{
     const inD=members.filter(s=>s.department===d);
     const heads=inD.filter(isDir), reg=inD.filter(s=>!isDir(s));
     return `<div class="ocol">
-      <div class="ocol-h" style="box-shadow:inset 0 3px 0 ${DEPT_COLOR[d]}"><span class="ocol-t">${d}</span><span class="ocol-c">${inD.length}명</span></div>
+      <div class="ocol-h" style="box-shadow:inset 0 3px 0 ${DEPT_COLOR[d]}"><span class="ocol-t">${DEPT_EN[d]||d}</span><span class="ocol-c">${inD.length}</span></div>
       <div class="ocol-body" ${ro?'':'data-drop'} data-dept="${d}">
-        ${heads.length?heads.map(s=>orgPersonCard(s,!ro,true)).join(''):'<div class="odir-empty">디렉터 미지정</div>'}
-        ${reg.length?reg.map(s=>orgPersonCard(s,!ro,false)).join(''):(ro?'':'<div class="odrop-hint">여기로 크루를 드래그</div>')}
+        ${heads.length?heads.map(s=>orgPersonCard(s,!ro,true)).join(''):'<div class="odir-empty">No director yet</div>'}
+        ${reg.length?reg.map(s=>orgPersonCard(s,!ro,false)).join(''):(ro?'':'<div class="odrop-hint">Drag crew here</div>')}
       </div>
     </div>`;
   }).join('');
-  const pmSlots=['글로벌 PM','한국 PM'].map(r=>{
-    const hold=pmAll.filter(s=>s.rank===r);
-    return `<div class="opm-slot" ${ro?'':'data-drop'} data-pm="${r}">
-      <div class="opm-slot-h" style="color:${r==='한국 PM'?'#33507e':'#1e7d6b'}">${r}</div>
-      ${hold.length?hold.map(s=>orgPersonCard(s,!ro,false)).join(''):`<div class="odrop-hint">${ro?'미지정':'여기로 드래그'}</div>`}
+  const pmSlots=countries.map((c,i)=>{
+    const hold=pmAll.filter(s=>pmCountry(s)===c.code);
+    return `<div class="opm-slot" ${ro?'':'data-drop'} data-pm="${c.code}">
+      <div class="opm-slot-h" style="color:${C_PALETTE[i%C_PALETTE.length]}">${flagOf(c.code)} ${esc(c.name_en)}</div>
+      ${hold.length?hold.map(s=>orgPersonCard(s,!ro,false)).join(''):`<div class="odrop-hint">${ro?'Open':'Drag a PM here'}</div>`}
     </div>`;
   }).join('');
-  const pmLegacy=pmAll.filter(s=>!['한국 PM','글로벌 PM'].includes(s.rank));
+  const pmLegacy=pmAll.filter(s=>!pmCountry(s)||!countries.some(c=>c.code===pmCountry(s)));
   const tierRow=(label,cards)=>`<div class="ogov-tier"><div class="ogov-tierlabel">${label}</div><div class="ogov-row">${cards}</div><span class="ogov-tierpad"></span></div>`;
   const govMain=`<div class="ogov-main">
-      ${chair.length?tierRow('이사장 · 부이사장',chair.map(govCard).join('')):''}
-      ${boardM.length?`${chair.length?'<div class="ostem"></div>':''}${tierRow('이사',boardM.map(govCard).join(''))}`:''}
+      ${chair.length?tierRow('Chairman · Vice Chairman',chair.map(govCard).join('')):''}
+      ${boardM.length?`${chair.length?'<div class="ostem"></div>':''}${tierRow('Board of Directors',boardM.map(govCard).join(''))}`:''}
     </div>`;
   const gov=(chair.length||boardM.length||advisory.length)?`
     <div class="ogov">
       ${govMain}
-      ${advisory.length?`<div class="ogov-aside"><div class="ogov-label">감사 · 자문</div><div class="ogov-row">${advisory.map(govCard).join('')}</div></div>`:''}
+      ${advisory.length?`<div class="ogov-aside"><div class="ogov-label">Audit · Advisory</div><div class="ogov-row">${advisory.map(govCard).join('')}</div></div>`:''}
     </div>
     <div class="ostem"></div>`:'';
   const editor=`
@@ -1085,27 +1103,38 @@ function orgChart(ro){
           <input class="gm-f" data-k="name" value="${esc(m.name||'')}" placeholder="이름">
           <input class="gm-f" data-k="title" value="${esc(m.title||'')}" placeholder="직책 (이사장/이사/감사/고문…)">
           <input class="gm-f" data-k="scope" value="${esc(m.scope||'')}" placeholder="본부/부가 (선택)">
-          <select class="gm-f" data-k="tier"><option value="chair" ${m.tier==='chair'?'selected':''}>이사장·부이사장</option><option value="board" ${(m.tier!=='chair'&&m.tier!=='advisory'&&m.tier!=='ceo')?'selected':''}>이사</option><option value="ceo" ${m.tier==='ceo'?'selected':''}>대표(CEO)</option><option value="advisory" ${m.tier==='advisory'?'selected':''}>감사·자문</option></select>
+          <select class="gm-f" data-k="tier"><option value="chair" ${m.tier==='chair'?'selected':''}>이사장·부이사장</option><option value="board" ${(m.tier!=='chair'&&m.tier!=='advisory'&&m.tier!=='ceo')?'selected':''}>이사</option><option value="ceo" ${m.tier==='ceo'?'selected':''}>대표(CEO)</option><option value="branch" ${m.tier==='branch'?'selected':''}>지부 대표</option><option value="advisory" ${m.tier==='advisory'?'selected':''}>감사·자문</option></select>
           <button class="gm-del" title="삭제">✕</button>
         </div>`).join('')||'<div class="dim" style="padding:6px 2px">아직 등록된 인원이 없어요. 아래 버튼으로 추가하세요.</div>'}
       </div>
-      <button class="gm-add btn-s">＋ 인원 추가 (이사·감사·고문)</button>
+      <button class="gm-add btn-s">＋ 인원 추가 (이사·감사·고문·지부 대표)</button>
+    </div>
+    <div class="goved">
+      <div class="goved-h">국가 관리 <span class="dim" style="font-weight:400">· 나라별 PM 자리와 프로젝트 지역이 이 목록으로 만들어져요</span></div>
+      <div class="ctry-list" style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0">${countries.map(c=>`<span class="ctry-chip" style="display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:.84rem">${flagOf(c.code)} <b>${esc(c.code)}</b> ${esc(c.name_en)}${c.name_ko?` · ${esc(c.name_ko)}`:''}<button class="ctry-del" data-code="${esc(c.code)}" title="삭제" style="border:0;background:none;color:var(--muted);cursor:pointer">✕</button></span>`).join('')}</div>
+      <div class="goved-row" style="grid-template-columns:90px 1fr 1fr auto">
+        <input id="ctryCode" maxlength="2" placeholder="코드 (예: PH)" style="text-transform:uppercase">
+        <input id="ctryEn" placeholder="영문 이름 (예: Philippines)">
+        <input id="ctryKo" placeholder="한글 이름 (예: 필리핀)">
+        <button class="btn-s" id="ctryAdd">＋ 국가 추가</button>
+      </div>
     </div>`;
   const benchBlock=(ro && !unassigned.length)?'':`
     <div class="obench">
-      <div class="obench-h">미배정 <span class="dim">${unassigned.length}명</span>${ro?'':' <span class="dim" style="font-weight:400">· 부서/PM 자리로 드래그해서 배치</span>'}</div>
-      <div class="obench-body" ${ro?'':'data-drop'} data-dept="">${unassigned.length?unassigned.map(s=>orgPersonCard(s,!ro,false)).join(''):'<div class="dim" style="padding:8px">미배정 인원이 없어요.</div>'}</div>
+      <div class="obench-h">Unassigned <span class="dim">${unassigned.length}</span>${ro?'':' <span class="dim" style="font-weight:400">· 부서/PM 자리로 드래그해서 배치</span>'}</div>
+      <div class="obench-body" ${ro?'':'data-drop'} data-dept="">${unassigned.length?unassigned.map(s=>orgPersonCard(s,!ro,false)).join(''):'<div class="dim" style="padding:8px">Everyone is assigned.</div>'}</div>
     </div>`;
   const foot=ro
     ? ''
-    : '<p class="dim" style="margin-top:14px;font-size:.8rem"><b>크루·디렉터·PM 카드를 드래그</b>해서 부서/PM 자리로 옮길 수 있어요. 부서에 드롭한 <b>디렉터</b>는 그 부서 디렉터가 되고, <b>PM 자리</b>에 드롭하면 한국/글로벌 PM이 됩니다. 카드를 클릭하면 상세로 이동해요.</p>';
+    : '<p class="dim" style="margin-top:14px;font-size:.8rem"><b>크루·디렉터·PM 카드를 드래그</b>해서 부서/PM 자리로 옮길 수 있어요. 부서에 드롭한 <b>디렉터</b>는 그 부서 디렉터가 되고, <b>나라별 PM 자리</b>에 드롭하면 그 나라 PM이 됩니다. 카드를 클릭하면 상세로 이동해요.</p>';
   return `<div class="orgpage">
     ${gov}
-    <div class="otier-label">대표 (CEO)</div>
-    <div class="oboss">${(ceoM.length||boss.length)?(ceoM.map(govCard).join('')+boss.map(s=>orgPersonCard(s,false,false)).join('')):'<div class="dim">대표(CEO) 미지정 · 편집기에서 대표 추가 또는 직급을 대표로 지정</div>'}</div>
+    <div class="otier-label">CEO</div>
+    <div class="oboss">${(ceoM.length||boss.length)?(ceoM.map(govCard).join('')+boss.map(s=>orgPersonCard(s,false,false)).join('')):'<div class="dim">No CEO set · 편집기에서 대표 추가 또는 직급을 대표로 지정</div>'}</div>
+    ${branchM.length?`<div class="ostem"></div><div class="otier-label">Branch Representatives</div><div class="oboss">${branchM.map(govCard).join('')}</div>`:''}
     <div class="ostem"></div>
-    <div class="otier-label">프로젝트 매니저 (PM)</div>
-    <div class="opm-row">${pmSlots}${pmLegacy.length?`<div class="opm-slot" ${ro?'':'data-drop'} data-pm="글로벌 PM"><div class="opm-slot-h dim">기타 PM</div>${pmLegacy.map(s=>orgPersonCard(s,!ro,false)).join('')}</div>`:''}</div>
+    <div class="otier-label">Project Managers · by country</div>
+    <div class="opm-row">${pmSlots}${pmLegacy.length?`<div class="opm-slot" ${ro?'':'data-drop'} data-pm="NONE"><div class="opm-slot-h dim">🌐 No country</div>${pmLegacy.map(s=>orgPersonCard(s,!ro,false)).join('')}</div>`:''}</div>
     <div class="ostem"></div>
     <div class="oboard">${cols}</div>
     ${benchBlock}
@@ -1128,6 +1157,22 @@ function wireOrg(el){
       else assignRole(id,{});});
   });
   el.querySelectorAll('.opers[data-sid]').forEach(c=>c.addEventListener('click',()=>{if(c.classList.contains('dragging'))return;staffSel=c.dataset.sid;staffMode='list';renderStaff();}));
+  // 국가 관리
+  const ca=el.querySelector('#ctryAdd'); if(ca)ca.addEventListener('click',async()=>{
+    const code=(el.querySelector('#ctryCode').value||'').trim().toUpperCase(), en=(el.querySelector('#ctryEn').value||'').trim(), ko=(el.querySelector('#ctryKo').value||'').trim();
+    if(!/^[A-Z]{2}$/.test(code)){alert('국가 코드는 영문 2글자로 적어 주세요 (예: PH, JP, VN).');return;}
+    if(!en){alert('영문 이름을 적어 주세요.');return;}
+    const {error}=await sb.from('countries').insert({code,name_en:en,name_ko:ko||null,sort:countries.length+1});
+    if(error){alert('국가 추가 실패: '+error.message);return;}
+    await loadAll(); renderStaff();
+  });
+  el.querySelectorAll('.ctry-del').forEach(b=>b.addEventListener('click',async()=>{
+    const code=b.dataset.code; const nPM=staffData.filter(x=>isPMrank(x.rank)&&pmCountry(x)===code).length, nP=rows.filter(x=>x.region===code).length;
+    if(!confirm(`${flagOf(code)} ${code} 국가를 삭제할까요?\n이 나라 PM ${nPM}명은 '국가 미지정'으로, 프로젝트 ${nP}건은 지역 '미설정'으로 바뀝니다.`))return;
+    const {error}=await sb.from('countries').delete().eq('code',code);
+    if(error){alert('삭제 실패: '+error.message);return;}
+    await loadAll(); await loadStaff();
+  }));
   // 거버넌스 편집기
   const add=el.querySelector('.gm-add'); if(add)add.addEventListener('click',addOrgMember);
   el.querySelectorAll('.goved-row').forEach(row=>{
@@ -1163,19 +1208,20 @@ async function delOrgMember(id){
 async function assignRole(id,target){
   const s=staffData.find(x=>x.id===id); if(!s)return;
   let rank=s.rank||'크루', dept=s.department||null;
-  if(target.pm){ rank=target.pm; dept=null; }               // PM 자리로
+  let country=s.country||null;
+  if(target.pm){ rank='PM'; dept=null; country=(target.pm==='NONE')?null:target.pm; }   // 나라별 PM 자리로
   else if(target.dept){                                     // 부서로
     dept=target.dept;
     if(DIRECTORS.includes(s.rank)) rank=DEPT_DIRECTOR[target.dept];  // 디렉터는 그 부서 디렉터로
-    else if(isPMrank(s.rank)) rank='크루';                  // PM을 부서로 내리면 크루
+    else if(isPMrank(s.rank)){ rank='크루'; country=null; }   // PM을 부서로 내리면 크루
   } else { dept=null; }                                     // 미배정 (직급 유지)
   const cur=s.department||null, today=todayStr();
   const hist=Array.isArray(s.dept_history)?[...s.dept_history]:[];
   if(cur && cur!==dept) hist.push({dept:cur,from:s.dept_since||today,to:today});
-  const patch={rank, department:dept,
+  const patch={rank, department:dept, country,
     dept_since: dept?(dept===cur?(s.dept_since||today):today):null,
     dept_history:hist};
-  if(rank===s.rank && dept===cur) return;   // 변화 없음
+  if(rank===s.rank && dept===cur && country===(s.country||null)) return;   // 변화 없음
   await setStaff(id,patch);
 }
 // 상세의 소속 부서 드롭다운용 (직급은 유지, 부서만 변경)
@@ -1224,15 +1270,17 @@ async function renameAssignee(oldName,newName){
 }
 
 async function loadAll(){
-  const [r,a,q,ct,mn,xr]=await Promise.all([
+  const [r,a,q,ct,mn,xr,cy]=await Promise.all([
     sb.from('requests').select('*').order('created_at',{ascending:true}),
     sb.from('staff').select('name,status').eq('status','approved').neq('role','partner').order('name'),
     sb.from('quotes').select('*').order('quoted_at',{ascending:false}),
     sb.from('contracts').select('*').order('renew_date',{ascending:true,nullsFirst:false}),
     sb.from('request_money').select('*'),
-    sb.from('external_revenue').select('*').order('paid_on',{ascending:false})
+    sb.from('external_revenue').select('*').order('paid_on',{ascending:false}),
+    sb.from('countries').select('*').order('sort',{ascending:true}).order('code',{ascending:true})
   ]);
   if(r.error){alert('불러오기 실패: '+r.error.message);return;}
+  if(cy && !cy.error && (cy.data||[]).length){ countries=cy.data; buildRegions(); }
   { const all=r.data||[];
     // 금액·정산은 별도 테이블(request_money) — DB 권한상 대표·PM에게만 내려옴
     const money={}; ((mn&&!mn.error)?(mn.data||[]):[]).forEach(m=>money[m.request_id]=m);
@@ -1713,7 +1761,7 @@ function renderList(){
     '<div class="lrow head"><div>#</div><div>단체명</div><div class="hide-m">방식</div><div class="hide-m">담당자</div><div class="hide-m">마감</div><div>상태</div></div>'+
     rows.map((r,i)=>`${(doneCount&&i===activeCount)?`<div class="donedivider">✅ 완료 · ⏸ 보류 · ✕ 취소 <span>${doneCount}건</span></div>`:''}<div class="lrow${isDone(r)?' done':''}" data-id="${r.id}">
       <div class="idx">${i+1}</div>
-      <div class="org"><span class="org-n">${esc(r.org_name)||'(이름없음)'}</span>${srcBadge(r)}${r.region?`<span class="rbadge" style="background:${REGION_COLOR[r.region]}1a;color:${REGION_COLOR[r.region]}">${REGION_LABEL[r.region]}</span>`:''}<span class="dim org-meta">${r.request_type?esc(r.request_type)+' · ':''}${fmtDate(r.created_at)}</span>${isOwner()?`<select class="rowregion" data-id="${r.id}"><option value="" ${!r.region?'selected':''}>지역-</option><option value="GP" ${r.region==='GP'?'selected':''}>🌐글로벌</option><option value="KP" ${r.region==='KP'?'selected':''}>🇰🇷한국</option></select>`:''}</div>
+      <div class="org"><span class="org-n">${esc(r.org_name)||'(이름없음)'}</span>${srcBadge(r)}${r.region?`<span class="rbadge" style="background:${REGION_COLOR[r.region]||'#99a8be'}1a;color:${REGION_COLOR[r.region]||'#99a8be'}">${flagOf(r.region)} ${esc(REGION_LABEL[r.region]||r.region)}</span>`:''}<span class="dim org-meta">${r.request_type?esc(r.request_type)+' · ':''}${fmtDate(r.created_at)}</span>${isOwner()?`<select class="rowregion" data-id="${r.id}"><option value="" ${!r.region?'selected':''}>지역-</option>${REGIONS.map(([v,l])=>`<option value="${v}" ${r.region===v?'selected':''}>${l}</option>`).join('')}</select>`:''}</div>
       <div class="hide-m dim">${MODE_LABEL[r.mode]||r.mode||esc(r.request_type)||'-'}</div>
       <div class="hide-m">${r.assignee?esc(r.assignee):'<span class="dim">미지정</span>'}</div>
       <div class="hide-m dim">${(()=>{const due=dueOf(r);const dd=(!isDone(r)&&due)?ddayInfo(due):null;return due?`${due}${dd?` <span class="dday ${dd.tone}">${dd.label}</span>`:''}`:'-';})()}</div>
@@ -1847,7 +1895,7 @@ function renderMyTodos(el){
   el.innerHTML=`<div class="todo-top"><b>${esc(meName||'내')} 님의 작업</b></div>`
     +dayLogBlock(meName)
     +`<div class="todo" style="margin-top:20px"><div class="todo-top" style="font-size:.95rem;margin-bottom:10px"><b>✅ 급한 할 일</b><span class="dim"> · 내 세부 작업 · 마감 급한 순</span></div>${taskBody}</div>`
-    +`<div class="todo" style="margin-top:22px"><div class="todo-top" style="font-size:.95rem;margin-bottom:10px"><b>📁 담당 프로젝트</b><span class="dim"> · ${myRegion()?(REGION_LABEL[myRegion()]+' 프로젝트 전체(PM) · '):''}마감 급한 순</span></div>${projBody}</div>`;
+    +`<div class="todo" style="margin-top:22px"><div class="todo-top" style="font-size:.95rem;margin-bottom:10px"><b>📁 담당 프로젝트</b><span class="dim"> · ${myRegion()?((REGION_LABEL[myRegion()]||myRegion())+' 프로젝트 전체(PM) · '):''}마감 급한 순</span></div>${projBody}</div>`;
   wireDayLog(el,meName,()=>renderMyTodos(el));
   el.querySelectorAll('.todo-item[data-id]').forEach(x=>x.addEventListener('click',()=>openDetail(Number(x.dataset.id))));
   el.querySelectorAll('.mystage').forEach(sel=>{

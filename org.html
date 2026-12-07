@@ -1,10 +1,20 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>@IM — 조직도 / Organization</title>
-<meta name="description" content="@IM 회사 조직도">
+<title>@IM — Organization</title>
+<meta name="description" content="The @IM team — board, CEO, branch representatives, project managers and departments.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IM Genesis">
+<meta property="og:title" content="@IM — Organization">
+<meta property="og:description" content="The @IM team — board, CEO, branch representatives, project managers and departments.">
+<meta property="og:url" content="https://im.imamericagroup.com/org.html">
+<meta property="og:image" content="https://im.imamericagroup.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#121212">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,7 +73,7 @@
       <a href="org.html" class="on" data-i18n="nOrg">조직도</a>
     </div>
     <div class="nr">
-      <div class="lang" id="lang"><button data-lang="ko" class="on">KO</button><button data-lang="en">EN</button></div>
+      <div class="lang" id="lang"><button data-lang="ko">KO</button><button data-lang="en" class="on">EN</button></div>
       <a class="pill" href="request.html" data-i18n="nReq">제작 의뢰</a>
     </div>
   </nav>
@@ -88,6 +98,7 @@
     </div>
     <div class="foot">
       <span data-i18n="fCopy">© 2026 IM America Group Corp · Texas, USA</span>
+      <span data-i18n="fMy">Malaysia Representative · Johan Choi</span>
       <a href="https://imamericagroup.com/"><span data-i18n="fDba">@IM은 IM America Group Corp의 영업명(DBA)입니다.</span></a>
     </div>
   </footer>
@@ -101,7 +112,7 @@ function setLang(l){const t=T[l];document.documentElement.lang=l;try{localStorag
   document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.getAttribute('data-i18n');if(t[k]!==undefined)e.innerHTML=t[k];});
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));}
 document.querySelectorAll('#lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
-(function(){var l='ko';try{var s=localStorage.getItem('imLang');if(s)l=s}catch(e){}var u=new URLSearchParams(location.search).get('lang');if(u)l=u;if(l!=='ko'&&l!=='en')l='ko';setLang(l)})();
+(function(){var l='en';try{var s=localStorage.getItem('imLang');if(s)l=s}catch(e){}var u=new URLSearchParams(location.search).get('lang');if(u)l=u;if(l!=='ko'&&l!=='en')l='en';setLang(l)})();
 imReveal();
 </script>
 <script>
@@ -112,12 +123,19 @@ const DEPTS=['디자인','테크','마케팅'];
 const DEPT_DIRECTOR={'디자인':'디자인 디렉터','테크':'테크 디렉터','마케팅':'마케팅 디렉터'};
 const DEPT_COLOR={'디자인':'#c79bff','테크':'#7fa8ff','마케팅':'#f2b35b'};
 const DIRECTORS=['디자인 디렉터','테크 디렉터','마케팅 디렉터'];
-const PM_RANKS=['한국 PM','글로벌 PM','프로젝트 매니저'];
+const PM_RANKS=['PM','한국 PM','글로벌 PM','미국 PM','프로젝트 매니저'];
+// 조직도는 영어로 표시
+const DEPT_EN={'디자인':'Design','테크':'Tech','마케팅':'Marketing'};
+const RANK_EN={'대표':'CEO','크루':'Crew','디자인 디렉터':'Design Director','테크 디렉터':'Tech Director','마케팅 디렉터':'Marketing Director'};
+const LEGACY_PM_COUNTRY={'글로벌 PM':'US','미국 PM':'US','한국 PM':'KR'};
+const pmCountry=s=>s.country||LEGACY_PM_COUNTRY[s.rank]||null;
+const flagOf=c=>(c&&/^[A-Z]{2}$/.test(c))?String.fromCodePoint(...[...c].map(ch=>0x1F1E6+ch.charCodeAt(0)-65)):'🌐';
+const C_COLORS=['#3fe3a0','#7fa8ff','#f2b35b','#c79bff','#ff9a8b','#8fd3ff'];
 const isPMrank=r=>PM_RANKS.includes(r||'');
 function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function initials(n){n=(n||'').trim();return n?n[0].toUpperCase():'?';}
 function gcard(m){return `<div class="gcard"><div class="n">${esc(m.name||'')}</div><div class="t">${esc(m.title||'')}${m.scope?` · ${esc(m.scope)}`:''}</div></div>`;}
-function pcard(s,isDir){const role=isDir?'디렉터':((s.rank||'크루')==='크루'?'크루':esc(s.rank||''));return `<div class="p"><span class="av">${esc(initials(s.name))}</span><div><div class="pn">${esc(s.name||'')}</div><div class="pr">${role}</div></div></div>`;}
+function pcard(s,isDir){const role=isDir?'Director':(isPMrank(s.rank)?'Project Manager':esc(RANK_EN[s.rank||'크루']||s.rank||''));return `<div class="p"><span class="av">${esc(initials(s.name))}</span><div><div class="pn">${esc(s.name||'')}</div><div class="pr">${role}</div></div></div>`;}
 function render(data){
   const staff=data.staff||[], members=data.members||[];
   const boss=staff.filter(s=>(s.rank||'')==='대표');
@@ -125,34 +143,38 @@ function render(data){
   const crew=staff.filter(s=>(s.rank||'')!=='대표'&&!isPMrank(s.rank));
   const pmAll=staff.filter(s=>isPMrank(s.rank));
   const chair=members.filter(m=>m.tier==='chair');
-  const board=members.filter(m=>m.tier!=='chair'&&m.tier!=='advisory'&&m.tier!=='ceo');
+  const board=members.filter(m=>!['chair','advisory','ceo','branch'].includes(m.tier));
+  const branch=members.filter(m=>m.tier==='branch');
+  const countries=(data.countries&&data.countries.length)?data.countries:[{code:'US',name:'United States'},{code:'KR',name:'Korea'},{code:'MY',name:'Malaysia'}];
   const advisory=members.filter(m=>m.tier==='advisory');
   const ceoM=members.filter(m=>m.tier==='ceo');
   const unassigned=crew.filter(s=>!s.department);
   const govMain=`<div class="gov-main">
-    ${chair.length?`<div class="gov-tier"><span class="gl">이사장 · 부이사장</span><div class="row">${chair.map(gcard).join('')}</div><span></span></div>`:''}
-    ${board.length?`${chair.length?'<div class="stem"></div>':''}<div class="gov-tier"><span class="gl">이사</span><div class="row">${board.map(gcard).join('')}</div><span></span></div>`:''}
+    ${chair.length?`<div class="gov-tier"><span class="gl">Chairman · Vice Chairman</span><div class="row">${chair.map(gcard).join('')}</div><span></span></div>`:''}
+    ${board.length?`${chair.length?'<div class="stem"></div>':''}<div class="gov-tier"><span class="gl">Board of Directors</span><div class="row">${board.map(gcard).join('')}</div><span></span></div>`:''}
   </div>`;
-  const gov=(chair.length||board.length||advisory.length)?`<div class="gov">${govMain}${advisory.length?`<div class="gov-aside"><div class="tier-label">감사 · 자문</div><div class="row">${advisory.map(gcard).join('')}</div></div>`:''}</div><div class="stem"></div>`:'';
-  const pmSlots=['글로벌 PM','한국 PM'].map(r=>{const hold=pmAll.filter(s=>s.rank===r);return `<div class="pm-slot"><div class="psh" style="color:${r==='한국 PM'?'#7fa8ff':'#3fe3a0'}">${r}</div>${hold.length?hold.map(s=>pcard(s,false)).join(''):'<div class="mem-empty">미지정</div>'}</div>`;}).join('');
+  const gov=(chair.length||board.length||advisory.length)?`<div class="gov">${govMain}${advisory.length?`<div class="gov-aside"><div class="tier-label">Audit · Advisory</div><div class="row">${advisory.map(gcard).join('')}</div></div>`:''}</div><div class="stem"></div>`:'';
+  const pmSlots=countries.map((c,i)=>{const hold=pmAll.filter(s=>pmCountry(s)===c.code);return `<div class="pm-slot"><div class="psh" style="color:${C_COLORS[i%C_COLORS.length]}">${flagOf(c.code)} ${esc(c.name)}</div>${hold.length?hold.map(s=>pcard(s,false)).join(''):'<div class="mem-empty">Open</div>'}</div>`;}).join('')
+    +(pmAll.some(s=>!pmCountry(s))?`<div class="pm-slot"><div class="psh">🌐 Global</div>${pmAll.filter(s=>!pmCountry(s)).map(s=>pcard(s,false)).join('')}</div>`:'');
   const cols=DEPTS.map(d=>{
     const inD=crew.filter(s=>s.department===d);
     const heads=inD.filter(isDir), mem=inD.filter(s=>!isDir(s));
-    return `<div class="col"><div class="col-h" style="box-shadow:inset 0 3px 0 ${DEPT_COLOR[d]}"><span class="ct">${d}</span><span class="cc">${inD.length}명</span></div><div class="col-b">${heads.length?heads.map(s=>pcard(s,true)).join(''):'<div class="dir-empty">디렉터 미지정</div>'}${mem.length?mem.map(s=>pcard(s,false)).join(''):''}</div></div>`;
+    return `<div class="col"><div class="col-h" style="box-shadow:inset 0 3px 0 ${DEPT_COLOR[d]}"><span class="ct">${DEPT_EN[d]||d}</span><span class="cc">${inD.length}</span></div><div class="col-b">${heads.length?heads.map(s=>pcard(s,true)).join(''):'<div class="dir-empty">Director — open</div>'}${mem.length?mem.map(s=>pcard(s,false)).join(''):''}</div></div>`;
   }).join('');
   const el=document.getElementById('chart');
   el.innerHTML=`${gov}
-    <div class="tier-label">대표 · CEO</div>
-    <div class="row">${(ceoM.length||boss.length)?(ceoM.map(gcard).join('')+boss.map(s=>pcard(s,false)).join('')):'<div class="mem-empty">대표 미지정</div>'}</div>
+    <div class="tier-label">CEO</div>
+    <div class="row">${(ceoM.length||boss.length)?(ceoM.map(gcard).join('')+boss.map(s=>pcard(s,false)).join('')):'<div class="mem-empty">—</div>'}</div>
+    ${branch.length?`<div class="stem"></div><div class="tier-label">Branch Representatives</div><div class="row">${branch.map(gcard).join('')}</div>`:''}
     <div class="stem"></div>
-    <div class="tier-label">프로젝트 매니저 · PM</div>
+    <div class="tier-label">Project Managers · by country</div>
     <div class="pm-row">${pmSlots}</div>
     <div class="stem"></div>
     <div class="board">${cols}</div>
-    ${unassigned.length?`<div class="bench"><div class="bh">미배정 크루 · ${unassigned.length}명</div><div class="row">${unassigned.map(s=>pcard(s,false)).join('')}</div></div>`:''}`;
+    ${unassigned.length?`<div class="bench"><div class="bh">Crew · ${unassigned.length}</div><div class="row">${unassigned.map(s=>pcard(s,false)).join('')}</div></div>`:''}`;
 }
 sb.rpc('org_public').then(({data,error})=>{
-  if(error||!data){document.getElementById('chart').innerHTML='<div class="loading">조직도를 불러오지 못했어요.<br><span style="font-size:.8rem">(org_public 함수가 없으면 25_org_public.sql 을 실행하세요)</span></div>';return;}
+  if(error||!data){document.getElementById('chart').innerHTML='<div class="loading">Could not load the organization chart. Please try again later.</div>';return;}
   render(typeof data==='string'?JSON.parse(data):data);
 });
 </script>

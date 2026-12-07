@@ -1,24 +1,25 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>@IM — AI-driven IT Company · Texas, USA</title>
-<meta name="description" content="기술로 사람을 돕습니다. 텍사스의 AI 기반 IT 회사 — 웹·앱·소프트웨어·AI.">
+<meta name="description" content="Technology that helps people. An AI-driven IT company in Texas — websites, apps, software and AI.">
 <meta name="theme-color" content="#121212">
 <!-- Open Graph / 카카오톡·페이스북 공유 미리보기 -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="@IM">
-<meta property="og:title" content="@IM — 기술로 사람을 돕습니다">
-<meta property="og:description" content="텍사스의 AI 기반 IT 회사. 웹·앱·소프트웨어·AI로 사람과 비즈니스, 공동체를 돕습니다.">
+<meta property="og:title" content="@IM — Technology that helps people">
+<meta property="og:description" content="An AI-driven IT company in Texas. We help people, businesses and communities through websites, apps, software and AI.">
 <meta property="og:url" content="https://im.imamericagroup.com/">
 <meta property="og:image" content="https://im.imamericagroup.com/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:locale" content="ko_KR">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="@IM — 기술로 사람을 돕습니다">
-<meta name="twitter:description" content="텍사스의 AI 기반 IT 회사. 웹·앱·소프트웨어·AI.">
+<meta name="twitter:title" content="@IM — Technology that helps people">
+<meta name="twitter:description" content="An AI-driven IT company in Texas — websites, apps, software and AI.">
 <meta name="twitter:image" content="https://im.imamericagroup.com/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -287,7 +288,7 @@ footer{padding:90px 0 44px}
       <a href="org.html" data-i18n="nOrg">조직도</a>
     </div>
     <div class="nr">
-      <div class="lang" id="lang"><button data-lang="ko" class="on">KO</button><button data-lang="en">EN</button></div>
+      <div class="lang" id="lang"><button data-lang="ko">KO</button><button data-lang="en" class="on">EN</button></div>
       <a class="pill" href="request.html" data-i18n="startBtn">제작 의뢰</a>
     </div>
   </nav>
@@ -456,6 +457,7 @@ footer{padding:90px 0 44px}
     </div>
     <div class="foot">
       <span data-i18n="copyright">© 2026 IM America Group Corp · Texas, USA</span>
+      <span data-i18n="malaysia">Malaysia Representative · Johan Choi</span>
       <a href="https://imamericagroup.com/"><span data-i18n="dba">@IM은 IM America Group Corp의 영업명(DBA)입니다.</span></a>
     </div>
   </footer>
@@ -490,7 +492,7 @@ const T={
   fAbout:"텍사스의 AI 기반 IT 회사. 웹·앱·소프트웨어로 사람과 비즈니스를 돕습니다.",
   fExplore:"Explore",fBiz:"홈페이지",fApp:"앱",fPrint:"홍보물",fCh:"교회",fStudioH:"Studio",fSvc:"서비스",fAboutL:"소개",fOrg:"조직도",
   fContactH:"Contact",fEmail:"이메일 문의",fLoc:"Texas, USA",
-  copyright:"© 2026 IM America Group Corp · Texas, USA",dba:"@IM은 IM America Group Corp의 영업명(DBA)입니다."},
+  copyright:"© 2026 IM America Group Corp · Texas, USA",malaysia:"말레이시아 대표 · Johan Choi",dba:"@IM은 IM America Group Corp의 영업명(DBA)입니다."},
  en:{title:"@IM — AI-driven IT Company · Texas, USA",
   nWork:"Work",nApps:"Apps",nServices:"Services",nStudio:"About",nOrg:"Team",startBtn:"Start a project",
   news:"SVM, IM VOCA & IM Newsroom now on the app stores",
@@ -515,7 +517,7 @@ const T={
   fAbout:"An AI-driven IT company in Texas, helping people and businesses through web, apps and software.",
   fExplore:"Explore",fBiz:"Websites",fApp:"Apps",fPrint:"Print",fCh:"Church",fStudioH:"Studio",fSvc:"Services",fAboutL:"About",fOrg:"Team",
   fContactH:"Contact",fEmail:"Email us",fLoc:"Texas, USA",
-  copyright:"© 2026 IM America Group Corp · Texas, USA",dba:"@IM is a registered DBA of IM America Group Corp."}
+  copyright:"© 2026 IM America Group Corp · Texas, USA",malaysia:"Malaysia Representative · Johan Choi",dba:"@IM is a registered DBA of IM America Group Corp."}
 };
 let LANG='ko';
 const APPS=(window.APPS||[]);
@@ -546,7 +548,7 @@ function setLang(l){const t=T[l];LANG=l;document.documentElement.lang=l;try{loca
 document.querySelectorAll('#lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
 // duplicate marquee items once for a seamless loop
 (function(){const m=document.getElementById('mtrack');if(m)m.innerHTML+=m.innerHTML;})();
-(function(){var l='ko';try{var s=localStorage.getItem('imLang');if(s)l=s}catch(e){}var u=new URLSearchParams(location.search).get('lang');if(u)l=u;if(l!=='ko'&&l!=='en')l='ko';setLang(l);})();
+(function(){var l='en';try{var s=localStorage.getItem('imLang');if(s)l=s}catch(e){}var u=new URLSearchParams(location.search).get('lang');if(u)l=u;if(l!=='ko'&&l!=='en')l='en';setLang(l);})();
 (function(){var els=document.querySelectorAll('.rv:not(.in)');if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.12});
  els.forEach(function(e){io.observe(e)});})();

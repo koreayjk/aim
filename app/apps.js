@@ -129,6 +129,7 @@ window.APPS = [
   {
     id: "into-consult",
     name: "인투유학 상담 시스템",
+    nameEn: "INTO Study Abroad Consulting System",
     loc: { ko: "유학 상담 접수 · 기록 · 예약", en: "Study-abroad consultation tracker" },
     path: "koreayjk.github.io/into/cons",
     url: "https://koreayjk.github.io/into/cons",
@@ -177,6 +178,7 @@ window.APPS = [
   {
     id: "imsat",
     name: "SAT 오답 진단 시스템",
+    nameEn: "SAT Error Diagnosis System",
     loc: { ko: "AI 채점 · 오답 진단 · 문제 출제", en: "AI grading, error diagnosis & test builder" },
     path: "koreayjk.github.io/imsat",
     url: "https://koreayjk.github.io/imsat/",
@@ -271,3 +273,9 @@ window.APPS = [
     audience: { ko: ["GED 준비생", "검정고시 · 유학 준비 학생", "교육 기관 · 학원"], en: ["GED candidates", "Students preparing to study abroad", "Schools & academies"] },
   },
 ];
+
+/* 영어 화면(html lang="en")에서는 nameEn 을 자동으로 보여 줌 */
+(window.APPS||[]).forEach(function(a){
+  var ko=a.name, en=a.nameEn; if(!en) return;
+  Object.defineProperty(a,'name',{enumerable:true,configurable:true,get:function(){return document.documentElement.lang==='en'?en:ko;}});
+});

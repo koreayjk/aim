@@ -503,6 +503,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;pa
 body{background:var(--bg);color:var(--ink)}
 .mk{display:inline-grid;place-items:center;height:28px;padding:0 10px;border-radius:30px;border:3px solid var(--mint);color:var(--mint);font-weight:800;font-size:.74rem;letter-spacing:.3px;line-height:1;flex:none}
 .gate .brandrow .mk{height:34px;font-size:.86rem}
+/* 캠프 안내 일정 알림 숫자 */
+.nbadge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:6px;border-radius:10px;background:#e0a23a;color:#1a1206;font-size:.72rem;font-weight:800;vertical-align:middle}
+.nbadge.late{background:#ff8a7a;color:#2a0905}
 img.mk{display:block;height:26px;width:auto;padding:0;border:0;border-radius:0;background:none;flex:none}
 .gate .brandrow img.mk{height:44px}
 .side-brand strong{font-size:.92rem;font-weight:600;color:#fff;letter-spacing:-.01em}
@@ -646,6 +649,7 @@ a{color:var(--navy)}
         <button class="into-nav" data-into="dash" style="display:none">📊 대시보드</button>
         <button class="into-nav" data-into="board" style="display:none">💬 상담 보드</button>
         <button class="into-nav" data-into="docs" style="display:none">✈️ 출국 서류</button>
+        <button class="into-nav" data-into="notice" style="display:none">🔔 안내 일정 <span class="nbadge" id="intoNoticeBadge" style="display:none"></span></button>
         <button class="into-nav" data-into="prog" style="display:none">🏕 캠프·세미나</button>
         <button class="into-nav" data-into="work" style="display:none">📝 업무·매뉴얼</button>
         <button class="into-nav" data-into="perm" style="display:none">🔐 권한 관리</button>
@@ -868,7 +872,7 @@ async function afterAuth(){
   // 캠프 파트너(상담실장·학원장)는 회사 관리자 화면 대신 INTO 상담관리로
   if(me && me.status==='approved' && me.role==='partner'){ location.replace('into.html'); return; }
   if(me && me.status==='approved'){
-    if(window.INTO && (me.role==='owner'||me.into_role)) await INTO.init({sb, me, setView:(x)=>setView(x), onTab:()=>markInto()});
+    if(window.INTO && (me.role==='owner'||me.into_role)) await INTO.init({sb, me, setView:(x)=>setView(x), onTab:()=>markInto(), onAlerts:(a)=>setNoticeBadge(a)});
     syncIntoNav();
     document.getElementById('staffBtn').style.display = me.role==='owner'?'inline-flex':'none';
   { const tb=document.getElementById('trashBtn'); if(tb) tb.style.display=isOwner()?'':'none'; }
@@ -1420,6 +1424,8 @@ function syncIntoNav(){
   document.querySelectorAll('.into-nav').forEach(el=>{const k=el.dataset.into;
     const show=ok&&(k==='fin'?INTO.canFin():k==='perm'?me.role==='owner':true);el.style.display=show?'':'none';});
 }
+function setNoticeBadge(a){ const b=document.getElementById('intoNoticeBadge'); if(!b)return; const n=(a&&(a.late+a.today))||0;
+  b.style.display=n?'':'none'; b.textContent=n; b.title=a?`놓친 안내 ${a.late}건 · 오늘 ${a.today}건`:''; b.classList.toggle('late',!!(a&&a.late)); }
 function markInto(){ document.querySelectorAll('[data-into]').forEach(b=>b.classList.toggle('on',view==='into'&&!!window.INTO&&INTO.current()===b.dataset.into)); }
 document.querySelectorAll('[data-into]').forEach(b=>b.addEventListener('click',()=>{ if(!window.INTO)return; INTO.go(b.dataset.into); if(view!=='into') setView('into'); else markInto(); }));
 document.getElementById('scAll').addEventListener('click',()=>setScope('all'));

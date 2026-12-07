@@ -711,7 +711,9 @@ function onWorkClick(e){
 }
 
 /* ---------- 정산 (재정 권한) ---------- */
-const gross=n=>Math.round(Number(n||0)/0.967);
+// 소개 수수료: 입력한 금액이 그대로 비용 (원천세 3.3%는 그 안에서 공제)
+const gross=n=>Number(n||0);
+const wht=n=>Math.round(Number(n||0)*0.033);
 // 통화: 원화(KRW)·달러(USD)를 따로 합산 + 환율(aim_fx)로 원화 환산 합계 표시. 커미션은 원화만.
 const CURS=[['KRW','₩ 원화'],['USD','$ 달러']];
 const M=()=>({KRW:0,USD:0});
@@ -740,7 +742,7 @@ function renderFin(){
   const spent=expenses.reduce((a,x)=>madd(a,x.currency,x.amount),M());madd(spent,'KRW',comCost(comms));const profit=mminus(allR,spent);
   const hasUSD=payments.some(p=>cu(p.currency)==='USD')||expenses.some(x=>cu(x.currency)==='USD');
   const due=comms.filter(c=>c.status==='지급 예정'||c.status==='대기');const dueNet=due.reduce((a,c)=>a+Number(c.net_amount||0),0);
-  const head='<div class="iv-stats"><div class="iv-stat"><b>'+mx(tc)+'</b><span>청구액</span></div><div class="iv-stat"><b>'+mx(tr)+'</b><span>입금 (환불 차감)</span></div><div class="iv-stat alert"><b>'+mx(td)+'</b><span>미수금</span></div><div class="iv-stat"><b>'+won(dueNet)+'</b><span>커미션 지급 예정·대기 (실수령) · 총비용 '+won(due.reduce((a,c)=>a+gross(c.net_amount),0))+'</span></div>'+
+  const head='<div class="iv-stats"><div class="iv-stat"><b>'+mx(tc)+'</b><span>청구액</span></div><div class="iv-stat"><b>'+mx(tr)+'</b><span>입금 (환불 차감)</span></div><div class="iv-stat alert"><b>'+mx(td)+'</b><span>미수금</span></div><div class="iv-stat"><b>'+won(dueNet)+'</b><span>소개 수수료 지급 예정·대기</span></div>'+
     '<div class="iv-stat"><b>'+mx(spent)+'</b><span>지출 + 커미션 비용</span></div><div class="iv-stat"><b style="color:'+((hasUSD?conv(profit)<0:mneg(profit))?'#ff8a7a':'#3fe3a0')+'">'+mx(profit)+'</b><span>순이익 (입금 − 지출 − 커미션)</span></div></div>'+
     (hasUSD?'<div class="iv-prow" style="margin:-4px 0 12px"><label class="iv-muted" style="display:inline-flex;align-items:center;gap:6px">환율 $1 = ₩<input type="number" id="iv-fx" min="1" step="any" value="'+fx()+'" style="width:96px;height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink)"></label><span class="iv-muted" style="font-size:.8rem">≈ 표시는 이 환율로 달러를 원화로 바꿔 더한 값입니다. @IM 매출 현황의 환율과 같은 값을 씁니다.</span></div>':'')+
     '<div class="iv-prow" style="margin-bottom:12px"><div class="iv-seg2"><button type="button" data-fm="pay" class="'+(finMode==='pay'?'on':'')+'">입금 · 미수</button><button type="button" data-fm="com" class="'+(finMode==='com'?'on':'')+'">파트너 커미션</button><button type="button" data-fm="exp" class="'+(finMode==='exp'?'on':'')+'">지출</button><button type="button" data-fm="prog" class="'+(finMode==='prog'?'on':'')+'">프로그램별 순이익</button><button type="button" data-fm="split" class="'+(finMode==='split'?'on':'')+'">분배 · 송금</button></div>'+
@@ -755,7 +757,7 @@ function renderFin(){
     const left=(f)=>reg.reduce((a,x)=>a+f(x),0);
     const refDue=left(x=>x.hasRef&&!(x.c&&x.c.status==='지급 완료')?x.refCost:0), mkDue=left(x=>!(x.mk&&x.mk.status==='완료')?x.mkAmt:0), rmDue=left(x=>!(x.rm&&x.rm.status==='완료')?x.remitAmt:0);
     const st=(done,lab)=>done?'<span class="iv-chip c-ok">'+lab+'</span>':'<span class="iv-chip c-amb">대기</span>';
-    $('finV').innerHTML=head+'<section class="iv-stats"><div class="iv-stat alert"><b>'+won(rmDue)+'</b><span>미국 송금 대기</span></div><div class="iv-stat"><b>'+won(refDue)+'</b><span>소개 수수료 미지급 (원천세 포함)</span></div><div class="iv-stat"><b>'+won(mkDue)+'</b><span>인투마케팅 미지급</span></div></section>'+
+    $('finV').innerHTML=head+'<section class="iv-stats"><div class="iv-stat alert"><b>'+won(rmDue)+'</b><span>미국 송금 대기</span></div><div class="iv-stat"><b>'+won(refDue)+'</b><span>소개 수수료 미지급</span></div><div class="iv-stat"><b>'+won(mkDue)+'</b><span>인투마케팅 미지급</span></div></section>'+
       '<div class="iv-tbox"><table class="iv-dt"><thead><tr><th>학생</th><th>프로그램</th><th style="text-align:right">받은 캠프비</th><th style="text-align:right">소개 수수료</th><th style="text-align:right">인투마케팅</th><th style="text-align:right">미국 송금</th><th></th></tr></thead><tbody>'+
       (reg.length?reg.map(x=>'<tr><td class="nm"><b>'+esc(x.s.name)+'</b><span>'+esc(SN[x.s.stage])+' · '+esc(x.s.pay||'미납')+'</span></td><td>'+esc(x.s.program||'')+'</td><td class="nw" style="text-align:right">'+won(x.m.campPaid)+'<span class="iv-muted" style="display:block;font-size:.74rem">/ '+won(x.m.campFee)+'</span></td>'+
         '<td class="nw" style="text-align:right">'+(x.hasRef?won(x.refCost)+' '+st(x.c&&x.c.status==='지급 완료','완료'):'<span class="iv-muted">-</span>')+'</td>'+
@@ -763,7 +765,7 @@ function renderFin(){
         '<td class="nw" style="text-align:right"><b>'+won(x.remitAmt)+'</b> '+st(x.rm&&x.rm.status==='완료','송금')+'</td>'+
         '<td class="nw"><button type="button" class="iv-ghost" data-sopen="'+esc(x.s.id)+'" style="height:32px">열기</button></td></tr>').join('')
        :'<tr><td colspan="7"><span class="iv-muted">계약금 입금 이후 단계의 학생이 여기에 나옵니다.</span></td></tr>')+'</tbody></table></div>'+
-      '<p class="iv-muted" style="margin-top:8px">미국 송금 = 받은 캠프비 − 소개 수수료(원천세 포함) − 인투마케팅. 각 학생의 ‘열기’에서 입금 기록과 지급·송금 완료를 체크합니다. 차수의 소개 수수료·인투마케팅 금액은 캠프·세미나 → 수정에서 정합니다.</p>';
+      '<p class="iv-muted" style="margin-top:8px">미국 송금 = 받은 캠프비 − 소개 수수료 − 인투마케팅. 각 학생의 ‘열기’에서 입금 기록과 지급·송금 완료를 체크합니다. 차수의 소개 수수료·인투마케팅 금액은 캠프·세미나 → 수정에서 정합니다.</p>';
   }else if(finMode==='exp'){
     $('finV').innerHTML=head+(expErr?'<p class="iv-muted" style="color:#ff8a7a;margin-bottom:8px">지출 표가 아직 없습니다 (DB 업데이트 42_into_expenses.sql 적용 필요).</p>':'')+
       '<div class="iv-tbox"><table class="iv-dt"><thead><tr><th>날짜</th><th>분류</th><th>프로그램</th><th>거래처 · 학생</th><th style="text-align:right">금액</th><th>메모</th></tr></thead><tbody>'+
@@ -784,12 +786,12 @@ function renderFin(){
     $('finV').innerHTML=head+(expErr?'<p class="iv-muted" style="color:#ff8a7a;margin-bottom:8px">지출 표가 아직 없어 지출 0원으로 계산했습니다 (42_into_expenses.sql 적용 필요).</p>':'')+
       '<div class="iv-tbox"><table class="iv-dt"><thead><tr><th>프로그램</th><th style="text-align:right">청구</th><th style="text-align:right">입금</th><th style="text-align:right">미수</th><th style="text-align:right">지출</th><th style="text-align:right">커미션 비용</th><th style="text-align:right">순이익</th><th style="text-align:right">이익률</th><th style="text-align:right">예상 순이익</th></tr></thead><tbody>'+
       (keys.length?keys.map(k=>row(k,P[k])).join('')+(keys.length>1?row('합계',tot,true):''):'<tr><td colspan="9"><span class="iv-muted">아직 정산 데이터가 없습니다.</span></td></tr>')+'</tbody></table></div>'+
-      '<p class="iv-muted" style="margin-top:8px">순이익 = 입금(환불 차감) − 지출 − 커미션 비용(원천세 포함, ‘제외’ 빼고). 예상 순이익은 입금 대신 청구액으로 계산한 값으로, 미수금이 다 들어왔을 때의 순이익입니다. 이익률은 입금 대비 순이익입니다. 원화와 달러는 따로 계산하고, 달러가 있으면 ‘≈ 환산’ 줄에 위 환율로 합친 값을 보여 줍니다.</p>';
+      '<p class="iv-muted" style="margin-top:8px">순이익 = 입금(환불 차감) − 지출 − 소개 수수료(‘제외’ 빼고). 예상 순이익은 입금 대신 청구액으로 계산한 값으로, 미수금이 다 들어왔을 때의 순이익입니다. 이익률은 입금 대비 순이익입니다. 원화와 달러는 따로 계산하고, 달러가 있으면 ‘≈ 환산’ 줄에 위 환율로 합친 값을 보여 줍니다.</p>';
   }else{
     const pn=c=>c.partner_id?(names[c.partner_id]||'파트너'):(c.payee_name||'');
-    $('finV').innerHTML=head+'<div class="iv-tbox"><table class="iv-dt"><thead><tr><th>지급 대상</th><th>학생</th><th style="text-align:right">실수령 보장</th><th style="text-align:right">원천세 3.3%</th><th style="text-align:right">총 지급 비용</th><th>지급일</th><th>상태</th></tr></thead><tbody>'+
-      (comms.length?comms.slice().sort((a,b)=>String(a.due_date||'9').localeCompare(String(b.due_date||'9'))).map(c=>'<tr><td class="nm"><button type="button" class="iv-linkb" data-cid="'+esc(c.id)+'"><b>'+esc(pn(c))+'</b></button><span>'+esc(c.payee_kind||'')+'</span></td><td>'+esc(sName(c.student_id))+'</td><td class="nw" style="text-align:right">'+won(c.net_amount)+'</td><td class="nw" style="text-align:right">'+won(gross(c.net_amount)-Number(c.net_amount||0))+'</td><td class="nw" style="text-align:right"><b>'+won(gross(c.net_amount))+'</b></td><td class="nw">'+esc(c.paid_at?('지급 '+dshort(c.paid_at)):(c.due_date?('예정 '+dshort(c.due_date)):'-'))+'</td><td><span class="iv-chip '+({'지급 완료':'c-ok','지급 예정':'c-blu','제외':'c-mute'}[c.status]||'c-amb')+'">'+esc(c.status)+'</span></td></tr>').join('')
-        :'<tr><td colspan="7"><span class="iv-muted">커미션이 없습니다. 파트너가 소개한 학생이 등록되면 ‘+ 커미션 추가’로 기록하세요.</span></td></tr>')+'</tbody></table></div><p class="iv-muted" style="margin-top:8px">원천세는 실수령액을 보장하도록 역산(실수령 ÷ 0.967)한 값입니다. 실제 신고 방식은 세무사 확인이 필요합니다. 파트너는 본인 커미션만 자기 화면에서 봅니다. 커미션은 원화(₩)로만 기록합니다.</p>';
+    $('finV').innerHTML=head+'<div class="iv-tbox"><table class="iv-dt"><thead><tr><th>지급 대상</th><th>학생</th><th style="text-align:right">소개 수수료</th><th style="text-align:right">원천세 3.3% (공제)</th><th style="text-align:right">실지급액</th><th>지급일</th><th>상태</th></tr></thead><tbody>'+
+      (comms.length?comms.slice().sort((a,b)=>String(a.due_date||'9').localeCompare(String(b.due_date||'9'))).map(c=>'<tr><td class="nm"><button type="button" class="iv-linkb" data-cid="'+esc(c.id)+'"><b>'+esc(pn(c))+'</b></button><span>'+esc(c.payee_kind||'')+'</span></td><td>'+esc(sName(c.student_id))+'</td><td class="nw" style="text-align:right"><b>'+won(c.net_amount)+'</b></td><td class="nw" style="text-align:right">'+won(wht(c.net_amount))+'</td><td class="nw" style="text-align:right">'+won(Number(c.net_amount||0)-wht(c.net_amount))+'</td><td class="nw">'+esc(c.paid_at?('지급 '+dshort(c.paid_at)):(c.due_date?('예정 '+dshort(c.due_date)):'-'))+'</td><td><span class="iv-chip '+({'지급 완료':'c-ok','지급 예정':'c-blu','제외':'c-mute'}[c.status]||'c-amb')+'">'+esc(c.status)+'</span></td></tr>').join('')
+        :'<tr><td colspan="7"><span class="iv-muted">커미션이 없습니다. 파트너가 소개한 학생이 등록되면 ‘+ 커미션 추가’로 기록하세요.</span></td></tr>')+'</tbody></table></div><p class="iv-muted" style="margin-top:8px">입력한 소개 수수료가 그대로 비용으로 잡힙니다. 원천세 3.3%는 그 안에서 떼고 지급하는 기준으로 참고용 실지급액을 보여 줍니다. 실제 신고 방식은 세무사 확인이 필요합니다. 파트너는 본인 커미션만 자기 화면에서 봅니다. 커미션은 원화(₩)로만 기록합니다.</p>';
   }
 }
 const XCAT=['학교·프로그램비','항공','숙소','현지 운영·식비','보험','인솔·인건비','마케팅·홍보','세미나 대관','기타'];
@@ -817,10 +819,10 @@ function payModal(sid){const s=students.find(x=>x.id===sid);if(!s)return;const l
 function comModal(c,asNew){
   const isNewC=!c||!!asNew;c=c||{status:'대기'};
   const parts=people.filter(p=>p.role==='partner');
-  editModal({title:isNewC?'커미션 추가':'커미션',sub:'금액은 파트너 실수령 보장액(원)입니다. 총 지급 비용은 원천세 3.3%를 더해 자동 계산됩니다.',values:c,
+  editModal({title:isNewC?'커미션 추가':'커미션',sub:'입력한 소개 수수료(원)가 그대로 비용으로 기록됩니다. 원천세 3.3%를 떼면 실지급액이 됩니다.',values:c,
     fields:[{k:'student_id',label:'학생',type:'select',opts:studentOpts()},{k:'partner_id',label:'파트너 (계정)',type:'select',opts:[['','(계정 없음)'],...parts.map(p=>[p.id,(p.name||'')+(p.partner_kind?' · '+p.partner_kind:'')])]},
       {k:'payee_name',label:'지급 대상 (계정 없을 때)',ph:'예: 새봄어학원'},{k:'payee_kind',label:'구분',type:'select',opts:[['','-'],['B2C','개인 상담실장 (B2C)'],['B2B','학원 (B2B)']]},
-      {k:'net_amount',label:'실수령 보장액 (원) *',type:'number'},{k:'status',label:'상태',type:'select',opts:['대기','지급 예정','지급 완료','제외']},
+      {k:'net_amount',label:'소개 수수료 (원) *',type:'number'},{k:'status',label:'상태',type:'select',opts:['대기','지급 예정','지급 완료','제외']},
       {k:'due_date',label:'지급 예정일',type:'date'},{k:'paid_at',label:'지급일',type:'date'},{k:'memo',label:'메모',type:'textarea',full:true,rows:2}],
     afterOpen:()=>{const sel=document.getElementById('iv-ed-student_id');if(isNewC&&sel)sel.onchange=()=>{const s=students.find(x=>x.id===sel.value);if(s&&s.partner_id){document.getElementById('iv-ed-partner_id').value=s.partner_id;const p=parts.find(x=>x.id===s.partner_id);if(p&&p.partner_kind)document.getElementById('iv-ed-payee_kind').value=p.partner_kind}}},
     onSave:async v=>{if(v.net_amount==null||v.net_amount<0){toast('금액을 입력해 주세요');return false}if(!v.partner_id&&!v.payee_name){toast('파트너 또는 지급 대상을 적어 주세요');return false}
@@ -979,7 +981,7 @@ function renderPayBox(s){
    '<div><span>소개 수수료'+(sp.hasRef?' · '+esc(partnerName(s)):'')+'</span><b>'+(sp.hasRef?won(sp.refCost):'<span class="iv-muted">소개자 없음</span>')+'</b>'+(sp.hasRef?(sp.c?'<span class="iv-chip '+(sp.c.status==='지급 완료'?'c-ok':'c-amb')+'">'+esc(sp.c.status)+'</span>'+(sp.c.status!=='지급 완료'?'<button type="button" class="iv-ghost" data-pdone="ref">지급 완료</button>':''):'<button type="button" class="iv-ghost" data-pmake="ref">커미션 만들기</button>'):'')+'</div>'+
    '<div><span>인투마케팅</span><b>'+won(sp.mkAmt)+'</b>'+(sp.mk&&sp.mk.status==='완료'?'<span class="iv-chip c-ok">완료 '+esc(dshort(sp.mk.paid_at||''))+'</span>':'<button type="button" class="iv-ghost" data-pdone="marketing">지급 완료</button>')+'</div>'+
    '<div><span>미국 송금</span><b>'+won(sp.remitAmt)+'</b>'+(sp.rm&&sp.rm.status==='완료'?'<span class="iv-chip c-ok">송금 '+esc(dshort(sp.rm.paid_at||''))+'</span>':'<button type="button" class="iv-ghost" data-pdone="remit">송금 완료</button>')+'</div></div>'+
-   '<p class="iv-muted" style="font-size:.76rem;margin-top:6px">미국 송금 = 받은 캠프비 − 소개 수수료(원천세 포함) − 인투마케팅. 항공비는 별도라 빠집니다.</p>';
+   '<p class="iv-muted" style="font-size:.76rem;margin-top:6px">미국 송금 = 받은 캠프비 − 소개 수수료 − 인투마케팅. 항공비는 별도라 빠집니다.</p>';
   el.innerHTML=h;
 }
 // 입금이 들어오면 납부 상태·단계·분배 항목을 자동으로 맞춤

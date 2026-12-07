@@ -31,6 +31,7 @@ img{display:block;max-width:100%}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 28px;position:relative;z-index:3}
 .brand{display:flex;align-items:center;gap:12px;font-weight:600;font-size:1.12rem;letter-spacing:-.2px;color:#fff}
 .mk{display:inline-grid;place-items:center;height:30px;padding:0 11px;border-radius:30px;border:3px solid var(--mint);color:var(--mint);font-weight:800;font-size:.78rem;letter-spacing:.3px;line-height:1}
+img.mk{display:block;height:30px;width:auto;padding:0;border:0;border-radius:0;background:none}
 .links{display:flex;gap:28px;font-size:.92rem;color:var(--ink2)}
 .links a{transition:.2s;position:relative}
 .links a:hover,.links a.on{color:#fff}

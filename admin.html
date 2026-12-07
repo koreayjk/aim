@@ -501,6 +501,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;pa
 body{background:var(--bg);color:var(--ink)}
 .mk{display:inline-grid;place-items:center;height:28px;padding:0 10px;border-radius:30px;border:3px solid var(--mint);color:var(--mint);font-weight:800;font-size:.74rem;letter-spacing:.3px;line-height:1;flex:none}
 .gate .brandrow .mk{height:34px;font-size:.86rem}
+img.mk{display:block;height:26px;width:auto;padding:0;border:0;border-radius:0;background:none;flex:none}
+.gate .brandrow img.mk{height:44px}
 .side-brand strong{font-size:.92rem;font-weight:600;color:#fff;letter-spacing:-.01em}
 .gate .box,.side,.scard,.listwrap,.ins-card,.sheet,.col,.tabs,.btype,.bellpanel{background:var(--panel)!important;border-color:var(--line)!important}
 .gate input,.mbody input,.mbody select,.mbody textarea,.fld input,.fld select,.fld textarea,#listSearch,.sdue-item input{background:#141416!important;color:var(--ink)!important;border-color:var(--line2)!important}
@@ -595,12 +597,16 @@ a{color:var(--navy)}
 .side-nav .nav-grp>button{font-size:.84rem;font-weight:600;padding:8px 12px 8px 28px;border-radius:10px;color:var(--ink2)}
 @media(max-width:820px){ .nav-sec{display:none} .nav-grp{width:100%;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px;padding:6px} .side-nav .nav-grp .nav-sec.biz{display:flex;width:100%;padding:4px 6px 2px;font-size:.92rem} .side-nav .nav-grp>button{padding:8px 12px} }
 </style>
+<link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="manifest" href="/assets/brand/site.webmanifest">
 </head>
 <body>
 
 <div class="gate" id="gate">
   <div class="box">
-    <div class="brandrow" style="justify-content:center"><span class="mk">@IM</span></div>
+    <div class="brandrow" style="justify-content:center"><img class="mk" src="/assets/brand/imgenesis-mark.svg" alt="IM Genesis" width="66" height="42"></div>
     <div id="authSection">
       <h1>IM America Group Corp</h1>
       <p id="gsub">직원 로그인</p>
@@ -624,7 +630,7 @@ a{color:var(--navy)}
 <div class="app" id="app">
   <aside class="side">
     <div class="side-brand">
-    <div class="brandrow"><span class="mk">@IM</span><strong>IM Genesis · Admin</strong></div>
+    <div class="brandrow"><img class="mk" src="/assets/brand/imgenesis-mark.svg" alt="" width="47" height="30"><strong>IM Genesis · Admin</strong></div>
     </div>
     <nav class="side-nav">
       <div class="nav-grp" style="--dot:var(--mag2)">

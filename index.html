@@ -57,6 +57,7 @@ img{display:block;max-width:100%}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 28px}
 .brand{display:flex;align-items:center;gap:12px;font-weight:600;font-size:1.12rem;letter-spacing:-.2px}
 .mk{display:inline-grid;place-items:center;height:30px;padding:0 11px;border-radius:30px;border:3px solid var(--mint);color:var(--mint);font-weight:800;font-size:.78rem;letter-spacing:.3px;line-height:1}
+img.mk{display:block;height:30px;width:auto;padding:0;border:0;border-radius:0;background:none}
 .brand .bn small{color:var(--muted);font-weight:500;margin-left:6px;font-size:.86rem}
 .links{display:flex;gap:30px;font-size:.92rem;color:var(--ink2)}
 .links a{transition:.2s}
@@ -91,6 +92,7 @@ html:lang(ko) .hero h1{font-weight:600;letter-spacing:-.05em;line-height:1.08}
 @keyframes rise{to{opacity:1;transform:none}}
 .rail{border-right:1px solid var(--glass-line);display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px 0}
 .rail .mk{height:22px;padding:0 5px;border-width:2.5px;font-size:.56rem}
+.rail img.mk{height:18px;padding:0;border:0}
 .rail span{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--muted)}
 .rail span.on{background:rgba(255,255,255,.08);color:#fff}
 .rail svg{width:15px;height:15px}
@@ -265,6 +267,10 @@ footer{padding:90px 0 44px}
 @media (max-width:420px){ .brand .bn{display:none} .svc{grid-template-columns:1fr} }
 @media (prefers-reduced-motion:reduce){ .hero-bg,.panel,.hero-copy>*,.mtrack{animation:none;opacity:1;transform:none} .rv{opacity:1;transform:none;transition:none} }
 </style>
+<link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="manifest" href="/assets/brand/site.webmanifest">
 </head>
 <body>
 <div class="page">
@@ -272,7 +278,7 @@ footer{padding:90px 0 44px}
 <section class="hero" id="top">
   <div class="hero-bg" role="img" aria-label="@IM studio workspace"></div>
   <nav class="nav">
-    <a class="brand" href="#top"><span class="mk">@IM</span><span class="bn">IM Genesis<small>by IM America Group</small></span></a>
+    <a class="brand" href="#top"><img class="mk" src="/assets/brand/imgenesis-mark.svg" alt="" width="47" height="30"><span class="bn">IM Genesis<small>by IM America Group</small></span></a>
     <div class="links">
       <a href="#work" data-i18n="nWork">작업</a>
       <a href="#apps" data-i18n="nApps">앱</a>
@@ -299,7 +305,7 @@ footer{padding:90px 0 44px}
   <!-- studio board (decorative) -->
   <div class="panel" aria-hidden="true">
     <div class="rail">
-      <span class="mk">@IM</span>
+      <img class="mk" src="/assets/brand/imgenesis-mark.svg" alt="" width="47" height="30">
       <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg></span>
       <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span>
@@ -441,7 +447,7 @@ footer{padding:90px 0 44px}
   <footer id="contact">
     <div class="fgrid">
       <div class="fcol">
-        <a class="brand" href="#top"><span class="mk">@IM</span><span>IM Genesis</span></a>
+        <a class="brand" href="#top"><img class="mk" src="/assets/brand/imgenesis-mark.svg" alt="" width="47" height="30"><span>IM Genesis</span></a>
         <p data-i18n="fAbout">텍사스의 AI 기반 IT 회사. 웹·앱·소프트웨어로 사람과 비즈니스를 돕습니다.</p>
       </div>
       <div class="fcol"><h5 data-i18n="fExplore">Explore</h5><a href="business/" data-i18n="fBiz">홈페이지</a><a href="app/" data-i18n="fApp">앱</a><a href="print/" data-i18n="fPrint">홍보물</a><a href="church/" data-i18n="fCh">교회</a></div>

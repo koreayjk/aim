@@ -2,155 +2,172 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>INTO 유학 ESTA 신청서</title>
-<meta name="description" content="미국 입국용 ESTA(전자여행허가) 대행 신청서입니다.">
-<meta property="og:title" content="INTO 유학 · ESTA(미국 전자여행허가) 신청서">
-<meta property="og:description" content="여권을 옆에 두고 작성해 주세요. INTO가 대신 신청해 드립니다.">
+<meta name="theme-color" content="#0d2142">
+<title>INTO ESTA 대행 신청</title>
+<meta name="description" content="미국 입국에 필요한 ESTA(전자여행허가), INTO가 대신 신청해 드려요.">
+<meta property="og:title" content="INTO · ESTA(미국 전자여행허가) 신청서">
+<meta property="og:description" content="여권만 준비해 주세요. 적어 주신 내용으로 INTO가 대신 신청해 드려요.">
+<meta property="og:image" content="https://im.imamericagroup.com/camp/img/liberty.webp">
 <meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-<link rel="stylesheet" href="form.css">
+<link rel="preload" as="image" href="img/liberty.webp">
+<link rel="stylesheet" href="form.css?v=2">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<main class="wrap">
-  <header class="hero">
-    <span class="brand"><i>INTO</i> 인투유학</span>
-    <h1>ESTA 신청서<br><small style="font-size:.95rem;font-weight:600;opacity:.8">미국 전자여행허가</small></h1>
-    <p>여권을 옆에 두고 작성해 주세요. 적어 주신 내용으로 INTO가 미국 정부 사이트에 대신 신청해 드립니다. 영문은 여권과 똑같이 적어 주세요.</p>
-  </header>
+<header class="hero" style="--img:url(img/liberty.webp)">
+  <nav class="top"><span class="brand">INTO <b>인투유학</b></span><span class="usa"><i></i>ESTA</span></nav>
+  <div class="hero-in">
+    <p class="eyebrow">ESTA · U.S. Travel Authorization</p>
+    <h1><em>Ready for the USA.</em>ESTA 신청,<br>INTO가 대신 해 드려요</h1>
+    <p class="lede">미국 입국에 꼭 필요한 전자여행허가예요. 여권만 옆에 두고 적어 주시면, 저희가 미국 정부 공식 사이트에 대신 신청해요.</p>
+    <div class="flow"><div><b>01</b>작성 약 5분</div><div><b>02</b>INTO가 대리 신청</div><div><b>03</b>승인 결과 안내</div></div>
+  </div>
+</header>
 
-  <form id="fm" novalidate>
-    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<main class="sheet" id="sheet">
+  <div class="card" id="formCard">
+    <div class="stepbar" id="stepbar" role="navigation" aria-label="신청 단계"></div>
+    <form id="fm" novalidate>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-    <section class="card">
-      <h2>신청자 (여권 정보)</h2>
-      <p class="sub">캠프에 가는 학생 본인의 정보를 적어 주세요.</p>
-      <div class="f" data-req><label for="student_name">학생 이름 (한글)<span class="req">*</span></label><input id="student_name" name="student_name" type="text" maxlength="40"><p class="err"></p></div>
-      <div class="row">
-        <div class="f" data-req><label for="surname_en">영문 성 (Surname)<span class="req">*</span></label><input id="surname_en" name="surname_en" type="text" data-en maxlength="40" placeholder="HONG" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
-        <div class="f" data-req><label for="given_en">영문 이름 (Given name)<span class="req">*</span></label><input id="given_en" name="given_en" type="text" data-en maxlength="60" placeholder="GILDONG" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
-      </div>
-      <div class="f" data-req>
-        <span class="lb">다른 이름을 쓴 적이 있나요?<span class="req">*</span></span>
-        <span class="hint">개명 전 이름, 다른 영문 표기 등</span>
-        <div class="opts inline"><label class="opt"><input type="radio" name="other_names_yn" value="아니요" data-toggle="otherNames" data-show="">아니요</label><label class="opt"><input type="radio" name="other_names_yn" value="예" data-toggle="otherNames" data-show="1">예</label></div>
-        <input id="otherNames" name="other_names" type="text" class="hide" maxlength="120" placeholder="예: 홍길순 / HONG GILSOON" style="margin-top:8px">
-        <p class="err"></p>
-      </div>
-      <div class="f" data-req>
-        <span class="lb">성별<span class="req">*</span></span>
-        <div class="opts inline"><label class="opt"><input type="radio" name="sex" value="남자">남자</label><label class="opt"><input type="radio" name="sex" value="여자">여자</label></div>
-        <p class="err"></p>
-      </div>
-      <div class="f" data-req><label for="birth">생년월일<span class="req">*</span></label><input id="birth" name="birth" type="date" min="1940-01-01"><p class="err"></p></div>
-      <div class="row">
-        <div class="f" data-req><label for="birth_city">출생 도시 (영문)<span class="req">*</span></label><input id="birth_city" name="birth_city" type="text" data-en maxlength="60" placeholder="SEOUL"><p class="err"></p></div>
-        <div class="f" data-req><label for="birth_country">출생 국가<span class="req">*</span></label><input id="birth_country" name="birth_country" type="text" maxlength="60" value="대한민국"><p class="err"></p></div>
-      </div>
-      <div class="row">
-        <div class="f" data-req><label for="passport_no">여권번호<span class="req">*</span></label><input id="passport_no" name="passport_no" type="text" data-en maxlength="20" placeholder="M12345678" autocapitalize="characters" data-pat="^[A-Za-z0-9]{6,12}$" data-pat-msg="여권번호를 확인해 주세요 (영문·숫자)."><p class="err"></p></div>
-        <div class="f" data-req><label for="passport_country">여권 발급 국가<span class="req">*</span></label><input id="passport_country" name="passport_country" type="text" maxlength="60" value="대한민국"><p class="err"></p></div>
-      </div>
-      <div class="row">
-        <div class="f" data-req><label for="passport_issue">여권 발급일<span class="req">*</span></label><input id="passport_issue" name="passport_issue" type="date"><p class="err"></p></div>
-        <div class="f" data-req><label for="passport_expiry">여권 만료일<span class="req">*</span></label><input id="passport_expiry" name="passport_expiry" type="date"><p class="err"></p></div>
-      </div>
-      <p class="note hide" id="expWarn">여권 만료일이 6개월도 남지 않았어요. 출국 전에 여권을 새로 만드셔야 할 수 있으니 담당 선생님께 꼭 알려 주세요.</p>
-      <div class="f" data-req>
-        <span class="lb">대한민국 외 다른 국적이 있거나 있었나요?<span class="req">*</span></span>
-        <div class="opts inline"><label class="opt"><input type="radio" name="other_nat_yn" value="아니요" data-toggle="otherNat" data-show="">아니요</label><label class="opt"><input type="radio" name="other_nat_yn" value="예" data-toggle="otherNat" data-show="1">예</label></div>
-        <input id="otherNat" name="other_nat" type="text" class="hide" maxlength="120" placeholder="국가와 취득 방법 (예: 미국 · 출생)" style="margin-top:8px">
-        <p class="err"></p>
-      </div>
-      <div class="f" data-req>
-        <span class="lb">여권 사진면 올리기<span class="req">*</span></span>
-        <span class="hint">사진·번호가 잘 보이게 찍어 주세요. 캠프 신청서에서 이미 올리셨어도 한 번 더 올려 주세요.</span>
-        <label class="drop" data-files="passport" data-max="3"><input type="file" accept="image/*,.heic,.heif,application/pdf" multiple><b>＋ 사진 또는 PDF 고르기</b></label>
-        <div class="pcheck" id="pcheck" aria-live="polite"></div>
-        <p class="err" data-keep></p>
-      </div>
-    </section>
+      <!-- 1. 여권 -->
+      <section class="step" data-title="여권">
+        <div class="shead"><p class="k">Step 01 · Passport</p><h2>여권 정보</h2><p>캠프에 가는 학생 본인의 여권이에요. 영문은 여권과 한 글자도 다르면 안 돼요.</p></div>
+        <div class="feature">
+          <div class="f" data-req>
+            <span class="lb">여권 사진면 먼저 올리기<span class="req">*</span></span>
+            <span class="hint">여권을 읽어서 영문 이름·여권번호·생년월일·만료일을 자동으로 채워 드려요.</span>
+            <label class="drop" data-files="passport" data-max="3"><input type="file" accept="image/*,.heic,.heif,application/pdf" multiple><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><circle cx="12" cy="10" r="3.6"/><path d="M8.4 10h7.2M12 6.4c-1.2 1.2-1.2 6 0 7.2M12 6.4c1.2 1.2 1.2 6 0 7.2M8.5 17.5h7"/></svg></span><span><b>여권 사진 올리기</b><small>사진·번호가 있는 면 전체가 보이게 · 캠프 신청 때 올리셨어도 한 번 더</small></span></label>
+            <div class="pcheck" id="pcheck" aria-live="polite"></div>
+            <p class="err" data-keep></p>
+          </div>
+        </div>
+        <div class="f" data-req><label for="student_name">학생 이름 (한글)<span class="req">*</span></label><input id="student_name" name="student_name" type="text" maxlength="40" placeholder="홍길동"><p class="err"></p></div>
+        <div class="row">
+          <div class="f" data-req><label for="surname_en">영문 성 · Surname<span class="req">*</span></label><input id="surname_en" name="surname_en" type="text" data-en maxlength="40" placeholder="HONG" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
+          <div class="f" data-req><label for="given_en">영문 이름 · Given names<span class="req">*</span></label><input id="given_en" name="given_en" type="text" data-en maxlength="60" placeholder="GILDONG" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
+        </div>
+        <div class="row">
+          <div class="f" data-req><label for="passport_no">여권번호<span class="req">*</span></label><input id="passport_no" name="passport_no" type="text" data-en maxlength="20" placeholder="M12345678" autocapitalize="characters" data-pat="^[A-Za-z0-9]{6,12}$" data-pat-msg="여권번호를 확인해 주세요 (영문·숫자)."><p class="err"></p></div>
+          <div class="f" data-req><label for="passport_country">발급 국가<span class="req">*</span></label><input id="passport_country" name="passport_country" type="text" maxlength="60" value="대한민국"><p class="err"></p></div>
+        </div>
+        <div class="row">
+          <div class="f" data-req><label for="passport_issue">발급일<span class="req">*</span></label><input id="passport_issue" name="passport_issue" type="date"><p class="err"></p></div>
+          <div class="f" data-req><label for="passport_expiry">만료일<span class="req">*</span></label><input id="passport_expiry" name="passport_expiry" type="date"><p class="err"></p></div>
+        </div>
+        <p class="note warm hide" id="expWarn">여권 만료일이 6개월도 남지 않았어요. 출국 전에 여권을 새로 만드셔야 할 수 있으니 담당 선생님께 꼭 알려 주세요.</p>
+        <div class="row">
+          <div class="f" data-req><label for="birth">생년월일<span class="req">*</span></label><input id="birth" name="birth" type="date" min="1940-01-01"><p class="err"></p></div>
+          <div class="f" data-req><span class="lb">성별<span class="req">*</span></span><div class="opts inline"><label class="opt"><input type="radio" name="sex" value="남자">남자</label><label class="opt"><input type="radio" name="sex" value="여자">여자</label></div><p class="err"></p></div>
+        </div>
+        <div class="row">
+          <div class="f" data-req><label for="birth_city">출생 도시 (영문)<span class="req">*</span></label><input id="birth_city" name="birth_city" type="text" data-en maxlength="60" placeholder="SEOUL"><p class="err"></p></div>
+          <div class="f" data-req><label for="birth_country">출생 국가<span class="req">*</span></label><input id="birth_country" name="birth_country" type="text" maxlength="60" value="대한민국"><p class="err"></p></div>
+        </div>
+        <div class="group">
+          <h3>A couple more</h3>
+          <div class="f" data-req>
+            <span class="lb">다른 이름을 쓴 적이 있나요?<span class="req">*</span></span>
+            <span class="hint">개명 전 이름, 다른 영문 표기 등</span>
+            <div class="opts inline"><label class="opt"><input type="radio" name="other_names_yn" value="아니요" data-toggle="otherNames">아니요</label><label class="opt"><input type="radio" name="other_names_yn" value="예" data-toggle="otherNames" data-show="1">예</label></div>
+            <input id="otherNames" name="other_names" type="text" class="hide" maxlength="120" placeholder="예: 홍길순 / HONG GILSOON" style="margin-top:8px">
+            <p class="err"></p>
+          </div>
+          <div class="f" data-req>
+            <span class="lb">대한민국 외 다른 국적이 있거나 있었나요?<span class="req">*</span></span>
+            <div class="opts inline"><label class="opt"><input type="radio" name="other_nat_yn" value="아니요" data-toggle="otherNat">아니요</label><label class="opt"><input type="radio" name="other_nat_yn" value="예" data-toggle="otherNat" data-show="1">예</label></div>
+            <input id="otherNat" name="other_nat" type="text" class="hide" maxlength="120" placeholder="국가와 취득 방법 (예: 미국 · 출생)" style="margin-top:8px">
+            <p class="err"></p>
+          </div>
+        </div>
+        <div class="nav"><button class="btn" type="button" data-nav="next">다음 <span class="ar">→</span></button></div>
+      </section>
 
-    <section class="card">
-      <h2>연락처와 주소</h2>
-      <div class="row">
-        <div class="f" data-req><label for="email">이메일<span class="req">*</span></label><span class="hint">승인 결과를 받을 이메일 (보호자 이메일도 괜찮아요)</span><input id="email" name="email" type="email" autocomplete="email" maxlength="120" data-pat="^[^@\s]+@[^@\s]+\.[^@\s]+$" data-pat-msg="이메일 주소를 확인해 주세요."><p class="err"></p></div>
-        <div class="f" data-req><label for="phone">전화번호<span class="req">*</span></label><span class="hint">숫자만 적어 주세요.</span><input id="phone" name="phone" type="tel" inputmode="numeric" data-digits maxlength="20" placeholder="01012345678" data-pat="^[\d-]{9,20}$" data-pat-msg="전화번호를 확인해 주세요."><p class="err"></p></div>
-      </div>
-      <div class="f" data-req><label for="addr_en">집 주소 (영문)<span class="req">*</span></label><span class="hint">네이버·다음 지도에서 주소를 검색하면 영문 주소가 나옵니다.</span><input id="addr_en" name="addr_en" type="text" maxlength="250" placeholder="101-1203, 123 Teheran-ro"><p class="err"></p></div>
-      <div class="row">
-        <div class="f" data-req><label for="city_en">시·구 (영문)<span class="req">*</span></label><input id="city_en" name="city_en" type="text" maxlength="60" placeholder="Gangnam-gu"><p class="err"></p></div>
-        <div class="f" data-req><label for="state_en">시·도 (영문)<span class="req">*</span></label><input id="state_en" name="state_en" type="text" maxlength="60" placeholder="Seoul"><p class="err"></p></div>
-      </div>
-      <div class="f"><label for="sns">SNS 계정 (선택)</label><span class="hint">인스타그램·페이스북 등 사용하는 계정이 있으면 적어 주세요. 없으면 비워 두세요.</span><input id="sns" name="sns" type="text" maxlength="200" placeholder="instagram: @gildong"><p class="err"></p></div>
-    </section>
+      <!-- 2. 연락처 -->
+      <section class="step hide" data-title="연락처">
+        <div class="shead"><p class="k">Step 02 · Contact</p><h2>연락처와 집 주소</h2><p>승인 결과는 이메일로 와요. 보호자 이메일도 괜찮아요.</p></div>
+        <div class="row">
+          <div class="f" data-req><label for="email">이메일<span class="req">*</span></label><input id="email" name="email" type="email" autocomplete="email" maxlength="120" placeholder="name@example.com" data-pat="^[^@\s]+@[^@\s]+\.[^@\s]+$" data-pat-msg="이메일 주소를 확인해 주세요."><p class="err"></p></div>
+          <div class="f" data-req><label for="phone">전화번호<span class="req">*</span></label><input id="phone" name="phone" type="tel" inputmode="numeric" data-digits maxlength="20" placeholder="01012345678" data-pat="^[\d-]{9,20}$" data-pat-msg="전화번호를 확인해 주세요."><p class="err"></p></div>
+        </div>
+        <div class="f" data-req><label for="addr_en">집 주소 (영문)<span class="req">*</span></label><input id="addr_en" name="addr_en" type="text" maxlength="250" placeholder="101-1203, 123 Teheran-ro"><span class="hint" style="margin:6px 0 0">네이버·다음 지도에서 주소를 검색하면 영문 주소가 나와요.</span><p class="err"></p></div>
+        <div class="row">
+          <div class="f" data-req><label for="city_en">시·구 (영문)<span class="req">*</span></label><input id="city_en" name="city_en" type="text" maxlength="60" placeholder="Gangnam-gu"><p class="err"></p></div>
+          <div class="f" data-req><label for="state_en">시·도 (영문)<span class="req">*</span></label><input id="state_en" name="state_en" type="text" maxlength="60" placeholder="Seoul"><p class="err"></p></div>
+        </div>
+        <div class="f"><label for="sns">SNS 계정 <span style="font-weight:400;color:var(--muted)">(선택)</span></label><input id="sns" name="sns" type="text" maxlength="200" placeholder="instagram: @gildong · 없으면 비워 두세요"><p class="err"></p></div>
+        <div class="nav"><button class="btn ghost" type="button" data-nav="back" aria-label="이전">←</button><button class="btn" type="button" data-nav="next">다음 <span class="ar">→</span></button></div>
+      </section>
 
-    <section class="card">
-      <h2>부모님 정보</h2>
-      <p class="sub">ESTA 신청서에 부모님 두 분의 영문 성명이 필요합니다.</p>
-      <div class="row">
-        <div class="f" data-req><label for="father_sur">아버지 영문 성<span class="req">*</span></label><input id="father_sur" name="father_sur" type="text" data-en maxlength="40" placeholder="HONG"><p class="err"></p></div>
-        <div class="f" data-req><label for="father_given">아버지 영문 이름<span class="req">*</span></label><input id="father_given" name="father_given" type="text" data-en maxlength="60" placeholder="SEOKJIN"><p class="err"></p></div>
-      </div>
-      <div class="row">
-        <div class="f" data-req><label for="mother_sur">어머니 영문 성<span class="req">*</span></label><input id="mother_sur" name="mother_sur" type="text" data-en maxlength="40" placeholder="KIM"><p class="err"></p></div>
-        <div class="f" data-req><label for="mother_given">어머니 영문 이름<span class="req">*</span></label><input id="mother_given" name="mother_given" type="text" data-en maxlength="60" placeholder="MINJI"><p class="err"></p></div>
-      </div>
-    </section>
+      <!-- 3. 가족 · 학교 -->
+      <section class="step hide" data-title="가족·학교">
+        <div class="shead"><p class="k">Step 03 · Family & School</p><h2>부모님과 학교</h2><p>ESTA에는 부모님 두 분의 영문 성명이 필요해요.</p></div>
+        <div class="row">
+          <div class="f" data-req><label for="father_sur">아버지 영문 성<span class="req">*</span></label><input id="father_sur" name="father_sur" type="text" data-en maxlength="40" placeholder="HONG"><p class="err"></p></div>
+          <div class="f" data-req><label for="father_given">아버지 영문 이름<span class="req">*</span></label><input id="father_given" name="father_given" type="text" data-en maxlength="60" placeholder="SEOKJIN"><p class="err"></p></div>
+        </div>
+        <div class="row">
+          <div class="f" data-req><label for="mother_sur">어머니 영문 성<span class="req">*</span></label><input id="mother_sur" name="mother_sur" type="text" data-en maxlength="40" placeholder="KIM"><p class="err"></p></div>
+          <div class="f" data-req><label for="mother_given">어머니 영문 이름<span class="req">*</span></label><input id="mother_given" name="mother_given" type="text" data-en maxlength="60" placeholder="MINJI"><p class="err"></p></div>
+        </div>
+        <div class="group">
+          <h3>School</h3>
+          <div class="f" data-req><label for="school_en">학교 이름 (영문)<span class="req">*</span></label><input id="school_en" name="school_en" type="text" maxlength="120" placeholder="Daechi Middle School"><span class="hint" style="margin:6px 0 0">홈스쿨이면 HOMESCHOOL, 부모님이면 직장 이름을 적어 주세요.</span><p class="err"></p></div>
+          <div class="f"><label for="school_addr">학교 주소 (영문) <span style="font-weight:400;color:var(--muted)">(선택)</span></label><input id="school_addr" name="school_addr" type="text" maxlength="200"><p class="err"></p></div>
+        </div>
+        <div class="group">
+          <h3>Emergency contact</h3>
+          <div class="row">
+            <div class="f" data-req><label for="emer_name">비상 연락처 성함 (영문)<span class="req">*</span></label><input id="emer_name" name="emer_name" type="text" data-en maxlength="60" placeholder="KIM MINJI"><p class="err"></p></div>
+            <div class="f" data-req><label for="emer_phone">비상 연락처 전화<span class="req">*</span></label><input id="emer_phone" name="emer_phone" type="tel" inputmode="numeric" data-digits maxlength="20" placeholder="01012345678" data-pat="^[\d-]{9,20}$" data-pat-msg="전화번호를 확인해 주세요."><p class="err"></p></div>
+          </div>
+          <div class="f"><label for="emer_email">비상 연락처 이메일 <span style="font-weight:400;color:var(--muted)">(선택)</span></label><input id="emer_email" name="emer_email" type="email" maxlength="120"><p class="err"></p></div>
+        </div>
+        <div class="nav"><button class="btn ghost" type="button" data-nav="back" aria-label="이전">←</button><button class="btn" type="button" data-nav="next">다음 <span class="ar">→</span></button></div>
+      </section>
 
-    <section class="card">
-      <h2>학교 (또는 직장)</h2>
-      <div class="f" data-req><label for="school_en">학교 이름 (영문)<span class="req">*</span></label><span class="hint">예: Seoul Daechi Middle School · 홈스쿨이면 HOMESCHOOL, 부모님이면 직장 이름</span><input id="school_en" name="school_en" type="text" maxlength="120"><p class="err"></p></div>
-      <div class="f"><label for="school_addr">학교 주소 (영문, 선택)</label><input id="school_addr" name="school_addr" type="text" maxlength="200"><p class="err"></p></div>
-    </section>
+      <!-- 4. 자격 질문 -->
+      <section class="step hide" data-title="질문">
+        <div class="shead"><p class="k">Step 04 · Eligibility</p><h2>ESTA 필수 질문 9가지</h2><p>학생 본인 기준으로 답해 주세요. 대부분 모두 ‘아니요’예요. 하나라도 ‘예’면 담당 선생님이 따로 연락드려요.</p></div>
+        <button type="button" class="allno" id="allNo">✓ 모두 ‘아니요’로 답하기</button>
+        <div id="qs"></div>
+        <div class="nav"><button class="btn ghost" type="button" data-nav="back" aria-label="이전">←</button><button class="btn" type="button" data-nav="next">다음 <span class="ar">→</span></button></div>
+      </section>
 
-    <section class="card">
-      <h2>비상 연락처</h2>
-      <p class="sub">학생이 미국에 있는 동안 연락드릴 분 (보통 주 보호자)</p>
-      <div class="row">
-        <div class="f" data-req><label for="emer_name">성함 (영문)<span class="req">*</span></label><input id="emer_name" name="emer_name" type="text" data-en maxlength="60" placeholder="KIM MINJI"><p class="err"></p></div>
-        <div class="f" data-req><label for="emer_phone">연락처<span class="req">*</span></label><input id="emer_phone" name="emer_phone" type="tel" inputmode="numeric" data-digits maxlength="20" data-pat="^[\d-]{9,20}$" data-pat-msg="전화번호를 확인해 주세요."><p class="err"></p></div>
-      </div>
-      <div class="f"><label for="emer_email">이메일 (선택)</label><input id="emer_email" name="emer_email" type="email" maxlength="120"><p class="err"></p></div>
-    </section>
+      <!-- 5. 확인 -->
+      <section class="step hide" data-title="확인">
+        <div class="shead"><p class="k">Step 05 · Review</p><h2>마지막으로 확인해 주세요</h2><p>여권과 다른 글자가 없는지 한 번 더 봐 주세요.</p></div>
+        <dl class="review" id="review"></dl>
+        <details class="pol"><summary>개인정보 수집·이용 및 제공 안내</summary><div class="policy">
+          <h4>수집·이용 목적</h4><p>미국 ESTA(전자여행허가) 대행 신청과 결과 안내</p>
+          <h4>수집 항목</h4><p>학생 성명(한글·영문), 성별, 생년월일, 출생지, 국적, 여권 정보와 사본, 연락처, 주소, 부모님 영문 성명, 학교, 비상 연락처, SNS(선택), 자격 확인 답변</p>
+          <h4>제공</h4><p>ESTA 신청을 위해 미국 국토안보부 세관국경보호청(CBP) 공식 사이트(esta.cbp.dhs.gov)에 입력됩니다.</p>
+          <h4>보유 기간</h4><p>캠프 종료 후 1년까지 보관 후 파기합니다. 여권 사본은 캠프가 끝나면 자동으로 파기됩니다.</p>
+          <h4>동의를 거부할 권리</h4><p>동의를 거부하실 수 있으나, 이 경우 ESTA 대행 신청이 어렵습니다.</p>
+        </div></details>
+        <div class="consent"><div class="f" data-req><div class="opts"><label class="opt"><input type="checkbox" name="consent"><span>위 내용에 동의하며, 적은 내용이 사실임을 확인합니다.<span class="req">*</span></span></label></div><p class="err"></p></div></div>
+        <div id="formErr" class="formerr hide" role="alert" style="margin:16px 0 0"></div>
+        <div class="nav"><button class="btn ghost" type="button" data-nav="back" aria-label="이전">←</button><button class="btn red" id="go" type="submit">ESTA 신청서 제출하기</button></div>
+      </section>
+    </form>
+  </div>
 
-    <section class="card">
-      <h2>자격 확인 질문</h2>
-      <p class="sub">ESTA 신청서의 필수 질문입니다. 학생 본인 기준으로 답해 주세요. 하나라도 '예'이면 담당 선생님이 따로 연락드립니다.</p>
-      <div id="qs"></div>
-    </section>
+  <div class="card done hide" id="done" aria-live="polite">
+    <div class="ic">✓</div>
+    <h2><em>See you in the States!</em>ESTA 신청서가 접수되었어요</h2>
+    <p>INTO가 확인한 뒤 대신 신청해 드리고,<br>승인되면 결과와 수수료를 함께 안내해 드릴게요.</p>
+  </div>
 
-    <section class="card">
-      <h2>동의</h2>
-      <div class="policy" tabindex="0">
-        <h3>수집·이용 목적</h3><p>미국 ESTA(전자여행허가) 대행 신청과 결과 안내</p>
-        <h3>수집 항목</h3><p>학생 성명(한글·영문), 성별, 생년월일, 출생지, 국적, 여권 정보와 사본, 연락처, 주소, 부모님 영문 성명, 학교, 비상 연락처, SNS(선택), 자격 확인 답변</p>
-        <h3>제공</h3><p>ESTA 신청을 위해 미국 국토안보부 세관국경보호청(CBP) 공식 사이트(esta.cbp.dhs.gov)에 입력됩니다.</p>
-        <h3>보유 기간</h3><p>캠프 종료 후 1년까지 보관 후 파기합니다. 여권 사본은 ESTA 승인 후 우선 파기합니다.</p>
-        <h3>동의를 거부할 권리</h3><p>동의를 거부하실 수 있으나, 이 경우 ESTA 대행 신청이 어렵습니다.</p>
-      </div>
-      <div class="f" data-req><div class="opts"><label class="opt"><input type="checkbox" name="consent">위 내용을 확인했고, 적은 내용이 사실임을 확인합니다.<span class="req">*</span></label></div><p class="err"></p></div>
-    </section>
-
-    <div class="submit">
-      <div id="formErr" class="formerr hide" role="alert"></div>
-      <button class="btn" id="go" type="submit">ESTA 신청서 제출하기</button>
-    </div>
-  </form>
-
-  <section class="card done hide" id="done" aria-live="polite">
-    <div class="ic">✅</div>
-    <h2>ESTA 신청서가 접수되었습니다</h2>
-    <p>INTO가 확인 후 대신 신청해 드리고, 승인되면 결과를 알려 드릴게요.<br>신청 수수료 안내도 함께 드리겠습니다.</p>
-  </section>
-
-  <p class="foot">INTO 인투유학 · ESTA 대행 신청<br>주민등록번호는 받지 않습니다. 비슷한 내용을 묻는 문자·전화에 주의해 주세요.</p>
+  <p class="foot"><b>INTO 인투유학</b> · ESTA 대행 신청<br>주민등록번호는 받지 않아요. 비슷한 내용을 묻는 문자·전화는 조심해 주세요.</p>
 </main>
 
-<script src="form.js"></script>
-<script src="passport.js"></script>
+<script src="form.js?v=2"></script>
+<script src="passport.js?v=2"></script>
 <script>
 (function(){
   const F = window.INTOFORM, { $, $$, esc } = F;
@@ -158,7 +175,8 @@
   const token = new URLSearchParams(location.search).get('t');
   const tok = /^[0-9a-f-]{36}$/i.test(token || '') ? token : null;
   F.initDrops(); F.digitsOnly(); F.upperEn();
-  const PC = window.INTOPASS.attach({ drop: '.drop[data-files=passport]', box: '#pcheck', spec: [{label:'영문 성',sel:'#surname_en',kind:'surname'},{label:'영문 이름',sel:'#given_en',kind:'given'},{label:'여권번호',sel:'#passport_no',kind:'number'},{label:'생년월일',sel:'#birth',kind:'birth'},{label:'성별',sel:'input[name=sex]',kind:'sex'},{label:'여권 만료일',sel:'#passport_expiry',kind:'expiry'}] });
+  const PC = window.INTOPASS.attach({ drop: '.drop[data-files=passport]', box: '#pcheck', autofill: true,
+    spec: [{label:'영문 성',sel:'#surname_en',kind:'surname'},{label:'영문 이름',sel:'#given_en',kind:'given'},{label:'여권번호',sel:'#passport_no',kind:'number'},{label:'생년월일',sel:'#birth',kind:'birth'},{label:'성별',sel:'input[name=sex]',kind:'sex'},{label:'여권 만료일',sel:'#passport_expiry',kind:'expiry'}] });
 
   const Q = [
     '신체적·정신적 장애가 있거나, 약물 남용·중독 상태이거나, 결핵 등 공중보건상 위험한 전염병을 앓고 있나요?',
@@ -171,27 +189,42 @@
     '미국 정부가 허락한 기간보다 더 오래 미국에 머문 적이 있나요?',
     '2011년 3월 1일 이후 이란·이라크·리비아·북한·소말리아·수단·시리아·예멘, 또는 2021년 1월 12일 이후 쿠바를 방문했거나 머문 적이 있나요?'
   ];
-  $('#qs').innerHTML = Q.map((q, i) => '<div class="f yn" data-req><p>' + (i + 1) + '. ' + esc(q) + '<span class="req">*</span></p><div class="opts">'
+  $('#qs').innerHTML = Q.map((q, i) => '<div class="f yn" data-req><p><b>' + (i + 1) + '</b>' + esc(q) + '</p><div class="opts">'
     + '<label class="opt"><input type="radio" name="q' + (i + 1) + '" value="아니요">아니요</label><label class="opt"><input type="radio" name="q' + (i + 1) + '" value="예">예</label></div><p class="err"></p></div>').join('');
+  $('#allNo').addEventListener('click', () => { $$('#qs input[value="아니요"]').forEach(r => { r.checked = true; }); $$('#qs .f').forEach(f => { f.classList.remove('bad'); const e = $('.err', f); if (e) e.textContent = ''; }); });
 
-  // 예/아니요에 따라 입력칸 보이기
   $$('input[data-toggle]').forEach(r => r.addEventListener('change', () => { if (r.checked) $('#' + r.dataset.toggle).classList.toggle('hide', !r.dataset.show); }));
-
-  // 여권 만료 경고
   $('#passport_expiry').addEventListener('change', e => {
-    const v = e.target.value; if (!v) return;
-    const left = (new Date(v + 'T00:00:00') - Date.now()) / 864e5;
-    $('#expWarn').classList.toggle('hide', left > 183);
+    const v = e.target.value; if (!v) return $('#expWarn').classList.add('hide');
+    $('#expWarn').classList.toggle('hide', (new Date(v + 'T00:00:00') - Date.now()) / 864e5 > 183);
   });
+
+  const val = n => { const radio = fm.querySelector('input[type=radio][name="' + n + '"]'); const el = fm.querySelector('[name="' + n + '"]' + (radio ? ':checked' : '')); return el ? (el.value || '').trim() : ''; };
+  const d = s => (s || '').replace(/-/g, '.');
+  const S = F.stepper(fm, { bar: '#stepbar', top: '#formCard', onShow: i => { if (i === 4) review(); } });
+  function review(){
+    const yes = Q.map((_, i) => val('q' + (i + 1)) === '예' ? i + 1 : 0).filter(Boolean);
+    const pc = PC.result().status;
+    const rows = [
+      ['학생', val('student_name') + ' · ' + val('surname_en') + ' ' + val('given_en'), 0],
+      ['여권', val('passport_no') + ' · 만료 ' + d(val('passport_expiry')) + (pc === 'match' ? ' · 여권과 일치 ✓' : pc === 'mismatch' ? ' · ⚠️ 여권과 다른 곳 있음' : ''), 0],
+      ['생년월일', d(val('birth')) + ' · ' + val('sex') + ' · ' + val('birth_city'), 0],
+      ['연락처', val('email') + ' · ' + val('phone'), 1],
+      ['주소', [val('addr_en'), val('city_en'), val('state_en')].filter(Boolean).join(', '), 1],
+      ['부모님', val('father_sur') + ' ' + val('father_given') + ' / ' + val('mother_sur') + ' ' + val('mother_given'), 2],
+      ['학교', val('school_en'), 2],
+      ['자격 질문', yes.length ? '‘예’ ' + yes.join(', ') + '번 — 담당 선생님이 연락드려요' : '모두 ‘아니요’', 3]];
+    $('#review').innerHTML = rows.map(([k, v, s]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd><button type="button" class="edit" data-edit="' + s + '">수정</button></div>').join('');
+  }
 
   fm.addEventListener('submit', async e => {
     e.preventDefault();
     const err = $('#formErr'); err.classList.add('hide');
-    if (!F.validate(fm)) return;
+    if (!S.validateAll()) return;
     if (PC.busy()) { err.textContent = '여권을 확인하는 중이에요. 몇 초 뒤에 다시 눌러 주세요.'; err.classList.remove('hide'); return; }
     const pchk = PC.result();
-    if (pchk.status === 'mismatch' && !confirm('여권과 다르게 적힌 곳이 ' + pchk.diffs.length + '군데 있어요 (' + pchk.diffs.map(d => d.label).join(', ') + ').\n그대로 제출할까요?\n\n[취소]를 누르면 고칠 수 있어요.')) { $('#pcheck').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    const btn = $('#go'); btn.disabled = true; btn.textContent = '올리는 중…';
+    if (pchk.status === 'mismatch' && !confirm('여권과 다르게 적힌 곳이 있어요 (' + pchk.diffs.map(x => x.label).join(', ') + ').\n그대로 제출할까요?\n\n[취소]를 누르면 고칠 수 있어요.')) { S.show(0); setTimeout(() => $('#pcheck').scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); return; }
+    const btn = $('#go'); btn.disabled = true; btn.textContent = '여권 올리는 중…';
     try {
       const data = F.collect(fm);
       data.passport_check = pchk;
@@ -201,8 +234,8 @@
       const files = await F.upload('esta', 'passport');
       btn.textContent = '제출하는 중…';
       await F.submit('esta', data, files, tok);
-      fm.classList.add('hide'); $('#done').classList.remove('hide');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      $('#formCard').classList.add('hide'); $('#done').classList.remove('hide');
+      $('#sheet').scrollIntoView({ behavior: 'smooth' });
     } catch (x) {
       err.textContent = x.message; err.classList.remove('hide');
       btn.disabled = false; btn.textContent = 'ESTA 신청서 제출하기';

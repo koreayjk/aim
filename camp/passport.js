@@ -148,7 +148,7 @@
   function attach(opts){
     const F = window.INTOFORM, esc = F.esc;
     const drop = document.querySelector(opts.drop), box = document.querySelector(opts.box), form = drop.closest('form');
-    const st = { status: 'idle', mrz: null, diffs: [], seq: 0 };
+    const st = { status: 'idle', mrz: null, diffs: [], seq: 0, filled: [] };
     const paint = () => {
       if (st.status === 'idle') { box.innerHTML = ''; box.className = 'pcheck'; return; }
       if (st.status === 'reading') { box.className = 'pcheck'; box.innerHTML = '🔎 여권을 읽고 있어요… (10초 정도 걸려요)'; return; }
@@ -156,7 +156,7 @@
       if (st.status === 'unread') { box.className = 'pcheck'; box.innerHTML = '여권 아래쪽 글자(＜＜＜가 있는 두 줄)를 자동으로 읽지 못했어요. 사진이 흐리거나 잘렸을 수 있어요.<br>그대로 제출하셔도 담당 선생님이 직접 확인합니다. 더 선명한 사진으로 바꾸시면 바로 다시 확인해요.'; return; }
       st.diffs = compare(st.mrz, opts.spec);
       const bad = st.diffs.filter(d => !d.empty);
-      if (!st.diffs.length) { box.className = 'pcheck ok'; box.innerHTML = '✅ 여권 정보와 입력하신 내용이 일치합니다.'; return; }
+      if (!st.diffs.length) { box.className = 'pcheck ok'; box.innerHTML = st.filled.length ? '✅ 여권을 읽어 <b>' + esc(st.filled.join(' · ')) + '</b> 칸을 채웠어요. 맞는지 한 번만 확인해 주세요.' : '✅ 여권 정보와 입력하신 내용이 일치합니다.'; return; }
       box.className = 'pcheck' + (bad.length ? ' bad' : '');
       box.innerHTML = (bad.length ? '<b>⚠️ 여권과 다르게 적힌 곳이 있어요</b><br><small>항공권·ESTA는 여권과 한 글자라도 다르면 문제가 생길 수 있어요.</small>' : '<b>여권에서 읽은 정보로 빈 칸을 채울 수 있어요</b>')
         + '<table>' + st.diffs.map((d, i) => '<tr><td>' + esc(d.label) + '</td><td>' + (d.empty ? '<i>(비어 있음)</i>' : esc(show(d.label, d.entered, d.kind))) + '</td><td>여권: <b>' + esc(show(d.label, d.passport, d.kind)) + '</b></td><td><button type="button" data-pfix="' + i + '">여권대로</button></td></tr>').join('') + '</table>'
@@ -181,7 +181,9 @@
       let r = null;
       for (const f of imgs) { try { r = await read(f); } catch (x) { r = null; } if (r || my !== st.seq) break; }
       if (my !== st.seq) return;
-      st.mrz = r; st.status = r ? 'ok' : 'unread'; paint();
+      st.mrz = r; st.status = r ? 'ok' : 'unread'; st.filled = [];
+      if (r && opts.autofill) compare(r, opts.spec).filter(d => d.empty).forEach(d => { applyFix(d); st.filled.push(d.label); });
+      paint(); if (r && opts.onRead) opts.onRead(r);
     });
     return {
       // 제출할 때 저장할 결과

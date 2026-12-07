@@ -96,5 +96,34 @@
   /* 영문만 (대문자 변환) */
   function upperEn(){ $$('input[data-en]').forEach(el => el.addEventListener('blur', () => { el.value = el.value.toUpperCase().replace(/\s+/g, ' ').trim(); })); }
 
-  window.INTOFORM = { sb, $, $$, esc, picked, initDrops, upload, validate, collect, submit, digitsOnly, upperEn };
+  /* 단계별 진행: <section class="step" data-title="학생"> … 각 단계 안에 [data-nav=next|back] 버튼 */
+  function stepper(form, opts){
+    opts = opts || {};
+    const steps = $$('.step', form), bar = opts.bar && $(opts.bar);
+    let cur = 0, reached = 0;
+    const paintBar = () => {
+      if (!bar) return;
+      bar.innerHTML = steps.map((s, i) => '<button type="button" data-go="' + i + '" class="' + (i === cur ? 'on' : i < cur || i <= reached ? 'done' : '') + '"' + (i > reached ? ' disabled' : '') + ' aria-label="' + (i + 1) + '단계 ' + esc(s.dataset.title) + '"' + (i === cur ? ' aria-current="step"' : '') + '><small>0' + (i + 1) + '</small>' + esc(s.dataset.title) + '</button>').join('');
+    };
+    const show = (i, quiet) => {
+      cur = Math.max(0, Math.min(steps.length - 1, i)); reached = Math.max(reached, cur);
+      steps.forEach((s, j) => s.classList.toggle('hide', j !== cur)); paintBar();
+      if (opts.onShow) opts.onShow(cur, steps[cur]);
+      if (!quiet) { const top = (opts.top ? $(opts.top) : form).getBoundingClientRect().top + scrollY - 12; if (scrollY > top || opts.always) scrollTo({ top, behavior: 'smooth' }); }
+    };
+    form.addEventListener('click', e => {
+      const n = e.target.closest('[data-nav]');
+      if (n) { e.preventDefault(); if (n.dataset.nav === 'back') return show(cur - 1); if (validate(steps[cur])) show(cur + 1); return; }
+      const ed = e.target.closest('[data-edit]'); if (ed) { e.preventDefault(); show(+ed.dataset.edit); }
+    });
+    if (bar) bar.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) show(+b.dataset.go); });
+    show(0, true);
+    return {
+      show, current: () => cur,
+      validateAll(){ for (let i = 0; i < steps.length; i++) { show(i, true); if (!validate(steps[i])) return false; } return true; }
+    };
+  }
+  const kdate = s => { if (!s) return ''; const t = new Date(s + 'T00:00:00'); return (t.getMonth() + 1) + '/' + t.getDate() + '(' + '일월화수목금토'[t.getDay()] + ')'; };
+
+  window.INTOFORM = { sb, $, $$, esc, picked, initDrops, upload, validate, collect, submit, digitsOnly, upperEn, stepper, kdate };
 })();

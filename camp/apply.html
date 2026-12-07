@@ -2,191 +2,228 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>INTO 유학 미국 스쿨링 캠프 참가 신청서</title>
-<meta name="description" content="INTO 유학 미국 스쿨링 캠프 참가 신청서입니다. 휴대폰으로 5분이면 작성할 수 있습니다.">
-<meta property="og:title" content="INTO 유학 · 미국 스쿨링 캠프 참가 신청서">
-<meta property="og:description" content="휴대폰으로 5분이면 작성할 수 있습니다. 여권 사진면을 미리 준비해 주세요.">
+<meta name="theme-color" content="#0d2142">
+<title>INTO 미국 스쿨링 캠프 참가 신청</title>
+<meta name="description" content="미국 현지 학교에서, 진짜 미국 학생처럼. INTO 인투유학 미국 스쿨링 캠프 참가 신청서입니다.">
+<meta property="og:title" content="INTO 미국 스쿨링 캠프 · 참가 신청">
+<meta property="og:description" content="미국 현지 학교에서, 진짜 미국 학생처럼. 휴대폰으로 5분이면 신청할 수 있어요.">
+<meta property="og:image" content="https://im.imamericagroup.com/camp/img/campus.webp">
 <meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-<link rel="stylesheet" href="form.css">
+<link rel="preload" as="image" href="img/campus.webp">
+<link rel="stylesheet" href="form.css?v=2">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
-<main class="wrap">
-  <header class="hero">
-    <span class="brand"><i>INTO</i> 인투유학</span>
-    <h1>미국 스쿨링 캠프<br>참가 신청서</h1>
-    <p>휴대폰으로 5분이면 작성할 수 있어요. 여권 사진면(사진 또는 PDF)을 미리 준비해 주세요.</p>
-  </header>
+<header class="hero" style="--img:url(img/campus.webp)">
+  <nav class="top"><span class="brand">INTO <b>인투유학</b></span><span class="usa"><i></i>USA Camp</span></nav>
+  <div class="hero-in">
+    <p class="eyebrow">USA Schooling Camp · Application</p>
+    <h1><em>Your American school days.</em>미국 현지 학교에서,<br>진짜 미국 학생처럼</h1>
+    <p class="lede">INTO 미국 스쿨링 캠프 참가 신청서예요. 휴대폰으로 5분이면 끝나요. 여권 사진만 준비해 주세요.</p>
+    <div class="facts"><span>🇺🇸 미국 현지 학교 수업</span><span id="factProg">🗓 모집 중인 차수 확인 중</span><span>⏱ 약 5분</span></div>
+  </div>
+</header>
 
-  <form id="fm" novalidate>
-    <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<main class="sheet" id="sheet">
+  <div class="card" id="formCard">
+    <div class="stepbar" id="stepbar" role="navigation" aria-label="신청 단계"></div>
+    <form id="fm" novalidate>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-    <section class="card">
-      <h2>참가 프로그램</h2>
-      <p class="sub">참가를 원하시는 캠프를 골라 주세요. 두 차수를 모두 고르시면 연속 참가로 접수됩니다.</p>
-      <div class="f" data-req>
-        <span class="lb">희망 프로그램<span class="req">*</span></span>
-        <div class="opts" id="progs"><p class="prog">모집 중인 캠프를 불러오는 중…</p></div>
-        <p class="err"></p>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>지원자 정보</h2>
-      <p class="sub">여권과 똑같이 적어 주세요. 항공권 예약과 학교 등록에 그대로 쓰입니다.</p>
-      <div class="row">
-        <div class="f" data-req><label for="name">지원자 성명<span class="req">*</span></label><input id="name" name="name" type="text" autocomplete="name" maxlength="40"><p class="err"></p></div>
-        <div class="f" data-req><label for="name_en">영문 성명 (여권과 동일)<span class="req">*</span></label><input id="name_en" name="name_en" type="text" data-en maxlength="60" placeholder="HONG GILDONG" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
-      </div>
-      <div class="f" data-req>
-        <span class="lb">성별<span class="req">*</span></span>
-        <div class="opts inline"><label class="opt"><input type="radio" name="sex" value="남자">남자</label><label class="opt"><input type="radio" name="sex" value="여자">여자</label></div>
-        <p class="err"></p>
-      </div>
-      <div class="row">
-        <div class="f" data-req><label for="birth">생년월일<span class="req">*</span></label><input id="birth" name="birth" type="date" min="1940-01-01"><p class="err"></p></div>
-        <div class="f" data-req><label for="age">나이 (만)<span class="req">*</span></label><input id="age" name="age" type="text" inputmode="numeric" maxlength="3" data-pat="^\d{1,3}$" data-pat-msg="숫자만 적어 주세요."><span class="hint">생년월일을 넣으면 자동으로 계산됩니다.</span><p class="err"></p></div>
-      </div>
-      <div class="f" data-req><label for="addr_ko">현 거주지 주소 (한글)<span class="req">*</span></label><input id="addr_ko" name="addr_ko" type="text" autocomplete="street-address" maxlength="200"><p class="err"></p></div>
-      <div class="f" data-req><label for="addr_en">현 거주지 주소 (영문)<span class="req">*</span></label><span class="hint">네이버·다음 지도에서 주소를 검색하면 영문 주소가 함께 나옵니다.</span><input id="addr_en" name="addr_en" type="text" maxlength="250" placeholder="123, Teheran-ro, Gangnam-gu, Seoul"><p class="err"></p></div>
-      <div class="f" data-req><label for="phone">지원자 연락처<span class="req">*</span></label><span class="hint">숫자만 적어 주세요. 학생 휴대폰이 없으면 보호자 번호를 적어 주세요.</span><input id="phone" name="phone" type="tel" inputmode="numeric" data-digits maxlength="20" placeholder="01012345678" data-pat="^[\d-]{9,20}$" data-pat-msg="전화번호를 확인해 주세요."><p class="err"></p></div>
-      <div class="f" data-req><label for="school">현재 학력<span class="req">*</span></label><span class="hint">ex) 6학년 또는 초졸 검고 합격 / 중3 졸업 또는 중졸 검고 합격
-부모님이 함께 참가하시는 경우 (부모)라고 적어 주세요.</span><input id="school" name="school" type="text" maxlength="60"><p class="err"></p></div>
-      <div class="f" data-req>
-        <span class="lb">여권 사진면 올리기<span class="req">*</span></span>
-        <span class="hint">사진이 있는 면이 잘 보이게 찍어 주세요. 최대 5개 · 파일당 10MB.
-항공권은 여권 영문 이름으로 예약되며, 예약 후에는 항공비 환불이 되지 않습니다.</span>
-        <label class="drop" data-files="passport" data-max="5"><input type="file" accept="image/*,.heic,.heif,application/pdf" multiple><b>＋ 사진 또는 PDF 고르기</b><br><small>눌러서 사진첩에서 고르거나 바로 찍을 수 있어요</small></label>
-        <div class="pcheck" id="pcheck" aria-live="polite"></div>
-        <p class="err" data-keep></p>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>보호자 정보</h2>
-      <p class="sub">캠프 기간 동안 연락드릴 주 보호자 한 분을 적어 주세요.</p>
-      <div class="row">
-        <div class="f" data-req><label for="guardian_name">주 보호자 성함<span class="req">*</span></label><input id="guardian_name" name="guardian_name" type="text" maxlength="40"><p class="err"></p></div>
-        <div class="f" data-req><label for="guardian_name_en">주 보호자 영문 성함<span class="req">*</span></label><input id="guardian_name_en" name="guardian_name_en" type="text" data-en maxlength="60" placeholder="HONG MINJI" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
-      </div>
-      <div class="f" data-req><label for="guardian_phone">주 보호자 연락처<span class="req">*</span></label><input id="guardian_phone" name="guardian_phone" type="tel" inputmode="numeric" data-digits maxlength="20" placeholder="01012345678" data-pat="^[\d-]{9,20}$" data-pat-msg="전화번호를 확인해 주세요."><p class="err"></p></div>
-      <div class="f" data-req>
-        <span class="lb">지원자와의 관계<span class="req">*</span></span>
-        <div class="opts inline">
-          <label class="opt"><input type="radio" name="guardian_relation" value="어머니">어머니</label>
-          <label class="opt"><input type="radio" name="guardian_relation" value="아버지">아버지</label>
-          <label class="opt"><input type="radio" name="guardian_relation" value="기타">기타</label>
+      <!-- 1. 프로그램 -->
+      <section class="step" data-title="프로그램">
+        <div class="shead"><p class="k">Step 01 · Program</p><h2>어떤 캠프에 참가할까요?</h2><p>두 차수를 함께 고르면 연속 참가로 접수돼요.</p></div>
+        <div class="f" data-req>
+          <div class="progs" id="progs"><p class="prog">모집 중인 캠프를 불러오는 중…</p></div>
+          <p class="err"></p>
         </div>
-        <input id="relOther" name="guardian_relation_other" type="text" maxlength="30" placeholder="관계를 적어 주세요 (예: 할머니)" class="hide" style="margin-top:8px">
-        <p class="err"></p>
-      </div>
-      <div class="f" data-req><label for="source">알게 된 경로<span class="req">*</span></label><span class="hint">소개해 주신 학원 이름, 선생님 성함, 유튜브·인스타그램 등을 적어 주세요.</span><input id="source" name="source" type="text" maxlength="200"><p class="err"></p></div>
-    </section>
+        <div class="nav"><button class="btn" type="button" data-nav="next">다음 <span class="ar">→</span></button></div>
+      </section>
 
-    <section class="card">
-      <h2>개인정보 수집 및 이용 동의</h2>
-      <div class="policy" tabindex="0">
-        <h3>수집·이용 목적</h3><p>캠프 참가 접수와 상담, 항공권·학교 등록·숙소 예약, ESTA 등 출국 서류 준비, 현지 안전 관리와 보호자 연락</p>
-        <h3>수집 항목</h3><p>지원자 성명(한글·영문), 성별, 생년월일, 주소, 연락처, 학력, 여권 사본 / 보호자 성명(한글·영문), 연락처, 관계</p>
-        <h3>보유 기간</h3><p>캠프 종료 후 1년까지 보관하며, 이후 지체 없이 파기합니다. 여권 사본은 출국 서류 준비가 끝나면 우선 파기합니다.</p>
-        <h3>동의를 거부할 권리</h3><p>동의를 거부하실 수 있으나, 이 경우 캠프 참가 신청이 어렵습니다.</p>
-      </div>
-      <div class="f" data-req><div class="opts"><label class="opt"><input type="checkbox" name="consent">개인정보 수집 및 이용에 동의합니다.<span class="req">*</span></label></div><p class="err"></p></div>
-    </section>
+      <!-- 2. 학생 -->
+      <section class="step hide" data-title="학생">
+        <div class="shead"><p class="k">Step 02 · Student</p><h2>참가 학생을 알려 주세요</h2><p>항공권과 학교 등록에 그대로 쓰여서, 영문은 여권과 똑같아야 해요.</p></div>
+        <div class="feature">
+          <div class="f" data-req>
+            <span class="lb">여권 사진면 먼저 올리기<span class="req">*</span></span>
+            <span class="hint">여권을 읽어서 영문 이름·생년월일·성별을 자동으로 채워 드려요.</span>
+            <label class="drop" data-files="passport" data-max="5"><input type="file" accept="image/*,.heic,.heif,application/pdf" multiple><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><circle cx="12" cy="10" r="3.6"/><path d="M8.4 10h7.2M12 6.4c-1.2 1.2-1.2 6 0 7.2M12 6.4c1.2 1.2 1.2 6 0 7.2M8.5 17.5h7"/></svg></span><span><b>여권 사진 올리기</b><small>사진 있는 면 전체가 보이게 · 사진첩에서 고르거나 바로 찍기</small></span></label>
+            <div class="pcheck" id="pcheck" aria-live="polite"></div>
+            <p class="err" data-keep></p>
+          </div>
+        </div>
+        <div class="row">
+          <div class="f" data-req><label for="name">학생 이름 (한글)<span class="req">*</span></label><input id="name" name="name" type="text" autocomplete="name" maxlength="40" placeholder="홍길동"><p class="err"></p></div>
+          <div class="f" data-req><label for="name_en">영문 이름 (여권과 동일)<span class="req">*</span></label><input id="name_en" name="name_en" type="text" data-en maxlength="60" placeholder="HONG GILDONG" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
+        </div>
+        <div class="row">
+          <div class="f" data-req><label for="birth">생년월일<span class="req">*</span></label><input id="birth" name="birth" type="date" min="1940-01-01"><p class="err"></p></div>
+          <div class="f" data-req><span class="lb">성별<span class="req">*</span></span><div class="opts inline"><label class="opt"><input type="radio" name="sex" value="남자">남자</label><label class="opt"><input type="radio" name="sex" value="여자">여자</label></div><p class="err"></p></div>
+        </div>
+        <input id="age" name="age" type="hidden">
+        <div class="row">
+          <div class="f" data-req><label for="school">현재 학년<span class="req">*</span></label><input id="school" name="school" type="text" maxlength="60" placeholder="예: 초6 · 중3 졸업 · 중졸 검정고시"><span class="hint" style="margin:6px 0 0">부모님이 함께 참가하시면 (부모)라고 적어 주세요.</span><p class="err"></p></div>
+          <div class="f" data-req><label for="phone">학생 연락처<span class="req">*</span></label><input id="phone" name="phone" type="tel" inputmode="numeric" data-digits maxlength="20" placeholder="01012345678" data-pat="^[\d-]{9,20}$" data-pat-msg="전화번호를 확인해 주세요."><span class="hint" style="margin:6px 0 0">휴대폰이 없으면 보호자 번호를 적어 주세요.</span><p class="err"></p></div>
+        </div>
+        <div class="f" data-req><label for="addr_ko">집 주소<span class="req">*</span></label><input id="addr_ko" name="addr_ko" type="text" autocomplete="street-address" maxlength="200" placeholder="서울 강남구 테헤란로 123, 101동 1203호"><p class="err"></p></div>
+        <div class="f" data-req><label for="addr_en">집 주소 (영문)<span class="req">*</span></label><input id="addr_en" name="addr_en" type="text" maxlength="250" placeholder="101-1203, 123 Teheran-ro, Gangnam-gu, Seoul"><span class="hint" style="margin:6px 0 0">네이버·다음 지도에서 주소를 검색하면 영문 주소가 함께 나와요.</span><p class="err"></p></div>
+        <div class="nav"><button class="btn ghost" type="button" data-nav="back" aria-label="이전">←</button><button class="btn" type="button" data-nav="next">다음 <span class="ar">→</span></button></div>
+      </section>
 
-    <section class="card">
-      <h2>취소·환불 규정 안내</h2>
-      <div class="policy" tabindex="0">
-        <p>학부모님, 안녕하세요. 인투유학 미국 교육 디렉터 줄리엣입니다.<br>캠프 참가비는 학교 등록·숙소·차량·현지 예약 등에 출발 전부터 순차적으로 집행됩니다. 취소 시점에 따라 이미 집행된 비용을 제외하고 환불해 드리며, 기준은 아래와 같습니다.</p>
-        <h3>■ 출발 전 취소 환불 기준 (납부하신 캠프비 기준)</h3>
-        <table>
-          <tr><td>출발 60일 전까지</td><td>계약금 100만 원 제외 전액 환불</td></tr>
-          <tr><td>59~30일 전</td><td>70% 환불</td></tr>
-          <tr><td>29~15일 전</td><td>50% 환불</td></tr>
-          <tr><td>14일 전 ~ 출발 전일</td><td>30% 환불</td></tr>
-          <tr><td>당일 취소·미참가</td><td>환불 불가</td></tr>
-        </table>
-        <h3>■ 환불 대상에서 제외되는 항목</h3>
-        <p>항공사 UM 요금, ESTA 수수료, 여행자보험료, 학교에 이미 송금된 등록비 등 제3자 기관에 납부된 실비는 위 비율과 무관하게 각 기관 규정에 따릅니다. 항공권은 가정에서 예매하시므로 해당 없습니다.</p>
-        <h3>■ 부득이한 사유</h3>
-        <p>학생 본인의 질병·사고(진단서 제출), 직계가족 사망, ESTA 거부 등 입국 불가, 항공편 결항·천재지변의 경우에는 취소 시점과 관계없이 이미 집행된 실비만 제외하고 환불해 드립니다. (단순 변심, 학원·학교 일정 변경, 다른 프로그램 선택은 해당하지 않습니다.)</p>
-        <h3>■ 대체 참가자</h3>
-        <p>취소하시는 자리에 다른 학생을 직접 연결해 주시면 시점과 관계없이 계약금 100만 원만 제외하고 전액 환불해 드립니다.</p>
-        <h3>■ 캠프 시작 후 중도 귀국</h3>
-        <p>학생 건강·가족 사정 등으로 중도 귀국하는 경우 남은 기간의 식비·활동비 실비만 환불되며, 귀국 항공권 변경·UM·공항 송영 등 추가 비용은 별도 부담입니다. 생활 규칙 위반에 따른 귀국 조치 시에는 환불되지 않습니다.</p>
-        <h3>■ 취소 절차</h3>
-        <p>취소는 카톡 또는 이메일 서면으로만 접수되며, 접수일 기준으로 위 비율을 적용합니다. 환불금은 접수일로부터 14일 이내 납부하신 계좌로 송금되며, 송금 수수료는 제외됩니다. 얼리버드로 납부하신 경우도 정가가 아닌 실제 납부액 기준으로 환불합니다.</p>
-        <p style="margin-top:12px">이 규정은 신청서에 포함되어 있으며, 계약금 납부 시 확인하신 것으로 간주됩니다. 궁금하신 점은 언제든 연락 주세요.<br>인투유학 미국 교육 디렉터 줄리엣 드림</p>
-      </div>
-      <div class="f" data-req><div class="opts"><label class="opt"><input type="checkbox" name="refund_ack">취소·환불 규정을 확인했습니다.<span class="req">*</span></label></div><p class="err"></p></div>
-    </section>
+      <!-- 3. 보호자 -->
+      <section class="step hide" data-title="보호자">
+        <div class="shead"><p class="k">Step 03 · Guardian</p><h2>캠프 동안 연락드릴 보호자</h2><p>출국부터 귀국까지 소식을 전해 드릴 한 분을 적어 주세요.</p></div>
+        <div class="row">
+          <div class="f" data-req><label for="guardian_name">보호자 성함<span class="req">*</span></label><input id="guardian_name" name="guardian_name" type="text" maxlength="40" placeholder="김민지"><p class="err"></p></div>
+          <div class="f" data-req><label for="guardian_name_en">보호자 영문 성함<span class="req">*</span></label><input id="guardian_name_en" name="guardian_name_en" type="text" data-en maxlength="60" placeholder="KIM MINJI" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
+        </div>
+        <div class="f" data-req><label for="guardian_phone">보호자 연락처 (카카오톡)<span class="req">*</span></label><input id="guardian_phone" name="guardian_phone" type="tel" inputmode="numeric" data-digits maxlength="20" placeholder="01012345678" data-pat="^[\d-]{9,20}$" data-pat-msg="전화번호를 확인해 주세요."><p class="err"></p></div>
+        <div class="f" data-req>
+          <span class="lb">학생과의 관계<span class="req">*</span></span>
+          <div class="opts inline">
+            <label class="opt"><input type="radio" name="guardian_relation" value="어머니">어머니</label>
+            <label class="opt"><input type="radio" name="guardian_relation" value="아버지">아버지</label>
+            <label class="opt"><input type="radio" name="guardian_relation" value="기타">기타</label>
+          </div>
+          <input id="relOther" name="guardian_relation_other" type="text" maxlength="30" placeholder="관계를 적어 주세요 (예: 할머니)" class="hide" style="margin-top:8px">
+          <p class="err"></p>
+        </div>
+        <div class="group">
+          <h3>How did you hear about us?</h3>
+          <div class="f" data-req><label for="source">INTO 캠프를 어떻게 알게 되셨어요?<span class="req">*</span></label><input id="source" name="source" type="text" maxlength="200" placeholder="예: OO학원 원장님 소개, 유튜브, 인스타그램"><p class="err"></p></div>
+        </div>
+        <div class="nav"><button class="btn ghost" type="button" data-nav="back" aria-label="이전">←</button><button class="btn" type="button" data-nav="next">다음 <span class="ar">→</span></button></div>
+      </section>
 
-    <div class="submit">
-      <div id="formErr" class="formerr hide" role="alert"></div>
-      <button class="btn" id="go" type="submit">신청서 제출하기</button>
+      <!-- 4. 확인 · 제출 -->
+      <section class="step hide" data-title="확인">
+        <div class="shead"><p class="k">Step 04 · Review</p><h2>마지막으로 확인해 주세요</h2><p>고칠 곳이 있으면 ‘수정’을 눌러 주세요.</p></div>
+        <dl class="review" id="review"></dl>
+        <details class="pol"><summary>개인정보 수집 및 이용 안내</summary><div class="policy">
+          <h4>수집·이용 목적</h4><p>캠프 참가 접수와 상담, 항공권·학교 등록·숙소 예약, ESTA 등 출국 서류 준비, 현지 안전 관리와 보호자 연락</p>
+          <h4>수집 항목</h4><p>학생 성명(한글·영문), 성별, 생년월일, 주소, 연락처, 학년, 여권 사본 / 보호자 성명(한글·영문), 연락처, 관계</p>
+          <h4>보유 기간</h4><p>캠프 종료 후 1년까지 보관한 뒤 지체 없이 파기합니다. 여권 사본은 캠프가 끝나면 자동으로 파기됩니다.</p>
+          <h4>동의를 거부할 권리</h4><p>동의를 거부하실 수 있으나, 이 경우 캠프 참가 신청이 어렵습니다.</p>
+        </div></details>
+        <details class="pol"><summary>취소·환불 규정</summary><div class="policy">
+          <p>학부모님, 안녕하세요. 인투유학 미국 교육 디렉터 줄리엣입니다.<br>캠프 참가비는 학교 등록·숙소·차량·현지 예약 등에 출발 전부터 순차적으로 집행됩니다. 취소 시점에 따라 이미 집행된 비용을 제외하고 환불해 드리며, 기준은 아래와 같습니다.</p>
+          <h4>■ 출발 전 취소 환불 기준 (납부하신 캠프비 기준)</h4>
+          <table>
+            <tr><td>출발 60일 전까지</td><td>계약금 100만 원 제외 전액 환불</td></tr>
+            <tr><td>59~30일 전</td><td>70% 환불</td></tr>
+            <tr><td>29~15일 전</td><td>50% 환불</td></tr>
+            <tr><td>14일 전 ~ 출발 전일</td><td>30% 환불</td></tr>
+            <tr><td>당일 취소·미참가</td><td>환불 불가</td></tr>
+          </table>
+          <h4>■ 환불 대상에서 제외되는 항목</h4>
+          <p>항공사 UM 요금, ESTA 수수료, 여행자보험료, 학교에 이미 송금된 등록비 등 제3자 기관에 납부된 실비는 위 비율과 무관하게 각 기관 규정에 따릅니다. 항공권은 가정에서 예매하시므로 해당 없습니다.</p>
+          <h4>■ 부득이한 사유</h4>
+          <p>학생 본인의 질병·사고(진단서 제출), 직계가족 사망, ESTA 거부 등 입국 불가, 항공편 결항·천재지변의 경우에는 취소 시점과 관계없이 이미 집행된 실비만 제외하고 환불해 드립니다. (단순 변심, 학원·학교 일정 변경, 다른 프로그램 선택은 해당하지 않습니다.)</p>
+          <h4>■ 대체 참가자</h4>
+          <p>취소하시는 자리에 다른 학생을 직접 연결해 주시면 시점과 관계없이 계약금 100만 원만 제외하고 전액 환불해 드립니다.</p>
+          <h4>■ 캠프 시작 후 중도 귀국</h4>
+          <p>학생 건강·가족 사정 등으로 중도 귀국하는 경우 남은 기간의 식비·활동비 실비만 환불되며, 귀국 항공권 변경·UM·공항 송영 등 추가 비용은 별도 부담입니다. 생활 규칙 위반에 따른 귀국 조치 시에는 환불되지 않습니다.</p>
+          <h4>■ 취소 절차</h4>
+          <p>취소는 카톡 또는 이메일 서면으로만 접수되며, 접수일 기준으로 위 비율을 적용합니다. 환불금은 접수일로부터 14일 이내 납부하신 계좌로 송금되며, 송금 수수료는 제외됩니다. 얼리버드로 납부하신 경우도 정가가 아닌 실제 납부액 기준으로 환불합니다.</p>
+          <p style="margin-top:12px">이 규정은 신청서에 포함되어 있으며, 계약금 납부 시 확인하신 것으로 간주됩니다. 궁금하신 점은 언제든 연락 주세요.<br>인투유학 미국 교육 디렉터 줄리엣 드림</p>
+        </div></details>
+        <div class="consent">
+          <div class="f" data-req><div class="opts"><label class="opt"><input type="checkbox" name="consent"><span>개인정보 수집 및 이용에 동의합니다.<span class="req">*</span></span></label></div><p class="err"></p></div>
+          <div class="f" data-req style="margin-top:8px"><div class="opts"><label class="opt"><input type="checkbox" name="refund_ack"><span>취소·환불 규정을 확인했습니다.<span class="req">*</span></span></label></div><p class="err"></p></div>
+        </div>
+        <div id="formErr" class="formerr hide" role="alert" style="margin:16px 0 0"></div>
+        <div class="nav"><button class="btn ghost" type="button" data-nav="back" aria-label="이전">←</button><button class="btn red" id="go" type="submit">신청서 제출하기</button></div>
+      </section>
+    </form>
+  </div>
+
+  <div class="card done hide" id="done" aria-live="polite">
+    <div class="ic">✓</div>
+    <h2><em>Welcome aboard!</em>신청이 접수되었어요</h2>
+    <p>담당 선생님이 확인한 뒤 카카오톡으로<br>계약금과 다음 일정을 안내해 드릴게요.</p>
+    <div class="next hide" id="estaBox" style="--img:url(img/liberty.webp)">
+      <h3>Next — ESTA</h3>
+      <p>미국에 들어가려면 ESTA(전자여행허가)가 필요해요. 지금 이어서 작성하시면 INTO가 대신 신청해 드려요. 나중에 하셔도 괜찮아요.</p>
+      <a class="btn" id="estaLink" href="esta.html">ESTA 신청서 이어서 작성하기 →</a>
     </div>
-  </form>
+  </div>
 
-  <section class="card done hide" id="done" aria-live="polite">
-    <div class="ic">✅</div>
-    <h2>신청서가 접수되었습니다</h2>
-    <p>담당 선생님이 확인 후 카카오톡이나 전화로 계약금과 다음 일정을 안내해 드릴게요.</p>
-    <div id="estaBox" class="hide">
-      <p class="note" style="text-align:left">미국 입국에는 ESTA(전자여행허가)가 필요합니다. 아래 버튼으로 ESTA 신청서도 이어서 작성하시면 저희가 대신 신청해 드려요. 나중에 작성하셔도 괜찮습니다.</p>
-      <a class="btn" id="estaLink" href="esta.html">ESTA 신청서 이어서 작성하기</a>
-    </div>
-  </section>
-
-  <p class="foot">INTO 인투유학 · 미국 스쿨링 캠프<br>입력하신 정보는 캠프 준비 외의 목적으로 쓰이지 않습니다.</p>
+  <p class="foot"><b>INTO 인투유학</b> · USA Schooling Camp<br>입력하신 정보는 캠프 준비에만 쓰이며, 여권 사본은 캠프가 끝나면 자동으로 파기돼요.</p>
 </main>
 
-<script src="form.js"></script>
-<script src="passport.js"></script>
+<script src="form.js?v=2"></script>
+<script src="passport.js?v=2"></script>
 <script>
 (function(){
   const F = window.INTOFORM, { $, $$, esc } = F;
   const fm = $('#fm');
   F.initDrops(); F.digitsOnly(); F.upperEn();
-  const PC = window.INTOPASS.attach({ drop: '.drop[data-files=passport]', box: '#pcheck', spec: [{label:'영문 성명',sel:'#name_en',kind:'fullname'},{label:'생년월일',sel:'#birth',kind:'birth'},{label:'성별',sel:'input[name=sex]',kind:'sex'}] });
+  const PC = window.INTOPASS.attach({ drop: '.drop[data-files=passport]', box: '#pcheck', autofill: true,
+    spec: [{label:'영문 이름',sel:'#name_en',kind:'fullname'},{label:'생년월일',sel:'#birth',kind:'birth'},{label:'성별',sel:'input[name=sex]',kind:'sex'}] });
+
+  const val = n => { const radio = fm.querySelector('input[type=radio][name="' + n + '"]'); const el = fm.querySelector('[name="' + n + '"]' + (radio ? ':checked' : '')); return el ? (el.value || '').trim() : ''; };
+  const S = F.stepper(fm, { bar: '#stepbar', top: '#formCard', onShow: (i) => { if (i === 3) review(); } });
+  function review(){
+    const progs = $$('input[name=programs]:checked').map(b => b.value);
+    const rel = val('guardian_relation') === '기타' ? (val('guardian_relation_other') || '기타') : val('guardian_relation');
+    const pc = PC.result().status;
+    const rows = [
+      ['프로그램', progs.join(' + ') + (progs.length > 1 ? ' (연속)' : ''), 0],
+      ['학생', val('name') + ' · ' + val('name_en'), 1],
+      ['생년월일', (val('birth') || '').replace(/-/g, '.') + (val('age') ? ' (만 ' + val('age') + '세)' : '') + ' · ' + val('sex'), 1],
+      ['학년', val('school'), 1],
+      ['여권', (F.picked.passport || []).length + '개 파일' + (pc === 'match' ? ' · 여권 정보 일치 ✓' : pc === 'mismatch' ? ' · ⚠️ 여권과 다른 곳 있음' : ''), 1],
+      ['보호자', val('guardian_name') + (rel ? ' (' + rel + ')' : '') + ' · ' + val('guardian_phone'), 2]];
+    $('#review').innerHTML = rows.map(([k, v, s]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd><button type="button" class="edit" data-edit="' + s + '">수정</button></div>').join('');
+  }
 
   // 모집 중인 캠프
+  const PH = ['img/class.webp', 'img/flag.webp', 'img/capitol.webp', 'img/campus.webp'];
   (async () => {
     const box = $('#progs');
     const { data, error } = await F.sb.rpc('into_open_programs');
     if (error || !data || !data.length) {
-      box.innerHTML = '<p class="note">지금 모집 중인 캠프가 없거나 불러오지 못했습니다. 담당 선생님께 문의해 주세요.</p>';
-      $('#go').disabled = true; return;
+      box.innerHTML = '<p class="note">지금 모집 중인 캠프가 없거나 불러오지 못했어요. 담당 선생님께 문의해 주세요.</p>';
+      $('#factProg').textContent = '🗓 모집 일정 문의'; return;
     }
-    const d = s => { if (!s) return ''; const t = new Date(s + 'T00:00:00'); return (t.getMonth() + 1) + '/' + t.getDate(); };
-    box.innerHTML = data.map(p => '<label class="opt"><input type="checkbox" name="programs" data-multi value="' + esc(p.title) + '"><span>' + esc(p.title)
-      + ((p.start_date || p.status === '모집 마감') ? '<small>' + (p.start_date ? d(p.start_date) + (p.end_date ? ' ~ ' + d(p.end_date) : '') : '') + (p.status === '모집 마감' ? ' · 모집 마감 (대기 신청으로 접수)' : '') + '</small>' : '') + '</span></label>').join('');
+    const open = data.filter(p => p.status !== '모집 마감').length;
+    $('#factProg').textContent = '🗓 ' + (open ? '모집 중 ' + open + '개 차수' : '대기 신청 접수 중');
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    box.innerHTML = data.map((p, i) => {
+      const dd = p.start_date ? Math.round((new Date(p.start_date + 'T00:00:00') - today) / 864e5) : null;
+      const wait = p.status === '모집 마감';
+      return '<label class="pcard"><input type="checkbox" name="programs" data-multi value="' + esc(p.title) + '">'
+        + '<span class="ph" style="background-image:url(' + PH[i % PH.length] + ')"><span class="tick">✓</span>' + (dd != null && dd >= 0 ? '<span class="dd">출발 D-' + dd + '</span>' : '') + '</span>'
+        + '<span class="bd"><b>' + esc(p.title) + '</b>' + (p.start_date ? '<small>' + F.kdate(p.start_date) + (p.end_date ? ' – ' + F.kdate(p.end_date) : '') + '</small>' : '')
+        + '<span class="st' + (wait ? ' wait' : '') + '">' + (wait ? '모집 마감 · 대기 신청' : '모집 중') + '</span></span></label>';
+    }).join('');
     const pre = new URLSearchParams(location.search).get('p');
     if (pre) $$('input[name=programs]').forEach(b => { if (b.value === pre) b.checked = true; });
   })();
 
-  // 만 나이 자동 계산
+  // 만 나이 (자동)
   $('#birth').addEventListener('change', e => {
-    const v = e.target.value; if (!v) return;
+    const v = e.target.value; if (!v) { $('#age').value = ''; return; }
     const b = new Date(v + 'T00:00:00'), n = new Date();
     let a = n.getFullYear() - b.getFullYear();
     if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--;
-    if (a >= 0 && a < 120) $('#age').value = a;
+    $('#age').value = a >= 0 && a < 120 ? a : '';
   });
-
-  // 관계: 기타
   $$('input[name=guardian_relation]').forEach(r => r.addEventListener('change', () => $('#relOther').classList.toggle('hide', !(r.value === '기타' && r.checked))));
 
   fm.addEventListener('submit', async e => {
     e.preventDefault();
     const err = $('#formErr'); err.classList.add('hide');
-    if (!F.validate(fm)) return;
+    if (!S.validateAll()) return;
     if (PC.busy()) { err.textContent = '여권을 확인하는 중이에요. 몇 초 뒤에 다시 눌러 주세요.'; err.classList.remove('hide'); return; }
     const pchk = PC.result();
-    if (pchk.status === 'mismatch' && !confirm('여권과 다르게 적힌 곳이 ' + pchk.diffs.length + '군데 있어요 (' + pchk.diffs.map(d => d.label).join(', ') + ').\n그대로 제출할까요?\n\n[취소]를 누르면 고칠 수 있어요.')) { $('#pcheck').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-    const btn = $('#go'); btn.disabled = true; btn.textContent = '올리는 중…';
+    if (pchk.status === 'mismatch' && !confirm('여권과 다르게 적힌 곳이 있어요 (' + pchk.diffs.map(d => d.label).join(', ') + ').\n그대로 제출할까요?\n\n[취소]를 누르면 고칠 수 있어요.')) { S.show(1); setTimeout(() => $('#pcheck').scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); return; }
+    const btn = $('#go'); btn.disabled = true; btn.textContent = '여권 올리는 중…';
     try {
       const data = F.collect(fm);
       data.passport_check = pchk;
@@ -196,9 +233,9 @@
       const files = await F.upload('apply', 'passport');
       btn.textContent = '제출하는 중…';
       const r = await F.submit('camp', data, files);
-      fm.classList.add('hide'); $('#done').classList.remove('hide');
+      $('#formCard').classList.add('hide'); $('#done').classList.remove('hide');
       if (r.token) { $('#estaLink').href = 'esta.html?t=' + encodeURIComponent(r.token); $('#estaBox').classList.remove('hide'); }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      $('#sheet').scrollIntoView({ behavior: 'smooth' });
     } catch (x) {
       err.textContent = x.message; err.classList.remove('hide');
       btn.disabled = false; btn.textContent = '신청서 제출하기';

@@ -1,6 +1,6 @@
 -- ============================================================
 -- 44_countries_pm_english.sql — 국가별 PM · 영문 조직도 · 말레이시아 지부
--- 실행 위치: aim 프로젝트 (lnrugwschlcesaaertgc)
+-- 실행 위치: aim 프로젝트 (lnrugwschlcesaaertgc)  (상태: 적용됨 2026-12-07, MCP)
 --
 --  1) 국가 목록(aim.countries): 대표가 관리자 화면에서 나라를 추가
 --  2) PM = 직급 'PM' + 담당 국가(staff.country)

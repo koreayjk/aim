@@ -31,7 +31,7 @@ const errMsg=e=>{const m=(e&&e.message)||'';return /permission|policy|42501/i.te
 let ctx=null, sb=null, me=null, level=null;
 let students=[], cfg={...DEF}, people=[], names={}, staffAll=[];
 let selId=null, isNew=false, tab='dash', busy=false, built=false;
-let programs=[], tasks=[], docsList=[], payments=[], comms=[], expenses=[], expErr=false, payouts=[], tmpls=[], nlog=[], paySum={}, noticeErr=false, progSel=null, progKind='camp', workMode='tasks', workRegion='', finMode='pay';
+let programs=[], tasks=[], docsList=[], payments=[], comms=[], expenses=[], expErr=false, payouts=[], tmpls=[], nlog=[], paySum={}, noticeErr=false, apps=[], appsErr=false, progSel=null, progKind='camp', workMode='tasks', workRegion='', finMode='pay';
 const F={q:'',p:'',o:'',all:false};
 try{const s=JSON.parse(localStorage.getItem('into-embed')||'{}');F.p=s.p||'';F.o=s.o||'';if(TABS.includes(s.t))tab=s.t}catch(e){}
 const saveF=()=>{try{localStorage.setItem('into-embed',JSON.stringify({p:F.p,o:F.o,t:tab}))}catch(e){}};
@@ -58,6 +58,18 @@ function css(){
 #iv-drawer .iv-split2 > div{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.86rem}
 #iv-drawer .iv-split2 > div > span:first-child{flex:1;color:var(--ink2)}
 #iv-drawer .iv-split2 .iv-ghost{height:30px;padding:0 10px;font-size:.78rem}
+.iv-app{border:1px solid var(--line2);border-radius:11px;padding:0 12px;margin:6px 0;background:rgba(255,255,255,.02)}
+.iv-app.new{border-color:rgba(224,162,58,.55);background:rgba(224,162,58,.07)}
+.iv-app summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 0;cursor:pointer;font-size:.88rem;list-style:none}
+.iv-app summary::-webkit-details-marker{display:none}
+.iv-app summary::before{content:'▸';color:var(--muted)}
+.iv-app[open] summary::before{content:'▾'}
+.iv-app[open]{padding-bottom:12px}
+.iv-atab{width:100%;border-collapse:collapse;font-size:.84rem}
+.iv-atab th{text-align:left;font-weight:600;color:var(--muted);padding:4px 10px 4px 0;white-space:nowrap;vertical-align:top;width:1%}
+.iv-atab td{padding:4px 0;border-bottom:1px solid var(--line);word-break:break-all;user-select:text}
+#intoView .iv-ghost.sm,#iv-drawer .iv-ghost.sm{height:32px;padding:0 11px;font-size:.8rem}
+.iv-asel{height:32px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);padding:0 8px;font-size:.82rem;max-width:100%}
 @media(max-width:560px){#iv-drawer .iv-paysum{grid-template-columns:repeat(2,minmax(0,1fr))}#iv-drawer .iv-payadd{grid-template-columns:1fr 1fr}}
 
 #intoView{--camp:#e0a23a;--campBg:rgba(224,162,58,.14);--warnc:#ff8a7a;--warnBg:rgba(255,122,106,.14);--okc:#3fe3a0;--okBg:rgba(63,227,160,.12);--ambc:#f0c38e;--ambBg:rgba(240,195,142,.13);--bluc:#a9c4ff;--bluBg:rgba(127,168,255,.14);--mutBg:rgba(255,255,255,.06);--colbg:#18181a}
@@ -130,7 +142,7 @@ function css(){
 #iv-drawer .arrow{width:40px;height:40px;border-radius:9px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink)}
 #iv-drawer .acts,.iv-modal .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 #iv-drawer .iv-btn,.iv-modal .iv-btn{height:38px;padding:0 15px;border-radius:9px;border:0;background:#e0a23a;color:#1a1206;font-weight:700}
-#iv-drawer .danger{color:#ff8a7a;border-color:#ff8a7a}
+#iv-drawer .danger,#intoView .danger{color:#ff8a7a;border-color:#ff8a7a}
 #iv-drawer .confirm{margin-top:10px;padding:12px;border-radius:10px;background:rgba(255,122,106,.14);color:#ff8a7a;font-size:.88rem}
 #iv-drawer .log{list-style:none;padding:0 0 0 14px;border-left:2px solid var(--line2)}
 #iv-drawer .log li{position:relative;padding:0 0 12px 4px;font-size:.88rem;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -254,6 +266,7 @@ function build(){
     <div class="dh"><h2 id="iv-dTitle">새 상담</h2><span class="iv-chip c-camp" id="iv-dChip"></span><button class="x" id="iv-dClose" type="button" aria-label="닫기">×</button></div>
     <form id="iv-form" autocomplete="off">
       <div class="stagebar"><button class="arrow" type="button" id="iv-stPrev" aria-label="이전 단계">◀</button><label for="iv-f-stage" style="position:absolute;left:-9999px">단계</label><select id="iv-f-stage"></select><button class="arrow" type="button" id="iv-stNext" aria-label="다음 단계">▶</button></div>
+      <div id="iv-appWrap"></div>
       <div class="sec">학생</div>
       <div class="grid"><label class="f">이름 *<input id="iv-f-name" required maxlength="80"></label><label class="f">학년·나이<input id="iv-f-grade" placeholder="예: 중2"></label><label class="f full">프로그램<select id="iv-f-program"></select></label></div>
       <div class="sec">학부모 · 연락</div>
@@ -321,6 +334,7 @@ function wireDrawer(){
   $('stPrev').onclick=()=>step(-1);$('stNext').onclick=()=>step(1);$('f-stage').onchange=()=>{$('dChip').textContent=SN[$('f-stage').value]};
   $('form').addEventListener('submit',onSave);
   $('payWrap').addEventListener('click',e=>{if(e.target.closest('button'))e.preventDefault();onPayBoxClick(e)});
+  $('appWrap').addEventListener('click',e=>{if(e.target.closest('button'))e.preventDefault();onAppClick(e)});
   $('logAdd').onclick=onLogAdd;
   $('del').onclick=()=>$('confirm').classList.remove('iv-hide');$('delNo').onclick=()=>$('confirm').classList.add('iv-hide');
   $('delYes').onclick=async()=>{const id=selId;if(await run(()=>sb.from('into_students').delete().eq('id',id),'삭제했습니다')){closeDrawer(true);reload()}};
@@ -357,12 +371,14 @@ async function loadData(){
     fin?sb.from('into_expenses').select('*').order('paid_at',{ascending:false}):Promise.resolve({data:[]})
   ]);
   programs=pg.data||[];tasks=tk.data||[];docsList=dc.data||[];payments=py.data||[];comms=cm.data||[];expenses=ex.data||[];expErr=!!ex.error;
-  const [po,nt,nl,psm]=await Promise.all([
+  const [po,nt,nl,psm,ap]=await Promise.all([
     fin?sb.from('into_payouts').select('*'):Promise.resolve({data:[]}),
     sb.from('into_notice_templates').select('*').order('sort',{ascending:true}),
     sb.from('into_notice_log').select('*'),
-    sb.rpc('into_pay_summary')
+    sb.rpc('into_pay_summary'),
+    sb.from('into_applications').select('*').order('created_at',{ascending:false}).limit(500)
   ]);
+  apps=ap.data||[];appsErr=!!ap.error;
   payouts=po.data||[];tmpls=nt.data||[];nlog=nl.data||[];noticeErr=!!nt.error;
   paySum={};for(const r of (psm.data||[]))paySum[r.student_id]=r;
   if(pg.error||tk.error)note('일부 데이터를 불러오지 못했습니다. DB 업데이트(41_into_more.sql)가 적용됐는지 확인해 주세요.');
@@ -471,12 +487,12 @@ function openDrawer(id,keepForm){
   if(!keepForm){for(const k of FIELDS){const el=$('f-'+k);if(el)el.value=d[k]??''}for(const [k] of DOCS)$('d-'+k).value=docOf(d,k);for(const [k] of AG)$('ag-'+k).checked=!!(d.agency&&d.agency[k]);showAgFee()}
   $('dTitle').textContent=s?s.name:'새 상담 등록';$('dChip').textContent=SN[d.stage]||'';
   $('del').classList.toggle('iv-hide',!s);$('logWrap').classList.toggle('iv-hide',!s);$('confirm').classList.add('iv-hide');
-  renderLog(s);renderPayBox(s);$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('shade').classList.add('on');render();
+  renderLog(s);renderPayBox(s);renderAppBox(s);$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('shade').classList.add('on');render();
   if(isNew&&!keepForm)setTimeout(()=>$('f-name').focus(),60);
 }
 function closeDrawer(silent){const d=$('drawer');if(!d)return;d.classList.remove('open');d.setAttribute('aria-hidden','true');$('shade').classList.remove('on');selId=null;isNew=false;if(!silent)render()}
 function renderLog(s){const log=(s&&Array.isArray(s.log))?[...s.log].reverse():[];
-  $('log').innerHTML=log.length?log.map(l=>'<li><small>'+esc(names[l.by]||'팀원')+' · '+esc(fmt(l.at))+'</small>'+esc(l.text)+'</li>').join(''):'<li><small>아직 기록이 없습니다</small></li>'}
+  $('log').innerHTML=log.length?log.map(l=>'<li><small>'+esc(whoBy(l.by))+' · '+esc(fmt(l.at))+'</small>'+esc(l.text)+'</li>').join(''):'<li><small>아직 기록이 없습니다</small></li>'}
 function readForm(){const o={};for(const k of FIELDS){const el=$('f-'+k);if(el)o[k]=el.value.trim()||null}o.name=o.name||'';o.stage=o.stage||'inquiry';o.region=o.region||'KR';
   o.docs={};for(const [k] of DOCS)o.docs[k]=$('d-'+k).value;o.agency={};for(const [k] of AG)o.agency[k]=$('ag-'+k).checked;return o}
 function showAgFee(){const n=AG.filter(([k])=>$('ag-'+k)&&$('ag-'+k).checked).length;$('agFee').textContent=n?('대행료 '+won(agFee(n))+' ('+n+'개)'):''}
@@ -559,14 +575,15 @@ function renderDash(){
   // 최근 활동
   const acts=[];for(const s of students)for(const l of (s.log||[]))acts.push({at:l.at,by:l.by,text:l.text,name:s.name,id:s.id});
   acts.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
-  const actHtml=acts.length?acts.slice(0,8).map(a=>'<button type="button" class="iv-act" data-act="s:'+esc(a.id)+'"><b>'+esc(names[a.by]||'팀원')+'</b> · '+esc(a.name)+' — '+esc(String(a.text).split('\n')[0].slice(0,80))+'<small>'+esc(fmt(a.at))+'</small></button>').join(''):'<p class="iv-muted">아직 활동이 없습니다.</p>';
+  const actHtml=acts.length?acts.slice(0,8).map(a=>'<button type="button" class="iv-act" data-act="s:'+esc(a.id)+'"><b>'+esc(whoBy(a.by))+'</b> · '+esc(a.name)+' — '+esc(String(a.text).split('\n')[0].slice(0,80))+'<small>'+esc(fmt(a.at))+'</small></button>').join(''):'<p class="iv-muted">아직 활동이 없습니다.</p>';
   const ac=alertCounts();
   const nHtml=noticeErr?'':'<button type="button" class="iv-panel iv-nbanner'+(ac.late?' late':'')+'" data-act="n:">🔔 <b>오늘 보낼 안내 '+ac.today+'건</b>'+(ac.late?' · <b style="color:#ff8a7a">놓친 안내 '+ac.late+'건</b>':'')+'<span class="iv-muted" style="margin-left:auto">안내 일정 열기 →</span></button>';
-  $('dashV').innerHTML=nHtml+'<div class="iv-panel"><h3>캠프·세미나 타임라인</h3>'+tlHtml+'</div><div class="iv-grid2"><div class="iv-panel"><h3>다가오는 마감 (2주)</h3>'+dlHtml+'</div><div class="iv-panel"><h3>팀 진행상황</h3>'+teamHtml+'</div></div><div class="iv-panel"><h3>최근 활동</h3>'+actHtml+'</div>';
+  $('dashV').innerHTML=nHtml+appDashHtml()+'<div class="iv-panel"><h3>캠프·세미나 타임라인</h3>'+tlHtml+'</div><div class="iv-grid2"><div class="iv-panel"><h3>다가오는 마감 (2주)</h3>'+dlHtml+'</div><div class="iv-panel"><h3>팀 진행상황</h3>'+teamHtml+'</div></div><div class="iv-panel"><h3>최근 활동</h3>'+actHtml+'</div>';
 }
-function onDashClick(e){const b=e.target.closest('[data-act],[data-prog]');if(!b)return;
+function onDashClick(e){if(e.target.closest('[data-afile]'))return onAppClick(e);const b=e.target.closest('[data-act],[data-prog]');if(!b)return;
   const a=b.dataset.act||('p:'+b.dataset.prog);const [k,id]=a.split(':');
   if(k==='n')return setTab('notice');
+  if(k==='ap'||k==='ad'||k==='lk')return onAppClick(e);
   if(k==='s'){setTab('board');openDrawer(id)}else if(k==='t'){const t=tasks.find(x=>x.id===id);if(t)editTask(t)}else if(k==='p'){progSel=id;setTab('prog')}}
 
 /* ---------- 캠프·세미나 ---------- */
@@ -813,7 +830,7 @@ function onFinClick(e){
 /* ---------- 캠프 진행 자동화: 결제 · 분배 · 안내 일정 ---------- */
 const REG_ST=['deposit','paid','prep','onsite'];
 const ANCHORS={signup:'신청일(등록일)',refund_cutoff:'계약금 환불 마감일',airfare_due:'항공비 마감일',balance_due:'잔금 마감일',start_date:'출발(시작)일',end_date:'종료일'};
-const CONDS={always:'항상 보냄',unpaid_deposit:'계약금 미납일 때만',unpaid_airfare:'항공비 미납일 때만',unpaid_balance:'잔금 미납일 때만'};
+const CONDS={always:'항상 보냄',unpaid_deposit:'계약금 미납일 때만',unpaid_airfare:'항공비 미납일 때만',unpaid_balance:'잔금 미납일 때만',no_esta:'ESTA 신청서를 아직 안 받았을 때만'};
 const PAY_ITEMS=['계약금','잔금','항공비','기타'];
 const progOf=s=>programs.find(p=>p.title===s.program)||null;
 const addDays=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
@@ -835,7 +852,7 @@ function anchorDate(s,a){if(a==='signup')return String(s.created_at||'').slice(0
 function fillMsg(body,s){const m=money(s),p=m.p||{};
   const v={'학부모':s.parent||'학부모','학생':s.name||'','프로그램':s.program||'','캠프비':m.campFee?won(m.campFee):'(캠프비)','계약금':m.depAmt?won(m.depAmt):'(계약금)',
     '항공비':m.airLeft?won(m.airLeft):(m.airC?won(m.airC):'(항공비 금액)'),'잔금':m.balanceLeft?won(m.balanceLeft):'(잔금)','미납액':won(m.balanceLeft+m.airLeft),
-    '환불마감일':kDate(p.refund_cutoff),'항공비마감일':kDate(p.airfare_due),'잔금마감일':kDate(p.balance_due),'출발일':kDate(p.start_date),'종료일':kDate(p.end_date)};
+    '환불마감일':kDate(p.refund_cutoff),'항공비마감일':kDate(p.airfare_due),'잔금마감일':kDate(p.balance_due),'출발일':kDate(p.start_date),'종료일':kDate(p.end_date),'ESTA링크':estaUrl(s),'신청서링크':APPLY_URL};
   return String(body||'').replace(/\{([^{}]+)\}/g,(x,k)=>v[k]!==undefined?v[k]:x)}
 // 보낼 안내 목록: 템플릿 × 학생 → 날짜·조건 계산
 function noticeItems(){
@@ -852,12 +869,13 @@ function noticeItems(){
       if(!sent){ const m=money(s);
         if(t.cond==='unpaid_deposit'&&m.depositOk) continue;
         if(t.cond==='unpaid_airfare'&&m.airfareOk) continue;
-        if(t.cond==='unpaid_balance'&&m.balanceOk) continue; }
+        if(t.cond==='unpaid_balance'&&m.balanceOk) continue;
+        if(t.cond==='no_esta'&&(['done','prog','na'].includes(docOf(s,'esta'))||apps.some(a=>a.kind==='esta'&&a.student_id===s.id))) continue; }
       out.push({s,t,due,sent,st:sent?'sent':(due<T?'late':(due===T?'today':'soon'))});
     }}
   return out.sort((x,y)=>x.due.localeCompare(y.due)||String(x.s.name).localeCompare(String(y.s.name)));
 }
-function alertCounts(){const it=noticeItems();return {late:it.filter(x=>x.st==='late').length,today:it.filter(x=>x.st==='today').length}}
+function alertCounts(){const it=noticeItems();return {late:it.filter(x=>x.st==='late').length,today:it.filter(x=>x.st==='today').length+apps.filter(a=>!a.reviewed).length}}
 function pushAlerts(){try{if(ctx&&ctx.onAlerts)ctx.onAlerts(alertCounts())}catch(e){}}
 
 /* 안내 일정 화면 */
@@ -888,7 +906,7 @@ function renderNotice(){
     '<div class="iv-panel"><div class="iv-prow"><h3 style="margin:0">안내 문구 · 일정 설정 <span class="iv-muted">'+tmpls.length+'</span></h3><button type="button" class="iv-ghost" id="iv-nTpl" style="margin-left:auto">'+(noticeEdit?'접기':'펼치기')+'</button><button type="button" class="iv-btn" id="iv-nNew">+ 안내 추가</button></div>'+
     (noticeEdit?'<div class="iv-tbox" style="margin-top:10px"><table class="iv-dt"><thead><tr><th>안내</th><th>차수</th><th>언제</th><th>조건</th><th></th></tr></thead><tbody>'+
       tmpls.slice().sort((a,b)=>(a.sort||0)-(b.sort||0)).map(t=>'<tr><td class="nm"><button type="button" class="iv-linkb" data-ntpl="'+esc(t.id)+'"><b>'+esc(t.title)+'</b></button>'+(t.active?'':'<span>꺼짐</span>')+'</td><td>'+esc(t.program||'모든 캠프')+'</td><td class="nw">'+esc(ANCHORS[t.anchor]||t.anchor)+' '+(Number(t.offset_days)?(t.offset_days<0?(-t.offset_days)+'일 전':t.offset_days+'일 후'):'당일')+'</td><td>'+esc(CONDS[t.cond]||t.cond)+'</td><td class="nw"><button type="button" class="iv-ghost" data-ntpl="'+esc(t.id)+'" style="height:32px">수정</button></td></tr>').join('')+
-      '</tbody></table></div><p class="iv-muted" style="margin-top:8px">문구에 쓸 수 있는 칸: {학부모} {학생} {프로그램} {캠프비} {계약금} {항공비} {잔금} {미납액} {환불마감일} {항공비마감일} {잔금마감일} {출발일} {종료일}</p>':'')+'</div>';
+      '</tbody></table></div><p class="iv-muted" style="margin-top:8px">문구에 쓸 수 있는 칸: {학부모} {학생} {프로그램} {캠프비} {계약금} {항공비} {잔금} {미납액} {환불마감일} {항공비마감일} {잔금마감일} {출발일} {종료일} {ESTA링크} {신청서링크}</p>':'')+'</div>';
 }
 function tplModal(t){
   const isNewT=!t;t=t||{active:true,anchor:'start_date',offset_days:-7,cond:'always',sort:tmpls.length+1};
@@ -896,7 +914,7 @@ function tplModal(t){
     fields:[{k:'title',label:'안내 이름 *',full:true,ph:'예: 항공비 납부 안내'},{k:'program',label:'적용 차수',type:'select',opts:[['','모든 캠프 차수'],...programs.filter(p=>p.kind==='camp').map(p=>[p.title,p.title])]},
       {k:'anchor',label:'기준일',type:'select',opts:Object.entries(ANCHORS)},{k:'offset_days',label:'며칠 (전: -7 · 당일: 0 · 후: 3)',type:'number'},
       {k:'cond',label:'보내는 조건',type:'select',opts:Object.entries(CONDS)},{k:'sort',label:'정렬 순서',type:'number'},{k:'active',label:'사용',type:'check'},
-      {k:'body',label:'보낼 문구 — {학부모} {학생} {프로그램} {캠프비} {계약금} {항공비} {잔금} {미납액} {환불마감일} {항공비마감일} {잔금마감일} {출발일} {종료일}',type:'textarea',full:true,rows:9}],
+      {k:'body',label:'보낼 문구 — {학부모} {학생} {프로그램} {캠프비} {계약금} {항공비} {잔금} {미납액} {환불마감일} {항공비마감일} {잔금마감일} {출발일} {종료일} {ESTA링크} {신청서링크}',type:'textarea',full:true,rows:9}],
     afterOpen:()=>{const o=document.getElementById('iv-ed-offset_days');if(o){o.removeAttribute('min');o.setAttribute('step','1')}},
     onSave:async v=>{if(!v.title){toast('안내 이름을 입력해 주세요');return false}v.program=v.program||null;v.offset_days=Number(v.offset_days)||0;v.sort=Number(v.sort)||0;v.body=v.body||'';
       return isNewT?run(()=>sb.from('into_notice_templates').insert(v),'안내를 추가했습니다'):run(()=>sb.from('into_notice_templates').update(v).eq('id',t.id),'저장했습니다')},
@@ -999,6 +1017,62 @@ async function onPayBoxClick(e){
     if(await run(()=>cur?sb.from('into_payouts').update(row).eq('id',cur.id):sb.from('into_payouts').insert(row),k==='remit'?'미국 송금 완료로 표시했습니다':'인투마케팅 지급 완료로 표시했습니다'))reload();
   }
 }
+
+/* ---------- 온라인 신청서 (camp/apply.html · camp/esta.html) ---------- */
+const SITE='https://im.imamericagroup.com';
+const APPLY_URL=SITE+'/camp/apply.html';
+const estaUrl=s=>SITE+'/camp/esta.html'+(s&&s.apply_token?'?t='+s.apply_token:'');
+function whoBy(id){return id?(names[id]||'팀원'):'학부모 (온라인)'}
+const AKIND={camp:'📝 캠프 신청서',esta:'🛂 ESTA 신청서'};
+const AF={camp:[['programs','희망 프로그램'],['name','지원자'],['name_en','영문 성명'],['sex','성별'],['birth','생년월일'],['age','만 나이'],['phone','지원자 연락처'],['school','현재 학력'],['addr_ko','주소'],['addr_en','영문 주소'],['guardian_name','주 보호자'],['guardian_name_en','보호자 영문'],['guardian_phone','보호자 연락처'],['guardian_relation','관계'],['source','알게 된 경로'],['consent','개인정보 동의'],['refund_ack','환불 규정 확인']],
+  esta:[['student_name','학생'],['surname_en','영문 성'],['given_en','영문 이름'],['other_names','다른 이름'],['sex','성별'],['birth','생년월일'],['birth_city','출생 도시'],['birth_country','출생 국가'],['passport_no','여권번호'],['passport_country','발급 국가'],['passport_issue','발급일'],['passport_expiry','만료일'],['other_nat','다른 국적'],['email','이메일'],['phone','전화'],['addr_en','영문 주소'],['city_en','시·구'],['state_en','시·도'],['sns','SNS'],['father_sur','아버지 성'],['father_given','아버지 이름'],['mother_sur','어머니 성'],['mother_given','어머니 이름'],['school_en','학교'],['school_addr','학교 주소'],['emer_name','비상연락 성함'],['emer_phone','비상연락 전화'],['emer_email','비상연락 이메일']]};
+function aVal(v){if(Array.isArray(v))return v.join(' + ');if(v===true)return '예';if(v===false)return '아니요';return v==null?'':String(v)}
+function appBody(a){const d=a.data||{};const rows=(AF[a.kind]||[]).filter(([k])=>d[k]!==undefined&&d[k]!==''&&!(Array.isArray(d[k])&&!d[k].length));
+  let h='<table class="iv-atab">'+rows.map(([k,n])=>'<tr><th>'+esc(n)+'</th><td>'+esc(aVal(d[k]))+'</td></tr>').join('');
+  if(a.kind==='esta'){const yes=[1,2,3,4,5,6,7,8,9].filter(i=>d['q'+i]==='예');h+='<tr><th>자격 질문</th><td>'+(yes.length?'<b style="color:#ff8a7a">‘예’ 응답: '+yes.join(', ')+'번 — 확인 필요</b>':'모두 ‘아니요’')+'</td></tr>'}
+  h+='</table>';
+  const fs=Array.isArray(a.files)?a.files:[];
+  if(fs.length)h+='<div class="iv-prow" style="flex-wrap:wrap;margin-top:6px">'+fs.map(f=>'<button type="button" class="iv-ghost sm" data-afile="'+esc(f.path)+'">📎 '+esc(f.name||'여권')+'</button>').join('')+'</div>';
+  return h}
+function appCard(a,withStu){const s=a.student_id&&students.find(x=>x.id===a.student_id);
+  const nm=s?s.name:(((a.data&&(a.data.name||a.data.student_name))||'이름 없음')+' (학생 미연결)');
+  return '<details class="iv-app'+(a.reviewed?'':' new')+'"><summary><span>'+esc(AKIND[a.kind]||a.kind)+'</span>'+(withStu?'<b>'+esc(nm)+'</b>':'')+
+    '<small class="iv-muted">'+esc(fmt(a.created_at))+'</small>'+(a.reviewed?'<span class="iv-chip c-ok" style="margin-left:auto">확인함</span>':'<span class="iv-chip c-amb" style="margin-left:auto">새 신청</span>')+'</summary>'+appBody(a)+
+    '<div class="iv-prow" style="flex-wrap:wrap;margin-top:8px">'+(!a.student_id?'<select class="iv-asel" data-alink="'+esc(a.id)+'" aria-label="학생에 연결"><option value="">학생에 연결…</option>'+students.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name+(x.program?' · '+x.program:''))+'</option>').join('')+'</select>':'')+
+    (s&&withStu?'<button type="button" class="iv-ghost sm" data-act="s:'+esc(s.id)+'">학생 열기</button>':'')+
+    '<button type="button" class="iv-ghost sm" data-act="ap:'+esc(a.id)+'">'+(a.reviewed?'새 신청으로 되돌리기':'✓ 확인 완료')+'</button><button type="button" class="iv-ghost sm danger" data-act="ad:'+esc(a.id)+'" style="margin-left:auto">신청서 삭제</button></div></details>'}
+function renderAppBox(s){const w=$('appWrap');if(!w)return;if(!s||appsErr){w.innerHTML='';return}
+  const mine=apps.filter(a=>a.student_id===s.id);
+  w.innerHTML='<div class="sec">온라인 신청서</div>'+(mine.length?mine.map(a=>appCard(a,false)).join(''):'<p class="iv-muted" style="font-size:.84rem">아직 온라인으로 받은 신청서가 없습니다.</p>')+
+    '<div class="iv-prow" style="flex-wrap:wrap;margin:8px 0 4px"><button type="button" class="iv-ghost sm" data-act="lk:esta">🛂 이 학생 ESTA 신청서 링크 복사</button><button type="button" class="iv-ghost sm" data-act="lk:apply">📝 캠프 신청서 링크 복사</button></div>'}
+function appDashHtml(){if(appsErr)return '';
+  const fresh=apps.filter(a=>!a.reviewed);
+  return '<div class="iv-panel"><div class="iv-prow" style="flex-wrap:wrap"><h3 style="margin:0">온라인 신청서'+(fresh.length?' <span class="iv-chip c-amb">새 신청 '+fresh.length+'건</span>':'')+'</h3>'+
+    '<button type="button" class="iv-ghost sm" data-act="lk:apply" style="margin-left:auto">📝 캠프 신청서 링크 복사</button><button type="button" class="iv-ghost sm" data-act="lk:esta0">🛂 ESTA 신청서 링크 복사</button></div>'+
+    (fresh.length?'<div style="margin-top:10px">'+fresh.slice(0,20).map(a=>appCard(a,true)).join('')+'</div>':'<p class="iv-muted" style="margin-top:8px">새로 들어온 신청서가 없습니다. 위 링크를 학부모님께 보내면 작성하는 즉시 여기와 상담 보드에 올라옵니다.</p>')+'</div>'}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'복사했어요')}catch(e){window.prompt('아래 내용을 복사하세요',t)}}
+async function onAppClick(e){
+  const f=e.target.closest('[data-afile]');
+  if(f){const w=window.open('','_blank');const r=await sb.storage.from('into-docs').createSignedUrl(f.dataset.afile,300);
+    if(r.error||!r.data){if(w)w.close();return note('파일을 열지 못했습니다: '+errMsg(r.error))}if(w)w.location=r.data.signedUrl;else location.href=r.data.signedUrl;return}
+  const b=e.target.closest('[data-act]');if(!b)return;const [k,id]=b.dataset.act.split(':');
+  if(k==='s'){setTab('board');return openDrawer(id)}
+  if(k==='lk'){const s=selId&&students.find(x=>x.id===selId);
+    if(id==='apply')return copyText(APPLY_URL,'캠프 신청서 링크를 복사했어요 — 카카오톡으로 보내 주세요');
+    if(id==='esta0')return copyText(estaUrl(null),'ESTA 신청서 링크를 복사했어요 (학생 미지정 — 접수 후 학생에 연결해 주세요)');
+    if(id==='esta'){if(!s||!s.apply_token)return note('학생 개인 링크가 아직 없습니다. DB 업데이트(46_into_forms.sql)를 확인해 주세요.');return copyText(estaUrl(s),s.name+' 학생 ESTA 신청서 링크를 복사했어요')}
+    return}
+  const a=apps.find(x=>x.id===id);if(!a)return;
+  if(k==='ap'){if(await run(()=>sb.from('into_applications').update({reviewed:!a.reviewed}).eq('id',a.id),a.reviewed?'새 신청으로 되돌렸습니다':'확인 완료로 표시했습니다'))reload();return}
+  if(k==='ad'){if(!confirm('이 신청서를 삭제할까요? 올린 여권 파일도 함께 지웁니다.'))return;
+    const paths=(Array.isArray(a.files)?a.files:[]).map(x=>x.path).filter(Boolean);
+    if(await run(async()=>{if(paths.length){const r=await sb.storage.from('into-docs').remove(paths);if(r.error)return r}return sb.from('into_applications').delete().eq('id',a.id)},'신청서를 삭제했습니다'))reload();return}
+}
+async function onAppLink(e){const sel=e.target.closest('[data-alink]');if(!sel||!sel.value)return;const a=apps.find(x=>x.id===sel.dataset.alink);const s=students.find(x=>x.id===sel.value);if(!a||!s)return;
+  const patch={log:[...(s.log||[]),{at:new Date().toISOString(),by:me.id,text:(a.kind==='esta'?'🛂 ESTA 신청서':'📝 캠프 신청서')+' 연결 ('+fmt(a.created_at)+' 접수)'}]};
+  if(a.kind==='esta'&&docOf(s,'esta')==='todo')patch.docs={...(s.docs||{}),esta:'prog'};
+  if(await run(async()=>{const r=await sb.from('into_applications').update({student_id:s.id}).eq('id',a.id);if(r.error)return r;return sb.from('into_students').update(patch).eq('id',s.id)},s.name+' 학생에 연결했습니다'))reload()}
+document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('[data-alink]'))onAppLink(e)});
 
 /* ---------- admin.html 연결 ---------- */
 async function init(c){

@@ -3,18 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>@IM — Organization</title>
-<meta name="description" content="The @IM team — board, CEO, project managers by country and teams.">
+<title>IM Genesis — Organization</title>
+<meta name="description" content="The IM Genesis team — board, CEO, project managers by country and teams.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="IM Genesis">
-<meta property="og:title" content="@IM — Organization">
-<meta property="og:description" content="The @IM team — board, CEO, project managers by country and teams.">
+<meta property="og:title" content="IM Genesis — Organization">
 <meta property="og:url" content="https://im.imamericagroup.com/org.html">
-<meta property="og:image" content="https://im.imamericagroup.com/og-image.png">
+<meta property="og:image" content="https://im.imamericagroup.com/assets/og/org.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://im.imamericagroup.com/assets/og/org.jpg">
+<meta property="og:description" content="The IM Genesis team — board, CEO, project managers by country and teams.">
+<meta property="og:locale" content="en_US">
 <meta name="theme-color" content="#121212">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -130,8 +131,8 @@
 </div>
 <script src="assets/im.js"></script>
 <script>
-const T=imMerge({ko:{title:"@IM — 조직도 / Organization",kick:"Organization",h1:"@IM <em>조직도</em>",sub:"이사회 · 대표 · PM · 부서 · 크루 전체 구성"},
-  en:{title:"@IM — Organization",kick:"Organization",h1:"@IM <em>organization</em>",sub:"Board · CEO · PMs · departments · crew"}});
+const T=imMerge({ko:{title:"IM Genesis — 조직도 / Organization",kick:"Organization",h1:"@IM <em>조직도</em>",sub:"이사회 · 대표 · PM · 부서 · 크루 전체 구성"},
+  en:{title:"IM Genesis — Organization",kick:"Organization",h1:"@IM <em>organization</em>",sub:"Board · CEO · PMs · departments · crew"}});
 function setLang(l){const t=T[l];document.documentElement.lang=l;try{localStorage.setItem('imLang',l)}catch(e){}document.title=t.title;
   document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.getAttribute('data-i18n');if(t[k]!==undefined)e.innerHTML=t[k];});
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));}

@@ -3,18 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>@IM — Print Portfolio</title>
-<meta name="description" content="Print and promotional work by @IM — posters, brochures, pamphlets and business cards.">
+<title>IM Genesis — Print Portfolio</title>
+<meta name="description" content="Print and promotional work by IM Genesis — posters, brochures, pamphlets and business cards.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="IM Genesis">
-<meta property="og:title" content="@IM — Print Portfolio">
-<meta property="og:description" content="Print and promotional work by @IM — posters, brochures, pamphlets and business cards.">
+<meta property="og:title" content="IM Genesis — Print Portfolio">
 <meta property="og:url" content="https://im.imamericagroup.com/print/">
-<meta property="og:image" content="https://im.imamericagroup.com/og-image.png">
+<meta property="og:image" content="https://im.imamericagroup.com/assets/og/print.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:locale" content="en_US">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://im.imamericagroup.com/assets/og/print.jpg">
+<meta property="og:description" content="Print and promotional work by IM Genesis — posters, brochures, pamphlets and business cards.">
+<meta property="og:locale" content="en_US">
 <meta name="theme-color" content="#121212">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -225,7 +226,7 @@ function setLang(l){
   const t = T[l];
   document.documentElement.lang = l;
   try{localStorage.setItem('imLang',l)}catch(e){}
-  document.title = (l==='ko' ? "@IM — 홍보물 작업물" : "@IM — Print Portfolio");
+  document.title = (l==='ko' ? "IM Genesis — 홍보물 작업물" : "IM Genesis — Print Portfolio");
   document.querySelectorAll('[data-i18n]').forEach(e=>{
     const k = e.getAttribute('data-i18n');
     if(t[k] !== undefined) e.innerHTML = t[k];

@@ -20,6 +20,19 @@ button{font-family:inherit;cursor:pointer}
 input,select,textarea{font-family:inherit}
 .blogo{height:32px;border-radius:8px;display:block}
 .brandrow{display:flex;align-items:center;gap:11px}
+.splash{position:fixed;inset:0;z-index:120;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(60% 50% at 50% 45%,rgba(127,168,255,.10),transparent 70%),var(--bg);transition:opacity .35s ease,visibility .35s}
+.splash.off{opacity:0;visibility:hidden}
+.splash .lg{position:relative;width:104px;height:66px;animation:spIn .7s cubic-bezier(.2,.8,.2,1) both}
+.splash .lg img{width:100%;height:100%;display:block;filter:drop-shadow(0 10px 30px rgba(110,120,255,.35))}
+.splash .lg::after{content:'';position:absolute;inset:0;-webkit-mask:url(/assets/brand/imgenesis-mark.svg) center/contain no-repeat;mask:url(/assets/brand/imgenesis-mark.svg) center/contain no-repeat;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.95) 48%,rgba(255,255,255,.2) 54%,transparent 64%) 0 0/260% 100% no-repeat;background-position:160% 0;animation:spShine 1.6s .35s cubic-bezier(.45,.05,.25,1) infinite}
+.splash .wm{font-weight:700;font-size:.78rem;letter-spacing:.32em;text-transform:uppercase;color:var(--muted);animation:spFade .8s .25s both}
+.splash .bar{width:120px;height:2px;border-radius:2px;background:var(--line);overflow:hidden;animation:spFade .8s .35s both}
+.splash .bar i{display:block;width:40%;height:100%;border-radius:2px;background:linear-gradient(90deg,#7fa8ff,#b4a4e0,#e0549f);animation:spBar 1.1s ease-in-out infinite}
+@keyframes spIn{from{opacity:0;transform:scale(.86) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes spShine{0%{background-position:160% 0}60%,100%{background-position:-60% 0}}
+@keyframes spFade{from{opacity:0}to{opacity:1}}
+@keyframes spBar{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+@media(prefers-reduced-motion:reduce){.splash .lg,.splash .lg::after,.splash .bar i{animation:none}}
 .gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:80;padding:24px}
 .gate .box{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:42px 34px;max-width:380px;width:100%;text-align:center;box-shadow:0 40px 80px -44px rgba(25,34,49,.5)}
 .gate h1{font-size:1.35rem;font-weight:600;margin:16px 0 4px}
@@ -237,6 +250,57 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;pa
 .gm-del{border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer;color:#e09c95;font-weight:700;padding:6px 0}
 .gm-del:hover{background:rgba(237,101,65,.17)}
 .gm-add{margin-top:4px}
+/* --- 조직도 v2: 트리 연결선 --- */
+.orgpage{padding:10px 2px 8px}
+.oc-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
+.oc-head h2{margin:0;font-size:1.45rem;letter-spacing:-.01em}
+.oc-head p{color:var(--muted);font-size:.84rem;margin-top:2px}
+.oc-stats{display:flex;flex-wrap:wrap;gap:6px}
+.oc-stats span{font-size:.76rem;font-weight:700;color:var(--ink2);border:1px solid var(--line2);border-radius:99px;padding:4px 11px;background:var(--soft)}
+.oc-stats b{color:#fff}
+.oc-stem{width:2px;height:20px;margin:0 auto;background:var(--line2)}
+.oc-cap{display:table;margin:0 auto;font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line2);border-radius:99px;padding:4px 12px;background:var(--bg)}
+.oc-board{max-width:880px;margin:0 auto;border:1px solid var(--line2);border-radius:20px;padding:18px 18px 20px;background:radial-gradient(120% 140% at 50% 0%,rgba(220,186,132,.08),transparent 60%),var(--panel)}
+.oc-board>.oc-cap{margin-top:-31px;margin-bottom:12px}
+.oc-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.oc-div{display:flex;align-items:center;gap:12px;margin:16px 0 12px;color:var(--muted);font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.oc-div::before,.oc-div::after{content:'';flex:1;height:1px;background:var(--line)}
+.gcard{display:flex;align-items:center;gap:10px;text-align:left;min-width:0;width:220px;padding:10px 12px;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.03);box-shadow:none}
+.gcard>div{min-width:0}
+.gav{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.86rem;color:#fff;background:linear-gradient(135deg,#3d5a8f,#27364f);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.gcard-n{font-weight:800;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard-t{font-size:.72rem;color:var(--navy);font-weight:600;margin-top:1px;line-height:1.35}
+.gcard.chair{width:240px;border-color:rgba(220,186,132,.45);background:linear-gradient(180deg,rgba(220,186,132,.10),rgba(255,255,255,.02))}
+.gcard.chair .gav{width:42px;height:42px;background:linear-gradient(135deg,#e2c48f,#a7834a);color:#1b1408}
+.gcard.chair .gcard-t{color:#dcba84}
+.gcard.adv{border-style:dashed;background:transparent}
+.oc-ceo{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.oc-ceocard{display:flex;align-items:center;gap:14px;min-width:280px;padding:16px 20px;border-radius:18px;position:relative;background:linear-gradient(var(--panel2),var(--panel2)) padding-box,linear-gradient(135deg,#7fa8ff,#b4a4e0 55%,#e0549f) border-box;border:1.5px solid transparent;box-shadow:0 20px 40px -24px rgba(127,168,255,.55)}
+.oc-ceocard .gav{width:50px;height:50px;font-size:1.05rem;background:linear-gradient(135deg,#7fa8ff,#8b6fe0)}
+.oc-ceocard .n{font-weight:800;font-size:1.12rem}
+.oc-ceocard .t{font-size:.78rem;color:var(--navy2);font-weight:600}
+.oc-ceo .opers{min-width:240px;padding:12px 14px}
+/* 가지(버스) 연결선 */
+.olv{display:flex;justify-content:center;gap:16px;position:relative;padding-top:22px}
+.olv>.onode{position:relative;display:flex;flex-direction:column}
+.olv>.onode::before{content:'';position:absolute;top:-22px;left:50%;width:2px;height:22px;margin-left:-1px;background:var(--line2)}
+.olv>.onode::after{content:'';position:absolute;top:-22px;left:-8px;right:-8px;height:2px;background:var(--line2)}
+.olv>.onode:first-child::after{left:50%}
+.olv>.onode:last-child::after{right:50%}
+.olv>.onode:only-child::after{display:none}
+.opm-row>.onode{flex:0 1 240px;min-width:200px}
+.opm-slot{flex:1;border:1px solid var(--line2);border-top:3px solid var(--c,var(--navy));border-radius:14px;padding:10px;min-width:0;display:flex;flex-direction:column;gap:8px;background:var(--panel)}
+.opm-slot-h{display:flex;align-items:center;justify-content:center;gap:6px;font-size:.76rem;font-weight:800;letter-spacing:.04em;color:var(--c,var(--ink2));padding:2px 0 4px}
+.oboard.olv>.onode{flex:1 1 0;min-width:0}
+.oboard.olv{display:flex;align-items:stretch}
+.ocol{flex:1;border-radius:16px;border:1px solid var(--line2);background:var(--panel)}
+.ocol-h{padding:12px 14px;background:transparent;border-bottom:1px solid var(--line)}
+.ocol-t{display:flex;align-items:center;gap:8px;font-size:.95rem}
+.ocol-t i{width:9px;height:9px;border-radius:3px;background:var(--c)}
+.ocol-c{font-size:.72rem;border:1px solid var(--line2);border-radius:99px;padding:1px 8px}
+.ocol-body{padding:10px}
+@media(max-width:900px){.olv{flex-wrap:wrap;padding-top:14px}.olv>.onode::before,.olv>.onode::after{display:none}.oboard.olv>.onode{flex:1 1 100%}.opm-row>.onode{flex:1 1 200px}}
+@media(max-width:560px){.gcard,.gcard.chair{width:100%}.oc-ceocard{min-width:0;width:100%}}
 @media(max-width:900px){.oboard{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:640px){.goved-row{grid-template-columns:1fr 1fr}.goved-row .gm-del{grid-column:span 2}}
 @media(max-width:560px){.oboard{grid-template-columns:1fr}.ogov-tier{grid-template-columns:1fr;justify-items:center}.ogov-tierlabel{justify-self:center}.ogov-tierpad{display:none}}
@@ -609,6 +673,7 @@ a{color:var(--navy)}
 </head>
 <body>
 
+<div class="splash" id="splash" role="status" aria-label="불러오는 중"><div class="lg"><img src="/assets/brand/imgenesis-mark.svg" alt="IM Genesis" width="104" height="66"></div><div class="wm">IM Genesis</div><div class="bar"><i></i></div></div>
 <div class="gate" id="gate">
   <div class="box">
     <div class="brandrow" style="justify-content:center"><img class="mk" src="/assets/brand/imgenesis-mark.svg" alt="IM Genesis" width="66" height="42"></div>
@@ -909,7 +974,12 @@ document.getElementById('nm').addEventListener('keydown',e=>{if(e.key==='Enter')
 document.getElementById('logoutTop').addEventListener('click',logout);
 document.getElementById('pendLogout').addEventListener('click',logout);
 document.getElementById('staffBtn').addEventListener('click',()=>setView('staff'));
-(async()=>{const {data}=await sb.auth.getSession();if(data&&data.session)afterAuth();})();
+// 첫 화면: 로그인 상태를 확인하는 동안 로고 화면을 보여 주고, 로그아웃 상태일 때만 로그인 창을 보임
+(async()=>{const t0=Date.now();
+  try{const {data}=await sb.auth.getSession();if(data&&data.session)await afterAuth();}catch(e){}
+  const wait=Math.max(0,900-(Date.now()-t0));
+  setTimeout(()=>{const sp=document.getElementById('splash');if(sp){sp.classList.add('off');setTimeout(()=>sp.remove(),400)}},wait);
+})();
 
 // ---- 직원 관리 (owner 전용, 정식 화면) ----
 const RANKS=['대표','PM','디자인 디렉터','테크 디렉터','마케팅 디렉터','크루'];
@@ -1044,7 +1114,7 @@ function orgPersonCard(s,draggable,isDir){
     </div>
   </div>`;
 }
-function govCard(m){return `<div class="gcard"><div class="gcard-n">${esc(m.name||'')}</div><div class="gcard-t">${esc(m.title||'')}${m.scope?` · ${esc(m.scope)}`:''}</div></div>`;}
+function govCard(m,cls){return `<div class="gcard${cls?' '+cls:''}"><span class="gav">${esc(initials(m.name))}</span><div><div class="gcard-n">${esc(m.name||'')}</div><div class="gcard-t">${esc(m.title||'')}${m.scope?` · ${esc(m.scope)}`:''}</div></div></div>`;}
 // 모든 로그인 직원이 보는 조직도 (보기 전용)
 async function loadOrgView(){
   const el=document.getElementById('orgView');
@@ -1059,7 +1129,10 @@ async function loadOrgView(){
 }
 function renderOrgView(){
   const el=document.getElementById('orgView'); if(!el)return;
-  el.innerHTML=`<div class="staff-head"><div><h2 style="margin:0">IM Genesis Organization</h2><div class="dim" style="font-size:.84rem">Board · CEO · Branches · Project Managers · Teams</div></div></div>`+orgChart(true);
+  const appr=staffData.filter(s=>s.status==='approved'&&s.role!=='partner');
+  const ppl=appr.length+orgMembers.filter(m=>m.tier!=='ceo').length;
+  const hasBranch=orgMembers.some(m=>m.tier==='branch');
+  el.innerHTML=`<div class="oc-head"><div><h2>IM Genesis Organization</h2><p>Board · CEO${hasBranch?' · Branches':''} · Project Managers · Teams</p></div><div class="oc-stats"><span><b>${ppl}</b> people</span><span><b>${countries.length}</b> countries</span><span><b>${DEPTS.length}</b> teams</span></div></div>`+orgChart(true);
 }
 function orgChart(ro){
   const appr=staffData.filter(s=>s.status==='approved'&&s.role!=='partner');
@@ -1076,33 +1149,31 @@ function orgChart(ro){
   const cols=DEPTS.map(d=>{
     const inD=members.filter(s=>s.department===d);
     const heads=inD.filter(isDir), reg=inD.filter(s=>!isDir(s));
-    return `<div class="ocol">
-      <div class="ocol-h" style="box-shadow:inset 0 3px 0 ${DEPT_COLOR[d]}"><span class="ocol-t">${DEPT_EN[d]||d}</span><span class="ocol-c">${inD.length}</span></div>
+    return `<div class="onode"><div class="ocol" style="--c:${DEPT_COLOR[d]}">
+      <div class="ocol-h" style="box-shadow:inset 0 3px 0 ${DEPT_COLOR[d]}"><span class="ocol-t"><i></i>${DEPT_EN[d]||d}</span><span class="ocol-c">${inD.length}</span></div>
       <div class="ocol-body" ${ro?'':'data-drop'} data-dept="${d}">
         ${heads.length?heads.map(s=>orgPersonCard(s,!ro,true)).join(''):'<div class="odir-empty">No director yet</div>'}
         ${reg.length?reg.map(s=>orgPersonCard(s,!ro,false)).join(''):(ro?'':'<div class="odrop-hint">Drag crew here</div>')}
       </div>
-    </div>`;
+    </div></div>`;
   }).join('');
   const pmSlots=countries.map((c,i)=>{
     const hold=pmAll.filter(s=>pmCountry(s)===c.code);
-    return `<div class="opm-slot" ${ro?'':'data-drop'} data-pm="${c.code}">
-      <div class="opm-slot-h" style="color:${C_PALETTE[i%C_PALETTE.length]}">${flagOf(c.code)} ${esc(c.name_en)}</div>
+    return `<div class="onode"><div class="opm-slot" style="--c:${C_PALETTE[i%C_PALETTE.length]}" ${ro?'':'data-drop'} data-pm="${c.code}">
+      <div class="opm-slot-h">${flagOf(c.code)} ${esc(c.name_en)}</div>
       ${hold.length?hold.map(s=>orgPersonCard(s,!ro,false)).join(''):`<div class="odrop-hint">${ro?'Open':'Drag a PM here'}</div>`}
-    </div>`;
+    </div></div>`;
   }).join('');
   const pmLegacy=pmAll.filter(s=>!pmCountry(s)||!countries.some(c=>c.code===pmCountry(s)));
-  const tierRow=(label,cards)=>`<div class="ogov-tier"><div class="ogov-tierlabel">${label}</div><div class="ogov-row">${cards}</div><span class="ogov-tierpad"></span></div>`;
-  const govMain=`<div class="ogov-main">
-      ${chair.length?tierRow('Chairman · Vice Chairman',chair.map(govCard).join('')):''}
-      ${boardM.length?`${chair.length?'<div class="ostem"></div>':''}${tierRow('Board of Directors',boardM.map(govCard).join(''))}`:''}
-    </div>`;
   const gov=(chair.length||boardM.length||advisory.length)?`
-    <div class="ogov">
-      ${govMain}
-      ${advisory.length?`<div class="ogov-aside"><div class="ogov-label">Audit · Advisory</div><div class="ogov-row">${advisory.map(govCard).join('')}</div></div>`:''}
+    <div class="oc-board">
+      <div class="oc-cap">Board</div>
+      ${chair.length?`<div class="oc-row">${chair.map(m=>govCard(m,'chair')).join('')}</div>`:''}
+      ${boardM.length?`${chair.length?'<div class="oc-div">Board of Directors</div>':''}<div class="oc-row">${boardM.map(m=>govCard(m)).join('')}</div>`:''}
+      ${advisory.length?`<div class="oc-div">Audit · Advisory</div><div class="oc-row">${advisory.map(m=>govCard(m,'adv')).join('')}</div>`:''}
     </div>
-    <div class="ostem"></div>`:'';
+    <div class="oc-stem"></div>`:'';
+  const ceoCard=m=>`<div class="oc-ceocard"><span class="gav">${esc(initials(m.name))}</span><div><div class="n">${esc(m.name||'')}</div><div class="t">${esc(m.title&&m.title!=='CEO'?m.title:'Chief Executive Officer')}${m.scope?` · ${esc(m.scope)}`:''}</div></div></div>`;
   const editor=`
     <div class="goved">
       <div class="goved-h">이사장단 · 이사 · 감사 · 자문 편집 <span class="dim" style="font-weight:400">· 로그인 없이 이름으로 관리</span></div>
@@ -1137,14 +1208,16 @@ function orgChart(ro){
     : '<p class="dim" style="margin-top:14px;font-size:.8rem"><b>크루·디렉터·PM 카드를 드래그</b>해서 부서/PM 자리로 옮길 수 있어요. 부서에 드롭한 <b>디렉터</b>는 그 부서 디렉터가 되고, <b>나라별 PM 자리</b>에 드롭하면 그 나라 PM이 됩니다. 카드를 클릭하면 상세로 이동해요.</p>';
   return `<div class="orgpage">
     ${gov}
-    <div class="otier-label">CEO</div>
-    <div class="oboss">${(ceoM.length||boss.length)?(ceoM.map(govCard).join('')+boss.map(s=>orgPersonCard(s,false,false)).join('')):'<div class="dim">No CEO set · 편집기에서 대표 추가 또는 직급을 대표로 지정</div>'}</div>
-    ${branchM.length?`<div class="ostem"></div><div class="otier-label">Branch Representatives</div><div class="oboss">${branchM.map(govCard).join('')}</div>`:''}
-    <div class="ostem"></div>
-    <div class="otier-label">Project Managers · by country</div>
-    <div class="opm-row">${pmSlots}${pmLegacy.length?`<div class="opm-slot" ${ro?'':'data-drop'} data-pm="NONE"><div class="opm-slot-h dim">🌐 No country</div>${pmLegacy.map(s=>orgPersonCard(s,!ro,false)).join('')}</div>`:''}</div>
-    <div class="ostem"></div>
-    <div class="oboard">${cols}</div>
+    <div class="oc-cap">Executive</div>
+    <div class="oc-stem" style="height:12px"></div>
+    <div class="oc-ceo">${(ceoM.length||boss.length)?(ceoM.map(ceoCard).join('')+boss.map(s=>orgPersonCard(s,false,false)).join('')):'<div class="dim">No CEO set · 편집기에서 대표 추가 또는 직급을 대표로 지정</div>'}</div>
+    ${branchM.length?`<div class="oc-stem"></div><div class="oc-cap">Branch Representatives</div><div class="oc-stem" style="height:12px"></div><div class="oc-row">${branchM.map(m=>govCard(m)).join('')}</div>`:''}
+    <div class="oc-stem"></div>
+    <div class="oc-cap">Project Managers · by country</div>
+    <div class="olv opm-row">${pmSlots}${pmLegacy.length?`<div class="onode"><div class="opm-slot" ${ro?'':'data-drop'} data-pm="NONE"><div class="opm-slot-h dim">🌐 No country</div>${pmLegacy.map(s=>orgPersonCard(s,!ro,false)).join('')}</div></div>`:''}</div>
+    <div class="oc-stem"></div>
+    <div class="oc-cap">Teams</div>
+    <div class="olv oboard">${cols}</div>
     ${benchBlock}
     ${foot}
     ${ro?'':editor}

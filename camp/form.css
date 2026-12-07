@@ -72,3 +72,14 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:none;box
 .yn .opt{padding:8px 12px}
 @media(max-width:520px){.yn{grid-template-columns:1fr}}
 .prog{font-size:.85rem;color:var(--muted);margin-top:8px;text-align:center}
+.pcheck{margin-top:8px;font-size:.9rem;color:var(--ink2);background:#f3efe8;border-radius:11px;padding:11px 13px}
+.pcheck:empty{display:none}
+.pcheck.ok{background:var(--okBg);color:var(--ok);font-weight:600}
+.pcheck.bad{background:var(--warnBg);color:var(--ink)}
+.pcheck.bad b:first-child{color:var(--warn)}
+.pcheck table{width:100%;border-collapse:collapse;margin-top:8px;font-size:.86rem}
+.pcheck td{padding:6px 4px;border-top:1px solid rgba(0,0,0,.07);vertical-align:middle}
+.pcheck td:first-child{font-weight:700;white-space:nowrap}
+.pcheck td button,.pcheck .pall{border:1px solid var(--acc);background:#fff;color:var(--acc);border-radius:8px;padding:5px 10px;font-weight:700;font-size:.82rem;white-space:nowrap}
+.pcheck .pall{margin-top:8px;background:var(--acc);color:#fff}
+@media(max-width:520px){.pcheck td{display:block;border-top:0;padding:2px 0}.pcheck tr{display:block;border-top:1px solid rgba(0,0,0,.07);padding:6px 0}}

@@ -68,6 +68,7 @@
         <span class="lb">여권 사진면 올리기<span class="req">*</span></span>
         <span class="hint">사진·번호가 잘 보이게 찍어 주세요. 캠프 신청서에서 이미 올리셨어도 한 번 더 올려 주세요.</span>
         <label class="drop" data-files="passport" data-max="3"><input type="file" accept="image/*,.heic,.heif,application/pdf" multiple><b>＋ 사진 또는 PDF 고르기</b></label>
+        <div class="pcheck" id="pcheck" aria-live="polite"></div>
         <p class="err" data-keep></p>
       </div>
     </section>
@@ -149,6 +150,7 @@
 </main>
 
 <script src="form.js"></script>
+<script src="passport.js"></script>
 <script>
 (function(){
   const F = window.INTOFORM, { $, $$, esc } = F;
@@ -156,6 +158,7 @@
   const token = new URLSearchParams(location.search).get('t');
   const tok = /^[0-9a-f-]{36}$/i.test(token || '') ? token : null;
   F.initDrops(); F.digitsOnly(); F.upperEn();
+  const PC = window.INTOPASS.attach({ drop: '.drop[data-files=passport]', box: '#pcheck', spec: [{label:'영문 성',sel:'#surname_en',kind:'surname'},{label:'영문 이름',sel:'#given_en',kind:'given'},{label:'여권번호',sel:'#passport_no',kind:'number'},{label:'생년월일',sel:'#birth',kind:'birth'},{label:'성별',sel:'input[name=sex]',kind:'sex'},{label:'여권 만료일',sel:'#passport_expiry',kind:'expiry'}] });
 
   const Q = [
     '신체적·정신적 장애가 있거나, 약물 남용·중독 상태이거나, 결핵 등 공중보건상 위험한 전염병을 앓고 있나요?',
@@ -185,9 +188,13 @@
     e.preventDefault();
     const err = $('#formErr'); err.classList.add('hide');
     if (!F.validate(fm)) return;
+    if (PC.busy()) { err.textContent = '여권을 확인하는 중이에요. 몇 초 뒤에 다시 눌러 주세요.'; err.classList.remove('hide'); return; }
+    const pchk = PC.result();
+    if (pchk.status === 'mismatch' && !confirm('여권과 다르게 적힌 곳이 ' + pchk.diffs.length + '군데 있어요 (' + pchk.diffs.map(d => d.label).join(', ') + ').\n그대로 제출할까요?\n\n[취소]를 누르면 고칠 수 있어요.')) { $('#pcheck').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     const btn = $('#go'); btn.disabled = true; btn.textContent = '올리는 중…';
     try {
       const data = F.collect(fm);
+      data.passport_check = pchk;
       data.passport_no = data.passport_no.toUpperCase().replace(/\s/g, '');
       data.phone = data.phone.replace(/\D/g, ''); data.emer_phone = data.emer_phone.replace(/\D/g, '');
       data.flagged = Q.some((_, i) => data['q' + (i + 1)] === '예');

@@ -70,6 +70,9 @@ function css(){
 .iv-atab th{text-align:left;font-weight:600;color:var(--muted);padding:4px 10px 4px 0;white-space:nowrap;vertical-align:top;width:1%}
 .iv-atab td{padding:4px 0;border-bottom:1px solid var(--line);word-break:break-all;user-select:text}
 #intoView .iv-ghost.sm,#iv-drawer .iv-ghost.sm{height:32px;padding:0 11px;font-size:.8rem}
+.iv-pchk{border-radius:10px;padding:9px 11px;margin-top:8px;background:rgba(255,255,255,.04);font-size:.84rem}
+.iv-pchk.bad{background:rgba(255,122,106,.12);border:1px solid rgba(255,138,122,.45)}
+.iv-pchk.bad>b{color:#ff8a7a}
 .iv-asel{height:32px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);padding:0 8px;font-size:.82rem;max-width:100%}
 @media(max-width:560px){#iv-drawer .iv-paysum{grid-template-columns:repeat(2,minmax(0,1fr))}#iv-drawer .iv-payadd{grid-template-columns:1fr 1fr}}
 
@@ -591,7 +594,7 @@ function renderDash(){
 function onDashClick(e){if(e.target.closest('[data-afile]'))return onAppClick(e);const b=e.target.closest('[data-act],[data-prog]');if(!b)return;
   const a=b.dataset.act||('p:'+b.dataset.prog);const [k,id]=a.split(':');
   if(k==='n')return setTab('notice');
-  if(k==='ap'||k==='ad'||k==='lk')return onAppClick(e);
+  if(['ap','ad','lk','pf','pr','pok'].includes(k))return onAppClick(e);
   if(k==='s'){setTab('board');openDrawer(id)}else if(k==='t'){const t=tasks.find(x=>x.id===id);if(t)editTask(t)}else if(k==='p'){progSel=id;setTab('prog')}}
 
 /* ---------- 캠프·세미나 ---------- */
@@ -883,7 +886,7 @@ function noticeItems(){
     }}
   return out.sort((x,y)=>x.due.localeCompare(y.due)||String(x.s.name).localeCompare(String(y.s.name)));
 }
-function alertCounts(){const it=noticeItems();return {late:it.filter(x=>x.st==='late').length,today:it.filter(x=>x.st==='today').length+apps.filter(a=>!a.reviewed).length}}
+function alertCounts(){const it=noticeItems();return {late:it.filter(x=>x.st==='late').length,today:it.filter(x=>x.st==='today').length+apps.filter(a=>!a.reviewed||pcState(a)==='mismatch').length}}
 function pushAlerts(){try{if(ctx&&ctx.onAlerts)ctx.onAlerts(alertCounts())}catch(e){}}
 
 /* 안내 일정 화면 */
@@ -1039,6 +1042,7 @@ function appBody(a){const d=a.data||{};const rows=(AF[a.kind]||[]).filter(([k])=
   let h='<table class="iv-atab">'+rows.map(([k,n])=>'<tr><th>'+esc(n)+'</th><td>'+esc(aVal(d[k]))+'</td></tr>').join('');
   if(a.kind==='esta'){const yes=[1,2,3,4,5,6,7,8,9].filter(i=>d['q'+i]==='예');h+='<tr><th>자격 질문</th><td>'+(yes.length?'<b style="color:#ff8a7a">‘예’ 응답: '+yes.join(', ')+'번 — 확인 필요</b>':'모두 ‘아니요’')+'</td></tr>'}
   h+='</table>';
+  h+=pcBody(a);
   if(d.files_purged_at)h+='<p class="iv-muted" style="font-size:.8rem;margin-top:6px">🗑 여권 사본 자동 파기됨 · '+esc(fmt(d.files_purged_at))+(d.files_purged_reason?' ('+esc(d.files_purged_reason)+')':'')+'</p>';
   const fs=Array.isArray(a.files)?a.files:[];
   if(fs.length)h+='<div class="iv-prow" style="flex-wrap:wrap;margin-top:6px">'+fs.map(f=>'<button type="button" class="iv-ghost sm" data-afile="'+esc(f.path)+'">📎 '+esc(f.name||'여권')+'</button>').join('')+'</div>';
@@ -1046,7 +1050,7 @@ function appBody(a){const d=a.data||{};const rows=(AF[a.kind]||[]).filter(([k])=
 function appCard(a,withStu){const s=a.student_id&&students.find(x=>x.id===a.student_id);
   const nm=s?s.name:(((a.data&&(a.data.name||a.data.student_name))||'이름 없음')+' (학생 미연결)');
   return '<details class="iv-app'+(a.reviewed?'':' new')+'"><summary><span>'+esc(AKIND[a.kind]||a.kind)+'</span>'+(withStu?'<b>'+esc(nm)+'</b>':'')+
-    '<small class="iv-muted">'+esc(fmt(a.created_at))+'</small>'+(a.reviewed?'<span class="iv-chip c-ok" style="margin-left:auto">확인함</span>':'<span class="iv-chip c-amb" style="margin-left:auto">새 신청</span>')+'</summary>'+appBody(a)+
+    '<small class="iv-muted">'+esc(fmt(a.created_at))+'</small>'+pcChip(a)+(a.reviewed?'<span class="iv-chip c-ok" style="margin-left:auto">확인함</span>':'<span class="iv-chip c-amb" style="margin-left:auto">새 신청</span>')+'</summary>'+appBody(a)+
     '<div class="iv-prow" style="flex-wrap:wrap;margin-top:8px">'+(!a.student_id?'<select class="iv-asel" data-alink="'+esc(a.id)+'" aria-label="학생에 연결"><option value="">학생에 연결…</option>'+students.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name+(x.program?' · '+x.program:''))+'</option>').join('')+'</select>':'')+
     (s&&withStu?'<button type="button" class="iv-ghost sm" data-act="s:'+esc(s.id)+'">학생 열기</button>':'')+
     '<button type="button" class="iv-ghost sm" data-act="ap:'+esc(a.id)+'">'+(a.reviewed?'새 신청으로 되돌리기':'✓ 확인 완료')+'</button><button type="button" class="iv-ghost sm danger" data-act="ad:'+esc(a.id)+'" style="margin-left:auto">신청서 삭제</button></div></details>'}
@@ -1055,8 +1059,9 @@ function renderAppBox(s){const w=$('appWrap');if(!w)return;if(!s||appsErr){w.inn
   w.innerHTML='<div class="sec">온라인 신청서</div>'+(mine.length?mine.map(a=>appCard(a,false)).join(''):'<p class="iv-muted" style="font-size:.84rem">아직 온라인으로 받은 신청서가 없습니다.</p>')+
     '<div class="iv-prow" style="flex-wrap:wrap;margin:8px 0 4px"><button type="button" class="iv-ghost sm" data-act="lk:esta">🛂 이 학생 ESTA 신청서 링크 복사</button><button type="button" class="iv-ghost sm" data-act="lk:apply">📝 캠프 신청서 링크 복사</button></div>'}
 function appDashHtml(){if(appsErr)return '';
-  const fresh=apps.filter(a=>!a.reviewed);
-  return '<div class="iv-panel"><div class="iv-prow" style="flex-wrap:wrap"><h3 style="margin:0">온라인 신청서'+(fresh.length?' <span class="iv-chip c-amb">새 신청 '+fresh.length+'건</span>':'')+'</h3>'+
+  const fresh=apps.filter(a=>!a.reviewed||pcState(a)==='mismatch');
+  const mis=apps.filter(a=>pcState(a)==='mismatch').length;
+  return '<div class="iv-panel"><div class="iv-prow" style="flex-wrap:wrap"><h3 style="margin:0">온라인 신청서'+(fresh.length?' <span class="iv-chip c-amb">새 신청 '+apps.filter(a=>!a.reviewed).length+'건</span>':'')+(mis?' <span class="iv-chip c-warn">⚠️ 여권 불일치 '+mis+'건</span>':'')+'</h3>'+
     '<button type="button" class="iv-ghost sm" data-act="lk:apply" style="margin-left:auto">📝 캠프 신청서 링크 복사</button><button type="button" class="iv-ghost sm" data-act="lk:esta0">🛂 ESTA 신청서 링크 복사</button></div>'+
     (fresh.length?'<div style="margin-top:10px">'+fresh.slice(0,20).map(a=>appCard(a,true)).join('')+'</div>':'<p class="iv-muted" style="margin-top:8px">새로 들어온 신청서가 없습니다. 위 링크를 학부모님께 보내면 작성하는 즉시 여기와 상담 보드에 올라옵니다.</p>')+'</div>'}
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'복사했어요')}catch(e){window.prompt('아래 내용을 복사하세요',t)}}
@@ -1072,6 +1077,9 @@ async function onAppClick(e){
     if(id==='esta'){if(!s||!s.apply_token)return note('학생 개인 링크가 아직 없습니다. DB 업데이트(46_into_forms.sql)를 확인해 주세요.');return copyText(estaUrl(s),s.name+' 학생 ESTA 신청서 링크를 복사했어요')}
     return}
   const a=apps.find(x=>x.id===id);if(!a)return;
+  if(k==='pf')return pcFixStudent(a);
+  if(k==='pr')return pcRecheck(a,b);
+  if(k==='pok'){if(await run(()=>sb.from('into_applications').update({data:{...(a.data||{}),passport_check:{...(a.data.passport_check||{}),status:'resolved',resolved_by:me.id,resolved_at:new Date().toISOString()}}}).eq('id',a.id),'확인 완료로 표시했습니다'))reload();return}
   if(k==='ap'){if(await run(()=>sb.from('into_applications').update({reviewed:!a.reviewed}).eq('id',a.id),a.reviewed?'새 신청으로 되돌렸습니다':'확인 완료로 표시했습니다'))reload();return}
   if(k==='ad'){if(!confirm('이 신청서를 삭제할까요? 올린 여권 파일도 함께 지웁니다.'))return;
     const paths=(Array.isArray(a.files)?a.files:[]).map(x=>x.path).filter(Boolean);
@@ -1082,6 +1090,51 @@ async function onAppLink(e){const sel=e.target.closest('[data-alink]');if(!sel||
   if(a.kind==='esta'&&docOf(s,'esta')==='todo')patch.docs={...(s.docs||{}),esta:'prog'};
   if(await run(async()=>{const r=await sb.from('into_applications').update({student_id:s.id}).eq('id',a.id);if(r.error)return r;return sb.from('into_students').update(patch).eq('id',s.id)},s.name+' 학생에 연결했습니다'))reload()}
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('[data-alink]'))onAppLink(e)});
+
+
+/* ---------- 여권 자동 확인 (camp/passport.js) ---------- */
+const PC_LABEL={birth:'생년월일',sex:'성별',expiry:'여권 만료일',number:'여권번호'};
+function pcState(a){const c=a&&a.data&&a.data.passport_check;return c&&c.status||''}
+function pcChip(a){const s=pcState(a);
+  return s==='mismatch'?'<span class="iv-chip c-warn">⚠️ 여권 불일치</span>':s==='match'?'<span class="iv-chip c-ok">여권 일치</span>':s==='resolved'?'<span class="iv-chip c-ok">여권 확인함</span>':(Array.isArray(a.files)&&a.files.length&&s)?'<span class="iv-chip c-mute">여권 자동확인 안 됨</span>':''}
+const pcShow=(k,v)=>(k==='birth'||k==='expiry')&&v?String(v).replace(/-/g,'.'):(v||'');
+function pcBody(a){const c=a.data&&a.data.passport_check;const fs=Array.isArray(a.files)?a.files:[];if(!c&&!fs.length)return '';
+  let h='';
+  if(c&&c.mrz){const m=c.mrz;h+='<div class="iv-pchk'+(c.status==='mismatch'?' bad':'')+'"><b>'+(c.status==='mismatch'?'⚠️ 여권과 신청서가 다릅니다 — 학부모가 그대로 제출':c.status==='resolved'?'✓ 직원이 여권 불일치를 확인함':'✅ 여권과 신청서가 일치합니다')+'</b>';
+    if(c.diffs&&c.diffs.length)h+='<table class="iv-atab">'+c.diffs.map(d=>'<tr><th>'+esc(d.label)+'</th><td>신청서: '+esc(pcShow(d.kind,d.entered)||'(비어 있음)')+' → 여권: <b>'+esc(pcShow(d.kind,d.passport))+'</b></td></tr>').join('')+'</table>';
+    h+='<p class="iv-muted" style="font-size:.78rem;margin-top:4px">여권 판독: '+esc([m.surname+' '+m.given,m.number,pcShow('birth',m.birth),m.sex,'만료 '+pcShow('expiry',m.expiry)].join(' · '))+'</p>';
+    h+='<div class="iv-prow" style="flex-wrap:wrap;margin-top:6px">'+(a.student_id?'<button type="button" class="iv-ghost sm" data-act="pf:'+esc(a.id)+'">여권대로 학생 정보 고치기</button>':'')+(c.status==='mismatch'?'<button type="button" class="iv-ghost sm" data-act="pok:'+esc(a.id)+'">확인했음 (경고 끄기)</button>':'')+'</div></div>'}
+  else if(fs.length)h+='<div class="iv-pchk"><span class="iv-muted">'+(c&&c.status==='pdf'?'PDF라 자동 확인을 하지 않았습니다.':'여권 글자를 자동으로 읽지 못했습니다.')+'</span> <button type="button" class="iv-ghost sm" data-act="pr:'+esc(a.id)+'">🔎 여권 다시 자동 확인</button></div>';
+  return h}
+let passP=null;
+function loadPass(){if(window.INTOPASS)return Promise.resolve();if(!passP)passP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='camp/passport.js?v=1';s.onload=ok;s.onerror=()=>{passP=null;no(new Error('passport.js'))};document.head.appendChild(s)});return passP}
+// 신청서 내용과 여권 판독 결과 비교
+function pcDiffs(a,r){const d=a.data||{},P=window.INTOPASS,out=[];const SX={M:'남자',F:'여자'};
+  const add=(label,kind,entered,pass,ok)=>{if(entered&&!ok)out.push({label,kind,entered,passport:pass})};
+  if(a.kind==='camp'){const full=(r.surname+' '+r.given).trim();add('영문 성명','fullname',d.name_en,full,P.nameEq(d.name_en,r.surname+r.given)||P.nameEq(d.name_en,r.given+r.surname))}
+  else{add('영문 성','surname',d.surname_en,r.surname,P.nameEq(d.surname_en,r.surname));add('영문 이름','given',d.given_en,r.given,P.nameEq(d.given_en,r.given));
+    add('여권번호','number',d.passport_no,r.number,String(d.passport_no||'').toUpperCase().replace(/[^A-Z0-9]/g,'')===r.number);
+    add('여권 만료일','expiry',d.passport_expiry,r.expiry,d.passport_expiry===r.expiry)}
+  add('생년월일','birth',d.birth,r.birth,d.birth===r.birth);
+  if(r.sex)add('성별','sex',d.sex,SX[r.sex],d.sex===SX[r.sex]);
+  return out}
+async function pcRecheck(a,btn){const f=(Array.isArray(a.files)?a.files:[]).filter(x=>!/\.pdf$/i.test(x.path));
+  if(!f.length)return toast('사진 파일이 없어 자동 확인을 할 수 없습니다');
+  const t=btn&&btn.textContent;if(btn){btn.disabled=true;btn.textContent='🔎 읽는 중… (10초 정도)'}
+  try{await loadPass();let r=null;
+    for(const x of f){const u=await sb.storage.from('into-docs').createSignedUrl(x.path,120);if(u.error||!u.data)continue;
+      const blob=await (await fetch(u.data.signedUrl)).blob();try{r=await window.INTOPASS.read(blob)}catch(e){r=null}if(r)break}
+    if(!r){toast('여권 글자를 읽지 못했습니다. 사진을 직접 열어 확인해 주세요.');return}
+    const diffs=pcDiffs(a,r);const chk={status:diffs.length?'mismatch':'match',diffs,mrz:r,at:new Date().toISOString(),by:me.id};
+    if(await run(()=>sb.from('into_applications').update({data:{...(a.data||{}),passport_check:chk}}).eq('id',a.id),diffs.length?'여권과 다른 곳이 '+diffs.length+'군데 있습니다':'여권과 일치합니다'))reload();
+  }catch(e){toast('자동 확인 도구를 불러오지 못했습니다: '+(e.message||e))}
+  finally{if(btn&&btn.isConnected){btn.disabled=false;btn.textContent=t}}}
+async function pcFixStudent(a){const c=a.data&&a.data.passport_check;const s=a.student_id&&students.find(x=>x.id===a.student_id);if(!c||!c.mrz||!s)return;
+  const m=c.mrz,pf={...(s.profile||{}),name_en:(m.surname+' '+m.given).trim(),birth:m.birth,passport_expiry:m.expiry};if(m.sex)pf.sex=m.sex==='M'?'남자':'여자';
+  if(!confirm(s.name+' 학생 기본 정보를 여권대로 바꿀까요?\n영문 이름 '+pf.name_en+' · 생년월일 '+m.birth+' · 여권 만료 '+m.expiry))return;
+  const log=[...(s.log||[]),{at:new Date().toISOString(),by:me.id,text:'🛂 여권 판독 결과로 기본 정보 수정 (영문 이름·생년월일·성별·여권 만료일)'}];
+  if(await run(async()=>{const r=await sb.from('into_students').update({profile:pf,log}).eq('id',s.id);if(r.error||c.status!=='mismatch')return r;
+    return sb.from('into_applications').update({data:{...(a.data||{}),passport_check:{...c,status:'resolved',resolved_by:me.id,resolved_at:new Date().toISOString()}}}).eq('id',a.id)},'여권대로 고쳤습니다'))reload()}
 
 /* ---------- admin.html 연결 ---------- */
 async function init(c){

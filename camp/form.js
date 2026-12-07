@@ -18,6 +18,7 @@
       picked[key] = [];
       const paint = () => {
         list.innerHTML = picked[key].map((f, i) => '<li><span>📎 ' + esc(f.name) + '</span><small>' + (f.size / 1048576).toFixed(1) + 'MB</small><button type="button" data-i="' + i + '" aria-label="삭제">✕</button></li>').join('');
+        drop.dispatchEvent(new CustomEvent('fileschange', { detail: { key, files: picked[key].slice() } }));
       };
       list.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; picked[key].splice(+b.dataset.i, 1); paint(); });
       inp.addEventListener('change', () => {

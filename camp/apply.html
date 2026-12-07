@@ -60,6 +60,7 @@
         <span class="hint">사진이 있는 면이 잘 보이게 찍어 주세요. 최대 5개 · 파일당 10MB.
 항공권은 여권 영문 이름으로 예약되며, 예약 후에는 항공비 환불이 되지 않습니다.</span>
         <label class="drop" data-files="passport" data-max="5"><input type="file" accept="image/*,.heic,.heif,application/pdf" multiple><b>＋ 사진 또는 PDF 고르기</b><br><small>눌러서 사진첩에서 고르거나 바로 찍을 수 있어요</small></label>
+        <div class="pcheck" id="pcheck" aria-live="polite"></div>
         <p class="err" data-keep></p>
       </div>
     </section>
@@ -143,11 +144,13 @@
 </main>
 
 <script src="form.js"></script>
+<script src="passport.js"></script>
 <script>
 (function(){
   const F = window.INTOFORM, { $, $$, esc } = F;
   const fm = $('#fm');
   F.initDrops(); F.digitsOnly(); F.upperEn();
+  const PC = window.INTOPASS.attach({ drop: '.drop[data-files=passport]', box: '#pcheck', spec: [{label:'영문 성명',sel:'#name_en',kind:'fullname'},{label:'생년월일',sel:'#birth',kind:'birth'},{label:'성별',sel:'input[name=sex]',kind:'sex'}] });
 
   // 모집 중인 캠프
   (async () => {
@@ -180,9 +183,13 @@
     e.preventDefault();
     const err = $('#formErr'); err.classList.add('hide');
     if (!F.validate(fm)) return;
+    if (PC.busy()) { err.textContent = '여권을 확인하는 중이에요. 몇 초 뒤에 다시 눌러 주세요.'; err.classList.remove('hide'); return; }
+    const pchk = PC.result();
+    if (pchk.status === 'mismatch' && !confirm('여권과 다르게 적힌 곳이 ' + pchk.diffs.length + '군데 있어요 (' + pchk.diffs.map(d => d.label).join(', ') + ').\n그대로 제출할까요?\n\n[취소]를 누르면 고칠 수 있어요.')) { $('#pcheck').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     const btn = $('#go'); btn.disabled = true; btn.textContent = '올리는 중…';
     try {
       const data = F.collect(fm);
+      data.passport_check = pchk;
       if (data.guardian_relation === '기타' && data.guardian_relation_other) data.guardian_relation = data.guardian_relation_other;
       delete data.guardian_relation_other;
       data.phone = data.phone.replace(/\D/g, ''); data.guardian_phone = data.guardian_phone.replace(/\D/g, '');

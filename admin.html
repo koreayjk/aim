@@ -864,7 +864,9 @@ document.getElementById('switchMode').addEventListener('click',()=>setMode(authM
 async function loadMe(){
   const {data:{user}}=await sb.auth.getUser();
   if(!user){me=null;return;}
-  const {data}=await sb.from('staff').select('*').eq('id',user.id).maybeSingle();
+  let {data}=await sb.from('staff').select('*').eq('id',user.id).maybeSingle();
+  // 다른 앱으로 먼저 가입한 계정은 직원 행이 없음 → 승인 목록에 보이도록 '승인 대기'로 등록
+  if(!data){try{await sb.rpc('staff_request_access');({data}=await sb.from('staff').select('*').eq('id',user.id).maybeSingle())}catch(e){}}
   me = data || {id:user.id,email:user.email,status:'pending',role:'staff'};
 }
 async function afterAuth(){

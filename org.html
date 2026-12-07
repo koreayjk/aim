@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>@IM — Organization</title>
-<meta name="description" content="The @IM team — board, CEO, branch representatives, project managers and departments.">
+<meta name="description" content="The @IM team — board, CEO, project managers by country and teams.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="IM Genesis">
 <meta property="og:title" content="@IM — Organization">
-<meta property="og:description" content="The @IM team — board, CEO, branch representatives, project managers and departments.">
+<meta property="og:description" content="The @IM team — board, CEO, project managers by country and teams.">
 <meta property="og:url" content="https://im.imamericagroup.com/org.html">
 <meta property="og:image" content="https://im.imamericagroup.com/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -23,36 +23,60 @@
 <link rel="stylesheet" href="assets/im.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-.chartbox{margin-top:56px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:44px 36px;background:
-  radial-gradient(600px 300px at 50% 0%,rgba(127,168,255,.10),transparent 70%),var(--card)}
-.tier-label{text-align:center;font-size:.72rem;font-weight:600;color:var(--mint);letter-spacing:.14em;text-transform:uppercase;margin:2px 0 10px}
-.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-.stem{width:2px;height:28px;background:linear-gradient(var(--line2),rgba(255,255,255,.04));margin:6px auto}
-.gov{display:flex;gap:16px;justify-content:center;align-items:flex-start;flex-wrap:wrap}
-.gov-main{display:flex;flex-direction:column;gap:10px;flex:1 1 auto;max-width:680px}
-.gov-aside{border:1.5px dashed var(--line2);border-radius:16px;padding:10px 14px;background:rgba(255,255,255,.02)}
-.gov-tier{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px}
-.gov-tier .gl{justify-self:end;font-size:.76rem;font-weight:600;color:var(--muted);white-space:nowrap}
-.gov-tier .row{justify-self:center}
-.gcard{background:linear-gradient(180deg,rgba(127,168,255,.14),rgba(127,168,255,.04));border:1px solid rgba(127,168,255,.28);border-radius:14px;padding:10px 18px;text-align:center;min-width:140px}
-.gcard .n{font-weight:600;font-size:.94rem;color:#fff}.gcard .t{font-size:.76rem;color:var(--web);font-weight:500}
-.p{display:flex;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line2);border-radius:14px;padding:9px 14px}
+.chartbox{margin-top:56px;border:1px solid var(--line);border-radius:var(--r);padding:44px 32px 40px;background:radial-gradient(600px 300px at 50% 0%,rgba(127,168,255,.10),transparent 70%),var(--card)}
+.oc-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:30px}
+.oc-stats span{font-size:.78rem;font-weight:500;color:var(--ink2);border:1px solid var(--line2);border-radius:99px;padding:5px 12px;background:rgba(255,255,255,.03)}
+.oc-stats b{color:#fff;font-weight:700}
+.oc-stem{width:2px;height:22px;margin:0 auto;background:var(--line2)}
+.oc-cap{display:table;margin:0 auto;font-size:.66rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line2);border-radius:99px;padding:5px 13px;background:var(--card)}
+.oc-board{max-width:900px;margin:0 auto;border:1px solid var(--line2);border-radius:22px;padding:20px 20px 22px;background:radial-gradient(120% 140% at 50% 0%,rgba(242,179,91,.08),transparent 60%),var(--card2)}
+.oc-board>.oc-cap{margin-top:-34px;margin-bottom:14px;background:var(--card2)}
+.oc-row{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.oc-div{display:flex;align-items:center;gap:12px;margin:18px 0 13px;color:var(--muted);font-size:.66rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.oc-div::before,.oc-div::after{content:'';flex:1;height:1px;background:var(--line)}
+.gcard{display:flex;align-items:center;gap:11px;width:230px;padding:11px 13px;border-radius:16px;border:1px solid var(--line2);background:rgba(255,255,255,.03)}
+.gcard>div{min-width:0}
+.gav{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.88rem;color:#fff;background:linear-gradient(135deg,#3d5a8f,#27364f);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.gcard .n{font-weight:600;font-size:.93rem;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcard .t{font-size:.74rem;color:var(--web);font-weight:500;line-height:1.35;margin-top:1px}
+.gcard.chair{width:250px;border-color:rgba(242,179,91,.42);background:linear-gradient(180deg,rgba(242,179,91,.10),rgba(255,255,255,.02))}
+.gcard.chair .gav{width:44px;height:44px;background:linear-gradient(135deg,#f3cf8e,#a7834a);color:#1b1408}
+.gcard.chair .t{color:var(--print)}
+.gcard.adv{border-style:dashed;background:transparent}
+.oc-ceo{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.oc-ceocard{display:flex;align-items:center;gap:15px;min-width:290px;padding:17px 22px;border-radius:20px;background:linear-gradient(var(--card2),var(--card2)) padding-box,linear-gradient(135deg,#7fa8ff,#c79bff 55%,#e0549f) border-box;border:1.5px solid transparent;box-shadow:0 22px 44px -26px rgba(127,168,255,.6)}
+.oc-ceocard .gav{width:52px;height:52px;font-size:1.08rem;background:linear-gradient(135deg,#7fa8ff,#8b6fe0)}
+.oc-ceocard .n{font-weight:700;font-size:1.15rem;color:#fff}
+.oc-ceocard .t{font-size:.8rem;color:var(--web);font-weight:500}
+.p{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:9px 12px}
 .p .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--mag1),var(--mag2));color:#fff;display:grid;place-items:center;font-weight:600;font-size:.82rem;flex:0 0 auto}
-.p .pn{font-weight:600;font-size:.92rem;color:#fff}.p .pr{font-size:.74rem;color:var(--muted)}
-.pm-row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-.pm-slot{border:1px dashed var(--line2);border-radius:16px;padding:10px 12px;min-width:210px;background:rgba(255,255,255,.02);display:flex;flex-direction:column;gap:8px}
-.pm-slot .psh{font-size:.74rem;font-weight:600;text-align:center;letter-spacing:.04em}
-.board{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:6px}
-.col{background:rgba(255,255,255,.02);border:1px solid var(--line2);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;min-height:130px}
-.col-h{display:flex;justify-content:space-between;align-items:center;padding:12px 15px;border-bottom:1px solid var(--line)}
-.col-h .ct{font-weight:600;color:#fff}.col-h .cc{font-size:.74rem;color:var(--muted);font-weight:500}
-.col-b{padding:10px;display:flex;flex-direction:column;gap:9px;flex:1}
+.p .pn{font-weight:600;font-size:.9rem;color:#fff}.p .pr{font-size:.72rem;color:var(--muted)}
+.p.dir{border-color:rgba(255,255,255,.22);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01))}
+.p.dir .pr{color:var(--c,var(--web));font-weight:600}
+.olv{display:flex;justify-content:center;gap:16px;position:relative;padding-top:24px}
+.olv>.onode{position:relative;display:flex;flex-direction:column}
+.olv>.onode::before{content:'';position:absolute;top:-24px;left:50%;width:2px;height:24px;margin-left:-1px;background:var(--line2)}
+.olv>.onode::after{content:'';position:absolute;top:-24px;left:-8px;right:-8px;height:2px;background:var(--line2)}
+.olv>.onode:first-child::after{left:50%}
+.olv>.onode:last-child::after{right:50%}
+.olv>.onode:only-child::after{display:none}
+.pm-row>.onode{flex:0 1 250px;min-width:210px}
+.pm-slot{flex:1;border:1px solid var(--line2);border-top:3px solid var(--c);border-radius:16px;padding:11px;display:flex;flex-direction:column;gap:8px;background:var(--card2)}
+.pm-slot .psh{display:flex;align-items:center;justify-content:center;gap:6px;font-size:.76rem;font-weight:600;letter-spacing:.04em;color:var(--c);padding:2px 0 4px}
+.board>.onode{flex:1 1 0;min-width:0}
+.col{flex:1;background:var(--card2);border:1px solid var(--line2);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.col-h{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;border-bottom:1px solid var(--line);box-shadow:inset 0 3px 0 var(--c)}
+.col-h .ct{display:flex;align-items:center;gap:8px;font-weight:600;color:#fff}
+.col-h .ct i{width:9px;height:9px;border-radius:3px;background:var(--c)}
+.col-h .cc{font-size:.72rem;color:var(--muted);border:1px solid var(--line2);border-radius:99px;padding:1px 8px}
+.col-b{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1}
 .dir-empty,.mem-empty{font-size:.76rem;color:var(--muted);text-align:center;padding:10px 6px;border:1px dashed var(--line2);border-radius:10px}
-.bench{margin-top:18px;background:rgba(255,255,255,.02);border:1px solid var(--line2);border-radius:18px;padding:14px 16px}
+.bench{margin-top:18px;background:var(--card2);border:1px solid var(--line2);border-radius:18px;padding:14px 16px}
 .bench .bh{font-weight:600;font-size:.86rem;margin-bottom:10px;color:#fff}
-.bench .row{justify-content:flex-start}
+.bench .oc-row{justify-content:flex-start}
 .loading{text-align:center;color:var(--muted);padding:60px 0}
-@media(max-width:560px){.chartbox{padding:28px 16px}.gov-tier{grid-template-columns:1fr}.gov-tier .gl{justify-self:center}.board{grid-template-columns:1fr}}
+@media(max-width:900px){.olv{flex-wrap:wrap;padding-top:16px}.olv>.onode::before,.olv>.onode::after{display:none}.board>.onode{flex:1 1 100%}.pm-row>.onode{flex:1 1 210px}}
+@media(max-width:560px){.chartbox{padding:28px 14px}.gcard,.gcard.chair{width:100%}.oc-ceocard{min-width:0;width:100%}.oc-board{padding:18px 12px}}
 </style>
 <link rel="icon" href="/assets/brand/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/brand/favicon.svg" type="image/svg+xml">
@@ -134,8 +158,9 @@ const C_COLORS=['#3fe3a0','#7fa8ff','#f2b35b','#c79bff','#ff9a8b','#8fd3ff'];
 const isPMrank=r=>PM_RANKS.includes(r||'');
 function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function initials(n){n=(n||'').trim();return n?n[0].toUpperCase():'?';}
-function gcard(m){return `<div class="gcard"><div class="n">${esc(m.name||'')}</div><div class="t">${esc(m.title||'')}${m.scope?` · ${esc(m.scope)}`:''}</div></div>`;}
-function pcard(s,isDir){const role=isDir?'Director':(isPMrank(s.rank)?'Project Manager':esc(RANK_EN[s.rank||'크루']||s.rank||''));return `<div class="p"><span class="av">${esc(initials(s.name))}</span><div><div class="pn">${esc(s.name||'')}</div><div class="pr">${role}</div></div></div>`;}
+function gcard(m,cls){return `<div class="gcard${cls?' '+cls:''}"><span class="gav">${esc(initials(m.name))}</span><div><div class="n">${esc(m.name||'')}</div><div class="t">${esc(m.title||'')}${m.scope?` · ${esc(m.scope)}`:''}</div></div></div>`;}
+function ceoCard(m){return `<div class="oc-ceocard"><span class="gav">${esc(initials(m.name))}</span><div><div class="n">${esc(m.name||'')}</div><div class="t">${esc(m.title&&m.title!=='CEO'?m.title:'Chief Executive Officer')}${m.scope?` · ${esc(m.scope)}`:''}</div></div></div>`;}
+function pcard(s,isDir){const role=isDir?'Director':(isPMrank(s.rank)?'Project Manager':esc(RANK_EN[s.rank||'크루']||s.rank||''));return `<div class="p${isDir?' dir':''}"><span class="av">${esc(initials(s.name))}</span><div><div class="pn">${esc(s.name||'')}</div><div class="pr">${role}</div></div></div>`;}
 function render(data){
   const staff=data.staff||[], members=data.members||[];
   const boss=staff.filter(s=>(s.rank||'')==='대표');
@@ -149,29 +174,33 @@ function render(data){
   const advisory=members.filter(m=>m.tier==='advisory');
   const ceoM=members.filter(m=>m.tier==='ceo');
   const unassigned=crew.filter(s=>!s.department);
-  const govMain=`<div class="gov-main">
-    ${chair.length?`<div class="gov-tier"><span class="gl">Chairman · Vice Chairman</span><div class="row">${chair.map(gcard).join('')}</div><span></span></div>`:''}
-    ${board.length?`${chair.length?'<div class="stem"></div>':''}<div class="gov-tier"><span class="gl">Board of Directors</span><div class="row">${board.map(gcard).join('')}</div><span></span></div>`:''}
-  </div>`;
-  const gov=(chair.length||board.length||advisory.length)?`<div class="gov">${govMain}${advisory.length?`<div class="gov-aside"><div class="tier-label">Audit · Advisory</div><div class="row">${advisory.map(gcard).join('')}</div></div>`:''}</div><div class="stem"></div>`:'';
-  const pmSlots=countries.map((c,i)=>{const hold=pmAll.filter(s=>pmCountry(s)===c.code);return `<div class="pm-slot"><div class="psh" style="color:${C_COLORS[i%C_COLORS.length]}">${flagOf(c.code)} ${esc(c.name)}</div>${hold.length?hold.map(s=>pcard(s,false)).join(''):'<div class="mem-empty">Open</div>'}</div>`;}).join('')
-    +(pmAll.some(s=>!pmCountry(s))?`<div class="pm-slot"><div class="psh">🌐 Global</div>${pmAll.filter(s=>!pmCountry(s)).map(s=>pcard(s,false)).join('')}</div>`:'');
+  const gov=(chair.length||board.length||advisory.length)?`<div class="oc-board"><div class="oc-cap">Board</div>
+      ${chair.length?`<div class="oc-row">${chair.map(m=>gcard(m,'chair')).join('')}</div>`:''}
+      ${board.length?`${chair.length?'<div class="oc-div">Board of Directors</div>':''}<div class="oc-row">${board.map(m=>gcard(m)).join('')}</div>`:''}
+      ${advisory.length?`<div class="oc-div">Audit · Advisory</div><div class="oc-row">${advisory.map(m=>gcard(m,'adv')).join('')}</div>`:''}
+    </div><div class="oc-stem"></div>`:'';
+  const pmSlots=countries.map((c,i)=>{const hold=pmAll.filter(s=>pmCountry(s)===c.code);return `<div class="onode"><div class="pm-slot" style="--c:${C_COLORS[i%C_COLORS.length]}"><div class="psh">${flagOf(c.code)} ${esc(c.name)}</div>${hold.length?hold.map(s=>pcard(s,false)).join(''):'<div class="mem-empty">Open</div>'}</div></div>`;}).join('')
+    +(pmAll.some(s=>!pmCountry(s))?`<div class="onode"><div class="pm-slot" style="--c:var(--muted)"><div class="psh">🌐 Global</div>${pmAll.filter(s=>!pmCountry(s)).map(s=>pcard(s,false)).join('')}</div></div>`:'');
   const cols=DEPTS.map(d=>{
     const inD=crew.filter(s=>s.department===d);
     const heads=inD.filter(isDir), mem=inD.filter(s=>!isDir(s));
-    return `<div class="col"><div class="col-h" style="box-shadow:inset 0 3px 0 ${DEPT_COLOR[d]}"><span class="ct">${DEPT_EN[d]||d}</span><span class="cc">${inD.length}</span></div><div class="col-b">${heads.length?heads.map(s=>pcard(s,true)).join(''):'<div class="dir-empty">Director — open</div>'}${mem.length?mem.map(s=>pcard(s,false)).join(''):''}</div></div>`;
+    return `<div class="onode"><div class="col" style="--c:${DEPT_COLOR[d]}"><div class="col-h"><span class="ct"><i></i>${DEPT_EN[d]||d}</span><span class="cc">${inD.length}</span></div><div class="col-b">${heads.length?heads.map(s=>pcard(s,true)).join(''):'<div class="dir-empty">Director — open</div>'}${mem.length?mem.map(s=>pcard(s,false)).join(''):''}</div></div></div>`;
   }).join('');
+  const people=staff.length+members.filter(m=>m.tier!=='ceo').length;
   const el=document.getElementById('chart');
-  el.innerHTML=`${gov}
-    <div class="tier-label">CEO</div>
-    <div class="row">${(ceoM.length||boss.length)?(ceoM.map(gcard).join('')+boss.map(s=>pcard(s,false)).join('')):'<div class="mem-empty">—</div>'}</div>
-    ${branch.length?`<div class="stem"></div><div class="tier-label">Branch Representatives</div><div class="row">${branch.map(gcard).join('')}</div>`:''}
-    <div class="stem"></div>
-    <div class="tier-label">Project Managers · by country</div>
-    <div class="pm-row">${pmSlots}</div>
-    <div class="stem"></div>
-    <div class="board">${cols}</div>
-    ${unassigned.length?`<div class="bench"><div class="bh">Crew · ${unassigned.length}</div><div class="row">${unassigned.map(s=>pcard(s,false)).join('')}</div></div>`:''}`;
+  el.innerHTML=`<div class="oc-stats"><span><b>${people}</b> people</span><span><b>${countries.length}</b> countries</span><span><b>${DEPTS.length}</b> teams</span></div>
+    ${gov}
+    <div class="oc-cap">Executive</div>
+    <div class="oc-stem" style="height:12px"></div>
+    <div class="oc-ceo">${(ceoM.length||boss.length)?(ceoM.map(ceoCard).join('')+boss.map(s=>pcard(s,false)).join('')):'<div class="mem-empty">—</div>'}</div>
+    ${branch.length?`<div class="oc-stem"></div><div class="oc-cap">Branch Representatives</div><div class="oc-stem" style="height:12px"></div><div class="oc-row">${branch.map(m=>gcard(m)).join('')}</div>`:''}
+    <div class="oc-stem"></div>
+    <div class="oc-cap">Project Managers · by country</div>
+    <div class="olv pm-row">${pmSlots}</div>
+    <div class="oc-stem"></div>
+    <div class="oc-cap">Teams</div>
+    <div class="olv board">${cols}</div>
+    ${unassigned.length?`<div class="bench"><div class="bh">Crew · ${unassigned.length}</div><div class="oc-row">${unassigned.map(s=>pcard(s,false)).join('')}</div></div>`:''}`;
 }
 sb.rpc('org_public').then(({data,error})=>{
   if(error||!data){document.getElementById('chart').innerHTML='<div class="loading">Could not load the organization chart. Please try again later.</div>';return;}

@@ -18,6 +18,7 @@ const TNAME={notice:'안내 일정',dash:'대시보드',board:'상담 보드',do
 const AG=[['flight','항공권'],['esta','ESTA'],['ins','여행자보험']];
 const agFee=n=>n>=3?60000:n===2?50000:n===1?30000:0;
 const won=n=>Number(n||0).toLocaleString('ko-KR')+'원';
+const PROF=[['name_en','영문 이름 (여권)','text'],['sex','성별','sex'],['birth','생년월일','date'],['student_phone','학생 연락처','tel'],['guardian_name_en','보호자 영문 성함','text'],['email','이메일','email'],['addr_ko','주소','text',1],['addr_en','영문 주소','text',1],['passport_expiry','여권 만료일','date']];
 const FIELDS=['flight','name','grade','program','parent','phone','channel','source','partner_id','partner_note','owner','region','pay','next_date','next','stage'];
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -269,6 +270,7 @@ function build(){
       <div id="iv-appWrap"></div>
       <div class="sec">학생</div>
       <div class="grid"><label class="f">이름 *<input id="iv-f-name" required maxlength="80"></label><label class="f">학년·나이<input id="iv-f-grade" placeholder="예: 중2"></label><label class="f full">프로그램<select id="iv-f-program"></select></label></div>
+      <div class="sec">기본 정보 <small style="font-weight:500;color:var(--muted);margin-left:6px">신청서가 들어오면 자동으로 채워집니다</small></div><div class="grid" id="iv-profFields"></div>
       <div class="sec">학부모 · 연락</div>
       <div class="grid"><label class="f">학부모<input id="iv-f-parent" placeholder="예: 김OO (어머니)"></label><label class="f">연락처<input id="iv-f-phone" inputmode="tel"></label>
         <label class="f">연락 채널<select id="iv-f-channel"><option>카카오톡</option><option>전화</option><option>문자</option><option>이메일</option><option>줌 미팅</option><option>방문</option></select></label>
@@ -328,6 +330,8 @@ function wireView(){
   $('finV').addEventListener('change',e=>{if(e.target.id!=='iv-fx')return;const v=Number(e.target.value);if(v>0){try{localStorage.setItem('aim_fx',String(v))}catch(err){}toast('환율을 $1 = ₩'+v.toLocaleString('ko-KR')+'로 바꿨습니다')}renderFin()});
 }
 function wireDrawer(){
+  $('profFields').innerHTML=PROF.map(([k,n,t,full])=>'<label class="f'+(full?' full':'')+'">'+esc(n)+(k==='birth'?' <small id="iv-p-age" style="color:var(--muted)"></small>':'')+(t==='sex'?'<select id="iv-p-'+k+'"><option value=""></option><option>남자</option><option>여자</option></select>':'<input id="iv-p-'+k+'" type="'+t+'"'+(t==='tel'?' inputmode="tel"':'')+'>')+'</label>').join('');
+  $('p-birth').addEventListener('change',showAge);
   $('docFields').innerHTML=DOCS.map(([k,n])=>'<label class="f">'+esc(n)+'<select id="iv-d-'+k+'">'+DORDER.map(v=>'<option value="'+v+'">'+esc(DS[v][0])+'</option>').join('')+'</select></label>').join('');
   $('f-stage').innerHTML=STAGES.map(s=>'<option value="'+s[0]+'">'+esc(s[1])+'</option>').join('');
   $('dClose').onclick=()=>closeDrawer();$('shade').onclick=()=>closeDrawer();
@@ -484,7 +488,8 @@ function openDrawer(id,keepForm){
   isNew=!id;selId=id||null;
   const s=id?students.find(x=>x.id===id):null;if(id&&!s)return;
   const d=s||{stage:'inquiry',region:'KR',pay:'미납',channel:'카카오톡',program:F.p||cfg.programs[0],owner:F.o||cfg.owners[0],source:cfg.sources[0]};
-  if(!keepForm){for(const k of FIELDS){const el=$('f-'+k);if(el)el.value=d[k]??''}for(const [k] of DOCS)$('d-'+k).value=docOf(d,k);for(const [k] of AG)$('ag-'+k).checked=!!(d.agency&&d.agency[k]);showAgFee()}
+  if(!keepForm){for(const k of FIELDS){const el=$('f-'+k);if(el)el.value=d[k]??''}for(const [k] of DOCS)$('d-'+k).value=docOf(d,k);for(const [k] of AG)$('ag-'+k).checked=!!(d.agency&&d.agency[k]);showAgFee();
+    const pf=d.profile||{};for(const [k] of PROF)$('p-'+k).value=pf[k]??'';showAge()}
   $('dTitle').textContent=s?s.name:'새 상담 등록';$('dChip').textContent=SN[d.stage]||'';
   $('del').classList.toggle('iv-hide',!s);$('logWrap').classList.toggle('iv-hide',!s);$('confirm').classList.add('iv-hide');
   renderLog(s);renderPayBox(s);renderAppBox(s);$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('shade').classList.add('on');render();
@@ -494,7 +499,10 @@ function closeDrawer(silent){const d=$('drawer');if(!d)return;d.classList.remove
 function renderLog(s){const log=(s&&Array.isArray(s.log))?[...s.log].reverse():[];
   $('log').innerHTML=log.length?log.map(l=>'<li><small>'+esc(whoBy(l.by))+' · '+esc(fmt(l.at))+'</small>'+esc(l.text)+'</li>').join(''):'<li><small>아직 기록이 없습니다</small></li>'}
 function readForm(){const o={};for(const k of FIELDS){const el=$('f-'+k);if(el)o[k]=el.value.trim()||null}o.name=o.name||'';o.stage=o.stage||'inquiry';o.region=o.region||'KR';
+  const cur=selId&&!isNew?students.find(x=>x.id===selId):null;o.profile={...((cur&&cur.profile)||{})};
+  for(const [k] of PROF){const v=$('p-'+k).value.trim();if(v)o.profile[k]=k==='name_en'||k==='guardian_name_en'?v.toUpperCase():v;else delete o.profile[k]}
   o.docs={};for(const [k] of DOCS)o.docs[k]=$('d-'+k).value;o.agency={};for(const [k] of AG)o.agency[k]=$('ag-'+k).checked;return o}
+function showAge(){const el=$('p-age');if(!el)return;const v=$('p-birth').value;if(!v){el.textContent='';return}const b=new Date(v+'T00:00:00'),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;el.textContent=a>=0&&a<120?'(만 '+a+'세)':''}
 function showAgFee(){const n=AG.filter(([k])=>$('ag-'+k)&&$('ag-'+k).checked).length;$('agFee').textContent=n?('대행료 '+won(agFee(n))+' ('+n+'개)'):''}
 function step(d){const i=STAGES.findIndex(s=>s[0]===$('f-stage').value);const n=STAGES[Math.min(STAGES.length-1,Math.max(0,i+d))];$('f-stage').value=n[0];$('dChip').textContent=n[1]}
 async function onSave(e){
@@ -1031,6 +1039,7 @@ function appBody(a){const d=a.data||{};const rows=(AF[a.kind]||[]).filter(([k])=
   let h='<table class="iv-atab">'+rows.map(([k,n])=>'<tr><th>'+esc(n)+'</th><td>'+esc(aVal(d[k]))+'</td></tr>').join('');
   if(a.kind==='esta'){const yes=[1,2,3,4,5,6,7,8,9].filter(i=>d['q'+i]==='예');h+='<tr><th>자격 질문</th><td>'+(yes.length?'<b style="color:#ff8a7a">‘예’ 응답: '+yes.join(', ')+'번 — 확인 필요</b>':'모두 ‘아니요’')+'</td></tr>'}
   h+='</table>';
+  if(d.files_purged_at)h+='<p class="iv-muted" style="font-size:.8rem;margin-top:6px">🗑 여권 사본 자동 파기됨 · '+esc(fmt(d.files_purged_at))+(d.files_purged_reason?' ('+esc(d.files_purged_reason)+')':'')+'</p>';
   const fs=Array.isArray(a.files)?a.files:[];
   if(fs.length)h+='<div class="iv-prow" style="flex-wrap:wrap;margin-top:6px">'+fs.map(f=>'<button type="button" class="iv-ghost sm" data-afile="'+esc(f.path)+'">📎 '+esc(f.name||'여권')+'</button>').join('')+'</div>';
   return h}

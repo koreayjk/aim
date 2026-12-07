@@ -31,6 +31,8 @@ input,select,textarea{font-family:inherit}
 .app{display:none}
 .app.show{display:grid;grid-template-columns:212px minmax(0,1fr);max-width:1780px;margin:0 auto;min-height:100vh;align-items:start}
 .side{position:sticky;top:0;align-self:stretch;height:100vh;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;gap:6px}
+.side{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.side::-webkit-scrollbar{width:6px}.side::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:6px}
 .side-brand{padding:2px 6px 14px}
 .side-nav{display:flex;flex-direction:column;gap:4px}
 .side-nav button{text-align:left;border:none;background:transparent;color:var(--ink2);font-weight:700;font-size:.93rem;padding:11px 14px;border-radius:12px;cursor:pointer;transition:.15s;width:100%}
@@ -48,7 +50,7 @@ input,select,textarea{font-family:inherit}
 .main-actions{display:flex;align-items:center;gap:10px}
 @media(max-width:820px){
   .app.show{grid-template-columns:1fr}
-  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:none;border-bottom:1px solid var(--line)}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;border-right:none;border-bottom:1px solid var(--line);overflow:visible}
   .side-brand{padding:2px 6px}
   .side-nav{flex-direction:row;flex-wrap:wrap}
   .side-nav button{width:auto}

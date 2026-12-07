@@ -13,15 +13,15 @@
   const picked = {};
   function initDrops(){
     $$('.drop[data-files]').forEach(drop => {
-      const key = drop.dataset.files, max = +drop.dataset.max || 5, inp = $('input', drop);
+      const key = drop.dataset.files, max = +drop.dataset.max || 5, inputs = $$('input[type=file]', drop);
       const list = document.createElement('ul'); list.className = 'files'; drop.after(list);
       picked[key] = [];
       const paint = () => {
-        list.innerHTML = picked[key].map((f, i) => '<li><span>📎 ' + esc(f.name) + '</span><small>' + (f.size / 1048576).toFixed(1) + 'MB</small><button type="button" data-i="' + i + '" aria-label="삭제">✕</button></li>').join('');
+        list.innerHTML = picked[key].map((f, i) => '<li>' + (/^image\/(png|jpe?g|webp|gif)$/i.test(f.type) ? '<img class="thumb" alt="" src="' + URL.createObjectURL(f) + '">' : '') + '<span>📎 ' + esc(f.name) + '</span><small>' + (f.size / 1048576).toFixed(1) + 'MB</small><button type="button" data-i="' + i + '" aria-label="삭제">✕</button></li>').join('');
         drop.dispatchEvent(new CustomEvent('fileschange', { detail: { key, files: picked[key].slice() } }));
       };
       list.addEventListener('click', e => { const b = e.target.closest('button[data-i]'); if (!b) return; picked[key].splice(+b.dataset.i, 1); paint(); });
-      inp.addEventListener('change', () => {
+      inputs.forEach(inp => inp.addEventListener('change', () => {
         const msg = [];
         for (const f of inp.files) {
           if (picked[key].length >= max) { msg.push('최대 ' + max + '개까지 올릴 수 있습니다.'); break; }
@@ -32,7 +32,7 @@
         }
         inp.value = ''; paint();
         const f = drop.closest('.f'); const er = f && $('.err', f); if (er) er.textContent = msg.join(' ');
-      });
+      }));
     });
   }
 

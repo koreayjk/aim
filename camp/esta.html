@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <link rel="preload" as="image" href="img/liberty.webp">
-<link rel="stylesheet" href="form.css?v=2">
+<link rel="stylesheet" href="form.css?v=3">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -51,6 +51,36 @@
             <div class="pcheck" id="pcheck" aria-live="polite"></div>
             <p class="err" data-keep></p>
           </div>
+          <details class="guide" open><summary>📘 여권 사진은 이렇게 찍어 주세요 <small>ESTA 공식 안내 기준</small></summary>
+            <div class="samples" id="ppSamples"></div>
+            <ul class="tips">
+              <li>사진이 있는 면 <b>전체</b>가 나오게 찍어 주세요.</li>
+              <li>아래쪽 <b>‹‹‹ 기계판독줄 두 줄</b>이 가로로, 사진 폭 안에 다 들어와야 해요.</li>
+              <li>흔들리거나 어둡지 않게, <b>빛 반사 없이</b> 글자가 잘 읽혀야 해요.</li>
+              <li>파일은 <b>JPG · PNG</b> (ESTA는 gif·png·jpg·jpeg만 받아요).</li>
+            </ul>
+          </details>
+        </div>
+        <div class="feature">
+          <div class="f" data-req>
+            <span class="lb">본인 얼굴 사진 (셀피)<span class="req">*</span></span>
+            <span class="hint">ESTA는 여권 사진과 함께 지금 찍은 얼굴 사진으로 본인을 확인해요. 여권 사진을 다시 찍거나 예전 사진을 쓰면 안 돼요.</span>
+            <div class="drop two" data-files="selfie" data-max="2">
+              <label class="pick"><input type="file" accept="image/*" capture="user"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></span><span><b>지금 찍기</b><small>휴대폰 앞카메라로</small></span></label>
+              <label class="pick"><input type="file" accept="image/jpeg,image/png,image/*"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M20.5 16l-5-5-8 8.5"/></svg></span><span><b>사진 고르기</b><small>사진첩·파일에서</small></span></label>
+            </div>
+            <p class="err" data-keep></p>
+          </div>
+          <details class="guide" open><summary>🤳 얼굴 사진은 이렇게 찍어 주세요</summary>
+            <div class="samples" id="sfSamples"></div>
+            <ul class="tips">
+              <li><b>정면</b>을 보고, 얼굴 전체와 어깨가 화면 가운데 오게 찍어 주세요.</li>
+              <li><b>모자 · 선글라스 · 마스크</b>는 벗어 주세요. 안경에 빛이 반사되면 안경도 벗어 주세요.</li>
+              <li><b>밝고 고른 빛</b>, 단색 벽 앞이 좋아요. 얼굴에 그림자가 지지 않게요.</li>
+              <li>혼자 나오게, 표정은 자연스럽게 입을 다물고 찍어 주세요.</li>
+              <li>보호자가 아이를 찍어 주셔도 괜찮아요.</li>
+            </ul>
+          </details>
         </div>
         <div class="f" data-req><label for="student_name">학생 이름 (한글)<span class="req">*</span></label><input id="student_name" name="student_name" type="text" maxlength="40" placeholder="홍길동"><p class="err"></p></div>
         <div class="row">
@@ -150,7 +180,7 @@
         <dl class="review" id="review"></dl>
         <details class="pol"><summary>개인정보 수집·이용 및 제공 안내</summary><div class="policy">
           <h4>수집·이용 목적</h4><p>미국 ESTA(전자여행허가) 대행 신청과 결과 안내</p>
-          <h4>수집 항목</h4><p>학생 성명(한글·영문), 성별, 생년월일, 출생지, 국적, 여권 정보와 사본, 연락처, 주소, 부모님 영문 성명, 학교, 비상 연락처, SNS(선택), 자격 확인 답변</p>
+          <h4>수집 항목</h4><p>학생 성명(한글·영문), 성별, 생년월일, 출생지, 국적, 여권 정보와 사본, 얼굴 사진(셀피), 연락처, 주소, 부모님 영문 성명, 학교, 비상 연락처, SNS(선택), 자격 확인 답변</p>
           <h4>제공</h4><p>ESTA 신청을 위해 미국 국토안보부 세관국경보호청(CBP) 공식 사이트(esta.cbp.dhs.gov)에 입력됩니다.</p>
           <h4>보유 기간</h4><p>캠프 종료 후 1년까지 보관 후 파기합니다. 여권 사본은 캠프가 끝나면 자동으로 파기됩니다.</p>
           <h4>동의를 거부할 권리</h4><p>동의를 거부하실 수 있으나, 이 경우 ESTA 대행 신청이 어렵습니다.</p>
@@ -171,7 +201,7 @@
   <p class="foot"><b>INTO 인투유학</b> · ESTA 대행 신청<br>주민등록번호는 받지 않아요. 비슷한 내용을 묻는 문자·전화는 조심해 주세요.</p>
 </main>
 
-<script src="form.js?v=2"></script>
+<script src="form.js?v=3"></script>
 <script src="passport.js?v=2"></script>
 <script>
 (function(){
@@ -182,6 +212,33 @@
   F.initDrops(); F.digitsOnly(); F.upperEn();
   const PC = window.INTOPASS.attach({ drop: '.drop[data-files=passport]', box: '#pcheck', autofill: true,
     spec: [{label:'영문 성',sel:'#surname_en',kind:'surname'},{label:'영문 이름',sel:'#given_en',kind:'given'},{label:'여권번호',sel:'#passport_no',kind:'number'},{label:'생년월일',sel:'#birth',kind:'birth'},{label:'성별',sel:'input[name=sex]',kind:'sex'},{label:'여권 만료일',sel:'#passport_expiry',kind:'expiry'}] });
+
+  // 사진 샘플 (그림) — 좋은 예 / 나쁜 예
+  const MRZ1 = 'P&lt;KORHONG&lt;&lt;GILDONG&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;', MRZ2 = 'M123456788KOR1305104M3101012&lt;&lt;&lt;&lt;';
+  const badge = ok => '<g transform="translate(176 16)"><circle r="13" fill="' + (ok ? '#13795b' : '#c8102e') + '"/><path d="' + (ok ? 'M-6 0l4 4 8-8' : 'M-5-5l10 10M5-5l-10 10') + '" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g>';
+  const person = (cx, cy, r) => '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#e8c4a2"/><path d="M' + (cx - r * 1.9) + ' ' + (cy + r * 3) + 'q' + (r * 1.9) + ' ' + (-r * 2.2) + ' ' + (r * 3.8) + ' 0z" fill="#3e5c8a"/><path d="M' + (cx - r) + ' ' + (cy - r * .2) + 'q' + r + ' ' + (-r * 1.5) + ' ' + (r * 2) + ' 0q-.2-' + (r * .9) + '-' + r + '-' + (r * .95) + 'q-' + (r * .8) + ' 0-' + r + ' ' + (r * .95) + 'z" fill="#2b2118"/>';
+  const page = () => '<rect x="8" y="10" width="184" height="124" rx="8" fill="#f4efe2" stroke="#d8cfba"/><rect x="8" y="10" width="184" height="16" rx="8" fill="#173463"/><text x="16" y="21.5" font-size="8" font-weight="700" fill="#fff" font-family="sans-serif">REPUBLIC OF KOREA · PASSPORT</text><rect x="16" y="32" width="40" height="50" rx="3" fill="#dfe6ee"/>' + person(36, 52, 9) +
+    '<g fill="#c9c0aa"><rect x="64" y="34" width="70" height="5" rx="2"/><rect x="64" y="45" width="96" height="5" rx="2"/><rect x="64" y="56" width="58" height="5" rx="2"/><rect x="64" y="67" width="84" height="5" rx="2"/><rect x="64" y="78" width="46" height="5" rx="2"/></g>' +
+    '<rect x="12" y="98" width="176" height="32" rx="3" fill="#fff" stroke="#e8e2d2"/><text x="16" y="110" font-size="7.6" font-family="monospace" fill="#111">' + MRZ1 + '</text><text x="16" y="124" font-size="7.6" font-family="monospace" fill="#111">' + MRZ2 + '</text>';
+  const PP = [
+    ['ok', '좋아요', '면 전체 · 아래 두 줄이 가로로 다 보임', page()],
+    ['cut', '안 돼요', '아래 기계판독줄이 잘림', '<g transform="translate(0 34)">' + page() + '</g>'],
+    ['glare', '안 돼요', '빛 반사로 글자가 안 보임', page() + '<ellipse cx="110" cy="112" rx="70" ry="22" fill="#fff" opacity=".92"/>'],
+    ['tilt', '안 돼요', '비스듬히 찍힘', '<g transform="rotate(-16 100 72) scale(.86) translate(16 12)">' + page() + '</g>']];
+  const SF = [
+    ['ok', '좋아요', '정면 · 얼굴 전체 · 밝은 빛 · 단색 배경', ''],
+    ['acc', '안 돼요', '모자 · 선글라스', '<path d="M68 44q32-30 64 0z" fill="#c8102e"/><rect x="60" y="42" width="80" height="6" rx="3" fill="#a50d26"/><rect x="77" y="58" width="19" height="9" rx="4" fill="#111"/><rect x="104" y="58" width="19" height="9" rx="4" fill="#111"/><rect x="96" y="61" width="8" height="2" fill="#111"/>'],
+    ['dark', '안 돼요', '너무 어둡거나 그림자', '<rect x="0" y="0" width="200" height="140" fill="#000" opacity=".62"/>'],
+    ['far', '안 돼요', '너무 멀거나 다른 사람이 함께', 'FAR']];
+  const face = extra => {
+    if (extra === 'FAR') return '<rect width="200" height="140" fill="#dfe7f1"/>' + person(78, 70, 9) + person(126, 72, 9);
+    return '<rect width="200" height="140" fill="#dfe7f1"/><ellipse cx="100" cy="66" rx="40" ry="50" fill="none" stroke="#7b8aa3" stroke-dasharray="4 4"/>' +
+      '<path d="M44 140q56-62 112 0z" fill="#3e5c8a"/><rect x="90" y="88" width="20" height="16" fill="#e8c4a2"/><ellipse cx="100" cy="64" rx="27" ry="33" fill="#e8c4a2"/>' +
+      '<path d="M72 60q2-34 28-35q26 1 28 35q-6-16-28-17q-22 1-28 17z" fill="#2b2118"/><circle cx="89" cy="63" r="2.6" fill="#2b2118"/><circle cx="111" cy="63" r="2.6" fill="#2b2118"/><path d="M93 82q7 3 14 0" stroke="#9c5b44" stroke-width="2" fill="none" stroke-linecap="round"/>' + extra;
+  };
+  const card = (k, t, c, inner) => '<figure class="smp ' + (k === 'ok' ? 'good' : 'bad') + '"><svg viewBox="0 0 200 140" role="img" aria-label="' + esc(t + ' — ' + c) + '"><defs><clipPath id="c' + k + t.length + c.length + '"><rect width="200" height="140" rx="10"/></clipPath></defs><g clip-path="url(#c' + k + t.length + c.length + ')"><rect width="200" height="140" fill="#eef2f7"/>' + inner + '</g>' + badge(k === 'ok') + '</svg><figcaption><b>' + t + '</b>' + c + '</figcaption></figure>';
+  $('#ppSamples').innerHTML = PP.map(([k, t, c, inner]) => card(k, t, c, inner)).join('');
+  $('#sfSamples').innerHTML = SF.map(([k, t, c, extra]) => card(k, t, c, face(extra))).join('');
 
   const Q = [
     '신체적·정신적 장애가 있거나, 약물 남용·중독 상태이거나, 결핵 등 공중보건상 위험한 전염병을 앓고 있나요?',
@@ -212,6 +269,7 @@
     const pc = PC.result().status;
     const rows = [
       ['학생', val('student_name') + ' · ' + val('surname_en') + ' ' + val('given_en'), 0],
+      ['셀피', (F.picked.selfie || []).length + '장', 0],
       ['여권', val('passport_no') + ' · 만료 ' + d(val('passport_expiry')) + (pc === 'match' ? ' · 여권과 일치 ✓' : pc === 'mismatch' ? ' · ⚠️ 여권과 다른 곳 있음' : ''), 0],
       ['생년월일', d(val('birth')) + ' · ' + val('sex') + ' · ' + val('birth_city'), 0],
       ['연락처', val('email') + ' · ' + val('phone'), 1],
@@ -236,7 +294,7 @@
       data.passport_no = data.passport_no.toUpperCase().replace(/\s/g, '');
       data.phone = data.phone.replace(/\D/g, ''); data.emer_phone = data.emer_phone.replace(/\D/g, '');
       data.flagged = Q.some((_, i) => data['q' + (i + 1)] === '예');
-      const files = await F.upload('esta', 'passport');
+      const files = (await F.upload('esta', 'passport')).concat(await F.upload('esta', 'selfie'));
       btn.textContent = '제출하는 중…';
       await F.submit('esta', data, files, tok);
       $('#formCard').classList.add('hide'); $('#done').classList.remove('hide');

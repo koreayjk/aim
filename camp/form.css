@@ -202,3 +202,29 @@ details.pol[open] summary::after{content:'–'}
 .pcheck .pall{margin-top:8px;background:var(--navy2);color:#fff}
 @media(max-width:520px){.pcheck td{display:block;border-top:0;padding:2px 0}.pcheck tr{display:block;border-top:1px solid rgba(0,0,0,.07);padding:6px 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ESTA 사진 안내 · 셀피 */
+.drop.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;cursor:default}
+.drop.two .pick{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);cursor:pointer;margin:0;font-weight:400}
+.drop.two .pick:hover{background:rgba(255,255,255,.16)}
+.drop.two .ico{width:44px;height:44px;border-radius:12px}
+@media(max-width:420px){.drop.two{grid-template-columns:1fr}}
+.feature+.feature{margin-top:12px}
+.files li .thumb{width:38px;height:38px;border-radius:8px;object-fit:cover;flex:none}
+details.guide{margin-top:14px;border-radius:14px;background:rgba(255,255,255,.96);color:var(--ink)}
+details.guide summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:800;font-size:.92rem;display:flex;align-items:center;gap:8px}
+details.guide summary::-webkit-details-marker{display:none}
+details.guide summary small{font-weight:600;color:var(--muted);font-size:.76rem}
+details.guide summary::after{content:'+';margin-left:auto;color:var(--muted);font-weight:400;font-size:1.1rem}
+details.guide[open] summary::after{content:'–'}
+.samples{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 12px}
+@media(max-width:560px){.samples{grid-template-columns:repeat(2,1fr)}}
+.smp{margin:0;border-radius:12px;overflow:hidden;background:#fff;border:2px solid var(--line)}
+.smp.good{border-color:#13795b}
+.smp.bad{border-color:#f0c6cd}
+.smp svg{display:block;width:100%;height:auto}
+.smp figcaption{padding:6px 8px 8px;font-size:.74rem;line-height:1.35;color:var(--ink2)}
+.smp figcaption b{display:block;font-size:.8rem;color:#13795b}
+.smp.bad figcaption b{color:var(--red)}
+.tips{margin:10px 0 0;padding:0 14px 14px 30px;font-size:.86rem;color:var(--ink2);line-height:1.6}
+.tips b{color:var(--ink)}

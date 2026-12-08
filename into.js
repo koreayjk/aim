@@ -111,6 +111,9 @@ function css(){
 #intoView .iv-card:hover{border-color:var(--camp)}
 #intoView .iv-card.sel{outline:2px solid var(--camp);outline-offset:-1px}
 #intoView .iv-card[draggable=true]{cursor:grab}#intoView .iv-card.dragging{opacity:.4;cursor:grabbing}
+#intoView .iv-fnote{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:9px 14px;border-radius:10px;background:#eaf0fb;border:1px solid #cfdaf0;color:#0F2453;font-size:.86rem}
+#intoView .iv-fnote.iv-hide{display:none}
+#intoView .iv-fnote .iv-linkb{margin-left:auto;font-weight:700;color:#0F2453;text-decoration:underline}
 #intoView .iv-board2{display:block;min-height:0}
 #intoView .iv-cols{display:flex;gap:10px;min-height:380px}
 #intoView .iv-cols .iv-col{flex:1 1 240px;min-width:228px}
@@ -274,6 +277,7 @@ function build(){
     <button type="button" class="iv-ghost" id="iv-set">목록 설정</button>
     <button type="button" class="iv-btn" id="iv-new">+ 학생 등록</button>
   </div>
+  <div class="iv-fnote iv-hide" id="iv-fnote" role="status"></div>
   <div id="iv-boardV" class="iv-boardwrap"><div class="iv-board iv-board2" id="iv-board" aria-label="캠프생 진행 보드"></div></div>
   <div id="iv-docsV" class="iv-hide">
     <div class="iv-help"><span>칸을 누르면 상태가 바뀝니다: 미착수 → 진행 중 → 완료 → 확인 필요 → 해당 없음</span><label><input type="checkbox" id="iv-all">상담 중인 학생도 보기</label></div>
@@ -344,6 +348,7 @@ function wireView(){
   $('q').oninput=e=>{F.q=e.target.value;render()};
   $('fp').onchange=e=>{F.p=e.target.value;saveF();render()};
   $('fo').onchange=e=>{F.o=e.target.value;saveF();render()};
+  $('fnote').addEventListener('click',e=>{if(!e.target.closest('#iv-fclear'))return;F.p='';F.o='';F.q='';$('fp').value='';$('fo').value='';$('q').value='';saveF();render()});
   $('all').onchange=e=>{F.all=e.target.checked;render()};
   $('new').onclick=()=>{if(tab!=='board')setTab('board');openDrawer(null)};
   $('set').onclick=()=>{$('s-programs').value=cfg.programs.join('\n');$('s-owners').value=cfg.owners.join('\n');$('s-sources').value=cfg.sources.join('\n');$('setM').classList.add('on')};
@@ -464,6 +469,10 @@ function render(){
   $('sNew').textContent=students.filter(s=>new Date(s.created_at).getTime()>=wk).length;
   $('sReg').textContent=students.filter(s=>DOC_STAGES.includes(s.stage)).length;
   $('sLate').textContent=students.filter(late).length;
+  // 필터가 켜져 있으면 보드 위에 표시 (사람마다 필터가 따로 기억되므로 헷갈리지 않게)
+  {const fn=$('fnote'),parts=[F.p,F.o?F.o+' 담당':'',F.q?'“'+F.q+'” 검색':''].filter(Boolean),on=parts.length>0&&['board','docs'].includes(tab);
+   fn.classList.toggle('iv-hide',!on);
+   if(on){const hid=students.length-list.length;fn.innerHTML='🔍 <span><b>'+esc(parts.join(' · '))+'</b>만 보는 중'+(hid>0?' · 다른 학생 '+hid+'명은 숨겨져 있어요':'')+'</span><button type="button" class="iv-linkb" id="iv-fclear">전체 보기</button>'}}
   if(tab==='docs')return renderDocs(list);
   if(tab==='perm')return renderPerm();
   if(tab==='dash')return renderDash();

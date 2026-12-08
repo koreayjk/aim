@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 531.92 339" width="531.92" height="339"><defs>
 <linearGradient id="gm" x1="0" y1="0" x2="0" y2="339" gradientUnits="userSpaceOnUse">
-<stop offset="0" stop-color="#00F3FA"/><stop offset=".12" stop-color="#08FBFD"/><stop offset=".45" stop-color="#38B2F8"/><stop offset=".8" stop-color="#5F64F9"/><stop offset="1" stop-color="#6E32FA"/></linearGradient>
+<stop offset="0" stop-color="#34589E"/><stop offset=".35" stop-color="#22417F"/><stop offset=".7" stop-color="#152E63"/><stop offset="1" stop-color="#0B1A3F"/></linearGradient>
 <linearGradient id="sm" x1="488.42" y1="96.52" x2="538.27" y2="183.21" gradientUnits="userSpaceOnUse">
-<stop offset="0" stop-color="#2A1FB5" stop-opacity=".72"/><stop offset="1" stop-color="#2A1FB5" stop-opacity="0"/></linearGradient></defs>
+<stop offset="0" stop-color="#050D24" stop-opacity=".55"/><stop offset="1" stop-color="#050D24" stop-opacity="0"/></linearGradient></defs>
 <path fill="url(#gm)" d="M194.92 0 L290.92 0 L96 339 L0 339 Z M291.45 63 L341.49 146.4 L230.75 339 L132.75 339 Z M447.92 0 L531.92 0 L531.92 339 L444.92 339 L444.92 172.17 L353.02 332 L304 250.3 Z"/><path fill="url(#sm)" d="M531.92 20.87 L444.92 172.17 L444.92 292.17 L531.92 140.87 Z"/></svg>

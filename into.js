@@ -121,6 +121,17 @@ function css(){
 #intoView .iv-col.over{outline:2px dashed var(--camp);outline-offset:-2px;background:var(--campBg)}
 #intoView .iv-cname{font-weight:700;font-size:.95rem}
 #intoView .iv-cname small{font-weight:400;color:var(--muted);font-size:.75rem;margin-left:4px}
+#intoView .iv-board2 .iv-card{padding:7px 10px;gap:3px;border-radius:9px}
+#intoView .iv-board2 .iv-col{gap:6px}
+#intoView .iv-board2 .iv-cname{display:flex;align-items:center;gap:5px;font-size:.88rem;min-width:0}
+#intoView .iv-board2 .iv-cname b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#intoView .iv-board2 .iv-cname small{margin-left:0;white-space:nowrap}
+#intoView .iv-board2 .iv-cpay{margin-left:auto;flex:none}
+#intoView .iv-board2 .iv-chip{font-size:.68rem;padding:1px 7px}
+#intoView .iv-cline{font-size:.76rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#intoView .iv-cline b{color:var(--camp);font-weight:600}
+#intoView .iv-board2 .iv-cfoot{flex-wrap:nowrap;gap:4px;font-size:.7rem;overflow:hidden}
+#intoView .iv-cwho{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #intoView .iv-cprog{font-size:.75rem;font-weight:600;color:var(--camp)}
 #intoView .iv-cnext{font-size:.82rem;color:var(--muted);line-height:1.4}
 #intoView .iv-cfoot{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:.75rem;color:var(--muted)}
@@ -467,11 +478,11 @@ function render(){
     return '<section class="iv-col'+(wide?' wide '+k:'')+'" data-stage="'+k+'" aria-label="'+esc(n)+'"><div class="iv-colh">'+esc(n)+'<em>'+items.length+'</em></div><div class="iv-colsub">'+esc(sub)+'</div>'+
     (wide?'<div class="iv-cards">':'')+(items.length?items.map(s=>{const [d,t]=docProg(s);const pn=partnerName(s);
       return '<div role="button" tabindex="0" draggable="true" class="iv-card'+(s.id===selId?' sel':'')+'" data-id="'+esc(s.id)+'" title="끌어서 다른 단계로 옮길 수 있어요">'+
-      '<span class="iv-cname">'+esc(s.name)+(s.grade?'<small>'+esc(s.grade)+'</small>':'')+'</span>'+
-      (s.program?'<span class="iv-cprog">'+esc(s.program)+'</span>':'')+(s.next?'<span class="iv-cnext">'+esc(s.next)+'</span>':'')+
-      '<span class="iv-cfoot">'+((c=>c?'<span class="iv-chip c-camp" title="연속 참가">🔁 연속 '+c.seq+'/'+c.n+'</span>':'')(contOf(s)))+(DOC_STAGES.includes(s.stage)?'<span class="iv-chip '+(d===t?'c-ok':'c-mute')+'">서류 '+d+'/'+t+'</span>':'')+
-      (s.next_date?'<span class="iv-chip '+(late(s)?'c-warn':'c-blu')+'">'+(late(s)?'지연 ':'')+esc(s.next_date.slice(5).replace('-','.'))+'</span>':'')+payChip(s.pay)+
-      (s.owner?'<span>'+esc(s.owner)+'</span>':'')+(pn?'<span>· '+esc(pn)+'</span>':'')+'</span></div>'}).join(''):'<div class="iv-empty">'+(wide?'여기로 끌어다 놓으면 '+esc(n)+'(으)로 옮겨져요':'없음')+'</div>')+(wide?'</div>':'')+'</section>';
+      '<span class="iv-cname"><b>'+esc(s.name)+'</b>'+(s.grade?'<small>'+esc(s.grade)+'</small>':'')+((c=>c?'<span class="iv-chip c-camp" title="연속 참가 '+c.seq+'/'+c.n+'">🔁'+c.seq+'/'+c.n+'</span>':'')(contOf(s)))+'<span class="iv-cpay">'+payChip(s.pay)+'</span></span>'+
+      ((F.p&&s.program===F.p?'':s.program)||s.next?'<span class="iv-cline">'+(F.p&&s.program===F.p||!s.program?'':'<b>'+esc(String(s.program).replace(/^20\d\d\s*/,''))+'</b>')+(s.next?((F.p&&s.program===F.p)||!s.program?'':' · ')+esc(s.next):'')+'</span>':'')+
+      '<span class="iv-cfoot">'+(DOC_STAGES.includes(s.stage)?'<span class="iv-chip '+(d===t?'c-ok':'c-mute')+'">서류 '+d+'/'+t+'</span>':'')+
+      (s.next_date?'<span class="iv-chip '+(late(s)?'c-warn':'c-blu')+'">'+(late(s)?'지연 ':'')+esc(s.next_date.slice(5).replace('-','.'))+'</span>':'')+
+      '<span class="iv-cwho">'+esc([s.owner,pn].filter(Boolean).join(' · '))+'</span></span></div>'}).join(''):'<div class="iv-empty">'+(wide?'여기로 끌어다 놓으면 '+esc(n)+'(으)로 옮겨져요':'없음')+'</div>')+(wide?'</div>':'')+'</section>';
   };
   const S=k=>STAGES.find(x=>x[0]===k);
   $('board').innerHTML='<div class="iv-cols">'+BOARD_MAIN.map(k=>colHtml(S(k))).join('')+'</div><div class="iv-below">'+BOARD_BELOW.map(k=>colHtml(S(k),true)).join('')+'</div>';

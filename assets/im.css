@@ -46,7 +46,7 @@ img.mk{display:block;height:30px;width:auto;padding:0;border:0;border-radius:0;b
 .top-copy{margin-top:auto;padding:48px 56px 56px;max-width:860px;position:relative;z-index:2}
 .top-copy h1{font-weight:500;font-size:clamp(2.6rem,6vw,4.8rem);line-height:1;letter-spacing:-.045em;color:#fff;margin:16px 0 18px}
 html:lang(ko) .top-copy h1{font-weight:600;letter-spacing:-.05em;line-height:1.08}
-.top-copy h1 em{font-style:normal;background:linear-gradient(90deg,#fff 0%,#9fc0ff 55%,#e0a6d0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top-copy h1 em{font-style:normal;background:linear-gradient(90deg,#fff 0%,#c9d6f0 50%,#8ea6d6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .top-copy .lead{font-size:clamp(1rem,1.4vw,1.15rem);color:var(--ink2);max-width:600px}
 .top-copy>*{opacity:0;transform:translateY(20px);animation:imup .9s cubic-bezier(.2,.7,.2,1) forwards}
 .top-copy>*:nth-child(1){animation-delay:.1s}.top-copy>*:nth-child(2){animation-delay:.22s}.top-copy>*:nth-child(3){animation-delay:.34s}.top-copy>*:nth-child(4){animation-delay:.46s}

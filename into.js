@@ -585,7 +585,7 @@ function renderDash(){
   for(const s of students)if(s.next_date&&s.next_date<=soon&&!['done','hold'].includes(s.stage))items.push({d:s.next_date,t:s.name+' — '+(s.next||'후속 연락'),sub:(s.owner||'')+' · '+SN[s.stage],late:s.next_date<T,act:'s:'+s.id});
   for(const k of tasks)if(k.due&&k.due<=soon&&k.status!=='done')items.push({d:k.due,t:k.title,sub:(k.owner||'')+' · 업무',late:k.due<T,act:'t:'+k.id});
   for(const p of programs)if(p.start_date&&p.start_date>=T&&p.start_date<=new Date(Date.now()+60*864e5).toISOString().slice(0,10))items.push({d:p.start_date,t:p.title+' 시작',sub:'캠프·세미나 · '+p.status,late:false,act:'p:'+p.id});
-  for(const p of programs)if(p.kind==='camp'&&p.start_date&&p.start_date>=T&&p.start_date<=new Date(Date.now()+45*864e5).toISOString().slice(0,10)&&(!p.chaperone||!p.us_guardian))items.push({d:p.start_date,t:p.title+' 인솔자·현지 보호자 미정',sub:'캠프·세미나 → 수정에서 입력하면 동의서에 들어가요',late:false,act:'p:'+p.id});
+  for(const p of programs)if(p.kind==='camp'&&p.start_date&&p.start_date>=T&&p.start_date<=new Date(Date.now()+45*864e5).toISOString().slice(0,10)&&!p.no_guardian&&(!p.chaperone||!p.us_guardian))items.push({d:p.start_date,t:p.title+' 인솔자·현지 보호자 미정',sub:'캠프·세미나 → 수정에서 입력하면 동의서에 들어가요',late:false,act:'p:'+p.id});
   for(const p of programs)for(const [k,lab] of [['refund_cutoff','계약금 환불 마감'],['airfare_due','항공비 마감'],['balance_due','잔금 마감']])if(p[k]&&p[k]>=T&&p[k]<=soon)items.push({d:p[k],t:p.title+' '+lab,sub:'납부 일정',late:false,act:'p:'+p.id});
   items.sort((a,b)=>a.d.localeCompare(b.d));
   const dday=d=>{const n=Math.round((new Date(d+'T00:00:00')-new Date(T+'T00:00:00'))/864e5);return n<0?n*-1+'일 지남':n===0?'오늘':'D-'+n};
@@ -676,7 +676,7 @@ function renderProg(){
       '<div><small>항공비 마감</small><b>'+esc(cur.airfare_due||'미정')+'</b></div>'+
       '<div><small>잔금 마감</small><b>'+esc(cur.balance_due||'미정')+'</b></div>'+
       '<div><small>분배 (1인)</small><b>소개 '+(cur.referral_fee!=null?won(cur.referral_fee):'-')+'</b><small>인투유학 '+(cur.marketing_fee!=null?won(cur.marketing_fee):'-')+'</small></div>'+
-      (cur.kind==='camp'?'<div><small>인솔자 · 현지 보호자</small><b'+(cur.chaperone?'':' style="color:#c8412f"')+'>'+esc(cur.chaperone||'인솔자 미정')+'</b><small'+(cur.us_guardian?'':' style="color:#c8412f"')+'>'+esc(cur.us_guardian||'현지 보호자 미정')+'</small></div>':'')+
+      (cur.kind==='camp'&&!cur.no_guardian?'<div><small>인솔자 · 현지 보호자</small><b'+(cur.chaperone?'':' style="color:#c8412f"')+'>'+esc(cur.chaperone||'인솔자 미정')+'</b><small'+(cur.us_guardian?'':' style="color:#c8412f"')+'>'+esc(cur.us_guardian||'현지 보호자 미정')+'</small></div>':'')+
       (cur.location?'<div><small>장소</small><b>'+esc(cur.location)+'</b></div>':'')+'</div>'+
       (cur.schedule?'<h4>일정</h4><p class="iv-pre">'+esc(cur.schedule)+'</p>':'')+(cur.notes?'<h4>메모 · 원가</h4><p class="iv-pre">'+esc(cur.notes)+'</p>':'')+'</div>'+
       '<div class="iv-grid2"><div class="iv-panel"><h3>준비 체크리스트</h3>'+(cl.length?cl.map((c,i)=>'<label class="iv-chk"><input type="checkbox" data-ci="'+i+'"'+(c.done?' checked':'')+'><span>'+esc(c.t)+'</span><small>'+esc(c.who||'')+'</small><button type="button" class="iv-x" data-cdel="'+i+'" aria-label="삭제">×</button></label>').join(''):'<p class="iv-muted">항목이 없습니다.</p>')+
@@ -695,7 +695,7 @@ function editProg(p){
       {k:'deposit_amount',label:'계약금 (원)',type:'number',ph:'예: 1000000'},{k:'refund_cutoff',label:'계약금 환불 불가 시작일',type:'date'},
       {k:'airfare_due',label:'항공비 납부 마감일',type:'date'},{k:'balance_due',label:'잔금 납부 마감일',type:'date'},
       {k:'referral_fee',label:'소개 수수료 (원, 학원·소개자)',type:'number',ph:'예: 1000000'},{k:'marketing_fee',label:'인투유학 (원)',type:'number',ph:'예: 500000'},
-      {k:'chaperone',label:'인솔자 (영문 · 정해지면 입력, 바뀌면 수정)',ph:'예: Juliet Jeon, INTO Global Education'},{k:'us_guardian',label:'미국 현지 보호자 (영문 · 나중에 입력 가능)',ph:'예: Moses Kim, Camp Director'},
+      {k:'no_guardian',label:'이 차수는 인솔자·현지 보호자 정보가 필요 없음 (비전트립 등)',type:'check',full:true},{k:'chaperone',label:'인솔자 (영문 · 정해지면 입력, 바뀌면 수정)',ph:'예: Juliet Jeon, INTO Global Education'},{k:'us_guardian',label:'미국 현지 보호자 (영문 · 나중에 입력 가능)',ph:'예: Moses Kim, Camp Director'},
       {k:'us_address',label:'미국 체류 주소 (영문)',full:true,ph:'예: 1234 Main St, Houston, TX 77001'},{k:'us_phone',label:'미국 연락처',ph:'예: +1 713-000-0000'},
       {k:'schedule',label:'주차별 일정',type:'textarea',full:true,ph:'WEEK 1 입국·적응\nWEEK 2-3 스쿨링…'},{k:'notes',label:'메모 · 원가',type:'textarea',full:true,ph:'기본 프로그램비 $2,500 …'}],
     onSave:async v=>{if(!v.title){toast('제목을 입력해 주세요');return false}

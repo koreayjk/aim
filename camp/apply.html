@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <link rel="preload" as="image" href="img/campus.webp">
-<link rel="stylesheet" href="form.css?v=6">
+<link rel="stylesheet" href="form.css?v=7">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -39,6 +39,7 @@
     <div class="stepbar" id="stepbar" role="navigation" aria-label="신청 단계"></div>
     <form id="fm" novalidate>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="note draft hide" id="draftNote" role="status"></div>
 
       <!-- 1. 프로그램 -->
       <section class="step" data-title="프로그램">
@@ -355,6 +356,7 @@
     }).join('');
     const pre = new URLSearchParams(location.search).get('p');
     if (pre) $$('input[name=programs]').forEach(b => { if (b.value === pre) b.checked = true; });
+    if (D.data && Array.isArray(D.data.fields.programs)) $$('input[name=programs]').forEach(b => { if (D.data.fields.programs.includes(b.value)) b.checked = true; });
     contNote();
   })();
   // 두 차수 이상 = 연속 참가: 캠프비는 차수 합계, 계약금·대행료는 한 번만
@@ -403,6 +405,7 @@
         const r = await F.submit('camp', data, files);
         done.push({ p, token: r.token, letter: mine ? letterData(p, true) : null });
       }
+      D.clear();
       $('#formCard').classList.add('hide'); $('#done').classList.remove('hide');
       $('#doneList').innerHTML = done.map((d, k) => '<div class="dl"><b>' + esc(pv(d.p, 'name')) + '</b><span>' + (d.p.type === 'parent' ? '부모 참가자' : '캠프생') + ' · 접수 완료</span>' + (d.letter ? '<button type="button" class="btn ghost" data-letter="' + k + '">📄 동의서 PDF</button>' : '') + '</div>').join('');
       $('#doneList').onclick = ev => { const b = ev.target.closest('[data-letter]'); if (b) window.INTOLETTER.open(done[+b.dataset.letter].letter); };
@@ -424,7 +427,68 @@
     }
   });
 
-  addPerson('child'); paintFee();
+
+  // ── 작성 중인 내용 자동 저장 (이 기기 브라우저에만, 30일) ──
+  //    여권 사진 · 서명 같은 파일은 저장하지 않음 (다시 올려야 함). 제출하면 바로 지움.
+  const D = (() => {
+    const KEY = 'into-apply-draft-v1', DAYS = 30, SKIP = /^(website|sig_)/;
+    let timer = null, data = null, paused = true;
+    try { const x = JSON.parse(localStorage.getItem(KEY) || 'null'); if (x && x.at && Date.now() - x.at < DAYS * 864e5 && x.fields) data = x; else localStorage.removeItem(KEY); } catch (e) {}
+    const snap = () => {
+      const fields = {};
+      for (const el of fm.querySelectorAll('input,select,textarea')) {
+        const n = el.name; if (!n || SKIP.test(n) || el.type === 'file' || el.type === 'hidden' || el.closest('.person')) continue;
+        if (el.type === 'checkbox') { if (el.dataset.multi !== undefined) { (fields[n] = fields[n] || []); if (el.checked) fields[n].push(el.value); } else fields[n] = el.checked; }
+        else if (el.type === 'radio') { if (el.checked) fields[n] = el.value; else if (!(n in fields)) fields[n] = ''; }
+        else fields[n] = el.value;
+      }
+      const ppl = people.map(p => { const v = {}; for (const k of ['name', 'name_en', 'birth', 'sex', 'school', 'rel', 'phone']) v[k] = pv(p, k); return { type: p.type, v }; });
+      return { at: Date.now(), step: S.current(), fields, people: ppl };
+    };
+    const hasText = d => d.people.some(p => Object.values(p.v).some(Boolean)) || Object.entries(d.fields).some(([k, v]) => k !== 'signers' && (Array.isArray(v) ? v.length : v === true || (typeof v === 'string' && v)));
+    const save = () => { if (paused) return; clearTimeout(timer); timer = setTimeout(() => { try { const d = snap(); if (hasText(d)) localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }, 400); };
+    const clear = () => { clearTimeout(timer); paused = true; try { localStorage.removeItem(KEY); } catch (e) {} };
+    const setField = (n, v) => {
+      const els = fm.querySelectorAll('[name="' + n + '"]'); if (!els.length) return;
+      els.forEach(el => {
+        if (el.type === 'checkbox') el.checked = Array.isArray(v) ? v.includes(el.value) : !!v;
+        else if (el.type === 'radio') el.checked = el.value === v;
+        else el.value = v == null ? '' : v;
+      });
+      els.forEach(el => el.dispatchEvent(new Event(el.type === 'checkbox' || el.type === 'radio' ? 'change' : 'input', { bubbles: true })));
+    };
+    const restore = () => {
+      if (!data) return false;
+      // 참가자 카드 다시 만들기
+      const first = people[0];
+      data.people.forEach((pp, k) => {
+        let p = k === 0 && first && first.type === pp.type ? first : null;
+        if (!p) { if (k === 0 && first) { first.el.remove(); people.splice(0, 1); } addPerson(pp.type); p = people[people.length - 1]; }
+        for (const [key, v] of Object.entries(pp.v)) {
+          if (!v) continue;
+          if (key === 'sex' || key === 'rel') { const r = p.el.querySelector('input[data-k="' + key + '"][value="' + v + '"]'); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } }
+          else { const el = p.el.querySelector('[data-k="' + key + '"]'); if (el) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } }
+        }
+      });
+      renumber();
+      for (const [n, v] of Object.entries(data.fields)) if (n !== 'programs') setField(n, v);
+      paintFee();
+      return true;
+    };
+    const note = () => {
+      const t = new Date(data.at), when = (t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+      const el = $('#draftNote');
+      el.innerHTML = '<span>💾 <b>지난번에 적던 내용을 불러왔어요</b> <small>(' + when + ' 저장)</small><br>여권 사진과 서명은 저장되지 않아서 다시 올려 주셔야 해요.</span><button type="button" class="dbtn" id="draftNew">처음부터 새로 쓰기</button>';
+      el.classList.remove('hide');
+      $('#draftNew').onclick = () => { if (!confirm('적어 두신 내용을 모두 지우고 처음부터 새로 쓸까요?')) return; clear(); location.reload(); };
+    };
+    fm.addEventListener('input', save); fm.addEventListener('change', save);
+    $('#stepbar').addEventListener('click', save); fm.addEventListener('click', e => { if (e.target.closest('[data-nav],.prm,[data-add]')) setTimeout(save, 50); });
+    window.addEventListener('pagehide', () => { if (!paused) try { const d = snap(); if (hasText(d)) localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} });
+    return { get data() { return data; }, start() { const had = restore(); paused = false; if (had) { note(); if (data.step > 0) S.show(Math.min(data.step, 5), true); } }, clear };
+  })();
+
+  addPerson('child'); paintFee(); D.start();
 })();
 </script>
 </body>

@@ -126,6 +126,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--navy2);outline:none;b
 .f.bad input,.f.bad select,.f.bad textarea,.f.bad .opt,.f.bad .drop{border-color:var(--warn)}
 .note{background:var(--sky);border-radius:13px;padding:13px 15px;font-size:.9rem;color:var(--ink2);margin-top:12px;white-space:pre-line}
 .note.warm{background:#fff4e0;color:#6d4300}
+.note.draft{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;background:#eaf0fb;color:#0d2142;border:1px solid #cfdaf0;white-space:normal}
+.note.draft.hide{display:none}.note.draft span{flex:1 1 260px;line-height:1.55}.note.draft small{color:#5b6b86}
+.note.draft .dbtn{flex:none;border:1px solid #b9c7e2;background:#fff;color:#0d2142;font:inherit;font-size:.85rem;font-weight:700;padding:8px 14px;border-radius:99px;cursor:pointer}
 .formerr{background:var(--warnBg);color:var(--warn);border-radius:13px;padding:12px 14px;font-size:.92rem;font-weight:600;margin:0 22px 12px}
 .prog{font-size:.88rem;color:var(--muted);padding:18px 0;text-align:center}
 

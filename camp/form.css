@@ -252,3 +252,21 @@ details.guide[open] summary::after{content:'–'}
 .fee-now{margin-top:12px;font-size:.9rem;color:var(--ink2)}
 .fee-now b{color:var(--red)}
 @media(max-width:420px){.fee ul{grid-template-columns:1fr}}
+
+/* 동의서 서명 */
+.docs2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.docs2>div{border:1px solid var(--line);border-radius:14px;padding:13px 14px;background:#faf8f4}
+.docs2 b{display:block;font-size:.95rem}
+.docs2 small{display:block;color:var(--muted);font-size:.82rem;margin-top:3px;line-height:1.45}
+@media(max-width:520px){.docs2{grid-template-columns:1fr}}
+.letterpv{padding:0 12px 12px;max-height:420px;overflow:auto;font-size:13px}
+.letterpv .doc{box-shadow:none;margin:0}
+.signer{margin-top:8px;padding-top:4px;border-top:1px dashed var(--line)}
+.pad{position:relative;border:1.5px dashed var(--line2);border-radius:14px;background:#fff;height:170px;touch-action:none}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:14px;cursor:crosshair;touch-action:none}
+.pad::after{content:'';position:absolute;left:18px;right:18px;bottom:42px;border-bottom:1px solid #d9d3c6;pointer-events:none}
+.padhint{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;color:#b3b6bd;font-size:.92rem;pointer-events:none}
+.pad.signed .padhint{display:none}
+.pad.signed{border-style:solid;border-color:var(--navy2)}
+.padclr{position:absolute;right:10px;top:10px;border:1px solid var(--line2);background:#fff;border-radius:8px;padding:4px 10px;font-size:.8rem;font-weight:700;color:var(--ink2);z-index:2}
+.f.bad .pad{border-color:var(--warn)}

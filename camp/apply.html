@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <link rel="preload" as="image" href="img/campus.webp">
-<link rel="stylesheet" href="form.css?v=4">
+<link rel="stylesheet" href="form.css?v=5">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -130,9 +130,36 @@
         <div class="nav"><button class="btn ghost" type="button" data-nav="back" aria-label="이전">←</button><button class="btn" type="button" data-nav="next">다음 <span class="ar">→</span></button></div>
       </section>
 
-      <!-- 5. 확인 · 제출 -->
+      <!-- 5. 동의서 서명 -->
+      <section class="step hide" data-title="서명">
+        <div class="shead"><p class="k">Step 05 · Consent</p><h2>부모님 두 분의 서명이 필요해요</h2><p>부모님 없이 미국에 들어가는 미성년 학생을 위한 영문 서류예요. 입국 심사와 현지 응급 상황에서 아이를 지켜 줘요.</p></div>
+        <div class="docs2">
+          <div><b>✈️ 여행 동의서</b><small>인솔자와 함께 미국에 가는 것에 부모님 두 분이 동의한다는 서류 · 입국 심사 때 보여 줘요</small></div>
+          <div><b>🏥 의료 위임장</b><small>아프거나 다쳤을 때 현지 보호자가 바로 치료에 동의할 수 있게 위임해요</small></div>
+        </div>
+        <details class="pol"><summary>서명하실 내용 보기 (영문)</summary><div class="letterpv" id="letterPv"></div></details>
+        <div class="f" data-req><span class="lb">서명하실 분<span class="req">*</span></span>
+          <div class="opts inline"><label class="opt"><input type="radio" name="signers" value="both" checked>두 분 모두</label><label class="opt"><input type="radio" name="signers" value="father">아버지만</label><label class="opt"><input type="radio" name="signers" value="mother">어머니만</label></div><p class="err"></p></div>
+        <div class="f hide" id="reasonF" data-req><label for="sign_reason">한 분만 서명하시는 이유<span class="req">*</span></label><input id="sign_reason" name="sign_reason" type="text" maxlength="120" placeholder="예: 한부모 가정, 해외 체류 중"><span class="hint" style="margin:6px 0 0">담당 선생님이 따로 연락드려 필요한 서류를 안내해 드려요.</span><p class="err"></p></div>
+        <div class="signer" id="sg_father">
+          <div class="f" data-req><label for="father_name_en">아버지 영문 성함<span class="req">*</span></label><input id="father_name_en" name="father_name_en" type="text" data-en maxlength="60" placeholder="HONG SEOKJIN" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
+          <div class="f" data-req><span class="lb">아버지 서명<span class="req">*</span></span>
+            <div class="pad"><canvas data-pad="father" aria-label="아버지 서명 칸"></canvas><span class="padhint">여기에 손가락으로 서명해 주세요</span><button type="button" class="padclr" data-clr="father">다시 쓰기</button></div>
+            <input type="hidden" name="sig_father_ok" data-sigok="father"><p class="err"></p></div>
+        </div>
+        <div class="signer" id="sg_mother">
+          <div class="f" data-req><label for="mother_name_en">어머니 영문 성함<span class="req">*</span></label><input id="mother_name_en" name="mother_name_en" type="text" data-en maxlength="60" placeholder="KIM MINJI" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
+          <div class="f" data-req><span class="lb">어머니 서명<span class="req">*</span></span>
+            <div class="pad"><canvas data-pad="mother" aria-label="어머니 서명 칸"></canvas><span class="padhint">여기에 손가락으로 서명해 주세요</span><button type="button" class="padclr" data-clr="mother">다시 쓰기</button></div>
+            <input type="hidden" name="sig_mother_ok" data-sigok="mother"><p class="err"></p></div>
+        </div>
+        <p class="note">서명하시면 위 영문 내용에 동의하시는 거예요. 제출한 뒤 서명된 동의서를 PDF로 저장할 수 있어요.</p>
+        <div class="nav"><button class="btn ghost" type="button" data-nav="back" aria-label="이전">←</button><button class="btn" type="button" data-nav="next">다음 <span class="ar">→</span></button></div>
+      </section>
+
+      <!-- 6. 확인 · 제출 -->
       <section class="step hide" data-title="확인">
-        <div class="shead"><p class="k">Step 05 · Review</p><h2>마지막으로 확인해 주세요</h2><p>고칠 곳이 있으면 ‘수정’을 눌러 주세요.</p></div>
+        <div class="shead"><p class="k">Step 06 · Review</p><h2>마지막으로 확인해 주세요</h2><p>고칠 곳이 있으면 ‘수정’을 눌러 주세요.</p></div>
         <dl class="review" id="review"></dl>
         <details class="pol"><summary>개인정보 수집 및 이용 안내</summary><div class="policy">
           <h4>수집·이용 목적</h4><p>캠프 참가 접수와 상담, 항공권·학교 등록·숙소 예약, ESTA 등 출국 서류 준비, 현지 안전 관리와 보호자 연락</p>
@@ -176,6 +203,7 @@
     <div class="ic">✓</div>
     <h2><em>Welcome aboard!</em>신청이 접수되었어요</h2>
     <p>담당 선생님이 확인한 뒤 카카오톡으로<br>계약금과 다음 일정을 안내해 드릴게요.</p>
+    <button type="button" class="btn ghost" id="letterBtn" style="margin-top:16px">📄 서명한 동의서 보기 · PDF 저장</button>
     <div class="next hide" id="estaBox" style="--img:url(img/liberty.webp)">
       <h3>Next — ESTA</h3>
       <p>ESTA 대행을 선택하셨어요. 여권 사진은 방금 받았으니, 셀피만 찍으면 끝나요.</p>
@@ -187,8 +215,9 @@
   <p class="foot"><b>INTO 인투유학</b> · USA Schooling Camp<br>입력하신 정보는 캠프 준비에만 쓰이며, 여권 사본은 캠프가 끝나면 자동으로 파기돼요.</p>
 </main>
 
-<script src="form.js?v=4"></script>
+<script src="form.js?v=5"></script>
 <script src="passport.js?v=2"></script>
+<script src="letter.js?v=2"></script>
 <script>
 (function(){
   const F = window.INTOFORM, { $, $$, esc } = F;
@@ -198,7 +227,7 @@
     spec: [{label:'영문 이름',sel:'#name_en',kind:'fullname'},{label:'생년월일',sel:'#birth',kind:'birth'},{label:'성별',sel:'input[name=sex]',kind:'sex'}] });
 
   const val = n => { const radio = fm.querySelector('input[type=radio][name="' + n + '"]'); const el = fm.querySelector('[name="' + n + '"]' + (radio ? ':checked' : '')); return el ? (el.value || '').trim() : ''; };
-  const S = F.stepper(fm, { bar: '#stepbar', top: '#formCard', onShow: (i) => { if (i === 4) review(); } });
+  const S = F.stepper(fm, { bar: '#stepbar', top: '#formCard', onShow: (i) => { if (i === 4) signStep(); if (i === 5) review(); } });
   function review(){
     const progs = $$('input[name=programs]:checked').map(b => b.value);
     const rel = val('guardian_relation') === '기타' ? (val('guardian_relation_other') || '기타') : val('guardian_relation');
@@ -210,7 +239,8 @@
       ['학년', val('school'), 1],
       ['여권', (F.picked.passport || []).length + '개 파일' + (pc === 'match' ? ' · 여권 정보 일치 ✓' : pc === 'mismatch' ? ' · ⚠️ 여권과 다른 곳 있음' : ''), 1],
       ['보호자', val('guardian_name') + (rel ? ' (' + rel + ')' : '') + ' · ' + val('guardian_phone'), 2],
-      ['대행', agSel().length ? agSel().map(k => AGN[k]).join(' · ') + ' — 대행료 ' + AGF(agSel().length).toLocaleString('ko-KR') + '원' : '선택 안 함', 3]];
+      ['대행', agSel().length ? agSel().map(k => AGN[k]).join(' · ') + ' — 대행료 ' + AGF(agSel().length).toLocaleString('ko-KR') + '원' : '선택 안 함', 3],
+      ['서명', signedList().map(k => (k === 'father' ? '아버지 ' : '어머니 ') + val(k + '_name_en')).join(' · ') + ' — 여행 동의서 · 의료 위임장', 4]];
     $('#review').innerHTML = rows.map(([k, v, s]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd><button type="button" class="edit" data-edit="' + s + '">수정</button></div>').join('');
   }
 
@@ -226,6 +256,56 @@
   $$('input[name=agency]').forEach(b => b.addEventListener('change', paintFee)); paintFee();
   F.samples('#ppSamples', 'passport');
 
+  // 동의서 서명 (여행 동의서 · 의료 위임장)
+  const PROG = {};
+  const pads = {};
+  function initPad(k){
+    const c = fm.querySelector('canvas[data-pad="' + k + '"]'); if (!c) return;
+    const r = c.getBoundingClientRect(); if (!r.width) return;
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const old = pads[k] && pads[k].drawn ? c.toDataURL() : null;
+    c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+    const g = c.getContext('2d'); g.scale(dpr, dpr); g.lineWidth = 2.4; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#0d2142';
+    if (old) { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0, r.width, r.height); im.src = old; }
+    if (pads[k]) { pads[k].g = g; return; }
+    const st = pads[k] = { c, g, drawn: false, down: false, last: null };
+    const pt = ev => { const b = c.getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top]; };
+    c.addEventListener('pointerdown', ev => { ev.preventDefault(); c.setPointerCapture(ev.pointerId); st.down = true; st.last = pt(ev); st.g.beginPath(); st.g.arc(st.last[0], st.last[1], 1.1, 0, 7); st.g.fill(); });
+    c.addEventListener('pointermove', ev => { if (!st.down) return; const p = pt(ev); st.g.beginPath(); st.g.moveTo(st.last[0], st.last[1]); st.g.lineTo(p[0], p[1]); st.g.stroke(); st.last = p;
+      if (!st.drawn) { st.drawn = true; c.parentElement.classList.add('signed'); const h = fm.querySelector('[data-sigok="' + k + '"]'); h.value = '1'; const f = h.closest('.f'); f.classList.remove('bad'); const er = f.querySelector('.err'); if (er) er.textContent = ''; } });
+    const up = () => { st.down = false; }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  }
+  fm.addEventListener('click', e => { const b = e.target.closest('[data-clr]'); if (!b) return; const k = b.dataset.clr, st = pads[k]; if (!st) return;
+    st.g.save(); st.g.setTransform(1, 0, 0, 1, 0, 0); st.g.clearRect(0, 0, st.c.width, st.c.height); st.g.restore(); st.drawn = false; st.c.parentElement.classList.remove('signed'); fm.querySelector('[data-sigok="' + k + '"]').value = ''; });
+  const signedList = () => { const m = val('signers') || 'both'; return m === 'both' ? ['father', 'mother'] : [m]; };
+  const paintSigners = () => { const m = val('signers') || 'both';
+    $('#sg_father').classList.toggle('hide', m === 'mother'); $('#sg_mother').classList.toggle('hide', m === 'father'); $('#reasonF').classList.toggle('hide', m === 'both');
+    requestAnimationFrame(() => { initPad('father'); initPad('mother'); }); };
+  $$('input[name=signers]').forEach(r => r.addEventListener('change', paintSigners));
+  window.addEventListener('resize', () => { if (!$('#sg_father').closest('.step').classList.contains('hide')) { initPad('father'); initPad('mother'); } });
+  function letterData(withSig){
+    const progs = $$('input[name=programs]:checked').map(b => b.value), p = PROG[progs[0]] || {};
+    const last = PROG[progs[progs.length - 1]] || p, mrz = (PC.result() || {}).mrz || {};
+    const who = k => signedList().includes(k) ? { name: val(k + '_name_en'), sig: withSig && pads[k] && pads[k].drawn ? pads[k].c.toDataURL('image/png') : '' } : null;
+    return { child: val('name_en'), dob: val('birth'), passport: mrz.number || '', program: progs.join(' + '), start: p.start_date, end: last.end_date,
+      chaperone: p.chaperone, guardian: p.us_guardian, address: p.us_address, phone: p.us_phone, contact: val('guardian_phone'),
+      father: who('father'), mother: who('mother'), reason: val('signers') !== 'both' ? val('sign_reason') : '',
+      signedAt: withSig ? new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' }) + ' (KST)' : '' };
+  }
+  function signStep(){
+    const rel = val('guardian_relation'), en = val('guardian_name_en');
+    if (en && rel === '아버지' && !$('#father_name_en').value) $('#father_name_en').value = en;
+    if (en && rel === '어머니' && !$('#mother_name_en').value) $('#mother_name_en').value = en;
+    $('#letterPv').innerHTML = '<style>' + window.INTOLETTER.css.replace(/body\{[^}]*\}/, '').replace(/\.doc\{[^}]*\}/, '.doc{padding:18px 4px}') + '</style>' + window.INTOLETTER.body(letterData(false));
+    paintSigners();
+  }
+  async function sigFiles(){
+    F.picked.sign = [];
+    for (const k of signedList()) { const st = pads[k]; if (!st || !st.drawn) continue;
+      const blob = await new Promise(r => st.c.toBlob(r, 'image/png')); F.picked.sign.push(new File([blob], k + '.png', { type: 'image/png' })); }
+    return F.upload('apply', 'sign');
+  }
+
   // 모집 중인 캠프
   const PH = ['img/class.webp', 'img/flag.webp', 'img/capitol.webp', 'img/campus.webp'];
   (async () => {
@@ -238,6 +318,7 @@
     const open = data.filter(p => p.status !== '모집 마감').length;
     $('#factProg').textContent = '🗓 ' + (open ? '모집 중 ' + open + '개 차수' : '대기 신청 접수 중');
     const today = new Date(); today.setHours(0, 0, 0, 0);
+    data.forEach(p => { PROG[p.title] = p; });
     box.innerHTML = data.map((p, i) => {
       const dd = p.start_date ? Math.round((new Date(p.start_date + 'T00:00:00') - today) / 864e5) : null;
       const wait = p.status === '모집 마감';
@@ -271,13 +352,17 @@
     try {
       const data = F.collect(fm);
       data.passport_check = pchk;
+      data.signatures = { father: signedList().includes('father'), mother: signedList().includes('mother'), father_name: signedList().includes('father') ? data.father_name_en : '', mother_name: signedList().includes('mother') ? data.mother_name_en : '', reason: val('signers') !== 'both' ? data.sign_reason : '', signed_at: new Date().toISOString(), doc: 'travel-consent+medical-2026-12' };
+      delete data.sig_father_ok; delete data.sig_mother_ok;
+      const signed = letterData(true);
       if (data.guardian_relation === '기타' && data.guardian_relation_other) data.guardian_relation = data.guardian_relation_other;
       delete data.guardian_relation_other;
       data.phone = data.phone.replace(/\D/g, ''); data.guardian_phone = data.guardian_phone.replace(/\D/g, '');
-      const files = await F.upload('apply', 'passport');
+      const files = (await F.upload('apply', 'passport')).concat(await sigFiles());
       btn.textContent = '제출하는 중…';
       const r = await F.submit('camp', data, files);
       $('#formCard').classList.add('hide'); $('#done').classList.remove('hide');
+      $('#letterBtn').onclick = () => window.INTOLETTER.open(signed);
       if (r.token && (data.agency || []).includes('esta')) {
         const url = 'esta.html?t=' + encodeURIComponent(r.token);
         $('#estaLink').href = url; $('#estaBox').classList.remove('hide');

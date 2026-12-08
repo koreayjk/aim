@@ -8,7 +8,7 @@
 (function(){
 const STAGES=[['inquiry','문의 접수','첫 연락 전'],['consult','상담 진행','설명·미팅 중'],['deposit','계약금 입금','등록 확정'],['paid','완납','잔금 완료'],['prep','출국 준비','서류·항공'],['onsite','현지 체류','미국 도착 후'],['done','종료','귀국·사후관리'],['hold','보류·취소','진행 중단']];
 const SN=Object.fromEntries(STAGES.map(s=>[s[0],s[1]]));
-const DOCS=[['passport','여권 확인'],['esta','ESTA'],['intl','국제선 항공'],['dom','국내선 항공'],['um','귀국 UM'],['ins','여행자보험'],['consent','입소·환불 동의서']];
+const DOCS=[['passport','여권 확인'],['esta','ESTA'],['intl','국제선 항공'],['dom','국내선 항공'],['um','귀국 UM'],['ins','여행자보험'],['consent','입소·환불 동의서'],['travel','여행 동의서'],['medical','의료 위임장']];
 const DS={todo:['미착수','c-amb'],prog:['진행 중','c-blu'],done:['완료','c-ok'],need:['확인 필요','c-warn'],na:['해당 없음','c-mute']};
 const DORDER=['todo','prog','done','need','na'];
 const DOC_STAGES=['deposit','paid','prep','onsite'];
@@ -606,7 +606,7 @@ function renderDash(){
 function onDashClick(e){if(e.target.closest('[data-afile]'))return onAppClick(e);const b=e.target.closest('[data-act],[data-prog]');if(!b)return;
   const a=b.dataset.act||('p:'+b.dataset.prog);const [k,id]=a.split(':');
   if(k==='n')return setTab('notice');
-  if(['ap','ad','lk','pf','pr','pok'].includes(k))return onAppClick(e);
+  if(['ap','ad','lk','pf','pr','pok','lt'].includes(k))return onAppClick(e);
   if(k==='s'){setTab('board');openDrawer(id)}else if(k==='t'){const t=tasks.find(x=>x.id===id);if(t)editTask(t)}else if(k==='p'){progSel=id;setTab('prog')}}
 
 
@@ -693,6 +693,8 @@ function editProg(p){
       {k:'deposit_amount',label:'계약금 (원)',type:'number',ph:'예: 1000000'},{k:'refund_cutoff',label:'계약금 환불 불가 시작일',type:'date'},
       {k:'airfare_due',label:'항공비 납부 마감일',type:'date'},{k:'balance_due',label:'잔금 납부 마감일',type:'date'},
       {k:'referral_fee',label:'소개 수수료 (원, 학원·소개자)',type:'number',ph:'예: 1000000'},{k:'marketing_fee',label:'인투유학 (원)',type:'number',ph:'예: 500000'},
+      {k:'chaperone',label:'인솔자 (영문, 동의서에 들어감)',ph:'예: Juliet Jeon, INTO Global Education'},{k:'us_guardian',label:'미국 현지 보호자 (영문)',ph:'예: Moses Kim, Camp Director'},
+      {k:'us_address',label:'미국 체류 주소 (영문)',full:true,ph:'예: 1234 Main St, Houston, TX 77001'},{k:'us_phone',label:'미국 연락처',ph:'예: +1 713-000-0000'},
       {k:'schedule',label:'주차별 일정',type:'textarea',full:true,ph:'WEEK 1 입국·적응\nWEEK 2-3 스쿨링…'},{k:'notes',label:'메모 · 원가',type:'textarea',full:true,ph:'기본 프로그램비 $2,500 …'}],
     onSave:async v=>{if(!v.title){toast('제목을 입력해 주세요');return false}
       if(isNewP){let nid=null;const ok=await run(async()=>{const r=await sb.from('into_programs').insert(v).select('id').single();if(!r.error)nid=r.data.id;return r},'차수를 만들었습니다');if(ok){progSel=nid;progKind=v.kind}return ok}
@@ -1114,7 +1116,8 @@ function appBody(a){const d=a.data||{};const rows=(AF[a.kind]||[]).filter(([k])=
   h+=pcBody(a);
   if(d.files_purged_at)h+='<p class="iv-muted" style="font-size:.8rem;margin-top:6px">🗑 여권 사본 자동 파기됨 · '+esc(fmt(d.files_purged_at))+(d.files_purged_reason?' ('+esc(d.files_purged_reason)+')':'')+'</p>';
   const fs=Array.isArray(a.files)?a.files:[];
-  if(fs.length)h+='<div class="iv-prow" style="flex-wrap:wrap;margin-top:6px">'+fs.map(f=>'<button type="button" class="iv-ghost sm" data-afile="'+esc(f.path)+'">'+(f.key==='selfie'?'🤳 셀피 · ':'📎 여권 · ')+esc(f.name||'')+'</button>').join('')+'</div>';
+  if(a.kind==='camp'&&d.signatures){const sg=d.signatures;h+='<div class="iv-pchk"><b>✍️ 부모 서명</b> '+esc([sg.father?'아버지 '+(sg.father_name||''):'',sg.mother?'어머니 '+(sg.mother_name||''):''].filter(Boolean).join(' · '))+(sg.reason?' <span style="color:#c8412f">· 한 분만 서명 — '+esc(sg.reason)+'</span>':'')+' <button type="button" class="iv-ghost sm" data-act="lt:'+esc(a.id)+'" style="margin-left:6px">📄 동의서 보기 · 인쇄</button></div>'}
+  if(fs.length)h+='<div class="iv-prow" style="flex-wrap:wrap;margin-top:6px">'+fs.map(f=>'<button type="button" class="iv-ghost sm" data-afile="'+esc(f.path)+'">'+(f.key==='selfie'?'🤳 셀피 · ':f.key==='sign'?'✍️ 서명 · ':'📎 여권 · ')+esc(f.name||'')+'</button>').join('')+'</div>';
   return h}
 function appCard(a,withStu){const s=a.student_id&&students.find(x=>x.id===a.student_id);
   const nm=s?s.name:(((a.data&&(a.data.name||a.data.student_name))||'이름 없음')+' (학생 미연결)');
@@ -1147,6 +1150,7 @@ async function onAppClick(e){
     return}
   const a=apps.find(x=>x.id===id);if(!a)return;
   if(k==='pf')return pcFixStudent(a);
+  if(k==='lt')return openLetter(a);
   if(k==='pr')return pcRecheck(a,b);
   if(k==='pok'){if(await run(()=>sb.from('into_applications').update({data:{...(a.data||{}),passport_check:{...(a.data.passport_check||{}),status:'resolved',resolved_by:me.id,resolved_at:new Date().toISOString()}}}).eq('id',a.id),'확인 완료로 표시했습니다'))reload();return}
   if(k==='ap'){if(await run(()=>sb.from('into_applications').update({reviewed:!a.reviewed}).eq('id',a.id),a.reviewed?'새 신청으로 되돌렸습니다':'확인 완료로 표시했습니다'))reload();return}
@@ -1204,6 +1208,21 @@ async function pcFixStudent(a){const c=a.data&&a.data.passport_check;const s=a.s
   const log=[...(s.log||[]),{at:new Date().toISOString(),by:me.id,text:'🛂 여권 판독 결과로 기본 정보 수정 (영문 이름·생년월일·성별·여권 만료일)'}];
   if(await run(async()=>{const r=await sb.from('into_students').update({profile:pf,log}).eq('id',s.id);if(r.error||c.status!=='mismatch')return r;
     return sb.from('into_applications').update({data:{...(a.data||{}),passport_check:{...c,status:'resolved',resolved_by:me.id,resolved_at:new Date().toISOString()}}}).eq('id',a.id)},'여권대로 고쳤습니다'))reload()}
+
+
+/* 부모 서명 동의서 (camp/letter.js) */
+let letterP=null;
+function loadLetter(){if(window.INTOLETTER)return Promise.resolve();if(!letterP)letterP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='camp/letter.js?v=2';s.onload=ok;s.onerror=()=>{letterP=null;no(new Error('letter.js'))};document.head.appendChild(s)});return letterP}
+async function openLetter(a){
+  const w=window.open('','_blank');if(w)w.document.write('<p style="font:14px sans-serif;padding:20px">동의서를 불러오는 중…</p>');
+  try{await loadLetter();const d=a.data||{},sg=d.signatures||{},progs=Array.isArray(d.programs)?d.programs:[];
+    const p=programs.find(x=>x.title===progs[0])||{},last=programs.find(x=>x.title===progs[progs.length-1])||p,mrz=(d.passport_check&&d.passport_check.mrz)||{};
+    const sigUrl=async n=>{const f=(a.files||[]).find(x=>x.key==='sign'&&x.name===n);if(!f)return '';const r=await sb.storage.from('into-docs').createSignedUrl(f.path,600);return r.data?r.data.signedUrl:''};
+    const o={child:d.name_en,dob:d.birth,passport:mrz.number||'',program:progs.join(' + '),start:p.start_date,end:last.end_date,chaperone:p.chaperone,guardian:p.us_guardian,address:p.us_address,phone:p.us_phone,contact:d.guardian_phone,
+      father:sg.father?{name:sg.father_name,sig:await sigUrl('father.png')}:null,mother:sg.mother?{name:sg.mother_name,sig:await sigUrl('mother.png')}:null,reason:sg.reason||'',
+      signedAt:sg.signed_at?new Date(sg.signed_at).toLocaleString('en-US',{timeZone:'Asia/Seoul',dateStyle:'long',timeStyle:'short'})+' (KST)':''};
+    if(!window.INTOLETTER.open(o,w))toast('팝업이 막혀 있어요. 브라우저에서 팝업을 허용해 주세요.');
+  }catch(e){if(w)w.close();toast('동의서를 열지 못했습니다: '+(e.message||e))}}
 
 /* ---------- admin.html 연결 ---------- */
 async function init(c){

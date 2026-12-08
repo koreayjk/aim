@@ -63,6 +63,7 @@
       else {
         const el = $('input,select,textarea', f); const v = (el.value || '').trim();
         ok = v !== '';
+        if (!ok && el.type === 'hidden') msg = '서명해 주세요.';
         if (ok && el.dataset.pat) { ok = new RegExp(el.dataset.pat).test(v); msg = el.dataset.patMsg || '형식을 확인해 주세요.'; }
       }
       if (!ok) { f.classList.add('bad'); let er = $('.err', f); if (!er) { er = document.createElement('p'); er.className = 'err'; f.appendChild(er); } er.textContent = msg; if (!first) first = f; }

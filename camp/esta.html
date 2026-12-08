@@ -45,6 +45,7 @@
     <div class="stepbar" id="stepbar" role="navigation" aria-label="신청 단계"></div>
     <form id="fm" novalidate>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="note draft hide" id="draftNote" role="status"></div>
 
       <!-- 1. 여권 -->
       <section class="step" data-title="셀피·여권">
@@ -255,6 +256,52 @@
     $('#review').innerHTML = rows.map(([k, v, s]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd><button type="button" class="edit" data-edit="' + s + '">수정</button></div>').join('');
   }
 
+  // ── 작성 중인 내용 자동 저장 (이 기기 브라우저에만, 학생 링크별, 30일) ──
+  //    셀피 사진은 저장하지 않음. 제출하면 바로 지움. 캠프 신청서로 미리 채우는 칸보다 직접 고친 내용이 우선.
+  const D = (() => {
+    const KEY = 'into-esta-draft-v1:' + (tok || 'none'), DAYS = 30;
+    let timer = null, data = null, paused = true;
+    if (!tok) return { clear(){}, start(){} };
+    try { const x = JSON.parse(localStorage.getItem(KEY) || 'null'); if (x && x.at && Date.now() - x.at < DAYS * 864e5 && x.fields) data = x; else localStorage.removeItem(KEY); } catch (e) {}
+    const snap = () => {
+      const fields = {};
+      for (const el of fm.querySelectorAll('input,select,textarea')) {
+        const n = el.name; if (!n || n === 'website' || el.type === 'file' || el.type === 'hidden') continue;
+        if (el.type === 'checkbox') { if (el.dataset.multi !== undefined) { (fields[n] = fields[n] || []); if (el.checked) fields[n].push(el.value); } else fields[n] = el.checked; }
+        else if (el.type === 'radio') { if (el.checked) fields[n] = el.value; }
+        else if (el.value) fields[n] = el.value;
+      }
+      return { at: Date.now(), step: S.current(), fields };
+    };
+    const save = () => { if (paused) return; clearTimeout(timer); timer = setTimeout(() => { try { const d = snap(); if (Object.keys(d.fields).length) localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }, 400); };
+    const clear = () => { clearTimeout(timer); paused = true; try { localStorage.removeItem(KEY); } catch (e) {} };
+    const restore = () => {
+      if (!data) return false;
+      for (const [n, v] of Object.entries(data.fields)) {
+        const els = fm.querySelectorAll('[name="' + n + '"]'); if (!els.length) continue;
+        els.forEach(el => {
+          if (el.type === 'checkbox') el.checked = Array.isArray(v) ? v.includes(el.value) : !!v;
+          else if (el.type === 'radio') el.checked = el.value === v;
+          else el.value = v;
+        });
+        els.forEach(el => { if ((el.type !== 'radio' && el.type !== 'checkbox') || el.checked) el.dispatchEvent(new Event(el.type === 'radio' || el.type === 'checkbox' || el.type === 'date' ? 'change' : 'input', { bubbles: true })); });
+      }
+      return true;
+    };
+    const note = () => {
+      const t = new Date(data.at), when = (t.getMonth() + 1) + '월 ' + t.getDate() + '일 ' + String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0');
+      const el = $('#draftNote');
+      el.innerHTML = '<span>💾 <b>지난번에 적던 내용을 불러왔어요</b> <small>(' + when + ' 저장)</small><br>셀피 사진은 저장되지 않아서 다시 올려 주셔야 해요.</span><button type="button" class="dbtn" id="draftNew">처음부터 새로 쓰기</button>';
+      el.classList.remove('hide');
+      $('#draftNew').onclick = () => { if (!confirm('적어 두신 내용을 모두 지우고 처음부터 새로 쓸까요?')) return; clear(); location.reload(); };
+    };
+    fm.addEventListener('input', save); fm.addEventListener('change', save);
+    $('#stepbar').addEventListener('click', save); fm.addEventListener('click', e => { if (e.target.closest('[data-nav],#allNo')) setTimeout(save, 50); });
+    window.addEventListener('pagehide', () => { if (!paused) try { const d = snap(); if (Object.keys(d.fields).length) localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} });
+    return { clear, start() { const had = restore(); paused = false; if (had) { note(); if (data.step > 0) S.show(Math.min(data.step, 4), true); } } };
+  })();
+  D.start();
+
   fm.addEventListener('submit', async e => {
     e.preventDefault();
     const err = $('#formErr'); err.classList.add('hide');
@@ -268,6 +315,7 @@
       const files = await F.upload('esta', 'selfie');
       btn.textContent = '제출하는 중…';
       await F.submit('esta', data, files, tok);
+      D.clear();
       $('#formCard').classList.add('hide'); $('#done').classList.remove('hide');
       $('#sheet').scrollIntoView({ behavior: 'smooth' });
     } catch (x) {

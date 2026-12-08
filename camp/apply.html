@@ -153,7 +153,7 @@
             <div class="pad"><canvas data-pad="mother" aria-label="어머니 서명 칸"></canvas><span class="padhint">여기에 손가락으로 서명해 주세요</span><button type="button" class="padclr" data-clr="mother">다시 쓰기</button></div>
             <input type="hidden" name="sig_mother_ok" data-sigok="mother"><p class="err"></p></div>
         </div>
-        <p class="note">서명하시면 위 영문 내용에 동의하시는 거예요. 제출한 뒤 서명된 동의서를 PDF로 저장할 수 있어요.</p>
+        <p class="note">서명하시면 위 영문 내용에 동의하시는 거예요. 인솔자·현지 보호자가 아직 정해지지 않았거나 바뀌어도, INTO가 정한 분께 위임되고 정해지면 동의서에 이름이 들어가요. 제출한 뒤 서명된 동의서를 PDF로 저장할 수 있어요.</p>
         <div class="nav"><button class="btn ghost" type="button" data-nav="back" aria-label="이전">←</button><button class="btn" type="button" data-nav="next">다음 <span class="ar">→</span></button></div>
       </section>
 
@@ -217,7 +217,7 @@
 
 <script src="form.js?v=5"></script>
 <script src="passport.js?v=2"></script>
-<script src="letter.js?v=2"></script>
+<script src="letter.js?v=3"></script>
 <script>
 (function(){
   const F = window.INTOFORM, { $, $$, esc } = F;
@@ -289,7 +289,7 @@
     const who = k => signedList().includes(k) ? { name: val(k + '_name_en'), sig: withSig && pads[k] && pads[k].drawn ? pads[k].c.toDataURL('image/png') : '' } : null;
     return { child: val('name_en'), dob: val('birth'), passport: mrz.number || '', program: progs.join(' + '), start: p.start_date, end: last.end_date,
       chaperone: p.chaperone, guardian: p.us_guardian, address: p.us_address, phone: p.us_phone, contact: val('guardian_phone'),
-      father: who('father'), mother: who('mother'), reason: val('signers') !== 'both' ? val('sign_reason') : '',
+      asOf: new Date().toISOString().slice(0, 10), father: who('father'), mother: who('mother'), reason: val('signers') !== 'both' ? val('sign_reason') : '',
       signedAt: withSig ? new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' }) + ' (KST)' : '' };
   }
   function signStep(){

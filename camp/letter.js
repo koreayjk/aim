@@ -9,6 +9,7 @@
   const day = d => { if (!d) return '____________'; const t = new Date(d + 'T00:00:00'); return isNaN(t) ? e(d) : MON[t.getMonth()] + ' ' + t.getDate() + ', ' + t.getFullYear(); };
   const blank = (v, w) => v ? '<b>' + e(v) + '</b>' : '<span class="bl" style="min-width:' + (w || 160) + 'px"></span>';
   const STAFF = 'the designated staff of INTO Global Education';
+  const TBC = '<i style="color:#777">To be confirmed by INTO Global Education</i>';
   const intl = v => { const d = String(v || '').replace(/\D/g, ''); return /^0\d{9,10}$/.test(d) ? '+82 ' + d.slice(1).replace(/^(\d{2})(\d{3,4})(\d{4})$/, '$1-$2-$3') : (v || ''); };
 
   function body(o){
@@ -25,11 +26,17 @@
       '</table>' +
       '<h2>1. Travel Consent</h2>' +
       '<p>We, the undersigned, are the parents and legal guardians of the minor child named above. We hereby give our consent for our child to travel from the Republic of Korea to the United States of America to participate in the program named above, organized by INTO Global Education, during the travel period stated above.</p>' +
-      '<p>Our child will travel ' + (o.chaperone ? 'with and under the supervision of ' + blank(o.chaperone) : 'under the supervision of ' + STAFF) + '. While in the United States, our child will be under the care of ' + (o.guardian ? blank(o.guardian) : STAFF) +
-        (o.address ? ', at ' + blank(o.address) : '') + (o.phone ? ' (phone: ' + blank(o.phone) + ')' : '') + '.</p>' +
+      '<p>Our child will travel under the supervision of the chaperone designated by INTO Global Education and, while in the United States, will be under the care of the local guardian designated by INTO Global Education. We understand that these persons may be designated or changed by INTO Global Education before or during the program, and our consent extends to the persons so designated.</p>' +
       '<h2>2. Authorization for Medical Treatment</h2>' +
-      '<p>During the travel period stated above, we authorize ' + (o.guardian ? blank(o.guardian) + ' or ' + STAFF : STAFF) + ' to act on our behalf in consenting to any medical, dental, or surgical examination, diagnosis, treatment, or hospital care that a licensed physician or dentist considers necessary or advisable for our child in the event of illness, injury, or emergency, when we cannot be reached in time. We agree to be responsible for the costs of such care, to the extent not covered by insurance.</p>' +
+      '<p>During the travel period stated above, we authorize the chaperone, the local guardian, and the staff designated by INTO Global Education to act on our behalf in consenting to any medical, dental, or surgical examination, diagnosis, treatment, or hospital care that a licensed physician or dentist considers necessary or advisable for our child in the event of illness, injury, or emergency, when we cannot be reached in time. We agree to be responsible for the costs of such care, to the extent not covered by insurance.</p>' +
       '<p>We understand that we will be contacted as soon as reasonably possible in any such event.' + (o.contact ? ' Parent contact: ' + blank(intl(o.contact)) + '.' : '') + '</p>' +
+      '<h2>Designated persons' + (o.asOf ? ' <small>(as of ' + day(o.asOf) + ')</small>' : '') + '</h2>' +
+      '<table class="kv">' +
+        '<tr><th>Chaperone</th><td colspan="3">' + (o.chaperone ? '<b>' + e(o.chaperone) + '</b>' : TBC) + '</td></tr>' +
+        '<tr><th>U.S. guardian</th><td colspan="3">' + (o.guardian ? '<b>' + e(o.guardian) + '</b>' : TBC) + '</td></tr>' +
+        '<tr><th>U.S. address</th><td colspan="3">' + (o.address ? e(o.address) : TBC) + '</td></tr>' +
+        '<tr><th>U.S. phone</th><td colspan="3">' + (o.phone ? e(o.phone) : TBC) + '</td></tr>' +
+      '</table>' +
       '<div class="sigs">' + sigBox('Father', o.father) + sigBox('Mother', o.mother) + '</div>' +
       (o.reason ? '<p class="note">Signed by one parent only. Reason given: ' + e(o.reason) + '</p>' : '') +
       '<p class="foot">Signed electronically through the INTO Global Education online application' + (o.signedAt ? ' on ' + e(o.signedAt) : '') + '.</p>' +
@@ -40,7 +47,7 @@
     'header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #0d2142;padding-bottom:10px;margin-bottom:26px}' +
     '.brand{font:800 18px/1 Arial,sans-serif;letter-spacing:.08em;color:#0d2142}.brand span{font-weight:600;letter-spacing:0;font-size:14px;color:#555}.ref{font:12px Arial,sans-serif;color:#666}' +
     'h1{font-size:22px;line-height:1.3;text-align:center;margin-bottom:22px}h1 small{font-size:16px;font-weight:400;color:#333}' +
-    'h2{font-size:15px;margin:22px 0 8px;color:#0d2142}p{margin:8px 0;text-align:justify}' +
+    'h2{font-size:15px;margin:22px 0 8px;color:#0d2142}h2 small{font-weight:400;color:#777;font-size:12px}p{margin:8px 0;text-align:justify}' +
     '.kv{width:100%;border-collapse:collapse;font:13px Arial,sans-serif;margin-bottom:8px}.kv th{text-align:left;color:#555;font-weight:600;padding:6px 8px;background:#f6f6f6;width:110px}.kv td{padding:6px 8px;border-bottom:1px solid #eee}' +
     '.bl{display:inline-block;border-bottom:1px solid #333;height:1em;vertical-align:-2px}' +
     '.sigs{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:34px}.sig .sl{height:80px;border-bottom:1px solid #111;display:flex;align-items:flex-end}.sig img{max-height:76px;max-width:100%}' +

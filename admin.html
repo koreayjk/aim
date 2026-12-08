@@ -715,7 +715,7 @@ a{color:var(--navy)}
     </div>
     <nav class="side-nav">
       <div class="nav-grp" style="--dot:var(--mag2)">
-        <div class="nav-sec biz">@IM</div>
+        <div class="nav-sec biz">IM Genesis</div>
         <button id="tabList" class="on">📋 리스트</button>
         <button id="tabBoard">🗂 작업진행</button>
         <button id="tabInsights">📈 분석</button>
@@ -732,7 +732,7 @@ a{color:var(--navy)}
       </div>
       <div class="nav-grp" style="--dot:var(--mint)">
         <div class="nav-sec biz">매출·정산</div>
-        <button id="tabFin">💰 @IM 매출·정산</button>
+        <button id="tabFin">💰 IM Genesis 매출·정산</button>
         <button class="into-nav" data-into="fin" style="display:none">🎒 캠프 매출·정산</button>
       </div>
       <div class="nav-grp">
@@ -791,7 +791,7 @@ a{color:var(--navy)}
   <div class="mhead"><div><h2>직접 의뢰 추가</h2><div class="sub">전화·카톡·소개 등으로 들어온 의뢰를 직접 입력합니다.</div></div><button class="x" id="addX">&times;</button></div>
   <div class="mbody">
     <div class="frow">
-      <div class="fld"><label>사업부</label><select id="a_dba"><option value="@IM">@IM</option><option value="무역">무역</option><option value="캠프">캠프</option><option value="여행">여행</option></select></div>
+      <div class="fld"><label>사업부</label><select id="a_dba"><option value="@IM">IM Genesis</option><option value="무역">무역</option><option value="캠프">캠프</option><option value="여행">여행</option></select></div>
       <div class="fld"><label>단체/사업체명 *</label><input id="a_org"></div>
     </div>
     <div class="frow">
@@ -822,7 +822,7 @@ a{color:var(--navy)}
   <div class="mhead"><div><h2>🧾 새 견적서</h2><div class="sub">고객 정보만 입력하면 견적번호가 자동 발행되고 견적서 편집 화면이 열립니다.</div></div><button class="x" id="qcX">&times;</button></div>
   <div class="mbody">
     <div class="frow">
-      <div class="fld"><label>사업부</label><select id="qc_dba"><option value="@IM">@IM (IM Genesis)</option><option value="무역">무역 (IM America Group Corp)</option><option value="캠프">캠프 (INTO Global Education)</option><option value="여행">여행 (IM Tour)</option></select></div>
+      <div class="fld"><label>사업부</label><select id="qc_dba"><option value="@IM">IM Genesis</option><option value="무역">무역 (IM America Group Corp)</option><option value="캠프">캠프 (INTO Global Education)</option><option value="여행">여행 (IM Tour)</option></select></div>
       <div class="fld"><label>고객 / 단체명 *</label><input id="qc_org" placeholder="예: 인투유학 학부모"></div>
     </div>
     <div class="frow">
@@ -868,7 +868,7 @@ function effStage(c){ if(c.d) return '끝'; const s=c.s||''; return TASK_STAGES.
 const MODE_LABEL={keep:"기존 그대로",similar:"참고 제작",new:"새로 제작"};
 let rows=[], trash=[], contracts=[], extRev=[], pendingReq=null, quotes=[], assignees=[], selId=null, view='list', scope='all', showAllDone=false, boardType='전체', listQ='';
 // ---- 사업부(DBA) ----
-const DBAS=[{k:'@IM',label:'@IM',c:'#1f3f73'},{k:'무역',label:'무역',c:'#1e7d6b'},{k:'캠프',label:'캠프',c:'#b9760a'},{k:'여행',label:'여행',c:'#6a48c0'}];
+const DBAS=[{k:'@IM',label:'IM Genesis',c:'#1f3f73'},{k:'무역',label:'무역',c:'#1e7d6b'},{k:'캠프',label:'캠프',c:'#b9760a'},{k:'여행',label:'여행',c:'#6a48c0'}];
 // 사업부 필터 바는 제거됨 — 항상 전체 사업부를 표시 (무역·여행·캠프는 각자 별도 화면으로 운영)
 let dba='전체'; try{localStorage.removeItem('tcs_dba')}catch(e){}
 function dbaColor(k){const d=DBAS.find(x=>x.k===k);return d?d.c:'#5b6675';}
@@ -1655,6 +1655,7 @@ function renderReport(){
 }
 
 // ================= 견적 관리 (캠프 등 견적 중심 업무) =================
+function dbaLabel(k){return k==='@IM'?'IM Genesis':(k||'')}
 function dbaBrand(k){return {'@IM':'IM Genesis','무역':'IM America Group Corp','캠프':'INTO Global Education','여행':'IM Tour'}[k]||k;}
 const QSTATES=['발행','발송','수락','거절'];
 const QSTATE_COLOR={'발행':'#6b7487','발송':'#4f6386','수락':'#1e8a5a','거절':'#c0453a'};
@@ -1692,7 +1693,7 @@ function renderQuotes(){
     ${list.length?`<div class="qwrap"><table class="qtable"><thead><tr><th>견적번호</th>${showDba?'<th>사업부</th>':''}<th>고객 / 단체</th><th>담당자</th><th>금액</th><th>발행일</th><th>상태</th><th>액션</th></tr></thead><tbody>
       ${list.map(r=>`<tr>
         <td class="qno">${esc(r.quote_no)}</td>
-        ${showDba?`<td><span class="badge" style="background:${dbaColor(r.dba||'@IM')}1a;color:${dbaColor(r.dba||'@IM')};font-weight:700">${esc(r.dba||'@IM')}</span></td>`:''}
+        ${showDba?`<td><span class="badge" style="background:${dbaColor(r.dba||'@IM')}1a;color:${dbaColor(r.dba||'@IM')};font-weight:700">${esc(dbaLabel(r.dba||'@IM'))}</span></td>`:''}
         <td style="font-weight:600">${esc(r.org_name)||'(이름없음)'}</td>
         <td class="dim">${esc(r.contact_name||'-')}</td>
         <td style="font-weight:700">${r.amount?fmtWon(r.amount):'<span class="dim">-</span>'}</td>

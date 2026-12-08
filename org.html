@@ -104,7 +104,7 @@
   </nav>
   <div class="top-copy">
     <div class="kick" data-i18n="kick">Organization</div>
-    <h1 data-i18n="h1">@IM <em>조직도</em></h1>
+    <h1 data-i18n="h1">IM Genesis <em>조직도</em></h1>
     <p class="lead" data-i18n="sub">이사회 · 대표 · PM · 부서 · 크루 전체 구성</p>
   </div>
 </header>
@@ -124,15 +124,15 @@
     <div class="foot">
       <span data-i18n="fCopy">© 2026 IM America Group Corp · Texas, USA</span>
       <span data-i18n="fMy">Malaysia Representative · Johan Choi</span>
-      <a href="https://imamericagroup.com/"><span data-i18n="fDba">@IM은 IM America Group Corp의 영업명(DBA)입니다.</span></a>
+      <a href="https://imamericagroup.com/"><span data-i18n="fDba">IM Genesis는 IM America Group Corp의 영업명(DBA)입니다.</span></a>
     </div>
   </footer>
 </main>
 </div>
 <script src="assets/im.js"></script>
 <script>
-const T=imMerge({ko:{title:"IM Genesis — 조직도 / Organization",kick:"Organization",h1:"@IM <em>조직도</em>",sub:"이사회 · 대표 · PM · 부서 · 크루 전체 구성"},
-  en:{title:"IM Genesis — Organization",kick:"Organization",h1:"@IM <em>organization</em>",sub:"Board · CEO · PMs · departments · crew"}});
+const T=imMerge({ko:{title:"IM Genesis — 조직도 / Organization",kick:"Organization",h1:"IM Genesis <em>조직도</em>",sub:"이사회 · 대표 · PM · 부서 · 크루 전체 구성"},
+  en:{title:"IM Genesis — Organization",kick:"Organization",h1:"IM Genesis <em>organization</em>",sub:"Board · CEO · PMs · departments · crew"}});
 function setLang(l){const t=T[l];document.documentElement.lang=l;try{localStorage.setItem('imLang',l)}catch(e){}document.title=t.title;
   document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.getAttribute('data-i18n');if(t[k]!==undefined)e.innerHTML=t[k];});
   document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l));}

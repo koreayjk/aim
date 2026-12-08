@@ -1,5 +1,5 @@
 /* ====================================================
-   @IM 앱 목록 — app/index.html(목록)과 app/detail.html(소개)이 함께 사용
+   IM Genesis 앱 목록 — app/index.html(목록)과 app/detail.html(소개)이 함께 사용
    - 스토어에 올라가면 appStore / playStore 에 주소를 넣으면 버튼이 켜집니다.
      (비워두면 "출시 예정"으로 표시)
    - url 은 웹 버전 주소 (소개 페이지의 "웹 버전 열기" 링크)

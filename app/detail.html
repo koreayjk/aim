@@ -112,7 +112,7 @@
     <div class="foot">
       <span data-i18n="fCopy">© 2026 IM America Group Corp · Texas, USA</span>
       <span data-i18n="fMy">Malaysia Representative · Johan Choi</span>
-      <a href="https://imamericagroup.com/"><span data-i18n="fDba">@IM은 IM America Group Corp의 영업명(DBA)입니다.</span></a>
+      <a href="https://imamericagroup.com/"><span data-i18n="fDba">IM Genesis는 IM America Group Corp의 영업명(DBA)입니다.</span></a>
     </div>
   </footer>
 </div>
@@ -125,12 +125,12 @@ const T = imMerge({
   ko:{ back:"앱 목록", features:"주요 기능", featuresSub:"이 앱으로 할 수 있는 일", who:"이런 분께 추천해요",
        others:"다른 앱 둘러보기", appStoreS:"Download on the", playS:"GET IT ON", soon:"출시 예정",
        web:"웹 버전 열기", noApp:"앱을 찾을 수 없어요", noAppLink:"앱 목록으로 돌아가기",
-       ctaKick:"Start an app", ctaTitle:"앱 아이디어가 <em>있으신가요?</em>", ctaSub:"모바일·웹 앱, @IM이 기획부터 스토어 출시까지 함께합니다.",
+       ctaKick:"Start an app", ctaTitle:"앱 아이디어가 <em>있으신가요?</em>", ctaSub:"모바일·웹 앱, IM Genesis가 기획부터 스토어 출시까지 함께합니다.",
        ctaBtn:"앱 개발 문의", titleSuffix:" — IM Genesis 앱" },
   en:{ back:"All apps", features:"Key features", featuresSub:"What you can do with this app", who:"Made for",
        others:"More apps", appStoreS:"Download on the", playS:"GET IT ON", soon:"Coming soon",
        web:"Open web version", noApp:"App not found", noAppLink:"Back to all apps",
-       ctaKick:"Start an app", ctaTitle:"Got an <em>app idea?</em>", ctaSub:"Mobile and web apps — @IM takes you from concept to store launch.",
+       ctaKick:"Start an app", ctaTitle:"Got an <em>app idea?</em>", ctaSub:"Mobile and web apps — IM Genesis takes you from concept to store launch.",
        ctaBtn:"Start an app", titleSuffix:" — IM Genesis Apps" }
 });
 const ICON_APPLE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>';
@@ -179,7 +179,7 @@ function render(l){
   main.innerHTML=`
   ${feats?`<section class="sec"><div class="sh"><div><div class="kick">Features</div><h2>${t.features}</h2></div><p>${t.featuresSub}</p></div><div class="feats">${feats}</div></section>`:''}
   ${who?`<section class="sec"><div class="sh"><div><div class="kick">Audience</div><h2>${t.who}</h2></div></div><div class="who">${who}</div></section>`:''}
-  ${others?`<section class="sec"><div class="sh"><div><div class="kick">@IM Apps</div><h2>${t.others}</h2></div></div><div class="others">${others}</div></section>`:''}
+  ${others?`<section class="sec"><div class="sh"><div><div class="kick">IM Genesis Apps</div><h2>${t.others}</h2></div></div><div class="others">${others}</div></section>`:''}
   <section class="sec"><div class="band"><div><div class="kick">${t.ctaKick}</div><h2>${t.ctaTitle}</h2><p>${t.ctaSub}</p></div><a class="btn-main" href="../request.html"><span>${t.ctaBtn}</span><i>&rarr;</i></a></div></section>`;
   imReveal(main);
 }

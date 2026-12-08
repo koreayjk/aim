@@ -76,7 +76,7 @@
   <div class="top-copy">
     <div class="kick" data-i18n="kick">진행 상황 · Project status</div>
     <h1 id="hOrg">불러오는 중…</h1>
-    <p class="lead" id="hSub" data-i18n="sub">@IM 이 진행 중인 작업의 현재 단계를 보여 드려요.</p>
+    <p class="lead" id="hSub" data-i18n="sub">IM Genesis가 진행 중인 작업의 현재 단계를 보여 드려요.</p>
   </div>
 </header>
 
@@ -95,7 +95,7 @@
     <div class="foot">
       <span data-i18n="fCopy">© 2026 IM America Group Corp · Texas, USA</span>
       <span data-i18n="fMy">Malaysia Representative · Johan Choi</span>
-      <a href="https://imamericagroup.com/"><span data-i18n="fDba">@IM은 IM America Group Corp의 영업명(DBA)입니다.</span></a>
+      <a href="https://imamericagroup.com/"><span data-i18n="fDba">IM Genesis는 IM America Group Corp의 영업명(DBA)입니다.</span></a>
     </div>
   </footer>
 </main>
@@ -110,8 +110,8 @@ const PIPELINES={
 };
 const STEP_EN={'접수·견적':'Received · Quote','계약':'Contract','개발':'Development','검수':'Your review','오픈':'Launch','완료':'Done','기획':'Planning','테스트':'Testing','스토어 출시':'Store release','시안':'Draft','수정':'Revisions','인쇄·납품':'Print · Delivery'};
 const STEP_DESC={'접수·견적':'의뢰 내용을 확인하고 견적을 드려요','계약':'계약과 계약금 확인','개발':'디자인과 개발을 진행해요','검수':'고객님이 확인하고 수정 요청을 주세요','오픈':'도메인 연결 · 공개','완료':'모든 작업이 끝났어요','기획':'기능과 화면을 설계해요','테스트':'기기별로 테스트해요','스토어 출시':'App Store · Google Play 심사·출시','시안':'첫 시안을 보내 드려요','수정':'의견을 반영해 다듬어요','인쇄·납품':'인쇄 후 전달해 드려요'};
-const T=imMerge({ko:{kick:"진행 상황 · Project status",sub:"@IM 이 진행 중인 작업의 현재 단계를 보여 드려요.",loading:"불러오는 중…",title:"IM Genesis — 진행 상황"},
-  en:{kick:"Project status",sub:"The current stage of your project with @IM.",loading:"Loading…",title:"IM Genesis — Project status"}});
+const T=imMerge({ko:{kick:"진행 상황 · Project status",sub:"IM Genesis가 진행 중인 작업의 현재 단계를 보여 드려요.",loading:"불러오는 중…",title:"IM Genesis — 진행 상황"},
+  en:{kick:"Project status",sub:"The current stage of your project with IM Genesis.",loading:"Loading…",title:"IM Genesis — Project status"}});
 let LANG='ko', DATA=null;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function fmtD(d){ if(!d)return ''; const t=new Date(String(d).length<=10?d+'T00:00:00':d); return LANG==='en'?t.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):t.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'}); }

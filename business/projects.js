@@ -1,5 +1,5 @@
 /* ====================================================
-   @IM 홈페이지 포트폴리오 목록 — business/index.html, church/index.html, 메인 index.html 이 함께 사용
+   IM Genesis 홈페이지 포트폴리오 목록 — business/index.html, church/index.html, 메인 index.html 이 함께 사용
    - 새 사이트: 아래 형식으로 항목 추가
    - tags 에 "교회", "선교", "학교" 가 들어가면 "교회 · 선교" 분류(교회 페이지에도 표시)
    - cover: 대표 이미지 주소 (비우면 사이트 스크린샷이 자동으로 들어감).

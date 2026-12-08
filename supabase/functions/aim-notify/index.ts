@@ -1,5 +1,5 @@
 // =============================================================
-// aim-notify — @IM 관리자 이메일 알림 (Supabase Edge Function)
+// aim-notify — IM Genesis 관리자 이메일 알림 (Supabase Edge Function)
 //   { type: "new",   id }  : 새 의뢰 접수 알림 (요청 1건당 1회)
 //   { type: "daily" }      : 매일 아침 요약 (마감 지남/임박, 미배정, 계약 갱신, 미수금)
 // 필요한 비밀값 (Supabase > Edge Functions > Secrets):
@@ -65,11 +65,11 @@ async function send(subject: string, html: string): Promise<{ ok: boolean; detai
 function shell(title: string, body: string): string {
   return `<div style="font-family:-apple-system,Segoe UI,Apple SD Gothic Neo,Malgun Gothic,sans-serif;max-width:640px;margin:0 auto;color:#1b1b1d">
   <div style="background:#121212;color:#fff;border-radius:16px;padding:22px 24px">
-    <span style="display:inline-block;border:3px solid #3fe3a0;color:#3fe3a0;border-radius:20px;padding:2px 9px;font-weight:800;font-size:12px">@IM</span>
+    <span style="display:inline-block;border:3px solid #3fe3a0;color:#3fe3a0;border-radius:20px;padding:2px 9px;font-weight:800;font-size:12px">IM Genesis</span>
     <h2 style="margin:12px 0 0;font-size:20px">${esc(title)}</h2>
   </div>
   <div style="padding:18px 6px">${body}</div>
-  <p style="color:#888;font-size:12px;padding:0 6px">@IM 관리자 알림 · <a href="${ADMIN}" style="color:#b8327f">관리자 페이지 열기</a></p>
+  <p style="color:#888;font-size:12px;padding:0 6px">IM Genesis 관리자 알림 · <a href="${ADMIN}" style="color:#b8327f">관리자 페이지 열기</a></p>
 </div>`;
 }
 function row(k: string, v: unknown): string {
@@ -90,11 +90,11 @@ async function onNew(id: number) {
   if (!(await claim("new", String(id)))) return { skipped: "already sent" };
   const files = Array.isArray(r.attachments) ? r.attachments.length : 0;
   const body = `<table style="border-collapse:collapse;font-size:14px;width:100%">
-    ${row("유형", r.request_type)}${row("사업부", r.dba)}${row("단체/사업체", r.org_name)}${row("담당자", r.contact_name)}
+    ${row("유형", r.request_type)}${row("사업부", r.dba === "@IM" ? "IM Genesis" : r.dba)}${row("단체/사업체", r.org_name)}${row("담당자", r.contact_name)}
     ${row("전화", r.phone)}${row("이메일", r.email)}${row("분야", r.field)}${row("희망 시기", r.timeline)}${row("예산", r.budget)}
     ${row("첨부파일", files ? files + "개" : "")}${row("상세", r.details)}${row("기타 요청", r.etc)}</table>
     <p style="margin-top:18px"><a href="${ADMIN}?req=${r.id}" style="background:#b8327f;color:#fff;text-decoration:none;padding:11px 20px;border-radius:30px;font-weight:600">의뢰 열기 →</a></p>`;
-  const out = await send(`[@IM] 새 의뢰 · ${r.org_name || "(이름 없음)"} (${r.request_type || "홈페이지"})`, shell("새 의뢰가 들어왔어요", body));
+  const out = await send(`[IM Genesis] 새 의뢰 · ${r.org_name || "(이름 없음)"} (${r.request_type || "홈페이지"})`, shell("새 의뢰가 들어왔어요", body));
   if (!out.ok) await unclaim("new", String(id));
   return out;
 }
@@ -126,7 +126,7 @@ async function onDaily() {
     list("🙋 담당자 미지정 새 의뢰", unassigned, (r) => `${link(r)} · ${esc(r.request_type || "")} · ${esc(String(r.created_at).slice(0, 10))}`) +
     list("🔁 30일 안 갱신 · 도메인 만료", renew, (c) => `${esc(c.org_name)} · ${esc(c.kind)}${c.renew_date ? " · 갱신 " + esc(c.renew_date) : ""}${c.domain_expiry ? " · 도메인 " + esc(c.domain) + " " + esc(c.domain_expiry) : ""}${c.fee ? " · " + money(c.fee, c.currency) + "/" + esc(c.cycle) : ""}`) +
     list("💰 완료됐지만 잔금 미입금", unpaid, (r) => `${link(r)} · ${money(r.amount, r.currency)}`);
-  const out = await send(`[@IM] 오늘의 요약 · ${d} (지남 ${over.length} · 임박 ${soon.length} · 갱신 ${renew.length})`, shell(`오늘의 요약 · ${d}`, body));
+  const out = await send(`[IM Genesis] 오늘의 요약 · ${d} (지남 ${over.length} · 임박 ${soon.length} · 갱신 ${renew.length})`, shell(`오늘의 요약 · ${d}`, body));
   if (!out.ok) await unclaim("daily", d);
   return out;
 }

@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <link rel="preload" as="image" href="img/campus.webp">
-<link rel="stylesheet" href="form.css?v=5">
+<link rel="stylesheet" href="form.css?v=6">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -50,55 +50,36 @@
         <div class="nav"><button class="btn" type="button" data-nav="next">다음 <span class="ar">→</span></button></div>
       </section>
 
-      <!-- 2. 학생 -->
-      <section class="step hide" data-title="학생">
-        <div class="shead"><p class="k">Step 02 · Student</p><h2>참가 학생을 알려 주세요</h2><p>항공권과 학교 등록에 그대로 쓰여서, 영문은 여권과 똑같아야 해요.</p></div>
-        <div class="feature">
-          <div class="f" data-req>
-            <span class="lb">여권 사진면 먼저 올리기<span class="req">*</span></span>
-            <span class="hint">여권을 읽어서 영문 이름·생년월일·성별을 자동으로 채워 드려요.</span>
-            <label class="drop" data-files="passport" data-max="5"><input type="file" accept="image/*,.heic,.heif,application/pdf" multiple><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><circle cx="12" cy="10" r="3.6"/><path d="M8.4 10h7.2M12 6.4c-1.2 1.2-1.2 6 0 7.2M12 6.4c1.2 1.2 1.2 6 0 7.2M8.5 17.5h7"/></svg></span><span><b>여권 사진 올리기</b><small>사진 있는 면 전체가 보이게 · 사진첩에서 고르거나 바로 찍기</small></span></label>
-            <div class="pcheck" id="pcheck" aria-live="polite"></div>
-            <p class="err" data-keep></p>
-          </div>
-          <details class="guide" open><summary>📘 여권 사진은 이렇게 찍어 주세요 <small>ESTA 공식 안내 기준</small></summary>
-            <div class="samples" id="ppSamples"></div>
-            <ul class="tips">
-              <li>사진이 있는 면 <b>전체</b>가 나오게 찍어 주세요.</li>
-              <li>아래쪽 <b>‹‹‹ 기계판독줄 두 줄</b>이 가로로, 사진 폭 안에 다 들어와야 해요.</li>
-              <li>흔들리거나 어둡지 않게, <b>빛 반사 없이</b> 글자가 잘 읽혀야 해요.</li>
-              <li>파일은 <b>JPG · PNG</b>가 좋아요. 이 사진으로 항공권·ESTA까지 한 번에 진행해요.</li>
-            </ul>
-          </details>
+      <!-- 2. 참가자 -->
+      <section class="step hide" data-title="참가자">
+        <div class="shead"><p class="k">Step 02 · Participants</p><h2>참가자를 알려 주세요</h2><p>형제·자매나 함께 가시는 부모님도 한 번에 신청할 수 있어요. 신청은 한 번에, 관리는 한 분씩 따로 해 드려요. 영문은 여권과 똑같아야 해요.</p></div>
+        <details class="guide pguide" open><summary>📘 여권 사진은 이렇게 찍어 주세요 <small>ESTA 공식 안내 기준</small></summary>
+          <div class="samples" id="ppSamples"></div>
+          <ul class="tips">
+            <li>사진이 있는 면 <b>전체</b>가 나오게 찍어 주세요.</li>
+            <li>아래쪽 <b>‹‹‹ 기계판독줄 두 줄</b>이 가로로, 사진 폭 안에 다 들어와야 해요.</li>
+            <li>흔들리거나 어둡지 않게, <b>빛 반사 없이</b> 글자가 잘 읽혀야 해요.</li>
+            <li>파일은 <b>JPG · PNG</b>가 좋아요. 이 사진으로 항공권·ESTA까지 한 번에 진행해요.</li>
+          </ul>
+        </details>
+        <div id="people"></div>
+        <div class="addp">
+          <button type="button" data-add="child"><b>＋ 캠프생 추가</b><small>형제 · 자매</small></button>
+          <button type="button" data-add="parent"><b>＋ 부모 참가자 추가</b><small>어머니 · 아버지가 함께 참가</small></button>
         </div>
-        <div class="row">
-          <div class="f" data-req><label for="name">학생 이름 (한글)<span class="req">*</span></label><input id="name" name="name" type="text" autocomplete="name" maxlength="40" placeholder="홍길동"><p class="err"></p></div>
-          <div class="f" data-req><label for="name_en">영문 이름 (여권과 동일)<span class="req">*</span></label><input id="name_en" name="name_en" type="text" data-en maxlength="60" placeholder="HONG GILDONG" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
-        </div>
-        <div class="row">
-          <div class="f" data-req><label for="birth">생년월일<span class="req">*</span></label><input id="birth" name="birth" type="date" min="1940-01-01"><p class="err"></p></div>
-          <div class="f" data-req><span class="lb">성별<span class="req">*</span></span><div class="opts inline"><label class="opt"><input type="radio" name="sex" value="남자">남자</label><label class="opt"><input type="radio" name="sex" value="여자">여자</label></div><p class="err"></p></div>
-        </div>
-        <input id="age" name="age" type="hidden">
-        <div class="row">
-          <div class="f" data-req><label for="school">현재 학년<span class="req">*</span></label><input id="school" name="school" type="text" maxlength="60" placeholder="예: 초6 · 중3 졸업 · 중졸 검정고시"><span class="hint" style="margin:6px 0 0">부모님이 함께 참가하시면 (부모)라고 적어 주세요.</span><p class="err"></p></div>
-          <div class="f" data-req><label for="phone">학생 연락처<span class="req">*</span></label><input id="phone" name="phone" type="tel" inputmode="numeric" data-digits maxlength="20" placeholder="01012345678" data-pat="^[\d-]{9,20}$" data-pat-msg="전화번호를 확인해 주세요."><span class="hint" style="margin:6px 0 0">휴대폰이 없으면 보호자 번호를 적어 주세요.</span><p class="err"></p></div>
-        </div>
-        <div class="f" data-req><label for="addr_ko">집 주소<span class="req">*</span></label><input id="addr_ko" name="addr_ko" type="text" autocomplete="street-address" maxlength="200" placeholder="서울 강남구 테헤란로 123, 101동 1203호"><p class="err"></p></div>
-        <div class="f" data-req><label for="addr_en">집 주소 (영문)<span class="req">*</span></label><input id="addr_en" name="addr_en" type="text" maxlength="250" placeholder="101-1203, 123 Teheran-ro, Gangnam-gu, Seoul"><span class="hint" style="margin:6px 0 0">네이버·다음 지도에서 주소를 검색하면 영문 주소가 함께 나와요.</span><p class="err"></p></div>
         <div class="nav"><button class="btn ghost" type="button" data-nav="back" aria-label="이전">←</button><button class="btn" type="button" data-nav="next">다음 <span class="ar">→</span></button></div>
       </section>
 
       <!-- 3. 보호자 -->
       <section class="step hide" data-title="보호자">
-        <div class="shead"><p class="k">Step 03 · Guardian</p><h2>캠프 동안 연락드릴 보호자</h2><p>출국부터 귀국까지 소식을 전해 드릴 한 분을 적어 주세요.</p></div>
+        <div class="shead"><p class="k">Step 03 · Family</p><h2>연락드릴 보호자와 집 주소</h2><p>출국부터 귀국까지 소식을 전해 드릴 한 분을 적어 주세요. 함께 참가하시는 부모님이어도 괜찮아요.</p></div>
         <div class="row">
           <div class="f" data-req><label for="guardian_name">보호자 성함<span class="req">*</span></label><input id="guardian_name" name="guardian_name" type="text" maxlength="40" placeholder="김민지"><p class="err"></p></div>
           <div class="f" data-req><label for="guardian_name_en">보호자 영문 성함<span class="req">*</span></label><input id="guardian_name_en" name="guardian_name_en" type="text" data-en maxlength="60" placeholder="KIM MINJI" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
         </div>
         <div class="f" data-req><label for="guardian_phone">보호자 연락처 (카카오톡)<span class="req">*</span></label><input id="guardian_phone" name="guardian_phone" type="tel" inputmode="numeric" data-digits maxlength="20" placeholder="01012345678" data-pat="^[\d-]{9,20}$" data-pat-msg="전화번호를 확인해 주세요."><p class="err"></p></div>
         <div class="f" data-req>
-          <span class="lb">학생과의 관계<span class="req">*</span></span>
+          <span class="lb">캠프생과의 관계<span class="req">*</span></span>
           <div class="opts inline">
             <label class="opt"><input type="radio" name="guardian_relation" value="어머니">어머니</label>
             <label class="opt"><input type="radio" name="guardian_relation" value="아버지">아버지</label>
@@ -107,6 +88,8 @@
           <input id="relOther" name="guardian_relation_other" type="text" maxlength="30" placeholder="관계를 적어 주세요 (예: 할머니)" class="hide" style="margin-top:8px">
           <p class="err"></p>
         </div>
+        <div class="f" data-req><label for="addr_ko">집 주소<span class="req">*</span></label><input id="addr_ko" name="addr_ko" type="text" autocomplete="street-address" maxlength="200" placeholder="서울 강남구 테헤란로 123, 101동 1203호"><p class="err"></p></div>
+        <div class="f" data-req><label for="addr_en">집 주소 (영문)<span class="req">*</span></label><input id="addr_en" name="addr_en" type="text" maxlength="250" placeholder="101-1203, 123 Teheran-ro, Gangnam-gu, Seoul"><span class="hint" style="margin:6px 0 0">네이버·다음 지도에서 주소를 검색하면 영문 주소가 함께 나와요.</span><p class="err"></p></div>
         <div class="group">
           <h3>How did you hear about us?</h3>
           <div class="f" data-req><label for="source">INTO 캠프를 어떻게 알게 되셨어요?<span class="req">*</span></label><input id="source" name="source" type="text" maxlength="200" placeholder="예: OO학원 원장님 소개, 유튜브, 인스타그램"><p class="err"></p></div>
@@ -132,7 +115,7 @@
 
       <!-- 5. 동의서 서명 -->
       <section class="step hide" data-title="서명">
-        <div class="shead"><p class="k">Step 05 · Consent</p><h2>부모님 두 분의 서명이 필요해요</h2><p>부모님 없이 미국에 들어가는 미성년 학생을 위한 영문 서류예요. 입국 심사와 현지 응급 상황에서 아이를 지켜 줘요.</p></div>
+        <div class="shead"><p class="k">Consent</p><h2>부모님 두 분의 서명이 필요해요</h2><p>만 18세 미만 캠프생이 부모님 없이 미국에 들어가요. 입국 심사와 현지 응급 상황에서 아이를 지켜 주는 영문 서류예요. 캠프생마다 한 장씩, 같은 서명으로 만들어져요.</p></div>
         <div class="docs2">
           <div><b>✈️ 여행 동의서</b><small>인솔자와 함께 미국에 가는 것에 부모님 두 분이 동의한다는 서류 · 입국 심사 때 보여 줘요</small></div>
           <div><b>🏥 의료 위임장</b><small>아프거나 다쳤을 때 현지 보호자가 바로 치료에 동의할 수 있게 위임해요</small></div>
@@ -159,7 +142,7 @@
 
       <!-- 6. 확인 · 제출 -->
       <section class="step hide" data-title="확인">
-        <div class="shead"><p class="k">Step 06 · Review</p><h2>마지막으로 확인해 주세요</h2><p>고칠 곳이 있으면 ‘수정’을 눌러 주세요.</p></div>
+        <div class="shead"><p class="k">Review</p><h2>마지막으로 확인해 주세요</h2><p>고칠 곳이 있으면 ‘수정’을 눌러 주세요.</p></div>
         <dl class="review" id="review"></dl>
         <details class="pol"><summary>개인정보 수집 및 이용 안내</summary><div class="policy">
           <h4>수집·이용 목적</h4><p>캠프 참가 접수와 상담, 항공권·학교 등록·숙소 예약, ESTA 등 출국 서류 준비, 현지 안전 관리와 보호자 연락</p>
@@ -203,11 +186,11 @@
     <div class="ic">✓</div>
     <h2><em>Welcome aboard!</em>신청이 접수되었어요</h2>
     <p>담당 선생님이 확인한 뒤 카카오톡으로<br>계약금과 다음 일정을 안내해 드릴게요.</p>
-    <button type="button" class="btn ghost" id="letterBtn" style="margin-top:16px">📄 서명한 동의서 보기 · PDF 저장</button>
+    <div id="doneList" class="donelist"></div>
     <div class="next hide" id="estaBox" style="--img:url(img/liberty.webp)">
       <h3>Next — ESTA</h3>
-      <p>ESTA 대행을 선택하셨어요. 여권 사진은 방금 받았으니, 셀피만 찍으면 끝나요.</p>
-      <a class="btn" id="estaLink" href="esta.html">ESTA 신청서로 바로 가기 →</a>
+      <p>ESTA 대행을 선택하셨어요. 여권 사진은 방금 받았으니, 한 분씩 셀피만 찍으면 끝나요.</p>
+      <div id="estaLinks" class="estalinks"></div>
       <p id="estaCount" style="margin:10px 0 0;font-size:.84rem"></p>
     </div>
   </div>
@@ -215,33 +198,75 @@
   <p class="foot"><b>INTO 인투유학</b> · USA Schooling Camp<br>입력하신 정보는 캠프 준비에만 쓰이며, 여권 사본은 캠프가 끝나면 자동으로 파기돼요.</p>
 </main>
 
-<script src="form.js?v=5"></script>
-<script src="passport.js?v=2"></script>
+<script src="form.js?v=6"></script>
+<script src="passport.js?v=3"></script>
 <script src="letter.js?v=3"></script>
 <script>
 (function(){
   const F = window.INTOFORM, { $, $$, esc } = F;
   const fm = $('#fm');
-  F.initDrops(); F.digitsOnly(); F.upperEn();
-  const PC = window.INTOPASS.attach({ drop: '.drop[data-files=passport]', box: '#pcheck', autofill: true,
-    spec: [{label:'영문 이름',sel:'#name_en',kind:'fullname'},{label:'생년월일',sel:'#birth',kind:'birth'},{label:'성별',sel:'input[name=sex]',kind:'sex'}] });
+  F.digitsOnly(); F.upperEn();
+
+  // 참가자 (캠프생 · 부모 참가자) — 한 신청서에서 여러 명, 관리는 각자 이름으로
+  const people = []; let seq = 0;
+  const ageOf = v => { if (!v) return null; const b = new Date(v + 'T00:00:00'), n = new Date(); let a = n.getFullYear() - b.getFullYear(); if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--; return a >= 0 && a < 120 ? a : null; };
+  const pv = (p, k) => { const el = p.el.querySelector('[data-k="' + k + '"]' + (k === 'sex' ? ':checked' : '')); return el ? (el.value || '').trim() : ''; };
+  const PASS_ICO = '<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><circle cx="12" cy="10" r="3.6"/><path d="M8.4 10h7.2M12 6.4c-1.2 1.2-1.2 6 0 7.2M12 6.4c1.2 1.2 1.2 6 0 7.2M8.5 17.5h7"/></svg></span>';
+  function personHTML(i, type){
+    const par = type === 'parent', n = 'p' + i + '_';
+    return '<div class="phead"><span class="pno"></span><b class="ptype">' + (par ? '부모 참가자' : '캠프생') + '</b><button type="button" class="prm" data-rm="' + i + '">빼기</button></div>' +
+      '<div class="feature"><div class="f" data-req><span class="lb">여권 사진면<span class="req">*</span></span><span class="hint">여권을 읽어서 영문 이름·생년월일·성별을 자동으로 채워 드려요.</span>' +
+      '<label class="drop" data-files="passport_' + i + '" data-max="5"><input type="file" accept="image/*,.heic,.heif,application/pdf" multiple>' + PASS_ICO + '<span><b>여권 사진 올리기</b><small>사진 있는 면 전체가 보이게 · 사진첩에서 고르거나 바로 찍기</small></span></label>' +
+      '<div class="pcheck" aria-live="polite"></div><p class="err" data-keep></p></div></div>' +
+      '<div class="row"><div class="f" data-req><label for="' + n + 'name">' + (par ? '성함' : '캠프생 이름') + ' (한글)<span class="req">*</span></label><input id="' + n + 'name" name="' + n + 'name" data-k="name" type="text" maxlength="40" placeholder="' + (par ? '김민지' : '홍길동') + '"><p class="err"></p></div>' +
+      '<div class="f" data-req><label for="' + n + 'en">영문 이름 (여권과 동일)<span class="req">*</span></label><input id="' + n + 'en" name="' + n + 'en" data-k="name_en" type="text" data-en maxlength="60" placeholder="' + (par ? 'KIM MINJI' : 'HONG GILDONG') + '" autocapitalize="characters" data-pat="^[A-Za-z ,.\'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div></div>' +
+      '<div class="row"><div class="f" data-req><label for="' + n + 'birth">생년월일<span class="req">*</span></label><input id="' + n + 'birth" name="' + n + 'birth" data-k="birth" type="date" min="1930-01-01"><p class="err"></p></div>' +
+      '<div class="f" data-req><span class="lb">성별<span class="req">*</span></span><div class="opts inline"><label class="opt"><input type="radio" name="' + n + 'sex" data-k="sex" value="남자">남자</label><label class="opt"><input type="radio" name="' + n + 'sex" data-k="sex" value="여자">여자</label></div><p class="err"></p></div></div>' +
+      '<div class="row">' + (par
+        ? '<div class="f" data-req><span class="lb">캠프생과의 관계<span class="req">*</span></span><div class="opts inline"><label class="opt"><input type="radio" name="' + n + 'rel" data-k="rel" value="어머니">어머니</label><label class="opt"><input type="radio" name="' + n + 'rel" data-k="rel" value="아버지">아버지</label></div><p class="err"></p></div>'
+        : '<div class="f" data-req><label for="' + n + 'school">현재 학년<span class="req">*</span></label><input id="' + n + 'school" name="' + n + 'school" data-k="school" type="text" maxlength="60" placeholder="예: 초6 · 중3 졸업 · 중졸 검정고시"><p class="err"></p></div>') +
+      '<div class="f"><label for="' + n + 'phone">' + (par ? '휴대폰' : '캠프생 휴대폰') + ' <span style="font-weight:400;color:var(--muted)">(선택)</span></label><input id="' + n + 'phone" name="' + n + 'phone" data-k="phone" type="tel" inputmode="numeric" data-digits maxlength="20" placeholder="없으면 비워 두세요" data-pat="^$|^[\\d-]{9,20}$" data-pat-msg="전화번호를 확인해 주세요."><p class="err"></p></div></div>';
+  }
+  function renumber(){
+    people.forEach((p, k) => { p.el.querySelector('.pno').textContent = '참가자 ' + (k + 1); p.el.querySelector('.prm').classList.toggle('hide', people.length === 1); });
+    const nKid = people.filter(p => p.type === 'child').length;
+    $('[data-add="parent"]').classList.toggle('hide', people.some(p => p.type === 'parent') && people.filter(p => p.type === 'parent').length >= 2);
+    paintFee(); S && S.repaint && S.repaint();
+  }
+  function addPerson(type){
+    const i = seq++, el = document.createElement('div');
+    el.className = 'person'; el.dataset.type = type; el.innerHTML = personHTML(i, type);
+    $('#people').appendChild(el); F.initDrops(); F.digitsOnly(); F.upperEn();
+    const pc = window.INTOPASS.attach({ root: el, drop: '.drop[data-files]', box: '.pcheck', autofill: true,
+      spec: [{ label: '영문 이름', sel: '[data-k=name_en]', kind: 'fullname' }, { label: '생년월일', sel: '[data-k=birth]', kind: 'birth' }, { label: '성별', sel: 'input[data-k=sex]', kind: 'sex' }] });
+    people.push({ i, el, type, pc }); renumber();
+    return el;
+  }
+  $('.addp').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (!b) return; const el = addPerson(b.dataset.add); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('#people').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; const k = people.findIndex(p => String(p.i) === b.dataset.rm); if (k < 0 || people.length === 1) return;
+    delete F.picked['passport_' + people[k].i]; people[k].el.remove(); people.splice(k, 1); renumber(); });
+  $('#people').addEventListener('change', e => { if (e.target.matches('[data-k=birth]')) renumber(); });
+  const kids = () => people.filter(p => p.type === 'child');
+  const needSign = () => !people.some(p => p.type === 'parent') && kids().some(p => { const a = ageOf(pv(p, 'birth')); return a == null || a < 18; });
+  const signKids = () => needSign() ? kids().filter(p => { const a = ageOf(pv(p, 'birth')); return a == null || a < 18; }) : [];
 
   const val = n => { const radio = fm.querySelector('input[type=radio][name="' + n + '"]'); const el = fm.querySelector('[name="' + n + '"]' + (radio ? ':checked' : '')); return el ? (el.value || '').trim() : ''; };
-  const S = F.stepper(fm, { bar: '#stepbar', top: '#formCard', onShow: (i) => { if (i === 4) signStep(); if (i === 5) review(); } });
+  const S = F.stepper(fm, { bar: '#stepbar', top: '#formCard', skip: i => i === 4 && !needSign(), onShow: (i) => { if (i === 4) signStep(); if (i === 5) review(); } });
   function review(){
     const progs = $$('input[name=programs]:checked').map(b => b.value);
     const rel = val('guardian_relation') === '기타' ? (val('guardian_relation_other') || '기타') : val('guardian_relation');
-    const pc = PC.result().status;
+    const n = people.length, ag = agSel();
+    const ppl = people.map(p => { const a = ageOf(pv(p, 'birth')), st = p.pc.result().status;
+      return pv(p, 'name') + ' ' + pv(p, 'name_en') + ' · ' + (p.type === 'parent' ? '부모 참가자 (' + pv(p, 'rel') + ')' : pv(p, 'school')) + (a != null ? ' · 만 ' + a + '세' : '') + ' · 여권 ' + ((F.picked['passport_' + p.i] || []).length) + '개' + (st === 'match' ? ' ✓' : st === 'mismatch' ? ' ⚠️' : ''); });
+    const sk = signKids();
     const rows = [
       ['프로그램', progs.join(' + ') + (progs.length > 1 ? ' (연속)' : ''), 0],
-      ['학생', val('name') + ' · ' + val('name_en'), 1],
-      ['생년월일', (val('birth') || '').replace(/-/g, '.') + (val('age') ? ' (만 ' + val('age') + '세)' : '') + ' · ' + val('sex'), 1],
-      ['학년', val('school'), 1],
-      ['여권', (F.picked.passport || []).length + '개 파일' + (pc === 'match' ? ' · 여권 정보 일치 ✓' : pc === 'mismatch' ? ' · ⚠️ 여권과 다른 곳 있음' : ''), 1],
+      ['참가자 ' + n + '명', ppl.join('\n'), 1],
       ['보호자', val('guardian_name') + (rel ? ' (' + rel + ')' : '') + ' · ' + val('guardian_phone'), 2],
-      ['대행', agSel().length ? agSel().map(k => AGN[k]).join(' · ') + ' — 대행료 ' + AGF(agSel().length).toLocaleString('ko-KR') + '원' : '선택 안 함', 3],
-      ['서명', signedList().map(k => (k === 'father' ? '아버지 ' : '어머니 ') + val(k + '_name_en')).join(' · ') + ' — 여행 동의서 · 의료 위임장', 4]];
-    $('#review').innerHTML = rows.map(([k, v, s]) => '<div><dt>' + esc(k) + '</dt><dd>' + esc(v) + '</dd><button type="button" class="edit" data-edit="' + s + '">수정</button></div>').join('');
+      ['집 주소', val('addr_ko'), 2],
+      ['대행', ag.length ? ag.map(k => AGN[k]).join(' · ') + ' — 1인 ' + AGF(ag.length).toLocaleString('ko-KR') + '원 × ' + n + '명 = ' + (AGF(ag.length) * n).toLocaleString('ko-KR') + '원' : '선택 안 함', 3],
+      ['동의서', sk.length ? signedList().map(k => (k === 'father' ? '아버지 ' : '어머니 ') + val(k + '_name_en')).join(' · ') + ' 서명 — ' + sk.map(p => pv(p, 'name')).join(', ') : (people.some(p => p.type === 'parent') ? '부모님 동반 — 필요 없어요' : '만 18세 이상 — 필요 없어요'), sk.length ? 4 : 1]];
+    $('#review').innerHTML = rows.map(([k, v, s]) => '<div><dt>' + esc(k) + '</dt><dd style="white-space:pre-line">' + esc(v) + '</dd><button type="button" class="edit" data-edit="' + s + '">수정</button></div>').join('');
   }
 
   // 출국 준비 대행
@@ -249,11 +274,11 @@
   const AGF = n => n >= 3 ? 60000 : n === 2 ? 50000 : n === 1 ? 30000 : 0;
   const agSel = () => $$('input[name=agency]:checked').map(b => b.value);
   const paintFee = () => {
-    const n = agSel().length;
+    const n = agSel().length, cnt = Math.max(1, people.length);
     $$('.fee li').forEach(li => li.classList.toggle('on', +li.dataset.n === n));
-    $('#feeNow').innerHTML = n ? '선택 ' + n + '개 · 대행료 <b>' + AGF(n).toLocaleString('ko-KR') + '원</b>' + (agSel().includes('esta') ? '<br><small>신청서를 내면 바로 ESTA 신청서로 넘어가요.</small>' : '') : '선택한 대행이 없어요';
+    $('#feeNow').innerHTML = n ? '선택 ' + n + '개 · 1인 <b>' + AGF(n).toLocaleString('ko-KR') + '원</b>' + (cnt > 1 ? ' × ' + cnt + '명 = <b>' + (AGF(n) * cnt).toLocaleString('ko-KR') + '원</b>' : '') + (agSel().includes('esta') ? '<br><small>신청서를 내면 바로 ESTA 신청서로 이어져요.</small>' : '') : '선택한 대행이 없어요';
   };
-  $$('input[name=agency]').forEach(b => b.addEventListener('change', paintFee)); paintFee();
+  $$('input[name=agency]').forEach(b => b.addEventListener('change', paintFee));
   F.samples('#ppSamples', 'passport');
 
   // 동의서 서명 (여행 동의서 · 의료 위임장)
@@ -283,11 +308,11 @@
     requestAnimationFrame(() => { initPad('father'); initPad('mother'); }); };
   $$('input[name=signers]').forEach(r => r.addEventListener('change', paintSigners));
   window.addEventListener('resize', () => { if (!$('#sg_father').closest('.step').classList.contains('hide')) { initPad('father'); initPad('mother'); } });
-  function letterData(withSig){
+  function letterData(kid, withSig){
     const progs = $$('input[name=programs]:checked').map(b => b.value), p = PROG[progs[0]] || {};
-    const last = PROG[progs[progs.length - 1]] || p, mrz = (PC.result() || {}).mrz || {};
+    const last = PROG[progs[progs.length - 1]] || p, mrz = (kid && (kid.pc.result() || {}).mrz) || {};
     const who = k => signedList().includes(k) ? { name: val(k + '_name_en'), sig: withSig && pads[k] && pads[k].drawn ? pads[k].c.toDataURL('image/png') : '' } : null;
-    return { child: val('name_en'), dob: val('birth'), passport: mrz.number || '', program: progs.join(' + '), start: p.start_date, end: last.end_date,
+    return { child: kid ? pv(kid, 'name_en') : '', dob: kid ? pv(kid, 'birth') : '', passport: mrz.number || '', program: progs.join(' + '), start: p.start_date, end: last.end_date,
       chaperone: p.chaperone, guardian: p.us_guardian, address: p.us_address, phone: p.us_phone, contact: val('guardian_phone'),
       asOf: new Date().toISOString().slice(0, 10), father: who('father'), mother: who('mother'), reason: val('signers') !== 'both' ? val('sign_reason') : '',
       signedAt: withSig ? new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' }) + ' (KST)' : '' };
@@ -296,7 +321,7 @@
     const rel = val('guardian_relation'), en = val('guardian_name_en');
     if (en && rel === '아버지' && !$('#father_name_en').value) $('#father_name_en').value = en;
     if (en && rel === '어머니' && !$('#mother_name_en').value) $('#mother_name_en').value = en;
-    $('#letterPv').innerHTML = '<style>' + window.INTOLETTER.css.replace(/body\{[^}]*\}/, '').replace(/\.doc\{[^}]*\}/, '.doc{padding:18px 4px}') + '</style>' + window.INTOLETTER.body(letterData(false));
+    $('#letterPv').innerHTML = '<style>' + window.INTOLETTER.css.replace(/body\{[^}]*\}/, '').replace(/\.doc\{[^}]*\}/, '.doc{padding:18px 4px}') + '</style>' + window.INTOLETTER.body(letterData(signKids()[0], false));
     paintSigners();
   }
   async function sigFiles(){
@@ -331,51 +356,63 @@
     if (pre) $$('input[name=programs]').forEach(b => { if (b.value === pre) b.checked = true; });
   })();
 
-  // 만 나이 (자동)
-  $('#birth').addEventListener('change', e => {
-    const v = e.target.value; if (!v) { $('#age').value = ''; return; }
-    const b = new Date(v + 'T00:00:00'), n = new Date();
-    let a = n.getFullYear() - b.getFullYear();
-    if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--;
-    $('#age').value = a >= 0 && a < 120 ? a : '';
-  });
   $$('input[name=guardian_relation]').forEach(r => r.addEventListener('change', () => $('#relOther').classList.toggle('hide', !(r.value === '기타' && r.checked))));
 
   fm.addEventListener('submit', async e => {
     e.preventDefault();
     const err = $('#formErr'); err.classList.add('hide');
     if (!S.validateAll()) return;
-    if (PC.busy()) { err.textContent = '여권을 확인하는 중이에요. 몇 초 뒤에 다시 눌러 주세요.'; err.classList.remove('hide'); return; }
-    const pchk = PC.result();
-    if (pchk.status === 'mismatch' && !confirm('여권과 다르게 적힌 곳이 있어요 (' + pchk.diffs.map(d => d.label).join(', ') + ').\n그대로 제출할까요?\n\n[취소]를 누르면 고칠 수 있어요.')) { S.show(1); setTimeout(() => $('#pcheck').scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); return; }
+    if (people.some(p => p.pc.busy())) { err.textContent = '여권을 확인하는 중이에요. 몇 초 뒤에 다시 눌러 주세요.'; err.classList.remove('hide'); return; }
+    const bad = people.map(p => [p, p.pc.result()]).filter(([, r]) => r.status === 'mismatch');
+    if (bad.length && !confirm('여권과 다르게 적힌 곳이 있어요 (' + bad.map(([p, r]) => pv(p, 'name') + ': ' + r.diffs.map(d => d.label).join(', ')).join(' / ') + ').\n그대로 제출할까요?\n\n[취소]를 누르면 고칠 수 있어요.')) { S.show(1); setTimeout(() => bad[0][0].el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300); return; }
     const btn = $('#go'); btn.disabled = true; btn.textContent = '여권 올리는 중…';
+    const done = [];
     try {
-      const data = F.collect(fm);
-      data.passport_check = pchk;
-      data.signatures = { father: signedList().includes('father'), mother: signedList().includes('mother'), father_name: signedList().includes('father') ? data.father_name_en : '', mother_name: signedList().includes('mother') ? data.mother_name_en : '', reason: val('signers') !== 'both' ? data.sign_reason : '', signed_at: new Date().toISOString(), doc: 'travel-consent+medical-2026-12' };
-      delete data.sig_father_ok; delete data.sig_mother_ok;
-      const signed = letterData(true);
-      if (data.guardian_relation === '기타' && data.guardian_relation_other) data.guardian_relation = data.guardian_relation_other;
-      delete data.guardian_relation_other;
-      data.phone = data.phone.replace(/\D/g, ''); data.guardian_phone = data.guardian_phone.replace(/\D/g, '');
-      const files = (await F.upload('apply', 'passport')).concat(await sigFiles());
-      btn.textContent = '제출하는 중…';
-      const r = await F.submit('camp', data, files);
+      const shared = F.collect(fm);
+      for (const k of Object.keys(shared)) if (/^p\d+_/.test(k) || /^sig_/.test(k)) delete shared[k];
+      if (shared.guardian_relation === '기타' && shared.guardian_relation_other) shared.guardian_relation = shared.guardian_relation_other;
+      delete shared.guardian_relation_other;
+      shared.guardian_phone = (shared.guardian_phone || '').replace(/\D/g, '');
+      const sk = signKids(), sigs = sk.length ? { father: signedList().includes('father'), mother: signedList().includes('mother'), father_name: signedList().includes('father') ? shared.father_name_en : '', mother_name: signedList().includes('mother') ? shared.mother_name_en : '', reason: val('signers') !== 'both' ? shared.sign_reason : '', signed_at: new Date().toISOString(), doc: 'travel-consent+medical-2026-12' } : null;
+      const signFiles = sk.length ? await sigFiles() : [];
+      const group = { id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), size: people.length };
+      const groupText = people.map(p => pv(p, 'name') + (p.type === 'parent' ? '(' + (pv(p, 'rel') || '부모') + ')' : '')).join(', ');
+      for (const p of people) {
+        const mine = sk.includes(p), a = ageOf(pv(p, 'birth'));
+        btn.textContent = pv(p, 'name') + ' 접수 중…';
+        const data = Object.assign({}, shared, {
+          name: pv(p, 'name'), name_en: pv(p, 'name_en'), birth: pv(p, 'birth'), sex: pv(p, 'sex'), age: a == null ? '' : String(a),
+          school: p.type === 'parent' ? '(부모)' : pv(p, 'school'), phone: pv(p, 'phone').replace(/\D/g, ''),
+          participant: p.type, participant_label: p.type === 'parent' ? '부모 참가자 (' + pv(p, 'rel') + ')' : '캠프생',
+          group_id: group.id, group_size: group.size, group_text: people.length > 1 ? groupText : '',
+          passport_check: p.pc.result(), consent_na: !mine });
+        if (mine) data.signatures = sigs; else { delete data.father_name_en; delete data.mother_name_en; delete data.sign_reason; delete data.signers; }
+        const files = (await F.upload('apply', 'passport_' + p.i)).map(f => Object.assign(f, { key: 'passport' })).concat(mine ? signFiles : []);
+        const r = await F.submit('camp', data, files);
+        done.push({ p, token: r.token, letter: mine ? letterData(p, true) : null });
+      }
       $('#formCard').classList.add('hide'); $('#done').classList.remove('hide');
-      $('#letterBtn').onclick = () => window.INTOLETTER.open(signed);
-      if (r.token && (data.agency || []).includes('esta')) {
-        const url = 'esta.html?t=' + encodeURIComponent(r.token);
-        $('#estaLink').href = url; $('#estaBox').classList.remove('hide');
-        let n = 5; const cd = $('#estaCount');
-        const tick = () => { if (n <= 0) { location.href = url; return; } cd.textContent = n + '초 뒤 ESTA 신청서로 넘어가요'; n--; setTimeout(tick, 1000); };
-        tick();
+      $('#doneList').innerHTML = done.map((d, k) => '<div class="dl"><b>' + esc(pv(d.p, 'name')) + '</b><span>' + (d.p.type === 'parent' ? '부모 참가자' : '캠프생') + ' · 접수 완료</span>' + (d.letter ? '<button type="button" class="btn ghost" data-letter="' + k + '">📄 동의서 PDF</button>' : '') + '</div>').join('');
+      $('#doneList').onclick = ev => { const b = ev.target.closest('[data-letter]'); if (b) window.INTOLETTER.open(done[+b.dataset.letter].letter); };
+      if ((shared.agency || []).includes('esta')) {
+        const withTok = done.filter(d => d.token);
+        $('#estaLinks').innerHTML = withTok.map(d => '<a class="btn" href="esta.html?t=' + encodeURIComponent(d.token) + '">' + esc(pv(d.p, 'name')) + ' ESTA 신청서 →</a>').join('');
+        $('#estaBox').classList.remove('hide');
+        if (withTok.length === 1) {
+          const url = 'esta.html?t=' + encodeURIComponent(withTok[0].token);
+          let n = 5; const cd = $('#estaCount');
+          const tick = () => { if (n <= 0) { location.href = url; return; } cd.textContent = n + '초 뒤 ESTA 신청서로 넘어가요'; n--; setTimeout(tick, 1000); };
+          tick();
+        } else $('#estaCount').textContent = '한 분씩 눌러서 셀피를 올려 주세요. 링크는 담당 선생님이 카카오톡으로도 보내 드려요.';
       }
       $('#sheet').scrollIntoView({ behavior: 'smooth' });
     } catch (x) {
-      err.textContent = x.message; err.classList.remove('hide');
+      err.textContent = (done.length ? done.map(d => pv(d.p, 'name')).join(', ') + '님은 접수됐어요. 나머지는 ' : '') + x.message; err.classList.remove('hide');
       btn.disabled = false; btn.textContent = '신청서 제출하기';
     }
   });
+
+  addPerson('child'); paintFee();
 })();
 </script>
 </body>

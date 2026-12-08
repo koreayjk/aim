@@ -270,3 +270,25 @@ details.guide[open] summary::after{content:'–'}
 .pad.signed{border-style:solid;border-color:var(--navy2)}
 .padclr{position:absolute;right:10px;top:10px;border:1px solid var(--line2);background:#fff;border-radius:8px;padding:4px 10px;font-size:.8rem;font-weight:700;color:var(--ink2);z-index:2}
 .f.bad .pad{border-color:var(--warn)}
+
+/* 참가자 여러 명 */
+.person{margin-top:22px;padding-top:18px;border-top:2px solid var(--line)}
+.person:first-child{margin-top:16px;padding-top:0;border-top:0}
+.phead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.pno{font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:var(--navy2);border-radius:99px;padding:3px 10px}
+.ptype{font-size:1.02rem}
+.person[data-type=parent] .pno{background:var(--red)}
+.prm{margin-left:auto;border:1px solid var(--line2);background:#fff;border-radius:9px;padding:5px 12px;font-size:.82rem;font-weight:700;color:var(--ink2)}
+.pguide{margin:14px 0 0;background:#faf8f4;border:1px solid var(--line)}
+.addp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.addp button{border:1.5px dashed var(--navy2);background:var(--sky);border-radius:14px;padding:14px 12px;text-align:center;cursor:pointer;color:var(--navy)}
+.addp button:hover{background:#dde8f8}
+.addp b{display:block;font-size:.98rem}
+.addp small{display:block;font-size:.8rem;color:var(--muted);margin-top:2px}
+@media(max-width:420px){.addp{grid-template-columns:1fr}}
+.donelist{margin:18px auto 0;max-width:420px;display:flex;flex-direction:column;gap:8px;text-align:left}
+.donelist .dl{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#faf8f4}
+.donelist .dl span{color:var(--muted);font-size:.84rem;flex:1}
+.donelist .btn{flex:none;min-height:38px;font-size:.84rem;padding:0 12px}
+.estalinks{display:flex;flex-direction:column;gap:8px}
+.estalinks .btn{flex:none}

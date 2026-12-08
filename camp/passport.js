@@ -147,14 +147,15 @@
   // opts: {drop: '.drop[data-files=passport]', box: '#pcheck', spec: [...]}
   function attach(opts){
     const F = window.INTOFORM, esc = F.esc;
-    const drop = document.querySelector(opts.drop), box = document.querySelector(opts.box), form = drop.closest('form');
+    const R = opts.root || document;
+    const drop = R.querySelector(opts.drop), box = R.querySelector(opts.box), form = drop.closest('form');
     const st = { status: 'idle', mrz: null, diffs: [], seq: 0, filled: [] };
     const paint = () => {
       if (st.status === 'idle') { box.innerHTML = ''; box.className = 'pcheck'; return; }
       if (st.status === 'reading') { box.className = 'pcheck'; box.innerHTML = '🔎 여권을 읽고 있어요… (10초 정도 걸려요)'; return; }
       if (st.status === 'none') { box.className = 'pcheck'; box.innerHTML = 'PDF 파일은 자동 확인을 하지 않아요. 담당 선생님이 직접 확인합니다.'; return; }
       if (st.status === 'unread') { box.className = 'pcheck'; box.innerHTML = '여권 아래쪽 글자(＜＜＜가 있는 두 줄)를 자동으로 읽지 못했어요. 사진이 흐리거나 잘렸을 수 있어요.<br>그대로 제출하셔도 담당 선생님이 직접 확인합니다. 더 선명한 사진으로 바꾸시면 바로 다시 확인해요.'; return; }
-      st.diffs = compare(st.mrz, opts.spec);
+      st.diffs = compare(st.mrz, opts.spec, R);
       const bad = st.diffs.filter(d => !d.empty);
       if (!st.diffs.length) { box.className = 'pcheck ok'; box.innerHTML = st.filled.length ? '✅ 여권을 읽어 <b>' + esc(st.filled.join(' · ')) + '</b> 칸을 채웠어요. 맞는지 한 번만 확인해 주세요.' : '✅ 여권 정보와 입력하신 내용이 일치합니다.'; return; }
       box.className = 'pcheck' + (bad.length ? ' bad' : '');
@@ -165,11 +166,11 @@
     box.addEventListener('click', e => {
       const b = e.target.closest('[data-pfix]'); if (!b) return;
       const list = b.dataset.pfix === 'all' ? st.diffs : [st.diffs[+b.dataset.pfix]];
-      list.forEach(d => d && applyFix(d)); paint();
+      list.forEach(d => d && applyFix(d, R)); paint();
     });
     const fields = opts.spec.map(f => f.sel).join(',');
-    form.addEventListener('input', e => { if (st.mrz && e.target.matches(fields)) paint(); });
-    form.addEventListener('change', e => { if (st.mrz && e.target.matches(fields)) paint(); });
+    form.addEventListener('input', e => { if (st.mrz && R.contains(e.target) && e.target.matches(fields)) paint(); });
+    form.addEventListener('change', e => { if (st.mrz && R.contains(e.target) && e.target.matches(fields)) paint(); });
     drop.addEventListener('fileschange', async e => {
       const files = (e.detail && e.detail.files) || [];
       const imgs = files.filter(f => /^image\/(png|jpe?g|webp)$/i.test(f.type));
@@ -182,13 +183,13 @@
       for (const f of imgs) { try { r = await read(f); } catch (x) { r = null; } if (r || my !== st.seq) break; }
       if (my !== st.seq) return;
       st.mrz = r; st.status = r ? 'ok' : 'unread'; st.filled = [];
-      if (r && opts.autofill) compare(r, opts.spec).filter(d => d.empty).forEach(d => { applyFix(d); st.filled.push(d.label); });
+      if (r && opts.autofill) compare(r, opts.spec, R).filter(d => d.empty).forEach(d => { applyFix(d, R); st.filled.push(d.label); });
       paint(); if (r && opts.onRead) opts.onRead(r);
     });
     return {
       // 제출할 때 저장할 결과
       result(){
-        if (st.status === 'ok') { const diffs = compare(st.mrz, opts.spec); const bad = diffs.filter(d => !d.empty);
+        if (st.status === 'ok') { const diffs = compare(st.mrz, opts.spec, R); const bad = diffs.filter(d => !d.empty);
           return { status: bad.length ? 'mismatch' : 'match', diffs: bad.map(d => ({ label: d.label, kind: d.kind, entered: d.entered, passport: d.passport })), mrz: st.mrz, at: new Date().toISOString() }; }
         return { status: st.status === 'none' ? 'pdf' : st.status === 'reading' ? 'reading' : 'unread', at: new Date().toISOString() };
       },

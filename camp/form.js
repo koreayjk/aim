@@ -13,6 +13,7 @@
   const picked = {};
   function initDrops(){
     $$('.drop[data-files]').forEach(drop => {
+      if (drop.dataset.ready) return; drop.dataset.ready = '1';
       const key = drop.dataset.files, max = +drop.dataset.max || 5, inputs = $$('input[type=file]', drop);
       const list = document.createElement('ul'); list.className = 'files'; drop.after(list);
       picked[key] = [];
@@ -102,10 +103,13 @@
     opts = opts || {};
     const steps = $$('.step', form), bar = opts.bar && $(opts.bar);
     let cur = 0, reached = 0;
+    const skipped = i => !!(opts.skip && opts.skip(i, steps[i]));
     const paintBar = () => {
       if (!bar) return;
-      bar.innerHTML = steps.map((s, i) => '<button type="button" data-go="' + i + '" class="' + (i === cur ? 'on' : i < cur || i <= reached ? 'done' : '') + '"' + (i > reached ? ' disabled' : '') + ' aria-label="' + (i + 1) + '단계 ' + esc(s.dataset.title) + '"' + (i === cur ? ' aria-current="step"' : '') + '><small>0' + (i + 1) + '</small>' + esc(s.dataset.title) + '</button>').join('');
+      let no = 0;
+      bar.innerHTML = steps.map((s, i) => { if (skipped(i)) return ''; no++; return '<button type="button" data-go="' + i + '" class="' + (i === cur ? 'on' : i < cur || i <= reached ? 'done' : '') + '"' + (i > reached ? ' disabled' : '') + ' aria-label="' + no + '단계 ' + esc(s.dataset.title) + '"' + (i === cur ? ' aria-current="step"' : '') + '><small>0' + no + '</small>' + esc(s.dataset.title) + '</button>'; }).join('');
     };
+    const step = (from, dir) => { let j = from + dir; while (j > 0 && j < steps.length - 1 && skipped(j)) j += dir; return j; };
     const show = (i, quiet) => {
       cur = Math.max(0, Math.min(steps.length - 1, i)); reached = Math.max(reached, cur);
       steps.forEach((s, j) => s.classList.toggle('hide', j !== cur)); paintBar();
@@ -114,14 +118,15 @@
     };
     form.addEventListener('click', e => {
       const n = e.target.closest('[data-nav]');
-      if (n) { e.preventDefault(); if (n.dataset.nav === 'back') return show(cur - 1); if (validate(steps[cur])) show(cur + 1); return; }
+      if (n) { e.preventDefault(); if (n.dataset.nav === 'back') return show(step(cur, -1)); if (validate(steps[cur])) show(step(cur, 1)); return; }
       const ed = e.target.closest('[data-edit]'); if (ed) { e.preventDefault(); show(+ed.dataset.edit); }
     });
     if (bar) bar.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.disabled) show(+b.dataset.go); });
     show(0, true);
     return {
       show, current: () => cur,
-      validateAll(){ for (let i = 0; i < steps.length; i++) { show(i, true); if (!validate(steps[i])) return false; } return true; }
+      validateAll(){ for (let i = 0; i < steps.length; i++) { if (skipped(i)) continue; show(i, true); if (!validate(steps[i])) return false; } return true; },
+      repaint: () => paintBar()
     };
   }
   const kdate = s => { if (!s) return ''; const t = new Date(s + 'T00:00:00'); return (t.getMonth() + 1) + '/' + t.getDate() + '(' + '일월화수목금토'[t.getDay()] + ')'; };

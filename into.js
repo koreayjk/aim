@@ -24,7 +24,10 @@ const FIELDS=['flight','name','grade','program','parent','phone','channel','sour
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmt=iso=>{if(!iso)return '';const d=new Date(iso);return (d.getMonth()+1)+'.'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-const docOf=(s,k)=>(s&&s.docs&&DS[s.docs[k]])?s.docs[k]:'todo';
+// 연속 참가(1차+2차): 같은 cont_group 카드끼리 연결. 계약금·수수료·인투유학·대행료·출국 서류는 첫 차수(cont_seq 1) 카드에서 한 번만
+const primOf=s=>(s&&s.cont_group&&Number(s.cont_seq)>1)?(students.find(x=>x.cont_group===s.cont_group&&Number(x.cont_seq)===1)||null):null;
+const contOf=s=>{if(!s||!s.cont_group)return null;const g=students.filter(x=>x.cont_group===s.cont_group).sort((a,b)=>(a.cont_seq||0)-(b.cont_seq||0));return g.length>1?{g,seq:Number(s.cont_seq)||1,n:g.length}:null};
+const docOf=(s,k)=>{s=primOf(s)||s;return (s&&s.docs&&DS[s.docs[k]])?s.docs[k]:'todo'};
 const docProg=s=>{const rel=DOCS.filter(([k])=>docOf(s,k)!=='na');return [rel.filter(([k])=>docOf(s,k)==='done').length,rel.length]};
 const late=s=>s.next_date&&s.next_date<today()&&!['done','hold'].includes(s.stage);
 const errMsg=e=>{const m=(e&&e.message)||'';return /permission|policy|42501/i.test(m+((e&&e.code)||''))?'권한이 없습니다.':(m||'처리하지 못했습니다. 잠시 후 다시 시도해 주세요.')};
@@ -274,7 +277,7 @@ function build(){
     <div class="dh"><h2 id="iv-dTitle">새 상담</h2><span class="iv-chip c-camp" id="iv-dChip"></span><button class="x" id="iv-dClose" type="button" aria-label="닫기">×</button></div>
     <form id="iv-form" autocomplete="off">
       <div class="stagebar"><button class="arrow" type="button" id="iv-stPrev" aria-label="이전 단계">◀</button><label for="iv-f-stage" style="position:absolute;left:-9999px">단계</label><select id="iv-f-stage"></select><button class="arrow" type="button" id="iv-stNext" aria-label="다음 단계">▶</button></div>
-      <div id="iv-appWrap"></div>
+      <div id="iv-contNote"></div><div id="iv-appWrap"></div>
       <div class="sec">학생</div>
       <div class="grid"><label class="f">이름 *<input id="iv-f-name" required maxlength="80"></label><label class="f">학년·나이<input id="iv-f-grade" placeholder="예: 중2"></label><label class="f full">프로그램<select id="iv-f-program"></select></label></div>
       <div class="sec">기본 정보 <small style="font-weight:500;color:var(--muted);margin-left:6px">신청서가 들어오면 자동으로 채워집니다</small></div><div class="grid" id="iv-profFields"></div>
@@ -359,6 +362,7 @@ function wireDrawer(){
   $('delYes').onclick=async()=>{const id=selId;if(await run(()=>sb.from('into_students').delete().eq('id',id),'삭제했습니다')){closeDrawer(true);reload()}};
   $('agBox').innerHTML=AG.map(([k,n])=>'<label class="iv-ag"><input type="checkbox" id="iv-ag-'+k+'"> '+esc(n)+'</label>').join('');
   $('agBox').addEventListener('change',showAgFee);
+  $('contNote').addEventListener('click',e=>{const b=e.target.closest('[data-cont]');if(b)openDrawer(b.dataset.cont)});
   $('edClose').onclick=()=>$('edM').classList.remove('on');
   $('setClose').onclick=()=>$('setM').classList.remove('on');
   $('setSave').onclick=onSetSave;
@@ -455,17 +459,17 @@ function render(){
       return '<div role="button" tabindex="0" draggable="true" class="iv-card'+(s.id===selId?' sel':'')+'" data-id="'+esc(s.id)+'" title="끌어서 다른 단계로 옮길 수 있어요">'+
       '<span class="iv-cname">'+esc(s.name)+(s.grade?'<small>'+esc(s.grade)+'</small>':'')+'</span>'+
       (s.program?'<span class="iv-cprog">'+esc(s.program)+'</span>':'')+(s.next?'<span class="iv-cnext">'+esc(s.next)+'</span>':'')+
-      '<span class="iv-cfoot">'+(DOC_STAGES.includes(s.stage)?'<span class="iv-chip '+(d===t?'c-ok':'c-mute')+'">서류 '+d+'/'+t+'</span>':'')+
+      '<span class="iv-cfoot">'+((c=>c?'<span class="iv-chip c-camp" title="연속 참가">🔁 연속 '+c.seq+'/'+c.n+'</span>':'')(contOf(s)))+(DOC_STAGES.includes(s.stage)?'<span class="iv-chip '+(d===t?'c-ok':'c-mute')+'">서류 '+d+'/'+t+'</span>':'')+
       (s.next_date?'<span class="iv-chip '+(late(s)?'c-warn':'c-blu')+'">'+(late(s)?'지연 ':'')+esc(s.next_date.slice(5).replace('-','.'))+'</span>':'')+payChip(s.pay)+
       (s.owner?'<span>'+esc(s.owner)+'</span>':'')+(pn?'<span>· '+esc(pn)+'</span>':'')+'</span></div>'}).join(''):'<div class="iv-empty">없음</div>')+'</section>';
   }).join('');
 }
 function renderDocs(list){
-  const rows=list.filter(s=>F.all?!['done','hold'].includes(s.stage):DOC_STAGES.includes(s.stage)).sort((a,b)=>(a.program||'').localeCompare(b.program||'')||(a.name||'').localeCompare(b.name||''));
+  const rows=list.filter(s=>!primOf(s)).filter(s=>F.all?!['done','hold'].includes(s.stage):DOC_STAGES.includes(s.stage)).sort((a,b)=>(a.program||'').localeCompare(b.program||'')||(a.name||'').localeCompare(b.name||''));
   const head='<tr><th>학생</th>'+DOCS.map(([k,n])=>{const rel=rows.filter(s=>docOf(s,k)!=='na');return '<th>'+esc(n)+'<small>'+rel.filter(s=>docOf(s,k)==='done').length+' / '+rel.length+' 완료</small></th>'}).join('')+'<th>진행률</th><th>대행</th></tr>';
   if(!rows.length){$('dTable').innerHTML=head+'<tr><td colspan="'+(DOCS.length+3)+'" class="nm"><span>'+(F.all?'해당하는 학생이 없습니다.':'계약금 입금 이후 단계의 학생이 여기에 나옵니다. 상담 중인 학생까지 보려면 위 체크박스를 켜 주세요.')+'</span></td></tr>';return}
   const agTxt=s=>{const a=AG.filter(([k])=>s.agency&&s.agency[k]);return a.length?esc(a.map(x=>x[1]).join('·'))+'<br><span style="font-size:.75rem;color:var(--muted)">'+won(agFee(a.length))+'</span>':'<span style="color:var(--muted);font-size:.75rem">개별</span>'};
-  $('dTable').innerHTML=head+rows.map(s=>{const [d,t]=docProg(s);return '<tr><td class="nm"><b>'+esc(s.name)+'</b><span>'+esc([s.program,SN[s.stage]].filter(Boolean).join(' · '))+'</span></td>'+
+  $('dTable').innerHTML=head+rows.map(s=>{const [d,t]=docProg(s);return '<tr><td class="nm"><b>'+esc(s.name)+'</b><span>'+esc([(c=>c?c.g.map(x=>x.program).join(' + ')+' (연속)':s.program)(contOf(s)),SN[s.stage]].filter(Boolean).join(' · '))+'</span></td>'+
     DOCS.map(([k,n])=>{const v=docOf(s,k);return '<td class="nw"><button type="button" class="iv-chip iv-cell '+DS[v][1]+'" data-id="'+esc(s.id)+'" data-k="'+k+'" aria-label="'+esc(s.name+' '+n+': '+DS[v][0])+'">'+esc(DS[v][0])+'</button></td>'}).join('')+
     '<td class="nw">'+d+' / '+t+'<div class="iv-bar2" role="img" aria-label="'+d+'/'+t+' 완료"><i style="width:'+(t?Math.round(d/t*100):0)+'%"></i></div></td><td class="nw">'+agTxt(s)+'</td></tr>'}).join('');
 }
@@ -505,6 +509,9 @@ function openDrawer(id,keepForm){
   const d=s||{stage:'inquiry',region:'KR',pay:'미납',channel:'카카오톡',program:F.p||cfg.programs[0],owner:F.o||cfg.owners[0],source:cfg.sources[0]};
   if(!keepForm){for(const k of FIELDS){const el=$('f-'+k);if(el)el.value=d[k]??''}for(const [k] of DOCS)$('d-'+k).value=docOf(d,k);for(const [k] of AG)$('ag-'+k).checked=!!(d.agency&&d.agency[k]);showAgFee();
     const pf=d.profile||{};for(const [k] of PROF)$('p-'+k).value=pf[k]??'';showAge()}
+  {const P=s&&primOf(s),C=s&&contOf(s);for(const [k] of DOCS)$('d-'+k).disabled=!!P;for(const [k] of AG)$('ag-'+k).disabled=!!P;
+   $('contNote').innerHTML=C?'<div class="iv-note" style="display:block;margin:0 0 10px">🔁 <b>연속 참가 '+C.seq+'/'+C.n+'</b> · '+C.g.map(x=>x.id===s.id?'<b>'+esc(x.program)+'</b>':'<button type="button" class="iv-linkb" data-cont="'+esc(x.id)+'">'+esc(x.program)+' 카드 열기</button>').join(' → ')+
+     '<br><span style="font-size:.78rem">'+(P?'계약금 · 소개 수수료 · 인투유학 · 대행료 · 출국 서류는 첫 차수 카드에서 한 번만 관리해요. 이 카드는 이 차수 캠프비(잔금)만 받습니다.':'계약금 · 소개 수수료 · 인투유학 · 대행료 · 출국 서류는 이 카드에서 한 번만 관리해요. 다음 차수 카드는 그 차수 캠프비(잔금)만 받습니다.')+'</span></div>':''}
   $('dTitle').textContent=s?s.name:'새 학생 등록';$('dChip').textContent=SN[d.stage]||'';
   $('del').classList.toggle('iv-hide',!s);$('logWrap').classList.toggle('iv-hide',!s);$('confirm').classList.add('iv-hide');
   renderLog(s);renderPayBox(s);renderAppBox(s);$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('shade').classList.add('on');render();
@@ -516,7 +523,7 @@ function renderLog(s){const log=(s&&Array.isArray(s.log))?[...s.log].reverse():[
 function readForm(){const o={};for(const k of FIELDS){const el=$('f-'+k);if(el)o[k]=el.value.trim()||null}o.name=o.name||'';o.stage=o.stage||'inquiry';o.region=o.region||'KR';
   const cur=selId&&!isNew?students.find(x=>x.id===selId):null;o.profile={...((cur&&cur.profile)||{})};
   for(const [k] of PROF){const v=$('p-'+k).value.trim();if(v)o.profile[k]=k==='name_en'||k==='guardian_name_en'?v.toUpperCase():v;else delete o.profile[k]}
-  o.docs={};for(const [k] of DOCS)o.docs[k]=$('d-'+k).value;o.agency={};for(const [k] of AG)o.agency[k]=$('ag-'+k).checked;return o}
+  o.docs={};for(const [k] of DOCS)o.docs[k]=$('d-'+k).value;o.agency={};for(const [k] of AG)o.agency[k]=$('ag-'+k).checked;if(cur&&primOf(cur)){delete o.docs;delete o.agency}return o}
 function showAge(){const el=$('p-age');if(!el)return;const v=$('p-birth').value;if(!v){el.textContent='';return}const b=new Date(v+'T00:00:00'),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()===b.getMonth()&&n.getDate()<b.getDate()))a--;el.textContent=a>=0&&a<120?'(만 '+a+'세)':''}
 function showAgFee(){const n=AG.filter(([k])=>$('ag-'+k)&&$('ag-'+k).checked).length;$('agFee').textContent=n?('대행료 '+won(agFee(n))+' ('+n+'개)'):''}
 function step(d){const i=STAGES.findIndex(s=>s[0]===$('f-stage').value);const n=STAGES[Math.min(STAGES.length-1,Math.max(0,i+d))];$('f-stage').value=n[0];$('dChip').textContent=n[1]}
@@ -614,9 +621,9 @@ function onDashClick(e){if(e.target.closest('[data-afile]'))return onAppClick(e)
 // 보드에서 단계 이동: 계약금 입금으로 옮기면 차수 계약금을 오늘(옮긴 날) 날짜 입금으로 자동 기록
 async function moveStage(id,k){
   const s=students.find(x=>x.id===id); if(!s||s.stage===k) return;
-  const m=money(s), p=m.p||{}, d=today(), now=new Date().toISOString();
+  const m=money(s), p=m.p||{}, d=today(), now=new Date().toISOString(), sec=!!primOf(s);
   let dep=null;
-  const needDep=k==='deposit'&&!(m.dep>0)&&!(m.campPaid>0);
+  const needDep=k==='deposit'&&!sec&&!(m.dep>0)&&!(m.campPaid>0);
   if(needDep&&level==='finance'){
     dep=Number(p.deposit_amount)||0;
     if(!dep){const v=window.prompt(s.name+' 학생 계약금 금액(원)을 적어 주세요.\n(이 차수에 계약금이 아직 설정되지 않았어요. 캠프·세미나 → 수정에서 기본값을 넣을 수 있어요)','1000000');
@@ -629,7 +636,7 @@ async function moveStage(id,k){
     if(!fee){const v=window.prompt(s.name+' 학생 캠프비(원)를 적어 주세요.\n(이 차수에 캠프비가 아직 설정되지 않았어요)','');
       if(v===null)return; fee=Math.max(0,Number(String(v).replace(/[^\d]/g,''))||0); if(!fee)return toast('금액이 없어 옮기지 않았습니다')}
     const noPay=!(m.dep>0)&&!(m.campPaid>0);
-    if(noPay&&Number(p.deposit_amount)>0&&Number(p.deposit_amount)<fee)dep=Number(p.deposit_amount);
+    if(noPay&&!sec&&Number(p.deposit_amount)>0&&Number(p.deposit_amount)<fee)dep=Number(p.deposit_amount);
     bal=Math.max(0,fee-m.campPaid-(dep||0));
     if(!m.campFee)s._fee=fee;
   }
@@ -646,7 +653,7 @@ async function moveStage(id,k){
     if(bal)rows.push({student_id:id,kind:'receipt',item:'잔금',label:'잔금',amount:bal,paid_at:d});
     delete s._fee;
     if(rows.length)return sb.from('into_payments').insert(rows);
-    return r;},SN[k]+'(으)로 옮겼습니다'+(paidTxt?' · '+paidTxt+' 입금 기록':((needDep||k==='paid')&&level!=='finance'?' · 입금 금액은 재정 권한자가 기록합니다':'')));
+    return r;},SN[k]+'(으)로 옮겼습니다'+(sec&&k==='deposit'?' · 연속 참가 — 계약금은 첫 차수 카드에서 한 번만 받아요':'')+(paidTxt?' · '+paidTxt+' 입금 기록':((needDep||k==='paid')&&level!=='finance'?' · 입금 금액은 재정 권한자가 기록합니다':'')));
   await reload();
   if(ok&&(dep||bal)){const s2=students.find(x=>x.id===id);if(s2){await autoAfterPay(s2);await reload()}}
 }
@@ -910,10 +917,10 @@ function money(s){
   const p=progOf(s), ps=paySum[s.id]||{}, pay=s.pay||'미납';
   const campFee=Number(ps.camp_charged)||Number(p&&p.price_student)||0;
   const campPaid=Math.max(0,(Number(ps.camp_paid)||0)-(Number(ps.refunded)||0)), dep=Number(ps.deposit_paid)||0;
-  const airC=Number(ps.airfare_charged)||0, airP=Number(ps.airfare_paid)||0;
+  const airC=Number(ps.airfare_charged)||0, airP=Number(ps.airfare_paid)||0, P=primOf(s), pm=P?money(P):null;
   return {p,campFee,campPaid,dep,airC,airP,balanceLeft:Math.max(0,campFee-campPaid),airLeft:Math.max(0,airC-airP),
-    depAmt:Number(p&&p.deposit_amount)||0,
-    depositOk:dep>0||campPaid>0||pay==='계약금 입금'||pay==='완납',
+    depAmt:P?0:(Number(p&&p.deposit_amount)||0),
+    depositOk:dep>0||campPaid>0||pay==='계약금 입금'||pay==='완납'||!!(pm&&pm.depositOk),
     balanceOk:pay==='완납'||(campFee>0&&campPaid>=campFee),
     airfareOk:pay==='완납'||(airC>0?airP>=airC:airP>0)};
 }
@@ -935,7 +942,9 @@ function noticeItems(){
       const due=addDays(a,Number(t.offset_days)||0);
       const sent=nlog.find(l=>l.student_id===s.id&&l.template_id===t.id)||null;
       if(!sent&&t.created_at&&due<String(t.created_at).slice(0,10)) continue;   // 이 기능을 켜기 전 날짜는 제외
-      if(!sent){ const m=money(s);
+      if(!sent){ const m=money(s), cs=contOf(s);
+        if(cs&&cs.seq>1&&(['signup','refund_cutoff','airfare_due','start_date'].includes(t.anchor)||['unpaid_deposit','unpaid_airfare','no_esta'].includes(t.cond))) continue;
+        if(cs&&cs.seq<cs.n&&t.anchor==='end_date') continue;
         if(t.cond==='unpaid_deposit'&&m.depositOk) continue;
         if(t.cond==='unpaid_airfare'&&m.airfareOk) continue;
         if(t.cond==='unpaid_balance'&&m.balanceOk) continue;
@@ -1011,9 +1020,9 @@ function chargeOf(id,item){return payments.find(p=>p.student_id===id&&p.kind==='
 const payoutOf=(id,k)=>payouts.find(p=>p.student_id===id&&p.kind===k);
 const commOf=id=>comms.find(c=>c.student_id===id&&c.status!=='제외');
 function splitOf(s){const m=money(s),p=m.p||{},c=commOf(s.id),mk=payoutOf(s.id,'marketing'),rm=payoutOf(s.id,'remit');
-  const hasRef=!!(s.partner_id||s.partner_note);
-  const refCost=c?gross(c.net_amount):(hasRef&&p.referral_fee?gross(p.referral_fee):0);
-  const mkAmt=mk?Number(mk.amount):(Number(p.marketing_fee)||0);
+  const hasRef=!!(s.partner_id||s.partner_note), sec=!!primOf(s);
+  const refCost=c?gross(c.net_amount):(!sec&&hasRef&&p.referral_fee?gross(p.referral_fee):0);
+  const mkAmt=mk?Number(mk.amount):(sec?0:(Number(p.marketing_fee)||0));
   const remit=Math.max(0,m.campPaid-refCost-mkAmt);
   return {m,c,mk,rm,hasRef,refCost,mkAmt,remit,remitAmt:rm?Number(rm.amount):remit};}
 function renderPayBox(s){
@@ -1045,7 +1054,7 @@ function renderPayBox(s){
 async function autoAfterPay(s){
   const m=money(s), p=m.p||{}, rows=[];
   if(!chargeOf(s.id,'캠프비')&&p.price_student) rows.push(sb.from('into_payments').insert({student_id:s.id,kind:'charge',item:'캠프비',label:'캠프비',amount:Number(p.price_student),paid_at:today()}));
-  if(m.campPaid>0||m.dep>0){
+  if((m.campPaid>0||m.dep>0)&&!primOf(s)){   // 연속 참가 2차 카드는 수수료·인투유학을 다시 만들지 않음
     if((s.partner_id||s.partner_note)&&p.referral_fee&&!commOf(s.id)) rows.push(sb.from('into_commissions').insert({student_id:s.id,partner_id:s.partner_id||null,payee_name:s.partner_id?null:(s.partner_note||null),net_amount:Number(p.referral_fee),status:'대기',memo:'자동 생성 · '+(s.program||'')}));
     if(p.marketing_fee&&!payoutOf(s.id,'marketing')) rows.push(sb.from('into_payouts').insert({student_id:s.id,kind:'marketing',amount:Number(p.marketing_fee)}));
   }
@@ -1105,7 +1114,7 @@ async function onPayBoxClick(e){
 /* ---------- 온라인 신청서 (camp/apply.html · camp/esta.html) ---------- */
 const SITE='https://im.imamericagroup.com';
 const APPLY_URL=SITE+'/camp/apply.html';
-const estaUrl=s=>SITE+'/camp/esta.html'+(s&&s.apply_token?'?t='+s.apply_token:'');
+const estaUrl=s=>{s=primOf(s)||s;return SITE+'/camp/esta.html'+(s&&s.apply_token?'?t='+s.apply_token:'')};
 function whoBy(id){return id?(names[id]||'팀원'):'학부모 (온라인)'}
 const AKIND={camp:'📝 캠프 신청서',esta:'🛂 ESTA 신청서'};
 const AF={camp:[['programs','희망 프로그램'],['participant_label','참가 구분'],['group_text','함께 신청'],['name','지원자'],['name_en','영문 성명'],['sex','성별'],['birth','생년월일'],['age','만 나이'],['phone','지원자 연락처'],['school','현재 학력'],['addr_ko','주소'],['addr_en','영문 주소'],['guardian_name','주 보호자'],['guardian_name_en','보호자 영문'],['guardian_phone','보호자 연락처'],['guardian_relation','관계'],['source','알게 된 경로'],['agency','출국 대행'],['consent','개인정보 동의'],['refund_ack','환불 규정 확인']],

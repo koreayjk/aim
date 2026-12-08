@@ -45,6 +45,7 @@
         <div class="shead"><p class="k">Step 01 · Program</p><h2>어떤 캠프에 참가할까요?</h2><p>두 차수를 함께 고르면 연속 참가로 접수돼요.</p></div>
         <div class="f" data-req>
           <div class="progs" id="progs"><p class="prog">모집 중인 캠프를 불러오는 중…</p></div>
+          <p class="note hide" id="contNote"></p>
           <p class="err"></p>
         </div>
         <div class="nav"><button class="btn" type="button" data-nav="next">다음 <span class="ar">→</span></button></div>
@@ -260,7 +261,7 @@
       return pv(p, 'name') + ' ' + pv(p, 'name_en') + ' · ' + (p.type === 'parent' ? '부모 참가자 (' + pv(p, 'rel') + ')' : pv(p, 'school')) + (a != null ? ' · 만 ' + a + '세' : '') + ' · 여권 ' + ((F.picked['passport_' + p.i] || []).length) + '개' + (st === 'match' ? ' ✓' : st === 'mismatch' ? ' ⚠️' : ''); });
     const sk = signKids();
     const rows = [
-      ['프로그램', progs.join(' + ') + (progs.length > 1 ? ' (연속)' : ''), 0],
+      ['프로그램', progs.join(' + ') + (progs.length > 1 ? ' (연속 참가 · 계약금·대행료 한 번)' : ''), 0],
       ['참가자 ' + n + '명', ppl.join('\n'), 1],
       ['보호자', val('guardian_name') + (rel ? ' (' + rel + ')' : '') + ' · ' + val('guardian_phone'), 2],
       ['집 주소', val('addr_ko'), 2],
@@ -354,7 +355,18 @@
     }).join('');
     const pre = new URLSearchParams(location.search).get('p');
     if (pre) $$('input[name=programs]').forEach(b => { if (b.value === pre) b.checked = true; });
+    contNote();
   })();
+  // 두 차수 이상 = 연속 참가: 캠프비는 차수 합계, 계약금·대행료는 한 번만
+  function contNote(){
+    const ps = $$('input[name=programs]:checked').map(b => PROG[b.value]).filter(Boolean).sort((a, b) => String(a.start_date || '').localeCompare(String(b.start_date || '')));
+    const el = $('#contNote'); if (!el) return;
+    if (ps.length < 2) { el.classList.add('hide'); return; }
+    const a = ps[0], z = ps[ps.length - 1];
+    el.innerHTML = '🔁 <b>연속 참가</b>' + (a.start_date && z.end_date ? ' · ' + F.kdate(a.start_date) + ' – ' + F.kdate(z.end_date) : '') + '<br>캠프비는 고른 차수의 합계이고, <b>계약금과 대행료는 한 번만</b> 내시면 돼요. 출국 서류도 한 번만 준비하면 됩니다.';
+    el.classList.remove('hide');
+  }
+  $('#progs').addEventListener('change', contNote);
 
   $$('input[name=guardian_relation]').forEach(r => r.addEventListener('change', () => $('#relOther').classList.toggle('hide', !(r.value === '기타' && r.checked))));
 

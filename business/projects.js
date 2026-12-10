@@ -7,49 +7,6 @@
    ==================================================== */
 window.PROJECTS = [
   {
-    name: "시핑타임스 Shipping Times",
-    loc:  "온라인 신문 · 웹 매체",
-    nameEn: "Shipping Times",
-    locEn:  "Online newspaper · Web media",
-    url:  "https://shippingtimes.vercel.app",
-    path: "shippingtimes.vercel.app",
-    tags:   ["웹 매체", "언론 · 뉴스", "2026"],
-    tagsEn: ["Web media", "News", "2026"],
-    cover: ""
-  },
-  {
-    name: "이스라엘투데이 (한국)",
-    loc:  "온라인 신문 · 웹 매체",
-    nameEn: "Israel Today (Korea)",
-    locEn:  "Online newspaper · Web media",
-    url:  "https://israeltoday-kr.vercel.app",
-    path: "israeltoday-kr.vercel.app",
-    tags:   ["웹 매체", "언론 · 뉴스", "2026"],
-    tagsEn: ["Web media", "News", "2026"],
-    cover: ""
-  },
-  {
-    name: "에듀와이드 EduWide",
-    loc:  "온라인 매체 · 웹",
-    nameEn: "EduWide",
-    locEn:  "Online media · Web",
-    url:  "https://eduwide.vercel.app",
-    path: "eduwide.vercel.app",
-    tags:   ["웹 매체", "교육 · 미디어", "2026"],
-    tagsEn: ["Web media", "Education", "2026"],
-    cover: ""
-  },
-  {
-    name: "The Care Times",
-    loc:  "뉴스 · 미디어",
-    locEn:  "News · Media",
-    url:  "https://thecaretimes.net/",
-    path: "thecaretimes.net",
-    tags:   ["기업 사이트", "뉴스 · 미디어", "2026"],
-    tagsEn: ["Company site", "News · Media", "2026"],
-    cover: ""
-  },
-  {
     name: "노바스타테크 (NST)",
     loc:  "SPC·LVT 표면필름 제조 · B2B",
     nameEn: "Novastartech (NST)",
@@ -58,7 +15,7 @@ window.PROJECTS = [
     path: "koreayjk.github.io/nst",
     tags:   ["기업 사이트", "제조 · B2B", "2025"],
     tagsEn: ["Company site", "Manufacturing", "2025"],
-    cover: ""
+    cover: "covers/en-nst.jpg"
   },
   {
     name: "피클온 PICKLEON",
@@ -69,7 +26,7 @@ window.PROJECTS = [
     path: "koreayjk.github.io/pickleon",
     tags:   ["플랫폼", "스포츠 · 예약", "2026"],
     tagsEn: ["Platform", "Sports · Booking", "2026"],
-    cover: ""
+    cover: "covers/en-pickleon.jpg"
   },
   {
     name: "리뉴젠 아카데미",
@@ -80,7 +37,7 @@ window.PROJECTS = [
     path: "renewgenacademy.com",
     tags:   ["기업 사이트", "교육 · 아카데미", "2026"],
     tagsEn: ["Company site", "Academy", "2026"],
-    cover: ""
+    cover: "covers/en-renewgen.jpg"
   },
   {
     name: "온택잉글리쉬 ONTACT",
@@ -91,7 +48,7 @@ window.PROJECTS = [
     path: "koreayjk.github.io/ontact",
     tags:   ["플랫폼", "화상영어 · 교육", "2026"],
     tagsEn: ["Platform", "Video English", "2026"],
-    cover: ""
+    cover: "covers/en-ontact.jpg"
   },
   {
     name: "유노글로벌 UNO Global",
@@ -102,7 +59,7 @@ window.PROJECTS = [
     path: "unoglobal.co.kr",
     tags:   ["기업 사이트", "물류 · B2B", "2026"],
     tagsEn: ["Company site", "Logistics", "2026"],
-    cover: ""
+    cover: "covers/en-unoglobal.jpg"
   },
   {
     name: "우리동네 커피",
@@ -113,7 +70,7 @@ window.PROJECTS = [
     path: "juel2414.github.io/-wooridongne-coffee",
     tags:   ["기업 사이트", "카페 · F&B", "2026"],
     tagsEn: ["Company site", "Café", "2026"],
-    cover: ""
+    cover: "covers/en-wooridongne.jpg"
   },
   {
     name: "노바스마트 NovaSmart",
@@ -124,7 +81,7 @@ window.PROJECTS = [
     path: "novasmart.kr",
     tags:   ["기업 사이트", "2026"],
     tagsEn: ["Company site", "2026"],
-    cover: ""
+    cover: "covers/en-novasmart.jpg"
   },
   {
     name: "학원 지원",
@@ -135,7 +92,7 @@ window.PROJECTS = [
     path: "intoedu.github.io/hakwon-support",
     tags:   ["교육 · 학원", "2026"],
     tagsEn: ["Academy", "2026"],
-    cover: ""
+    cover: "covers/en-hakwon.jpg"
   },
   {
     name: "3M 글로벌 (3M Global)",
@@ -146,7 +103,7 @@ window.PROJECTS = [
     path: "koreayjk.github.io/3mglobal",
     tags:   ["기업 사이트", "2026"],
     tagsEn: ["Company site", "2026"],
-    cover: ""
+    cover: "covers/en-3mglobal.jpg"
   },
   // 새 항목 추가 예시:
   // { name:"회사 이름", loc:"City, State", url:"https://...", path:"도메인/경로",
@@ -181,7 +138,7 @@ window.PROJECTS = [
     path: "koreayjk.github.io/wmto/site-preview",
     tags:   ["사업가 네트워크", "회원 앱 연동", "2026"],
     tagsEn: ["Business network", "Member app", "2026"],
-    cover: "https://wmto.vercel.app/brand/og-cbc.png"
+    cover: "covers/en-cbc.jpg"
   },
   {
     name: "WMTO",
@@ -191,7 +148,7 @@ window.PROJECTS = [
     path: "koreayjk.github.io/wmto/site-preview/wmto",
     tags:   ["선교 · 자립", "멘토링", "2026"],
     tagsEn: ["Mission · Self-support", "Mentoring", "2026"],
-    cover: ""
+    cover: "covers/en-wmto.jpg"
   },
   {
     name: "First Baptist Church",
@@ -238,7 +195,7 @@ window.PROJECTS = [
     path: "koreayjk.github.io/mc2026",
     tags:   ["행사 · 이벤트", "2026"],
     tagsEn: ["Event", "2026"],
-    cover: ""
+    cover: "covers/en-mc2026.jpg"
   },
 ];
 

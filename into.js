@@ -289,7 +289,7 @@ function build(){
   <div id="iv-workV" class="iv-hide"></div>
   <div id="iv-finV" class="iv-hide"></div>
   <div id="iv-permV" class="iv-hide">
-    <div class="iv-help"><span>캠프 권한 — 운영: 학생·서류 전체 관리 / 재정: 운영 + 앞으로 추가될 정산 / 파트너: 본인이 소개한 학생만 (im.imamericagroup.com/into.html 에서 로그인). 파트너로 지정하면 회사 의뢰·견적 화면에는 들어올 수 없습니다.</span></div>
+    <div class="iv-help"><span>캠프 권한 — 캠프 직원: 학생·서류 전체 관리 (직원 관리의 ‘소속 회사 · INTO 캠프·유학’과 같음) / 파트너: 본인이 소개한 학생만 (im.imamericagroup.com/into.html 에서 로그인). 매출·정산은 총관리자만 볼 수 있고, 총관리자는 이 목록에 나오지 않습니다.</span></div>
     <div class="iv-tbox"><table class="iv-dt" id="iv-pTable"></table></div>
   </div>`;
   // 상세 패널·설정창은 body에 (화면 전환과 무관하게 위에 뜨도록)
@@ -407,7 +407,7 @@ async function loadData(){
     sb.from('into_students').select('*').order('created_at',{ascending:true}),
     sb.from('into_config').select('value').eq('key','options').maybeSingle(),
     sb.rpc('into_people'),
-    me&&me.role==='owner'?sb.from('staff').select('id,name,email,role,status,into_role,partner_kind,partner_org,created_at').order('created_at',{ascending:true}):Promise.resolve({data:[]})
+    me&&(me.role==='owner'||me.is_admin)?sb.from('staff').select('id,name,email,role,status,into_role,partner_kind,partner_org,units,is_admin,created_at').order('created_at',{ascending:true}):Promise.resolve({data:[]})
   ]);
   const fin=level==='finance';
   const [pg,tk,dc,py,cm,ex]=await Promise.all([
@@ -451,7 +451,7 @@ function fillSelects(){
 }
 
 /* ---------- 화면 ---------- */
-function setTab(t){if(!TABS.includes(t))t='dash';if(t==='perm'&&!(me&&me.role==='owner'))t='dash';if(t==='fin'&&level!=='finance')t='dash';tab=t;saveF();
+function setTab(t){if(!TABS.includes(t))t='dash';if(t==='perm'&&!(me&&(me.role==='owner'||me.is_admin)))t='dash';if(t==='fin'&&level!=='finance')t='dash';tab=t;saveF();
   $('title').innerHTML='🎒 캠프 · '+esc(TNAME[t])+'<small>INTO Global Education</small>';
   if(ctx&&ctx.onTab)ctx.onTab(t);
   for(const x of TABS)$(x==='board'?'boardV':x+'V').classList.toggle('iv-hide',t!==x);
@@ -513,13 +513,13 @@ async function onDocCell(e){
   if(!await run(()=>sb.from('into_students').update({docs}).eq('id',s.id)))reload();
 }
 function renderPerm(){
-  const rows=staffAll.filter(s=>s.role!=='owner');
+  const rows=staffAll.filter(s=>s.role!=='owner'&&!s.is_admin);
   const lvl=s=>s.role==='partner'?'partner':(s.into_role||'');
   $('pTable').innerHTML='<thead><tr><th>이름</th><th>이메일</th><th>계정</th><th>캠프 권한</th><th>파트너 구분</th><th>학원명</th><th></th></tr></thead><tbody>'+
    (rows.length?rows.map(s=>{const L=lvl(s);
     return '<tr data-id="'+esc(s.id)+'"><td class="nm"><b>'+esc(s.name||'(이름 없음)')+'</b></td><td><span style="color:var(--muted);font-size:.8rem">'+esc(s.email||'')+'</span></td>'+
     '<td><span class="iv-chip '+(s.status==='approved'?'c-ok':s.status==='pending'?'c-amb':'c-warn')+'">'+esc({approved:'승인',pending:'승인 대기',rejected:'정지'}[s.status]||s.status)+'</span></td>'+
-    '<td><select data-f="lvl" aria-label="캠프 권한"><option value=""'+(L===''?' selected':'')+'>없음</option><option value="ops"'+(L==='ops'?' selected':'')+'>운영</option><option value="finance"'+(L==='finance'?' selected':'')+'>재정</option><option value="partner"'+(L==='partner'?' selected':'')+'>파트너</option></select></td>'+
+    '<td><select data-f="lvl" aria-label="캠프 권한"><option value=""'+(L===''?' selected':'')+'>권한 없음</option><option value="ops"'+(L==='ops'||L==='finance'?' selected':'')+'>캠프 직원</option><option value="partner"'+(L==='partner'?' selected':'')+'>파트너</option></select></td>'+
     '<td><select data-f="kind" aria-label="파트너 구분"'+(L==='partner'?'':' disabled')+'><option value="B2C"'+(s.partner_kind!=='B2B'?' selected':'')+'>개인 상담실장 (B2C)</option><option value="B2B"'+(s.partner_kind==='B2B'?' selected':'')+'>학원 (B2B)</option></select></td>'+
     '<td><input data-f="org" aria-label="학원명" value="'+esc(s.partner_org||'')+'"'+(L==='partner'?'':' disabled')+' placeholder="학원명"></td>'+
     '<td class="nw"><button type="button" class="iv-btn" data-save style="height:34px">저장</button></td></tr>'}).join(''):'<tr><td colspan="7"><span style="color:var(--muted)">계정이 없습니다.</span></td></tr>')+'</tbody>';
@@ -529,6 +529,8 @@ async function onPermSave(e){
   const L=tr.querySelector('[data-f=lvl]').value;
   const patch=L==='partner'?{role:'partner',into_role:null,partner_kind:tr.querySelector('[data-f=kind]').value,partner_org:tr.querySelector('[data-f=org]').value.trim()||null}
     :{role:'staff',into_role:L||null,partner_kind:null,partner_org:null};
+  // 소속 회사(units)도 함께 맞춤: 캠프 직원이면 'camp' 추가, 권한 없음·파트너면 'camp' 제거
+  {const u=(Array.isArray(s.units)?s.units:[]).filter(x=>x!=='camp');patch.units=L==='ops'?[...u,'camp']:u;}
   if(L==='partner'&&s.status!=='approved')patch.status='approved';
   if(s.role!=='partner'&&L==='partner'&&s.status==='approved'&&!b.dataset.sure){b.dataset.sure='1';b.textContent='회사 화면 차단됨 · 다시 눌러 확정';return}
   if(await run(()=>sb.from('staff').update(patch).eq('id',s.id),'권한을 저장했습니다'))reload();

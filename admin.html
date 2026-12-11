@@ -185,6 +185,21 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;pa
 .staff-filter{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .staff-filter button{border:1px solid var(--line);background:var(--panel);border-radius:16px;padding:5px 11px;font-size:.78rem;font-weight:700;color:var(--ink2);cursor:pointer}
 .staff-filter button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.staff-filter.unit button{font-size:.8rem;padding:6px 12px}
+.staff-filter.sub{margin:-2px 0 10px;padding-left:10px;border-left:2px solid var(--line)}
+.staff-filter.sub button{font-size:.74rem;padding:4px 10px}
+.upill{display:inline-flex;align-items:center;gap:3px;font-size:.66rem;font-weight:800;padding:1px 7px;border-radius:9px;border:1px solid currentColor;line-height:1.5;white-space:nowrap}
+.upill.adm{background:#0F2453;color:#fff;border-color:#0F2453}
+.stcard-u{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.unit-tg{display:flex;flex-wrap:wrap;gap:8px}
+.unit-tg button{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:var(--panel);border-radius:12px;padding:9px 14px;font-size:.86rem;font-weight:700;color:var(--ink2);cursor:pointer}
+.unit-tg button .ck{width:16px;height:16px;border-radius:5px;border:1.5px solid var(--line2,#c5ccd8);display:inline-grid;place-items:center;font-size:.7rem;color:#fff}
+.unit-tg button.on{border-color:var(--uc,#0F2453);color:var(--uc,#0F2453);background:color-mix(in srgb,var(--uc,#0F2453) 8%,var(--panel))}
+.unit-tg button.on .ck{background:var(--uc,#0F2453);border-color:var(--uc,#0F2453)}
+.unit-tg button:disabled{opacity:.55;cursor:not-allowed}
+.sd-sec{margin:14px 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(16,32,64,0.02)}
+.sd-sec>.sd-sech{font-size:.8rem;font-weight:800;color:var(--ink2);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.sd-sec>.sd-sech .dim{font-weight:500}
 .staff-grouphead{font-size:.72rem;font-weight:800;color:var(--muted);letter-spacing:.4px;padding:10px 8px 4px}
 .stcard{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:none;background:transparent;padding:10px 11px;border-radius:12px;cursor:pointer;margin-bottom:2px}
 .stcard:hover{background:rgba(16,32,64,0.045)}.stcard.on{background:var(--soft)}
@@ -714,11 +729,12 @@ a{color:var(--navy)}
     <div class="brandrow"><img class="mk" src="/assets/brand/imgenesis-mark.svg?v=2" alt="" width="47" height="30"><strong>IM Genesis · Admin</strong></div>
     </div>
     <nav class="side-nav">
-      <div class="nav-grp" style="--dot:var(--mag2)">
+      <div class="nav-grp" id="itSec" style="--dot:var(--mag2)">
         <div class="nav-sec biz">IM Genesis</div>
         <button id="tabList" class="on">📋 리스트</button>
         <button id="tabBoard">🗂 작업진행</button>
         <button id="tabInsights">📈 분석</button>
+        <button id="tabQuote">🧾 견적서</button>
       </div>
       <div class="nav-grp into-nav" id="intoSec" style="display:none;--dot:#c27c0e">
         <div class="nav-sec biz">캠프 · INTO</div>
@@ -730,8 +746,8 @@ a{color:var(--navy)}
         <button class="into-nav" data-into="work" style="display:none">📝 업무·매뉴얼</button>
         <button class="into-nav" data-into="perm" style="display:none">🔐 권한 관리</button>
       </div>
-      <div class="nav-grp" style="--dot:var(--mint)">
-        <div class="nav-sec biz">매출·정산</div>
+      <div class="nav-grp" id="finSec" style="display:none;--dot:var(--mint)">
+        <div class="nav-sec biz">매출·정산 <span class="nav-lock" title="총관리자만 볼 수 있어요">🔒</span></div>
         <button id="tabFin">💰 IM Genesis 매출·정산</button>
         <button class="into-nav" data-into="fin" style="display:none">🎒 캠프 매출·정산</button>
       </div>
@@ -741,7 +757,7 @@ a{color:var(--navy)}
         <button id="tabTrain">🎓 직원 교육</button>
       </div>
       <div style="display:none" aria-hidden="true">
-        <button id="tabRevenue"></button><button id="tabReport"></button><button id="tabQuote"></button><button id="tabContract"></button>
+        <button id="tabRevenue"></button><button id="tabReport"></button><button id="tabContract"></button>
       </div>
     </nav>
     <div class="side-foot">
@@ -839,7 +855,7 @@ a{color:var(--navy)}
   </div>
 </div></div>
 
-<script src="into.js?v=20261208i"></script>
+<script src="into.js?v=20261211a"></script>
 <script>
 const SUPABASE_URL = "https://lnrugwschlcesaaertgc.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxucnVnd3NjaGxjZXNhYWVydGdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0ODczNzgsImV4cCI6MjA5NjA2MzM3OH0.JTpEUF2TO2NcuS1ak04hqd2IYfZ2bYn40L3EaLIwVGw";
@@ -915,7 +931,9 @@ function matchListQ(r){ const q=listQ.trim().toLowerCase(); if(!q)return true;
 
 const gate=document.getElementById('gate'), app=document.getElementById('app'), gerr=document.getElementById('gerr');
 let me=null, authMode='login';
-function openApp(){gate.style.display='none';app.classList.add('show');if(!nSeen())nMark();loadAll();routeDeepLink();}
+function openApp(){gate.style.display='none';app.classList.add('show');if(!nSeen())nMark();
+  if(!inUnit('it') && window.INTO && INTO.canUse()){ INTO.go('dash'); setView('into'); }
+  loadAll();routeDeepLink();}
 function routeDeepLink(){
   try{const p=new URLSearchParams(location.search);
     const rq=p.get('req'); if(rq) pendingReq=Number(rq);
@@ -950,9 +968,9 @@ async function afterAuth(){
   // 캠프 파트너(상담실장·학원장)는 회사 관리자 화면 대신 INTO 상담관리로
   if(me && me.status==='approved' && me.role==='partner'){ location.replace('into.html'); return; }
   if(me && me.status==='approved'){
-    if(window.INTO && (me.role==='owner'||me.into_role)) await INTO.init({sb, me, setView:(x)=>setView(x), onTab:()=>markInto(), onAlerts:(a)=>setNoticeBadge(a)});
-    syncIntoNav();
-    document.getElementById('staffBtn').style.display = me.role==='owner'?'inline-flex':'none';
+    if(window.INTO && inUnit('camp')) await INTO.init({sb, me, setView:(x)=>setView(x), onTab:()=>markInto(), onAlerts:(a)=>setNoticeBadge(a)});
+    syncIntoNav(); syncUnitNav();
+    document.getElementById('staffBtn').style.display = isAdmin()?'inline-flex':'none';
   { const tb=document.getElementById('trashBtn'); if(tb) tb.style.display=isOwner()?'':'none'; }
     showAuth(); openApp();
   } else if(me && me.status==='rejected'){
@@ -992,7 +1010,7 @@ document.getElementById('staffBtn').addEventListener('click',()=>setView('staff'
   setTimeout(()=>{const sp=document.getElementById('splash');if(sp){sp.classList.add('off');setTimeout(()=>sp.remove(),400)}},wait);
 })();
 
-// ---- 직원 관리 (owner 전용, 정식 화면) ----
+// ---- 직원 관리 (총관리자 전용) ----
 const RANKS=['대표','PM','디자인 디렉터','테크 디렉터','마케팅 디렉터','크루'];
 const RANK_DESC={'대표':'대표 · CEO','PM':'PM · 국가 담당','한국 PM':'PM · Korea','글로벌 PM':'PM · Global','디자인 디렉터':'Design','테크 디렉터':'Tech','마케팅 디렉터':'Marketing','크루':'Crew'};
 const RANK_COLOR={'대표':['#1f3f73','#fff'],'PM':['rgba(65,174,140,.17)','#1f7f72'],'한국 PM':['rgba(16,32,64,0.045)','#4f6386'],'글로벌 PM':['rgba(65,174,140,.17)','#1f7f72'],'미국 PM':['rgba(16,32,64,0.045)','#b5534a'],'프로젝트 매니저':['rgba(16,32,64,0.045)','#4f6386'],'디자인 디렉터':['rgba(117,65,220,.17)','#6a4fc0'],'테크 디렉터':['rgba(65,120,206,.17)','#4f6386'],'마케팅 디렉터':['rgba(255,182,65,.17)','#a8741a'],'크루':['rgba(16,32,64,0.045)','#5f6672']};
@@ -1003,7 +1021,12 @@ const RANK_EN={'대표':'CEO','PM':'Project Manager','디자인 디렉터':'Desi
 const DEPT_EN={'디자인':'Design','테크':'Tech','마케팅':'Marketing'};
 const cName=code=>{const c=countries.find(x=>x.code===code);return c?c.name_en:(code||'');};
 const isPMrank=r=>PM_RANKS.includes(r||'');
-let staffData=[], staffMode='list', staffSel=null, orgMembers=[], staffFilter='전체';
+let staffData=[], staffMode='list', staffSel=null, orgMembers=[], staffFilter='전체', staffUnit='all';
+// 소속 회사 목록 (aim.business_units) — 회사가 늘어나면 표에 한 줄 추가하면 화면에 자동 반영
+let BUNITS=[{key:'it',name:'IM Genesis',short:'IT',color:'#1E3C78',icon:'💻'},{key:'camp',name:'INTO 캠프·유학',short:'캠프·유학',color:'#B8731A',icon:'🎒'}];
+const unitsOf=s=>Array.isArray(s&&s.units)?s.units.filter(k=>BUNITS.some(b=>b.key===k)):[];
+const adminOf=s=>!!(s&&(s.is_admin||s.role==='owner'));
+const unitPill=k=>{const b=BUNITS.find(x=>x.key===k);return b?`<span class="upill" style="color:${b.color}">${esc(b.short||b.name)}</span>`:'';};
 function initials(n){n=(n||'').trim();return n?n[0].toUpperCase():'?';}
 function rankBadge(r){r=r||'크루';const c=RANK_COLOR[r]||RANK_COLOR['크루'];return `<span class="rk" style="background:${c[0]};color:${c[1]}">${esc(r)}</span>`;}
 function statusDot(s){const m={approved:['승인','#1e8a4c'],pending:['승인 대기','#b9760a'],rejected:['거부됨','#c0392b']};const x=m[s]||m.pending;return `<span class="sdot" style="color:${x[1]}"><i style="background:${x[1]}"></i>${x[0]}</span>`;}
@@ -1012,6 +1035,7 @@ async function loadStaff(){
   const {data,error}=await sb.from('staff').select('*').order('created_at',{ascending:true});
   if(error){el.innerHTML='<p class="dim" style="padding:20px">직원 목록 오류: '+esc(error.message)+'</p>';return;}
   staffData=data||[];
+  try{const bu=await sb.from('business_units').select('*').eq('active',true).order('sort');if(!bu.error&&bu.data&&bu.data.length)BUNITS=bu.data;}catch(e){}
   if(staffSel && !staffData.find(s=>s.id===staffSel)) staffSel=null;
   if(!staffSel){const fp=staffData.find(s=>s.status==='pending')||staffData[0];staffSel=fp?fp.id:null;}
   const om=await sb.from('org_members').select('*').order('tier',{ascending:true}).order('sort',{ascending:true});
@@ -1028,6 +1052,9 @@ function renderStaff(){
   el.innerHTML=head+(staffMode==='org'?orgChart():staffMaster());
   el.querySelectorAll('[data-smode]').forEach(b=>b.addEventListener('click',()=>{staffMode=b.dataset.smode;renderStaff();}));
   el.querySelectorAll('[data-sfilter]').forEach(b=>b.addEventListener('click',()=>{staffFilter=b.dataset.sfilter;renderStaff();}));
+  el.querySelectorAll('[data-sunit]').forEach(b=>b.addEventListener('click',()=>{staffUnit=b.dataset.sunit;staffFilter='전체';renderStaff();}));
+  el.querySelectorAll('[data-unit-tg]').forEach(b=>b.addEventListener('click',()=>toggleUnit(b.dataset.id,b.dataset.unitTg)));
+  const ad=el.querySelector('[data-admin-tg]'); if(ad)ad.addEventListener('click',()=>toggleAdmin(ad.dataset.id));
   el.querySelectorAll('[data-staff]').forEach(c=>c.addEventListener('click',()=>{staffSel=c.dataset.staff;renderStaff();}));
   el.querySelectorAll('[data-approve]').forEach(b=>b.addEventListener('click',()=>setStaff(b.dataset.approve,{status:'approved'})));
   el.querySelectorAll('[data-reject]').forEach(b=>b.addEventListener('click',()=>setStaff(b.dataset.reject,{status:'rejected'})));
@@ -1039,54 +1066,103 @@ function renderStaff(){
   if(staffMode==='org')wireOrg(el);
   if(staffMode==='list'){const sel=staffData.find(s=>s.id===staffSel); if(sel)wireDayLog(el,sel.name,()=>renderStaff());}
 }
-function staffTeam(s){ if(isPMrank(s.rank)||s.rank==='대표') return 'PM'; return s.department||'미배정'; }
+function staffTeam(s){ if(isPMrank(s.rank)||s.rank==='대표'||s.role==='owner') return 'PM'; return s.department||'미배정'; }
+// 직원 목록: 소속 회사(IT · 캠프·유학 · 겸직 …)로 먼저 나누고, IT 안에서는 팀(PM·부서)으로
 function staffMaster(){
-  const chipCats=['전체','PM',...DEPTS,'미배정'];
-  const groupOrder=['PM',...DEPTS,'미배정'];
-  const card=s=>`<button class="stcard ${s.id===staffSel?'on':''}" data-staff="${s.id}"><span class="avatar">${esc(initials(s.name))}</span><span class="stcard-b"><span class="stcard-n">${esc(s.name||'(이름없음)')} ${rankBadge(s.rank)}</span><span class="dim" style="font-size:.75rem">${esc(s.email||'')}</span></span><span class="stcard-s">${statusDot(s.status)}</span></button>`;
-  const chips='<div class="staff-filter">'+chipCats.map(c=>{const n=c==='전체'?staffData.length:staffData.filter(s=>staffTeam(s)===c).length;return `<button class="${staffFilter===c?'on':''}" data-sfilter="${esc(c)}">${c}${n?` ${n}`:''}</button>`;}).join('')+'</div>';
-  let listHTML;
+  const card=s=>{const us=unitsOf(s);return `<button class="stcard ${s.id===staffSel?'on':''}" data-staff="${s.id}"><span class="avatar">${esc(initials(s.name))}</span><span class="stcard-b"><span class="stcard-n">${esc(s.name||'(이름없음)')} ${us.includes('it')?rankBadge(s.rank):''}</span><span class="dim" style="font-size:.75rem">${esc(s.email||'')}</span><span class="stcard-u">${adminOf(s)?'<span class="upill adm">⭐ 총관리자</span>':''}${s.role==='partner'?'<span class="upill" style="color:#8a5a12">캠프 파트너</span>':''}${us.map(unitPill).join('')}${(!us.length&&!adminOf(s)&&s.role!=='partner')?'<span class="upill" style="color:#8b93a3">소속 미지정</span>':''}</span></span><span class="stcard-s">${statusDot(s.status)}</span></button>`;};
+  const staffOnly=staffData.filter(s=>s.role!=='partner');
+  const inU=(s,k)=>unitsOf(s).includes(k);
+  const isBoth=s=>unitsOf(s).length>1;
+  const unitFilters=[['all','전체',staffData.length],['admin','⭐ 총관리자',staffData.filter(adminOf).length],
+    ...BUNITS.map(b=>[b.key,`${b.icon||''} ${b.name}`,staffOnly.filter(s=>inU(s,b.key)).length]),
+    ['both','겸직',staffOnly.filter(isBoth).length],['none','소속 미지정',staffOnly.filter(s=>!unitsOf(s).length&&!adminOf(s)).length]];
+  if(staffData.some(s=>s.role==='partner')) unitFilters.push(['partner','캠프 파트너',staffData.filter(s=>s.role==='partner').length]);
+  const uchips='<div class="staff-filter unit">'+unitFilters.map(([k,l,n])=>`<button class="${staffUnit===k?'on':''}" data-sunit="${k}">${l}${n?` ${n}`:''}</button>`).join('')+'</div>';
+  let listHTML='', sub='';
+  const grp=(title,g,extra)=>g.length?`<div class="staff-grouphead">${title} <span style="color:var(--muted)">${g.length}</span>${extra||''}</div>`+g.map(card).join(''):'';
   if(!staffData.length){ listHTML='<p class="dim" style="padding:16px">아직 가입한 직원이 없습니다.</p>'; }
-  else if(staffFilter==='전체'){
-    listHTML=groupOrder.map(c=>{const g=staffData.filter(s=>staffTeam(s)===c);return g.length?`<div class="staff-grouphead">${c==='PM'?'대표 · PM':c} <span style="color:var(--muted)">${g.length}</span></div>`+g.map(card).join(''):'';}).join('');
+  else if(staffUnit==='all'){
+    const pend=staffData.filter(s=>s.status==='pending'), rej=staffData.filter(s=>s.status==='rejected');
+    const act=staffData.filter(s=>s.status==='approved');
+    const used=new Set();
+    const take=f=>{const g=act.filter(s=>!used.has(s.id)&&f(s));g.forEach(s=>used.add(s.id));return g;};
+    listHTML=grp('승인 대기',pend,' <span class="dim" style="font-weight:500">· 소속 회사를 정하고 승인하세요</span>')
+      +grp('⭐ 총관리자',take(adminOf))
+      +grp('캠프 파트너',take(s=>s.role==='partner'))
+      +grp('겸직 · '+BUNITS.map(b=>b.short||b.name).join(' + '),take(isBoth))
+      +BUNITS.map(b=>grp(`${b.icon||''} ${b.name}`,take(s=>inU(s,b.key)))).join('')
+      +grp('소속 미지정',take(()=>true))
+      +grp('접근 정지',rej);
+  } else if(staffUnit==='it'){
+    const itS=staffOnly.filter(s=>inU(s,'it'));
+    const chipCats=['전체','PM',...DEPTS,'미배정'];
+    sub='<div class="staff-filter sub">'+chipCats.map(c=>{const n=c==='전체'?itS.length:itS.filter(s=>staffTeam(s)===c).length;return `<button class="${staffFilter===c?'on':''}" data-sfilter="${esc(c)}">${c}${n?` ${n}`:''}</button>`;}).join('')+'</div>';
+    if(staffFilter==='전체') listHTML=['PM',...DEPTS,'미배정'].map(c=>grp(c==='PM'?'대표 · PM':c,itS.filter(s=>staffTeam(s)===c))).join('');
+    else listHTML=grp(staffFilter,itS.filter(s=>staffTeam(s)===staffFilter));
   } else {
-    const g=staffData.filter(s=>staffTeam(s)===staffFilter);
-    listHTML=g.length?g.map(card).join(''):'<p class="dim" style="padding:16px">해당 팀에 직원이 없어요.</p>';
+    const f={admin:adminOf,both:s=>s.role!=='partner'&&isBoth(s),none:s=>s.role!=='partner'&&!unitsOf(s).length&&!adminOf(s),partner:s=>s.role==='partner'}[staffUnit]||(s=>s.role!=='partner'&&inU(s,staffUnit));
+    const g=staffData.filter(f);
+    listHTML=g.map(card).join('');
   }
+  if(!listHTML) listHTML='<p class="dim" style="padding:16px">해당하는 직원이 없어요.</p>';
   const sel=staffData.find(s=>s.id===staffSel);
-  return `<div class="staffwrap"><div class="staff-list">${chips}${listHTML}</div><div class="staff-detail">${sel?staffDetail(sel):'<div class="dim" style="padding:40px;text-align:center">왼쪽에서 직원을 선택하세요.</div>'}</div></div>`;
+  return `<div class="staffwrap"><div class="staff-list">${uchips}${sub}${listHTML}</div><div class="staff-detail">${sel?staffDetail(sel):'<div class="dim" style="padding:40px;text-align:center">왼쪽에서 직원을 선택하세요.</div>'}</div></div>`;
+}
+// 소속 회사 켜고 끄기 — 캠프·유학을 켜면 캠프 화면 권한(into_role 'ops')도 같이, 끄면 같이 해제
+async function toggleUnit(id,k){
+  const s=staffData.find(x=>x.id===id); if(!s)return;
+  const cur=unitsOf(s), on=cur.includes(k);
+  const units=on?cur.filter(x=>x!==k):[...cur,k].sort((a,b)=>BUNITS.findIndex(u=>u.key===a)-BUNITS.findIndex(u=>u.key===b));
+  const patch={units};
+  if(k==='camp') patch.into_role=on?null:(s.into_role||'ops');
+  await setStaff(id,patch);
+}
+async function toggleAdmin(id){
+  const s=staffData.find(x=>x.id===id); if(!s||s.role==='owner')return;
+  if(me&&s.id===me.id){alert('본인의 총관리자 권한은 다른 총관리자가 해제해야 합니다.');return;}
+  const on=!s.is_admin;
+  if(!confirm(on?`${s.name||s.email} 님을 총관리자로 지정할까요?\n\n매출·정산, 직원 관리, 캠프 권한 관리를 모두 볼 수 있게 됩니다.`:`${s.name||s.email} 님의 총관리자 권한을 해제할까요?\n\n매출·정산과 직원 관리를 더 이상 볼 수 없습니다.`))return;
+  await setStaff(id,{is_admin:on});
 }
 function staffDetail(s){
   const myProjects=rows.filter(r=>r.assignee===s.name && !isClosed(r));
   const myTasks=[]; rows.forEach(r=>{(Array.isArray(r.checklist)?r.checklist:[]).forEach(t=>{if((t.a||'')===s.name && effStage(t)!=='끝') myTasks.push({r,t});});});
   const active=myProjects.length;
-  const owner=s.role==='owner';
+  const owner=s.role==='owner', adm=adminOf(s), us=unitsOf(s), isIT=us.includes('it'), partner=s.role==='partner';
   const projList=myProjects.length?myProjects.map(r=>{const dd=ddayInfo(dueOf(r));return `<div class="workrow" data-id="${r.id}"><span class="badge st-${esc(r.status||'접수·견적')}">${esc(r.status||'접수·견적')}</span><span class="t">${esc(r.org_name)||'(이름없음)'} <span class="dim" style="font-weight:400;font-size:.76rem">· ${esc(r.request_type||'')}</span></span>${dd?`<span class="dday ${dd.tone}">${dd.label}</span>`:''}</div>`;}).join(''):'<div class="dim" style="padding:8px 2px">담당 프로젝트가 없어요.</div>';
   const taskList=myTasks.length?myTasks.map(({r,t})=>{const es=effStage(t),c=STAGE_COLOR[es]||['#eee','#555'];const dd=t.due?ddayInfo(t.due):null;return `<div class="workrow" data-id="${r.id}"><span class="rk" style="background:${c[0]};color:${c[1]}">${es}</span><span class="t">${esc(t.t)} <span class="dim" style="font-weight:400;font-size:.76rem">· ${esc(r.org_name)||''}</span></span>${t.due?`<span class="dday ${dd?dd.tone:''}">${t.due}</span>`:''}</div>`;}).join(''):'<div class="dim" style="padding:8px 2px">배정된 할일이 없어요.</div>';
   return `<div class="sd-top">
     <span class="avatar lg">${esc(initials(s.name))}</span>
     <div style="min-width:0"><h3 style="margin:0">${esc(s.name||'(이름없음)')}</h3><div class="dim">${esc(s.email||'')}</div></div>
-    ${owner?'<span class="badge st-확정" style="margin-left:auto">관리자</span>':''}
+    ${adm?'<span class="upill adm" style="margin-left:auto;font-size:.76rem;padding:3px 10px">⭐ 총관리자</span>':''}
   </div>
+  ${partner?`<div class="sd-sec"><div class="sd-sech">캠프 파트너 계정</div><div class="dim" style="font-size:.82rem">외부 상담실장·학원 계정입니다. 본인이 소개한 캠프 학생만 볼 수 있고, 권한은 <b>캠프 › 권한 관리</b>에서 바꿉니다.</div></div>`:`<div class="sd-sec">
+    <div class="sd-sech">소속 회사 <span class="dim">· 둘 다 하는 직원은 모두 선택 (겸직)</span></div>
+    <div class="unit-tg">${BUNITS.map(b=>{const on=us.includes(b.key);return `<button type="button" class="${on?'on':''}" style="--uc:${b.color}" data-unit-tg="${esc(b.key)}" data-id="${s.id}" aria-pressed="${on}"><span class="ck">${on?'✓':''}</span>${b.icon||''} ${esc(b.name)}</button>`;}).join('')}</div>
+    ${us.length?'':`<div class="dim" style="font-size:.78rem;margin-top:8px">${adm?'총관리자는 소속과 관계없이 모든 회사 화면을 볼 수 있어요.':'소속 회사를 고르면 그 회사 화면만 보이게 됩니다. (미지정이면 우선 IM Genesis 화면이 보여요)'}</div>`}
+    <div class="sd-sech" style="margin-top:14px">총관리자 <span class="dim">· 매출·정산, 직원 관리, 캠프 권한 관리</span></div>
+    <div class="unit-tg"><button type="button" class="${adm?'on':''}" style="--uc:#0F2453" data-admin-tg="1" data-id="${s.id}" ${(owner||(me&&s.id===me.id))?'disabled title="대표 계정·본인은 여기서 바꿀 수 없어요"':''}><span class="ck">${adm?'✓':''}</span>⭐ 총관리자${owner?' (대표 계정)':''}</button></div>
+  </div>`}
   <div class="sd-grid">
     <div class="sd-fld"><label>이름</label><input id="staffName" data-id="${s.id}" value="${esc(s.name||'')}"></div>
-    <div class="sd-fld"><label>직급</label><select id="staffRank" data-id="${s.id}">${RANKS.map(r=>`<option ${((s.rank||'크루')===r||(r==='PM'&&isPMrank(s.rank)))?'selected':''}>${r}</option>`).join('')}</select></div>
+    <div class="sd-fld"><label>상태</label><div style="padding-top:6px">${statusDot(s.status)}</div></div>
+    ${isIT?`<div class="sd-fld"><label>IT 직급</label><select id="staffRank" data-id="${s.id}">${RANKS.map(r=>`<option ${((s.rank||'크루')===r||(r==='PM'&&isPMrank(s.rank)))?'selected':''}>${r}</option>`).join('')}</select></div>
     ${isPMrank(s.rank)?`<div class="sd-fld"><label>담당 국가 (PM)</label><select id="staffCountry" data-id="${s.id}"><option value="">미지정</option>${countries.map(c=>`<option value="${c.code}" ${pmCountry(s)===c.code?'selected':''}>${flagOf(c.code)} ${esc(c.name_ko||c.name_en)}</option>`).join('')}</select></div>`:''}
-    <div class="sd-fld"><label>상태</label><div style="padding-top:6px">${statusDot(s.status)}${owner?' <span class="dim" style="font-size:.74rem">· 관리자 권한</span>':''}</div></div>
-    <div class="sd-fld"><label>소속 부서 ${s.dept_since?`<span class="dim" style="font-weight:400">· 이 부서 ${daysSince(s.dept_since)}일차</span>`:''}</label><select id="staffDept" data-id="${s.id}"><option value="">미배정</option>${DEPTS.map(d=>`<option ${((s.department||'')===d)?'selected':''}>${d}</option>`).join('')}</select></div>
+    <div class="sd-fld"><label>IT 부서 ${s.dept_since?`<span class="dim" style="font-weight:400">· 이 부서 ${daysSince(s.dept_since)}일차</span>`:''}</label><select id="staffDept" data-id="${s.id}"><option value="">미배정</option>${DEPTS.map(d=>`<option ${((s.department||'')===d)?'selected':''}>${d}</option>`).join('')}</select></div>`:''}
   </div>
-  <div class="sd-fld" style="margin-top:12px"><label>부서 경험 (누적 재직일)</label><div class="deptexp">${(()=>{const t=deptTotals(s);const ks=Object.keys(t).filter(k=>t[k]>0);return ks.length?ks.map(k=>`<span class="dexp" style="border-color:${DEPT_COLOR[k]||'#ccc'};color:${DEPT_COLOR[k]||'#555'}">${k} <b>${t[k]}일</b></span>`).join(''):'<span class="dim">아직 부서 배치 기록이 없어요.</span>';})()}</div></div>
+  ${isIT?`<div class="sd-fld" style="margin-top:12px"><label>IT 부서 경험 (누적 재직일)</label><div class="deptexp">${(()=>{const t=deptTotals(s);const ks=Object.keys(t).filter(k=>t[k]>0);return ks.length?ks.map(k=>`<span class="dexp" style="border-color:${DEPT_COLOR[k]||'#ccc'};color:${DEPT_COLOR[k]||'#555'}">${k} <b>${t[k]}일</b></span>`).join(''):'<span class="dim">아직 부서 배치 기록이 없어요.</span>';})()}</div></div>
   <div class="sd-work">
     <div class="sd-worktitle">담당 프로젝트 <span class="dim">${myProjects.length}</span></div>
     ${projList}
     <div class="sd-worktitle" style="margin-top:16px">배정된 할일 <span class="dim">${myTasks.length}</span></div>
     ${taskList}
-  </div>
+  </div>`:''}
   <div class="sd-work">
     <div class="sd-worktitle">일별 활동 <span class="dim">· 날짜를 누르면 그날 한 일/할 일이 보여요</span></div>
     ${dayLogBlock(s.name)}
   </div>
-  ${owner?'':`<div class="sd-actions">
+  ${(owner||(me&&s.id===me.id))?'':`<div class="sd-actions">
+    ${(s.status!=='approved'&&!partner&&!us.length&&!adm)?'<span class="dim" style="font-size:.8rem;margin-right:auto">먼저 위에서 소속 회사를 골라 주세요</span>':''}
     ${s.status!=='approved'?`<button class="btn-p" data-approve="${s.id}">승인</button>`:''}
     ${s.status==='approved'?`<button class="btn-s" data-reject="${s.id}">접근 정지</button>`:''}
     ${s.status==='rejected'?`<button class="btn-s" data-approve="${s.id}">복구(승인)</button>`:''}
@@ -1461,7 +1537,7 @@ function computeNotifs(){
       out.push({r,kind:'new',dd:ddayInfo(dueOf(r))}); done.add(r.id);
     }
   });
-  if(me && (isOwner()||isPMrank(me.rank||''))){
+  if(me && canFinance()){
     contracts.forEach(c=>{ if(!c.active) return; const d=ctDue(c); const dd=ddayInfo(d); if(!dd) return;
       const days=dd.tone==='over'?-1:(dd.label==='D-Day'?0:Number(dd.label.replace(/[^0-9]/g,'')));
       if(days<=30) out.push({r:{id:'c'+c.id,org_name:c.org_name+' · '+c.kind+' 갱신',assignee:null,due_date:d},kind:'renew',dd}); });
@@ -1498,7 +1574,7 @@ document.getElementById('tabBoard').addEventListener('click',()=>setView('board'
 document.getElementById('tabInsights').addEventListener('click',()=>setView('insights'));
 document.getElementById('tabReport').addEventListener('click',()=>setView('report'));
 document.getElementById('tabRevenue').addEventListener('click',()=>setView('revenue'));
-document.getElementById('tabFin').addEventListener('click',()=>setView(lastFin||(canFinance()?'revenue':'quote')));
+document.getElementById('tabFin').addEventListener('click',()=>setView(lastFin||'revenue'));
 document.getElementById('tabQuote').addEventListener('click',()=>setView('quote'));
 document.getElementById('tabContract').addEventListener('click',()=>setView('contract'));
 document.getElementById('trashBtn').addEventListener('click',()=>setView('trash'));
@@ -1506,9 +1582,14 @@ document.getElementById('tabOrg').addEventListener('click',()=>setView('org'));
 document.getElementById('tabTrain').addEventListener('click',()=>setView('train'));
 // 캠프 메뉴 (왼쪽): 권한에 맞게 보이기 · 누르면 해당 캠프 화면
 function syncIntoNav(){
-  const ok=!!(me&&(me.role==='owner'||me.into_role)&&window.INTO&&INTO.canUse());
+  const ok=!!(me&&inUnit('camp')&&window.INTO&&INTO.canUse());
   document.querySelectorAll('.into-nav').forEach(el=>{const k=el.dataset.into;
-    const show=ok&&(k==='fin'?INTO.canFin():k==='perm'?me.role==='owner':true);el.style.display=show?'':'none';});
+    const show=ok&&(k==='fin'?(isAdmin()&&INTO.canFin()):k==='perm'?isAdmin():true);el.style.display=show?'':'none';});
+}
+// 소속 회사별 메뉴: IT 직원 → IM Genesis 묶음 · 매출·정산 묶음은 총관리자만
+function syncUnitNav(){
+  const it=document.getElementById('itSec'); if(it) it.style.display=inUnit('it')?'':'none';
+  const fs=document.getElementById('finSec'); if(fs) fs.style.display=isAdmin()?'':'none';
 }
 function setNoticeBadge(a){ const b=document.getElementById('intoNoticeBadge'); if(!b)return; const n=(a&&(a.late+a.today))||0;
   b.style.display=n?'':'none'; b.textContent=n; b.title=a?`놓친 안내 ${a.late}건 · 오늘 ${a.today}건`:''; b.classList.toggle('late',!!(a&&a.late)); }
@@ -1530,21 +1611,21 @@ function setScope(s){scope=s;
   renderSummary(); render();
 }
 // ---- 재무(매출·정산) 묶음 · 권한 ----
-const FIN_VIEWS=['revenue','report','quote','contract'];
-const FIN_TABS=[['revenue','📊 현황'],['report','📅 월간'],['quote','🧾 견적'],['contract','🔁 유지보수']];
+const FIN_VIEWS=['revenue','report','contract'];
+const FIN_TABS=[['revenue','📊 현황'],['report','📅 월간'],['contract','🔁 유지보수']];
 let lastFin=null;
-// 매출·마진·유지보수는 대표·PM만. 크루는 견적만.
-function canFinance(){ return isOwner() || isPMrank((me&&me.rank)||''); }
+// 매출·마진·유지보수는 총관리자만 (staff.is_admin · DB의 aim.is_admin()과 같은 기준)
+function canFinance(){ return isAdmin(); }
 function renderFinTabs(v){
   const el=document.getElementById('finTabs'); if(!el) return;
   if(!FIN_VIEWS.includes(v)){ el.style.display='none'; return; }
-  const tabs=FIN_TABS.filter(([k])=>canFinance()||k==='quote');
+  const tabs=canFinance()?FIN_TABS:[];
   el.style.display='flex';
-  el.innerHTML=`<span class="fin-t">💰 매출·정산</span><div class="tabs">${tabs.map(([k,l])=>`<button class="${v===k?'on':''}" data-fin="${k}">${l}</button>`).join('')}</div>${canFinance()?'':'<span class="dim" style="font-size:.8rem">매출·마진·유지보수는 대표·PM만 볼 수 있어요</span>'}`;
+  el.innerHTML=`<span class="fin-t">💰 매출·정산</span><div class="tabs">${tabs.map(([k,l])=>`<button class="${v===k?'on':''}" data-fin="${k}">${l}</button>`).join('')}</div>${canFinance()?'':'<span class="dim" style="font-size:.8rem">매출·마진·유지보수는 총관리자만 볼 수 있어요</span>'}`;
   el.querySelectorAll('[data-fin]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.fin)));
 }
 function setView(v){
-  if(FIN_VIEWS.includes(v) && v!=='quote' && !canFinance()) v='quote';
+  if(FIN_VIEWS.includes(v) && !canFinance()) v=inUnit('it')?'list':'into';
   if(FIN_VIEWS.includes(v)) lastFin=v;
   view=v;
   document.getElementById('tabFin').classList.toggle('on',FIN_VIEWS.includes(v));
@@ -2017,6 +2098,17 @@ function kindIcon(k){return k==='book'?'📖':k==='article'?'🔗':'📺';}
 function doneLabel(t){return kindOf(t)==='book'?'완독':'완료';}
 function ytId(u){if(!u)return'';const m=String(u).match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:'';}
 function isOwner(){return !!(me&&me.role==='owner');}
+// 총관리자: staff.is_admin (대표 계정 포함) — 매출·정산, 직원 관리, 캠프 권한 관리
+function isAdmin(){return !!(me&&me.status==='approved'&&me.role!=='partner'&&(me.is_admin||me.role==='owner'));}
+// 소속 회사(staff.units): 'it' = IM Genesis, 'camp' = INTO 캠프·유학 … (business_units 표)
+function myUnits(){return Array.isArray(me&&me.units)?me.units:[];}
+function inUnit(k){
+  if(isAdmin())return true;
+  const u=myUnits();
+  if(k==='camp') return u.includes('camp')||!!(me&&me.into_role);
+  if(k==='it') return u.includes('it')||!u.length;   // 소속 미지정 직원은 우선 IT 화면
+  return u.includes(k);
+}
 function myDone(t){const n=me&&me.name;return Array.isArray(t.done_by)&&t.done_by.some(d=>d&&d.name===n);}
 async function loadTrainings(){
   const el=document.getElementById('trainView');
@@ -2708,7 +2800,7 @@ async function saveField(id,patch){
   const mp={}, rp={};
   Object.keys(patch).forEach(k=>{ (MONEY_KEYS.includes(k)?mp:rp)[k]=patch[k]; });
   if(Object.keys(mp).length){
-    if(!canFinance()){ alert('금액·정산은 대표·PM만 수정할 수 있어요.'); return; }
+    if(!canFinance()){ alert('금액·정산은 총관리자만 수정할 수 있어요.'); return; }
     const {error}=await sb.from('request_money').upsert(Object.assign({request_id:id},mp),{onConflict:'request_id'});
     if(error){alert('금액 저장 실패: '+error.message);return;}
   }

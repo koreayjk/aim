@@ -52,6 +52,22 @@ function css(){
   const st=document.createElement('style');st.id='iv-style';
   st.textContent=`
 #intoView .iv-ncard{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--panel2)}
+#intoView .iv-ncard.one{border-radius:10px;padding:5px 8px 5px 10px;margin-top:6px}
+#intoView .iv-nrow{display:flex;align-items:center;gap:8px;min-width:0}
+#intoView .iv-nt{display:flex;align-items:baseline;gap:8px;min-width:0;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;text-align:left;font-size:.88rem}
+#intoView .iv-nt b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#intoView .iv-nt span{font-size:.78rem;white-space:nowrap}
+#intoView .iv-nstu{white-space:nowrap;font-size:.86rem;margin-left:4px}#intoView .iv-nstu small{color:var(--muted);font-weight:400}
+#intoView .iv-nacts{margin-left:auto;display:flex;gap:6px;flex:none}
+#intoView .iv-ghost.sm,#intoView .iv-btn.sm{height:28px;padding:0 10px;font-size:.78rem}
+#intoView .iv-ncard.one .iv-nmsg{margin:6px 0 4px}
+@media(max-width:700px){#intoView .iv-nrow{flex-wrap:wrap}#intoView .iv-nacts{margin-left:0;width:100%;justify-content:flex-end}}
+#intoView .iv-tline{display:flex;align-items:center;gap:6px;min-width:0;font-size:.88rem}
+#intoView .iv-tline b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#intoView .iv-tline small{color:var(--muted);font-size:.74rem;white-space:nowrap}
+#intoView .iv-tline .iv-chip{margin-left:auto;flex:none;font-size:.68rem;padding:1px 7px}
+#intoView .iv-card.one{padding:7px 10px}
+#intoView .iv-pmeta{display:flex;align-items:center;gap:8px}#intoView .iv-pmeta small{white-space:nowrap}#intoView .iv-pmeta .iv-bar2{flex:1;margin:0;min-width:30px}
 #intoView .iv-ncard.late{border-color:rgba(255,138,122,.55)}
 #intoView .iv-nmsg{white-space:pre-wrap;font:inherit;font-size:.86rem;line-height:1.6;color:var(--ink2);background:rgba(16,32,64,0.03);border-radius:10px;padding:10px 12px;margin:10px 0;max-height:220px;overflow:auto}
 #intoView .iv-nbanner{display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;font:inherit;color:var(--ink);margin-bottom:14px}
@@ -150,10 +166,11 @@ function css(){
 #intoView .iv-dt.wide{min-width:980px}
 #intoView .iv-dt th{text-align:left;font-size:.75rem;font-weight:600;color:var(--muted);background:var(--colbg);padding:10px;white-space:nowrap}
 #intoView .iv-dt th small{display:block;font-weight:500}
-#intoView .iv-dt td{padding:9px 10px;border-top:1px solid var(--line);vertical-align:middle}
+#intoView .iv-dt td{padding:6px 10px;border-top:1px solid var(--line);vertical-align:middle}
 #intoView .iv-dt td.nw{white-space:nowrap}
-#intoView .iv-dt td.nm b{display:block}
-#intoView .iv-dt td.nm span{font-size:.75rem;color:var(--muted)}
+#intoView .iv-dt td.nm{white-space:nowrap}
+#intoView .iv-dt td.nm b{display:inline}
+#intoView .iv-dt td.nm span{font-size:.75rem;color:var(--muted);margin-left:6px}
 /* 출국 서류 표: 학생 한 줄 (프로그램·단계는 이름에 마우스를 올리면) */
 #intoView #iv-dTable td{padding:5px 10px}
 #intoView #iv-dTable td.nm{white-space:nowrap}
@@ -219,9 +236,9 @@ function css(){
 #intoView .iv-grid2{margin-bottom:14px}
 #intoView .iv-tl{overflow-x:auto}
 #intoView .iv-tlaxis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-left:190px;min-width:560px;font-size:.75rem;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:6px}
-#intoView .iv-tlrow{display:flex;align-items:center;min-height:50px;border-bottom:1px dashed var(--line);min-width:750px}
+#intoView .iv-tlrow{display:flex;align-items:center;min-height:36px;border-bottom:1px dashed var(--line);min-width:750px}
 #intoView .iv-tllab{flex:0 0 190px;text-align:left;background:none;border:0;color:var(--ink);padding:4px 8px 4px 0;cursor:pointer}
-#intoView .iv-tllab b{display:block;font-size:.85rem}#intoView .iv-tllab span{font-size:.72rem;color:var(--muted)}
+#intoView .iv-tllab{display:flex;align-items:baseline;gap:6px;min-width:0}#intoView .iv-tllab b{font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#intoView .iv-tllab span{font-size:.72rem;color:var(--muted);white-space:nowrap}
 #intoView .iv-tltrack{flex:1;position:relative;height:44px}
 #intoView .iv-today{position:absolute;top:0;bottom:0;width:2px;background:#c8412f}
 #intoView .iv-tlbar{position:absolute;top:10px;height:24px;border-radius:7px;background:#c27c0e;color:#ffffff;font-size:.72rem;font-weight:700;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
@@ -229,11 +246,15 @@ function css(){
 #intoView .iv-dl,#intoView .iv-act,#intoView .iv-doc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:10px 2px;cursor:pointer;font-size:.88rem}
 #intoView .iv-dl:last-child,#intoView .iv-act:last-child,#intoView .iv-doc:last-child{border-bottom:0}
 #intoView .iv-dl b,#intoView .iv-doc b{display:block}#intoView .iv-dl small,#intoView .iv-doc small,#intoView .iv-act small{display:block;color:var(--muted);font-size:.75rem}
+/* 대시보드 목록 한 줄: 제목 옆에 작은 설명 */
+#intoView .iv-dl{padding:7px 2px}#intoView .iv-dl>span:last-child{display:flex;align-items:baseline;gap:8px;min-width:0}
+#intoView .iv-dl b{display:inline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}#intoView .iv-dl small{display:inline;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#intoView .iv-act{padding:7px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#intoView .iv-act small{display:inline;margin-left:8px}
 #intoView .iv-doc .iv-chip{margin-left:auto}
 #intoView .iv-act{display:block}
 #intoView .iv-dd{flex:0 0 64px;font-weight:700;font-size:.8rem;color:#c27c0e}#intoView .iv-dd.late{color:#c8412f}
-#intoView .iv-team{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 54px;gap:12px;align-items:center;padding:8px 0}
-#intoView .iv-team b{display:block;font-size:.88rem}#intoView .iv-team small{color:var(--muted);font-size:.72rem}
+#intoView .iv-team{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr) 54px;gap:12px;align-items:center;padding:8px 0}
+#intoView .iv-team b{font-size:.88rem}#intoView .iv-team small{color:var(--muted);font-size:.72rem;margin-left:6px}#intoView .iv-team{padding:5px 0}#intoView .iv-team>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #intoView .iv-bar2.wide{width:100%;margin:0}
 #intoView .iv-num{font-size:.8rem;color:var(--muted);text-align:right}
 #intoView .iv-split{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start}
@@ -242,7 +263,7 @@ function css(){
 #intoView .iv-seg2{display:inline-flex;gap:3px;background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:3px;flex-wrap:wrap}
 #intoView .iv-seg2 button{height:32px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--ink2);font-weight:600;font-size:.84rem}
 #intoView .iv-seg2 button.on{background:var(--ink);color:#fff}
-#intoView .iv-pcard{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);display:flex;flex-direction:column;gap:4px;cursor:pointer}
+#intoView .iv-pcard{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--ink);display:flex;flex-direction:column;gap:4px;cursor:pointer}
 #intoView .iv-pcard.sel{outline:2px solid #c27c0e;outline-offset:-1px}
 #intoView .iv-pcard small{color:var(--muted);font-size:.75rem}
 #intoView .iv-prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -627,7 +648,7 @@ function renderDash(){
   const regCount=t=>students.filter(s=>s.program===t&&[...DOC_STAGES,'done'].includes(s.stage)).length;
   const todayPos=pos(T);
   const tlHtml=tl.length?'<div class="iv-tl"><div class="iv-tlaxis">'+months.map(m=>'<span>'+esc(m)+'</span>').join('')+'</div>'+tl.map(p=>{const l=pos(p.start_date),r=pos(p.end_date||p.start_date);
-    return '<div class="iv-tlrow"><button type="button" class="iv-tllab" data-prog="'+esc(p.id)+'"><b>'+esc(p.title)+'</b><span>'+esc(p.status)+' · 등록 '+regCount(p.title)+(p.capacity?'/'+p.capacity:'')+'</span></button><div class="iv-tltrack"><i class="iv-today" style="left:'+todayPos+'%"></i><span class="iv-tlbar '+(p.kind==='seminar'?'sem':'')+'" style="left:'+l+'%;width:'+Math.max(1.5,r-l)+'%">'+esc(dshort(p.start_date))+(p.end_date?' – '+esc(dshort(p.end_date)):'')+'</span></div></div>'}).join('')+'</div>'
+    return '<div class="iv-tlrow"><button type="button" class="iv-tllab" data-prog="'+esc(p.id)+'" title="'+esc(p.title+' · '+p.status+' · 등록 '+regCount(p.title)+(p.capacity?'/'+p.capacity:''))+'"><b>'+esc(p.title)+'</b><span>'+regCount(p.title)+(p.capacity?'/'+p.capacity:'')+'</span></button><div class="iv-tltrack"><i class="iv-today" style="left:'+todayPos+'%"></i><span class="iv-tlbar '+(p.kind==='seminar'?'sem':'')+'" style="left:'+l+'%;width:'+Math.max(1.5,r-l)+'%">'+esc(dshort(p.start_date))+(p.end_date?' – '+esc(dshort(p.end_date)):'')+'</span></div></div>'}).join('')+'</div>'
     :'<p class="iv-muted">앞으로 5개월 안의 캠프·세미나가 없습니다. ‘캠프·세미나’ 탭에서 차수를 등록하면 여기에 나옵니다.</p>';
   // 다가오는 마감
   const items=[];
@@ -709,8 +730,8 @@ function renderProg(){
   const cur=programs.find(p=>p.id===progSel)||list[0]||null;if(cur&&cur.kind!==progKind)progKind=cur.kind;
   const reg=t=>students.filter(s=>s.program===t&&[...DOC_STAGES,'done'].includes(s.stage));
   const left='<div class="iv-plist"><div class="iv-seg2"><button type="button" data-pk="camp" class="'+(progKind==='camp'?'on':'')+'">캠프·프로그램</button><button type="button" data-pk="seminar" class="'+(progKind==='seminar'?'on':'')+'">세미나·설명회</button></div>'+
-    (list.length?list.map(p=>{const n=reg(p.title).length;return '<button type="button" class="iv-pcard'+(cur&&p.id===cur.id?' sel':'')+'" data-pid="'+esc(p.id)+'"><span class="iv-prow"><b>'+esc(p.title)+'</b><span class="iv-chip '+pstCls(p.status)+'">'+esc(p.status)+'</span></span><small>'+esc([p.start_date,p.end_date].filter(Boolean).map(dshort).join(' – ')||'날짜 미정')+'</small>'+
-      (p.capacity?'<span class="iv-capb"><span>등록 '+n+' / 정원 '+p.capacity+'</span><span class="iv-bar2 wide"><i style="width:'+Math.min(100,Math.round(n/p.capacity*100))+'%"></i></span></span>':'<small>등록 '+n+'명</small>')+'</button>'}).join(''):'<p class="iv-muted">등록된 '+(progKind==='camp'?'캠프':'세미나')+'가 없습니다.</p>')+
+    (list.length?list.map(p=>{const n=reg(p.title).length;return '<button type="button" class="iv-pcard'+(cur&&p.id===cur.id?' sel':'')+'" data-pid="'+esc(p.id)+'"><span class="iv-prow"><b>'+esc(p.title)+'</b><span class="iv-chip '+pstCls(p.status)+'">'+esc(p.status)+'</span></span><span class="iv-pmeta"><small>'+esc([p.start_date,p.end_date].filter(Boolean).map(dshort).join(' – ')||'날짜 미정')+' · 등록 '+n+(p.capacity?'/'+p.capacity:'명')+'</small>'+
+      (p.capacity?'<span class="iv-bar2" role="img" aria-label="정원 '+p.capacity+'명 중 '+n+'명 등록"><i style="width:'+Math.min(100,Math.round(n/p.capacity*100))+'%"></i></span>':'')+'</span></button>'}).join(''):'<p class="iv-muted">등록된 '+(progKind==='camp'?'캠프':'세미나')+'가 없습니다.</p>')+
     '<button type="button" class="iv-btn" id="iv-pNew" style="width:100%">+ 새 '+(progKind==='camp'?'차수':'세미나')+'</button></div>';
   let right='<div class="iv-panel"><p class="iv-muted">왼쪽에서 차수를 고르거나 새로 만드세요.</p></div>';
   if(cur){const rs=reg(cur.title);const inq=students.filter(s=>s.program===cur.title&&['inquiry','consult'].includes(s.stage));
@@ -779,8 +800,7 @@ function renderWork(){
     const T=today();const list=tasks.filter(t=>!workRegion||t.region===workRegion);
     $('workV').innerHTML=head+'<div class="iv-boardwrap"><div class="iv-board" style="min-height:300px">'+TST.map(([k,n])=>{const it=list.filter(t=>t.status===k).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
       return '<section class="iv-col" aria-label="'+esc(n)+'"><div class="iv-colh">'+esc(n)+'<em>'+it.length+'</em></div>'+(it.length?it.map(t=>{const lt=t.due&&t.due<T&&t.status!=='done';
-        return '<button type="button" class="iv-card'+(lt?' late':'')+'" data-tid="'+esc(t.id)+'"><span class="iv-cname" style="font-size:.9rem">'+esc(t.title)+'</span>'+(t.program?'<span class="iv-cprog">'+esc(t.program)+'</span>':'')+
-        '<span class="iv-cfoot">'+(t.owner?'<span>'+esc(t.owner)+'</span>':'')+'<span class="iv-chip '+(t.region==='US'?'c-blu':'c-amb')+'">'+(t.region==='US'?'미국':'한국')+'</span>'+(t.due?'<span class="iv-chip '+(lt?'c-warn':'c-mute')+'">'+(lt?'지연 ':'')+esc(dshort(t.due))+'</span>':'')+'</span></button>'}).join(''):'<div class="iv-empty">없음</div>')+'</section>'}).join('')+'</div></div>';
+        return '<button type="button" class="iv-card one'+(lt?' late':'')+'" data-tid="'+esc(t.id)+'" title="'+esc([t.title,t.program,t.owner,t.region==='US'?'미국 현지':'한국 본사',t.due?(lt?'지연 ':'마감 ')+t.due:''].filter(Boolean).join('\n'))+'"><span class="iv-tline"><b>'+esc(t.title)+'</b>'+(t.due?'<span class="iv-chip '+(lt?'c-warn':'c-mute')+'">'+esc(dshort(t.due))+'</span>':'')+'</span></button>'}).join(''):'<div class="iv-empty">없음</div>')+'</section>'}).join('')+'</div></div>';
   }else{
     const cats=[['manual','운영 매뉴얼'],['resource','자료실 · 홍보물']];
     $('workV').innerHTML=head+'<div class="iv-grid2">'+cats.map(([k,n])=>{const it=docsList.filter(d=>d.kind===k);
@@ -1001,17 +1021,20 @@ function pushAlerts(){try{if(ctx&&ctx.onAlerts)ctx.onAlerts(alertCounts())}catch
 /* 안내 일정 화면 */
 let noticeShowSent=false, noticeEdit=false;
 function nCard(x){
-  const msg=fillMsg(x.t.body,x.s), d=ddays(x.due);
-  const chip=x.st==='sent'?'<span class="iv-chip c-ok">✓ 공지완료 '+esc(dshort(String(x.sent.sent_at).slice(0,10)))+'</span>'
+  const msg=fillMsg(x.t.body,x.s), d=ddays(x.due), key=x.s.id+'|'+x.t.id, open=noticeOpen.has(key);
+  const chip=x.st==='sent'?'<span class="iv-chip c-ok">✓ '+esc(dshort(String(x.sent.sent_at).slice(0,10)))+'</span>'
     :x.st==='late'?'<span class="iv-chip c-warn">'+(-d)+'일 지남</span>':x.st==='today'?'<span class="iv-chip c-amb">오늘</span>':'<span class="iv-chip c-blu">D-'+d+'</span>';
-  return '<div class="iv-ncard'+(x.st==='late'?' late':'')+'"><div class="iv-prow" style="flex-wrap:wrap">'+chip+'<b>'+esc(x.t.title)+'</b><span class="iv-muted">'+esc(kDate(x.due))+'</span>'+
-    '<button type="button" class="iv-linkb" data-nstu="'+esc(x.s.id)+'" style="margin-left:auto"><b>'+esc(x.s.name)+'</b> · '+esc(x.s.parent||'학부모')+(x.s.phone?' · '+esc(x.s.phone):'')+'</button></div>'+
-    '<pre class="iv-nmsg">'+esc(msg)+'</pre><div class="iv-prow">'+
-    '<button type="button" class="iv-ghost" data-ncopy="'+esc(x.s.id)+'|'+esc(x.t.id)+'">📋 문구 복사</button>'+
-    (x.st==='sent'?'<button type="button" class="iv-ghost" data-nundo="'+esc(x.sent.id)+'">공지완료 취소</button>'
-      :'<button type="button" class="iv-btn" data-ndone="'+esc(x.s.id)+'|'+esc(x.t.id)+'">✓ 공지완료</button>')+
-    '<span class="iv-muted" style="font-size:.78rem">'+esc(x.s.channel||'카카오톡')+'로 보내고 체크</span></div></div>';
+  // 한 줄: 상태 · 안내 이름 · 날짜 · 학생(학부모 연락처는 마우스를 올리면) · 버튼. 문구는 ‘문구’를 눌러 펼침
+  return '<div class="iv-ncard one'+(x.st==='late'?' late':'')+(open?' open':'')+'"><div class="iv-nrow">'+chip+
+    '<button type="button" class="iv-nt" data-nopen="'+esc(key)+'" aria-expanded="'+open+'" title="문구 '+(open?'접기':'펼치기')+'"><b>'+esc(x.t.title)+'</b><span class="iv-muted">'+esc(dshort(x.due))+'</span></button>'+
+    '<button type="button" class="iv-linkb iv-nstu" data-nstu="'+esc(x.s.id)+'" title="'+esc([x.s.parent||'학부모',x.s.phone,x.s.channel||'카카오톡'].filter(Boolean).join(' · '))+'"><b>'+esc(x.s.name)+'</b>'+(x.s.grade?' <small>'+esc(x.s.grade)+'</small>':'')+'</button>'+
+    '<span class="iv-nacts"><button type="button" class="iv-ghost sm" data-nopen="'+esc(key)+'">'+(open?'접기':'문구')+'</button>'+
+    '<button type="button" class="iv-ghost sm" data-ncopy="'+esc(key)+'">📋 복사</button>'+
+    (x.st==='sent'?'<button type="button" class="iv-ghost sm" data-nundo="'+esc(x.sent.id)+'">취소</button>'
+      :'<button type="button" class="iv-btn sm" data-ndone="'+esc(key)+'">✓ 공지완료</button>')+'</span></div>'+
+    (open?'<pre class="iv-nmsg">'+esc(msg)+'</pre>':'')+'</div>';
 }
+const noticeOpen=new Set();
 function renderNotice(){
   const el=$('noticeV'); if(!el) return;
   if(noticeErr){el.innerHTML='<div class="iv-hero"><b>안내 일정 표가 아직 없습니다</b>DB 업데이트(45_into_flow.sql) 적용이 필요합니다.</div>';return}
@@ -1020,7 +1043,7 @@ function renderNotice(){
   const miss=programs.filter(p=>p.kind==='camp'&&p.status!=='종료'&&(!p.refund_cutoff||!p.airfare_due||!p.balance_due));
   el.innerHTML='<section class="iv-stats"><div class="iv-stat alert"><b>'+late.length+'</b><span>놓친 안내 (기한 지남)</span></div><div class="iv-stat"><b>'+tod.length+'</b><span>오늘 보낼 안내</span></div><div class="iv-stat"><b>'+soon.length+'</b><span>2주 안 예정</span></div><div class="iv-stat"><b>'+sent.length+'</b><span>공지완료</span></div></section>'+
     (miss.length?'<div class="iv-note" style="display:block">⚠️ 마감일이 비어 있는 차수: '+miss.map(p=>'<button type="button" class="iv-linkb" data-nprog="'+esc(p.id)+'">'+esc(p.title)+'</button>').join(', ')+' — 캠프·세미나에서 환불·항공비·잔금 마감일을 넣어야 안내가 자동으로 잡힙니다.</div>':'')+
-    '<p class="iv-muted" style="margin:0 0 12px">‘문구 복사’ → 카카오톡에 붙여넣어 보낸 뒤 ‘공지완료’를 누르세요. 입금이 기록되면 해당 안내(계약금·항공비·잔금)는 자동으로 빠집니다.</p>'+
+    '<p class="iv-muted" style="margin:0 0 12px">‘📋 복사’ → 카카오톡에 붙여넣어 보낸 뒤 ‘공지완료’를 누르세요. 보낼 문구는 안내 이름이나 ‘문구’를 누르면 보이고, 학부모 연락처는 학생 이름에 마우스를 올리면 보입니다. 입금이 기록되면 해당 안내(계약금·항공비·잔금)는 자동으로 빠집니다.</p>'+
     sec('🔴 놓친 안내',late,'놓친 안내가 없습니다.')+sec('🟡 오늘 보낼 안내',tod,'오늘 보낼 안내가 없습니다.')+sec('🔵 앞으로 2주',soon,'2주 안에 예정된 안내가 없습니다.')+
     '<div class="iv-panel"><div class="iv-prow"><h3 style="margin:0">✓ 공지완료 <span class="iv-muted">'+sent.length+'</span></h3><button type="button" class="iv-ghost" id="iv-nSent" style="margin-left:auto">'+(noticeShowSent?'접기':'펼치기')+'</button></div>'+(noticeShowSent?(sent.length?sent.map(nCard).join(''):'<p class="iv-muted">아직 없습니다.</p>'):'')+'</div>'+
     '<div class="iv-panel"><div class="iv-prow"><h3 style="margin:0">안내 문구 · 일정 설정 <span class="iv-muted">'+tmpls.length+'</span></h3><button type="button" class="iv-ghost" id="iv-nTpl" style="margin-left:auto">'+(noticeEdit?'접기':'펼치기')+'</button><button type="button" class="iv-btn" id="iv-nNew">+ 안내 추가</button></div>'+
@@ -1048,6 +1071,7 @@ async function onNoticeClick(e){
   if(d){const [sid,tid]=d.dataset.ndone.split('|');if(await run(()=>sb.from('into_notice_log').insert({student_id:sid,template_id:tid}),'공지완료로 표시했습니다'))reload();return}
   const u=e.target.closest('[data-nundo]');
   if(u){if(await run(()=>sb.from('into_notice_log').delete().eq('id',u.dataset.nundo),'공지완료를 취소했습니다'))reload();return}
+  const op=e.target.closest('[data-nopen]');if(op){const k=op.dataset.nopen;noticeOpen.has(k)?noticeOpen.delete(k):noticeOpen.add(k);return renderNotice()}
   const st=e.target.closest('[data-nstu]');if(st){setTab('board');return openDrawer(st.dataset.nstu)}
   const np=e.target.closest('[data-nprog]');if(np){progSel=np.dataset.nprog;return setTab('prog')}
   if(e.target.closest('#iv-nSent')){noticeShowSent=!noticeShowSent;return renderNotice()}

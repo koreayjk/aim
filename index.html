@@ -71,7 +71,7 @@ img.mk{display:block;height:30px;width:auto;padding:0;border:0;border-radius:0;b
 .pill:hover{transform:translateY(-1px);box-shadow:0 10px 26px -12px rgba(255,255,255,.6)}
 
 .hero-copy{margin-top:auto;padding:0 56px 64px;max-width:min(720px,50%);position:relative;z-index:2}
-.news{display:inline-flex;align-items:center;gap:10px;background:rgba(12,14,20,.52);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line2);border-radius:30px;padding:6px 16px 6px 6px;font-size:.88rem;color:var(--ink2);transition:.2s}
+.news{display:inline-flex;align-items:center;gap:10px;background:rgba(12,14,20,.84);border:1px solid var(--line2);border-radius:30px;padding:6px 16px 6px 6px;font-size:.88rem;color:var(--ink2);transition:.2s}
 .news:hover{color:#fff;border-color:rgba(255,255,255,.28)}
 .new{background:var(--mint);color:var(--mint-ink);font-weight:700;font-size:.7rem;letter-spacing:.4px;padding:5px 10px;border-radius:20px}
 .hero h1{font-weight:500;font-size:clamp(2.8rem,5.4vw,5.2rem);line-height:.98;letter-spacing:-.045em;margin:26px 0 24px;color:#fff}
@@ -84,6 +84,10 @@ html:lang(ko) .hero h1{font-weight:600;letter-spacing:-.05em;line-height:1.08}
 .btn-main:hover{transform:translateY(-2px)}
 .btn-main:hover i{transform:translateX(3px)}
 .btn-link{font-weight:600;font-size:1.02rem;color:#fff;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1.5px}
+/* 큰 제목 줄바꿈 균형 + 누를 때 반응 */
+.hero h1,.sh h2,.info h2,.dbody h3{text-wrap:balance}
+.pill:active,.btn-main:active,.news:active{transform:translateY(1px) scale(.98);transition-duration:.06s}
+.btn-link:active,.fcol a:active,.door:active{opacity:.72}
 
 /* glass panel (studio board mock) */
 .panel{position:absolute;right:0;bottom:44px;width:min(46%,700px);height:min(60%,520px);display:grid;grid-template-columns:54px 238px 1fr;
@@ -148,13 +152,13 @@ html:lang(ko) .sh h2{font-weight:600;letter-spacing:-.045em;line-height:1.12}
 .door:hover .cover img{transform:scale(1.06)}
 .door .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,18,18,0) 40%,rgba(18,18,18,.55)),linear-gradient(150deg,color-mix(in srgb,var(--ac) 30%,transparent),transparent 60%)}
 .door .cover .idx{position:absolute;left:16px;bottom:14px;z-index:2;color:#fff;font-weight:600;font-size:.82rem;letter-spacing:.08em}
-.door .cover .ic{position:absolute;top:14px;right:14px;z-index:2;width:42px;height:42px;border-radius:12px;background:rgba(18,18,18,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;color:var(--ac);border:1px solid var(--line2)}
+.door .cover .ic{position:absolute;top:14px;right:14px;z-index:2;width:42px;height:42px;border-radius:12px;background:rgba(18,18,18,.74);display:grid;place-items:center;color:var(--ac);border:1px solid var(--line2)}
 .door .cover .ic svg{width:21px;height:21px}
 .print-cover{display:grid;place-items:center;background:
   radial-gradient(320px 220px at 25% 20%,color-mix(in srgb,var(--print) 40%,transparent),transparent 70%),
   radial-gradient(360px 240px at 85% 90%,rgba(224,84,159,.35),transparent 70%),#262229}
 .print-cover .sheets{position:relative;width:150px;height:150px}
-.print-cover .sheets b{position:absolute;inset:0;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);backdrop-filter:blur(4px)}
+.print-cover .sheets b{position:absolute;inset:0;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.11)}
 .print-cover .sheets b:nth-child(1){transform:rotate(-10deg) translate(-26px,6px)}
 .print-cover .sheets b:nth-child(2){transform:rotate(6deg) translate(22px,-4px)}
 .print-cover .sheets b:nth-child(3){background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05));display:grid;align-content:end;padding:14px;gap:6px}
@@ -194,7 +198,7 @@ html:lang(ko) .dbody h3{font-weight:600}
 .sc:hover{border-color:var(--line2);transform:translateY(-3px)}
 .sc .si{width:44px;height:44px;border-radius:13px;background:rgba(63,227,160,.12);color:var(--mint);display:grid;place-items:center;margin-bottom:18px}
 .sc .si svg{width:22px;height:22px}
-.sc h4{font-size:1.08rem;font-weight:600;color:#fff;margin-bottom:6px;letter-spacing:-.01em}
+.sc h3{font-size:1.08rem;font-weight:600;color:#fff;margin-bottom:6px;letter-spacing:-.01em}
 .sc p{color:var(--muted);font-size:.88rem}
 
 /* gallery */
@@ -217,14 +221,14 @@ html:lang(ko) .info h2{font-weight:600;line-height:1.16}
 .info p{color:var(--ink2);max-width:520px}
 .info .ctas{margin-top:28px}
 .meta{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.meta div{background:rgba(255,255,255,.05);border:1px solid var(--line2);border-radius:18px;padding:20px 20px 18px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.meta div{background:rgba(255,255,255,.06);border:1px solid var(--line2);border-radius:18px;padding:20px 20px 18px}
 .meta b{display:block;font-size:1.9rem;font-weight:600;letter-spacing:-.03em;color:#fff;line-height:1.05}
 .meta b em{font-style:normal;color:var(--mint)}
 .meta small{color:var(--muted);font-size:.84rem}
 
 footer{padding:90px 0 44px}
 .fgrid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;padding-bottom:50px}
-.fcol h5{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:16px}
+.fcol h3{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:16px}
 .fcol a.brand{display:flex;margin-bottom:16px;color:#fff;font-size:1.05rem}
 .fcol p{color:var(--ink2);font-size:.92rem;max-width:280px}
 .fcol a{display:block;color:var(--ink2);font-size:.92rem;margin-bottom:10px;transition:.2s}
@@ -403,11 +407,11 @@ footer{padding:90px 0 44px}
       <p data-i18n="svcSub">기획부터 디자인, 개발, 운영까지 한 곳에서.</p>
     </div>
     <div class="svc">
-      <div class="sc rv"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div><h4 data-i18n="s1t">웹 디자인</h4><p data-i18n="s1p">브랜드에 맞는 깔끔하고 현대적인 UI.</p></div>
-      <div class="sc rv"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg></div><h4 data-i18n="s2t">웹 개발</h4><p data-i18n="s2p">반응형·고성능 사이트와 관리자 기능.</p></div>
-      <div class="sc rv"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></div><h4 data-i18n="s3t">AI 솔루션</h4><p data-i18n="s3p">업무를 돕는 맞춤형 AI 도구를 만듭니다.</p></div>
-      <div class="sc rv"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a10 10 0 1 0 10 10M12 6v6l4 2"/></svg></div><h4 data-i18n="s4t">유지보수</h4><p data-i18n="s4p">호스팅·업데이트·지속 관리.</p></div>
-      <div class="sc rv"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></div><h4 data-i18n="s5t">홍보물 디자인</h4><p data-i18n="s5p">포스터·브로셔·팸플릿·명함 인쇄물.</p></div>
+      <div class="sc rv"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div><h3 data-i18n="s1t">웹 디자인</h3><p data-i18n="s1p">브랜드에 맞는 깔끔하고 현대적인 UI.</p></div>
+      <div class="sc rv"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 6-6 6 6 6M16 6l6 6-6 6"/></svg></div><h3 data-i18n="s2t">웹 개발</h3><p data-i18n="s2p">반응형·고성능 사이트와 관리자 기능.</p></div>
+      <div class="sc rv"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></div><h3 data-i18n="s3t">AI 솔루션</h3><p data-i18n="s3p">업무를 돕는 맞춤형 AI 도구를 만듭니다.</p></div>
+      <div class="sc rv"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a10 10 0 1 0 10 10M12 6v6l4 2"/></svg></div><h3 data-i18n="s4t">유지보수</h3><p data-i18n="s4p">호스팅·업데이트·지속 관리.</p></div>
+      <div class="sc rv"><div class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg></div><h3 data-i18n="s5t">홍보물 디자인</h3><p data-i18n="s5p">포스터·브로셔·팸플릿·명함 인쇄물.</p></div>
     </div>
   </section>
 
@@ -451,9 +455,9 @@ footer{padding:90px 0 44px}
         <a class="brand" href="#top"><img class="mk" src="/assets/brand/imgenesis-mark-white.svg?v=2" alt="" width="47" height="30"><span>IM Genesis</span></a>
         <p data-i18n="fAbout">텍사스의 AI 기반 IT 회사. 웹·앱·소프트웨어로 사람과 비즈니스를 돕습니다.</p>
       </div>
-      <div class="fcol"><h5 data-i18n="fExplore">Explore</h5><a href="business/" data-i18n="fBiz">홈페이지</a><a href="app/" data-i18n="fApp">앱</a><a href="print/" data-i18n="fPrint">홍보물</a><a href="church/" data-i18n="fCh">교회</a></div>
-      <div class="fcol"><h5 data-i18n="fStudioH">Studio</h5><a href="#services" data-i18n="fSvc">서비스</a><a href="about.html" data-i18n="fAboutL">소개</a><a href="org.html" data-i18n="fOrg">조직도</a><a href="request.html" data-i18n="startBtn">제작 의뢰</a></div>
-      <div class="fcol"><h5 data-i18n="fContactH">Contact</h5><a href="mailto:admin@imamericagroup.com" data-i18n="fEmail">이메일 문의</a><a href="https://imamericagroup.com/">IM America Group</a><span style="color:var(--muted);font-size:.92rem" data-i18n="fLoc">Texas, USA</span></div>
+      <div class="fcol"><h3 data-i18n="fExplore">Explore</h3><a href="business/" data-i18n="fBiz">홈페이지</a><a href="app/" data-i18n="fApp">앱</a><a href="print/" data-i18n="fPrint">홍보물</a><a href="church/" data-i18n="fCh">교회</a></div>
+      <div class="fcol"><h3 data-i18n="fStudioH">Studio</h3><a href="#services" data-i18n="fSvc">서비스</a><a href="about.html" data-i18n="fAboutL">소개</a><a href="org.html" data-i18n="fOrg">조직도</a><a href="request.html" data-i18n="startBtn">제작 의뢰</a></div>
+      <div class="fcol"><h3 data-i18n="fContactH">Contact</h3><a href="mailto:admin@imamericagroup.com" data-i18n="fEmail">이메일 문의</a><a href="https://imamericagroup.com/">IM America Group</a><span style="color:var(--muted);font-size:.92rem" data-i18n="fLoc">Texas, USA</span></div>
     </div>
     <div class="foot">
       <span data-i18n="copyright">© 2026 IM America Group Corp · Texas, USA</span>

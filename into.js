@@ -125,6 +125,8 @@ function css(){
 #intoView .iv-cname{font-weight:700;font-size:.95rem}
 #intoView .iv-cname small{font-weight:400;color:var(--muted);font-size:.75rem;margin-left:4px}
 #intoView .iv-board2 .iv-card{padding:7px 10px;gap:3px;border-radius:9px}
+#intoView .iv-board2 .iv-card.one{padding:6px 10px;gap:0}
+#intoView .iv-board2 .iv-col.wide .iv-cards{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px}
 #intoView .iv-board2 .iv-col{gap:6px}
 #intoView .iv-board2 .iv-cname{display:flex;align-items:center;gap:5px;font-size:.88rem;min-width:0}
 #intoView .iv-board2 .iv-cname b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -485,13 +487,11 @@ function render(){
   const colHtml=([k,n,sub],wide)=>{
     const items=list.filter(s=>stOf(s)===k).sort((a,b)=>(a.next_date||'9999').localeCompare(b.next_date||'9999'));
     return '<section class="iv-col'+(wide?' wide '+k:'')+'" data-stage="'+k+'" aria-label="'+esc(n)+'"><div class="iv-colh">'+esc(n)+'<em>'+items.length+'</em></div><div class="iv-colsub">'+esc(sub)+'</div>'+
-    (wide?'<div class="iv-cards">':'')+(items.length?items.map(s=>{const [d,t]=docProg(s);const pn=partnerName(s);
-      return '<div role="button" tabindex="0" draggable="true" class="iv-card'+(s.id===selId?' sel':'')+'" data-id="'+esc(s.id)+'" title="끌어서 다른 단계로 옮길 수 있어요">'+
-      '<span class="iv-cname"><b>'+esc(s.name)+'</b>'+(s.grade?'<small>'+esc(s.grade)+'</small>':'')+((c=>c?'<span class="iv-chip c-camp" title="연속 참가 '+c.seq+'/'+c.n+'">🔁'+c.seq+'/'+c.n+'</span>':'')(contOf(s)))+'<span class="iv-cpay">'+payChip(s.pay)+'</span></span>'+
-      ((F.p&&s.program===F.p?'':s.program)||s.next?'<span class="iv-cline">'+(F.p&&s.program===F.p||!s.program?'':'<b>'+esc(String(s.program).replace(/^20\d\d\s*/,''))+'</b>')+(s.next?((F.p&&s.program===F.p)||!s.program?'':' · ')+esc(s.next):'')+'</span>':'')+
-      '<span class="iv-cfoot">'+(DOC_STAGES.includes(s.stage)?'<span class="iv-chip '+(d===t?'c-ok':'c-mute')+'">서류 '+d+'/'+t+'</span>':'')+
-      (s.next_date?'<span class="iv-chip '+(late(s)?'c-warn':'c-blu')+'">'+(late(s)?'지연 ':'')+esc(s.next_date.slice(5).replace('-','.'))+'</span>':'')+
-      '<span class="iv-cwho">'+esc([s.owner,pn].filter(Boolean).join(' · '))+'</span></span></div>'}).join(''):'<div class="iv-empty">'+(wide?'여기로 끌어다 놓으면 '+esc(n)+'(으)로 옮겨져요':'없음')+'</div>')+(wide?'</div>':'')+'</section>';
+    (wide?'<div class="iv-cards">':'')+(items.length?items.map(s=>{const [d,t]=docProg(s);const pn=partnerName(s);const lt=late(s);
+      // 카드 한 줄: 이름 · 학년 (+연속참가) · 입금 상태. 나머지(프로그램·다음 할 일·서류·담당)는 마우스를 올리면 보임
+      const tip=[s.name+(s.grade?' '+s.grade:''),s.program&&String(s.program).replace(/^20\d\d\s*/,''),s.next,DOC_STAGES.includes(s.stage)?'서류 '+d+'/'+t:'',s.next_date?(lt?'지연 ':'')+s.next_date:'',[s.owner,pn].filter(Boolean).join(' · ')].filter(Boolean).join('\n');
+      return '<div role="button" tabindex="0" draggable="true" class="iv-card one'+(lt?' late':'')+(s.id===selId?' sel':'')+'" data-id="'+esc(s.id)+'" title="'+esc(tip)+'">'+
+      '<span class="iv-cname"><b>'+esc(s.name)+'</b>'+(s.grade?'<small>'+esc(s.grade)+'</small>':'')+((c=>c?'<span class="iv-chip c-camp" title="연속 참가 '+c.seq+'/'+c.n+'">🔁'+c.seq+'/'+c.n+'</span>':'')(contOf(s)))+'<span class="iv-cpay">'+payChip(s.pay)+'</span></span></div>'}).join(''):'<div class="iv-empty">'+(wide?'여기로 끌어다 놓으면 '+esc(n)+'(으)로 옮겨져요':'없음')+'</div>')+(wide?'</div>':'')+'</section>';
   };
   const S=k=>STAGES.find(x=>x[0]===k);
   $('board').innerHTML='<div class="iv-cols">'+BOARD_MAIN.map(k=>colHtml(S(k))).join('')+'</div><div class="iv-below">'+BOARD_BELOW.map(k=>colHtml(S(k),true)).join('')+'</div>';

@@ -154,6 +154,14 @@ function css(){
 #intoView .iv-dt td.nw{white-space:nowrap}
 #intoView .iv-dt td.nm b{display:block}
 #intoView .iv-dt td.nm span{font-size:.75rem;color:var(--muted)}
+/* 출국 서류 표: 학생 한 줄 (프로그램·단계는 이름에 마우스를 올리면) */
+#intoView #iv-dTable td{padding:5px 10px}
+#intoView #iv-dTable td.nm{white-space:nowrap}
+#intoView #iv-dTable td.nm b{display:inline}
+#intoView #iv-dTable td.nm small{font-size:.75rem;color:var(--muted);margin-left:5px}
+#intoView #iv-dTable .iv-prog{display:inline-block;min-width:38px}
+#intoView #iv-dTable .iv-bar2{display:inline-block;vertical-align:middle;margin:0 0 0 6px;width:60px}
+#intoView #iv-dTable .iv-cell{min-height:26px;padding:2px 10px}
 #intoView .iv-dt select,#intoView .iv-dt input{height:34px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2);color:var(--ink);padding:0 8px;font-size:.85rem}
 #intoView .iv-dt select:disabled,#intoView .iv-dt input:disabled{opacity:.35}
 #intoView .iv-cell{border:0;min-height:32px;padding:4px 10px;cursor:pointer}
@@ -500,10 +508,10 @@ function renderDocs(list){
   const rows=list.filter(s=>!primOf(s)).filter(s=>F.all?!['done','hold'].includes(s.stage):DOC_STAGES.includes(s.stage)).sort((a,b)=>(a.program||'').localeCompare(b.program||'')||(a.name||'').localeCompare(b.name||''));
   const head='<tr><th>학생</th>'+DOCS.map(([k,n])=>{const rel=rows.filter(s=>docOf(s,k)!=='na');return '<th>'+esc(n)+'<small>'+rel.filter(s=>docOf(s,k)==='done').length+' / '+rel.length+' 완료</small></th>'}).join('')+'<th>진행률</th><th>대행</th></tr>';
   if(!rows.length){$('dTable').innerHTML=head+'<tr><td colspan="'+(DOCS.length+3)+'" class="nm"><span>'+(F.all?'해당하는 학생이 없습니다.':'계약금 입금 이후 단계의 학생이 여기에 나옵니다. 상담 중인 학생까지 보려면 위 체크박스를 켜 주세요.')+'</span></td></tr>';return}
-  const agTxt=s=>{const a=AG.filter(([k])=>s.agency&&s.agency[k]);return a.length?esc(a.map(x=>x[1]).join('·'))+'<br><span style="font-size:.75rem;color:var(--muted)">'+won(agFee(a.length))+'</span>':'<span style="color:var(--muted);font-size:.75rem">개별</span>'};
-  $('dTable').innerHTML=head+rows.map(s=>{const [d,t]=docProg(s);return '<tr><td class="nm"><b>'+esc(s.name)+'</b><span>'+esc([(c=>c?c.g.map(x=>x.program).join(' + ')+' (연속)':s.program)(contOf(s)),SN[s.stage]].filter(Boolean).join(' · '))+'</span></td>'+
+  const agTxt=s=>{const a=AG.filter(([k])=>s.agency&&s.agency[k]);return a.length?'<span title="대행비 '+esc(won(agFee(a.length)))+'">'+esc(a.map(x=>x[1]).join('·'))+'</span>':'<span style="color:var(--muted);font-size:.75rem">개별</span>'};
+  $('dTable').innerHTML=head+rows.map(s=>{const [d,t]=docProg(s);return '<tr><td class="nm" title="'+esc([(c=>c?c.g.map(x=>x.program).join(' + ')+' (연속)':s.program)(contOf(s)),SN[s.stage]].filter(Boolean).join(' · '))+'"><b>'+esc(s.name)+'</b>'+(s.grade?'<small>'+esc(s.grade)+'</small>':'')+(contOf(s)?'<small>🔁</small>':'')+'</td>'+
     DOCS.map(([k,n])=>{const v=docOf(s,k);return '<td class="nw"><button type="button" class="iv-chip iv-cell '+DS[v][1]+'" data-id="'+esc(s.id)+'" data-k="'+k+'" aria-label="'+esc(s.name+' '+n+': '+DS[v][0])+'">'+esc(DS[v][0])+'</button></td>'}).join('')+
-    '<td class="nw">'+d+' / '+t+'<div class="iv-bar2" role="img" aria-label="'+d+'/'+t+' 완료"><i style="width:'+(t?Math.round(d/t*100):0)+'%"></i></div></td><td class="nw">'+agTxt(s)+'</td></tr>'}).join('');
+    '<td class="nw"><span class="iv-prog">'+d+' / '+t+'</span><div class="iv-bar2" role="img" aria-label="'+d+'/'+t+' 완료"><i style="width:'+(t?Math.round(d/t*100):0)+'%"></i></div></td><td class="nw">'+agTxt(s)+'</td></tr>'}).join('');
 }
 async function onDocCell(e){
   const b=e.target.closest('.iv-cell');if(!b)return;const s=students.find(x=>x.id===b.dataset.id);if(!s)return;

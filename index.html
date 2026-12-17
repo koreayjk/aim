@@ -189,6 +189,20 @@ html:lang(ko) .dbody h3{font-weight:600}
 .app h3{font-size:1.2rem;font-weight:600;letter-spacing:-.02em;color:#fff}
 .app p{color:var(--ink2);font-size:.9rem;flex:1}
 .stores{display:flex;flex-wrap:wrap;gap:6px}
+/* 새 앱 소개 (apps.js 의 featured: true) */
+.afeat{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0;margin-bottom:18px;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;transition:border-color .35s}
+.afeat:hover{border-color:var(--line2)}
+.afeat .shot{position:relative;min-height:280px;background:#161a24}
+.afeat .shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center}
+.afeat .txt{padding:34px 36px;display:flex;flex-direction:column;gap:14px;justify-content:center}
+.afeat .tag{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.afeat .tag b{font-size:.7rem;font-weight:700;padding:4px 10px;border-radius:14px;background:#E8C77A;color:#1b1a14}
+.afeat .tag span{font-size:.7rem;font-weight:600;padding:4px 9px;border-radius:14px;background:rgba(255,255,255,.07);color:var(--ink2)}
+.afeat h3{font-size:clamp(1.6rem,2.6vw,2.2rem);font-weight:600;letter-spacing:-.03em;color:#fff;line-height:1.1}
+.afeat p{color:var(--ink2);font-size:1rem;max-width:46ch}
+.afeat .go{display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:600;font-size:.95rem}
+.afeat:active{opacity:.85}
+@media (max-width:860px){ .afeat{grid-template-columns:1fr} .afeat .shot{min-height:0;aspect-ratio:3/2} .afeat .txt{padding:22px 22px 24px} }
 .stores span{font-size:.7rem;font-weight:600;padding:4px 9px;border-radius:14px;background:rgba(63,227,160,.14);color:var(--mint)}
 .stores span.soon{background:rgba(242,179,91,.14);color:var(--print)}
 
@@ -398,6 +412,7 @@ footer{padding:90px 0 44px}
       <div><div class="kick" data-i18n="appKick">On the stores</div><h2 data-i18n="appTitle">스토어에서 만나는<br>IM Genesis 앱</h2></div>
       <a class="more" href="app/"><span data-i18n="appAll">전체 앱 보기</span> &rarr;</a>
     </div>
+    <div id="appFeat"></div>
     <div class="apps" id="appGrid"></div>
   </section>
 
@@ -529,6 +544,12 @@ const AC=['var(--mint)','var(--web)','var(--app)','var(--print)'];
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function renderApps(){
   const g=document.getElementById('appGrid');if(!g)return;
+  const fe=APPS.find(a=>a.featured), fb=document.getElementById('appFeat');
+  if(fb) fb.innerHTML=fe?`<a class="afeat rv in" href="app/detail.html?id=${encodeURIComponent(fe.id)}">
+      <div class="shot">${fe.cover?`<img src="app/${esc(fe.cover)}" alt="${esc(fe.name)}" loading="lazy">`:''}</div>
+      <div class="txt"><div class="tag"><b>NEW</b><span>${(fe.appStore||fe.playStore)?(LANG==='en'?'Now on the App Store':'스토어 출시'):T[LANG].soon}</span></div>
+        <h3>${esc(fe.name)}</h3><p>${esc((fe.tagline&&(fe.tagline[LANG]||fe.tagline.ko))||'')}</p>
+        <span class="go">${LANG==='en'?'Learn more':'자세히 보기'}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></a>`:'';
   const live=APPS.filter(a=>a.appStore||a.playStore);
   const list=(live.length?live:APPS).slice(0,4);
   g.innerHTML=list.map((a,i)=>{

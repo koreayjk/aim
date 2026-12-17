@@ -8,6 +8,7 @@
 window.APPS = [
   {
     id: "imbible",
+    featured: true,   // 홈페이지 메인 "On the stores" 위에 크게 소개
     name: "IM BIBLE",
     loc: { ko: "말씀 먼저 읽고 앱 잠금 해제", en: "Read the Word first, then unlock your apps" },
     path: "imbible-lp.vercel.app",

@@ -7,6 +7,31 @@
    ==================================================== */
 window.APPS = [
   {
+    id: "imbible",
+    name: "IM BIBLE",
+    loc: { ko: "말씀 먼저 읽고 앱 잠금 해제", en: "Read the Word first, then unlock your apps" },
+    path: "imbible-lp.vercel.app",
+    url: "https://imbible-lp.vercel.app/",
+    appStore: "", playStore: "",
+    cover: "covers/imbible.jpg",
+    bg: "covers/imbible-bg.jpg",
+    tags: ["iPhone 앱", "신앙 · 성경 읽기", "2026"], tagsEn: ["iPhone app", "Faith · Bible reading", "2026"],
+    tagline: { ko: "말씀 먼저, 쇼츠는 마음 편히 — 성경 한 장을 읽으면 30분이 열려요", en: "Word first, then scroll in peace: read one chapter and your apps open for 30 minutes" },
+    desc: {
+      ko: "인스타·유튜브·게임을 잠가 두고, 성경 한 장을 읽으면 30분 동안 열어 주는 iPhone 앱입니다. 혼내는 대신 말씀을 먼저 채우게 돕고, 그다음엔 죄책감 없이 쉬게 합니다. 한국어·영어·스페인어·중국어를 지원하며 App Store 출시를 준비하고 있습니다.",
+      en: "An iPhone app that locks Instagram, YouTube and games until you read a chapter of the Bible, then opens them for 30 minutes. No scolding: it helps you put the Word first, then rest guilt-free. Available in Korean, English, Spanish and Chinese, and coming soon to the App Store."
+    },
+    features: [
+      { t: { ko: "iPhone 스크린타임 잠금", en: "Built on iPhone Screen Time" }, d: { ko: "자주 여는 앱이나 게임 분류를 고르면 iPhone 스크린타임이 시스템 수준에서 잠가 줍니다.", en: "Pick the apps or game categories you open most; iPhone Screen Time locks them at the system level." } },
+      { t: { ko: "한 장 읽고 시간 충전", en: "Time charge" }, d: { ko: "한 장에 15·30·45·60분. 잠근 앱을 실제로 쓴 시간만 줄고, 남은 시간 위에 이어 붙습니다.", en: "15, 30, 45 or 60 minutes a chapter. Only time in the locked apps counts down, and it adds onto what is left." } },
+      { t: { ko: "여섯 개 역본, 나란히", en: "Six versions, side by side" }, d: { ko: "개역한글·KJV·BSB·WEB·RV1909·和合本 중 두 역본을 대조하며 읽습니다.", en: "Read any two of KRV 1961, KJV, BSB, WEB, RV1909 and CUV together." } },
+      { t: { ko: "읽기 계획 · 하루 단위 모드", en: "Reading plans & whole-day mode" }, d: { ko: "맥체인 1년 통독을 날짜에 맞춰 따라가고, 하루 분량을 읽으면 다음 날 새벽 3시까지 열립니다.", en: "Follow the M'Cheyne one-year plan; read the day's chapters and apps stay open until 3 AM." } },
+      { t: { ko: "와닿은 구절을 쇼츠로", en: "Turn a verse into a short" }, d: { ko: "구절·배경·한 줄 묵상으로 세로 영상을 만들어 릴스와 쇼츠로 바로 공유합니다.", en: "A verse, a background and one line of reflection become a vertical video for Reels and Shorts." } },
+      { t: { ko: "보호자 PIN · 잠금 화면 위젯", en: "Guardian PIN & Lock Screen widget" }, d: { ko: "충전 시간과 잠글 앱은 보호자 PIN으로 지키고, 잠금 화면 카드를 누르면 바로 읽기 화면으로 갑니다.", en: "A guardian PIN protects the settings, and a Lock Screen card takes you straight to the reading." } },
+    ],
+    audience: { ko: ["말씀 읽기 습관을 만들고 싶은 성도", "자녀 스마트폰 사용이 고민인 부모", "청소년 · 청년부 · 교회 공동체"], en: ["Believers building a daily reading habit", "Parents managing kids' phone time", "Youth groups and churches"] },
+  },
+  {
     id: "svm",
     name: "SVM Mission",
     loc: { ko: "대학생 선교 동원 · 훈련 · 파송", en: "Mobilize · train · send college students" },

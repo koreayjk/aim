@@ -154,7 +154,7 @@ function render(l){
     return;
   }
   document.title=a.name+t.titleSuffix;
-  if(a.cover) document.getElementById('topbg').style.backgroundImage=`url('${a.cover.replace(/'/g,"%27")}')`;
+  { const bg=a.bg||a.cover; if(bg) document.getElementById('topbg').style.backgroundImage=`url('${bg.replace(/'/g,"%27")}')`; }   // bg: 글자가 많은 표지일 때 쓰는 배경용 이미지
   const cover=a.cover||(a.url?'https://image.thum.io/get/width/1200/crop/800/'+a.url:'');
   const shot=`<div class="ph">${esc(a.name.charAt(0))}</div>`+(cover?`<img src="${esc(cover)}" alt="${esc(a.name)}" onerror="this.remove()">`:'');
   const tags=((l==='en'?(a.tagsEn||a.tags):a.tags)||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join('');

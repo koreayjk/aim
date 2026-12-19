@@ -691,6 +691,30 @@ a{color:var(--navy)}
 .nav-sec.biz::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--dot,var(--muted));flex:none}
 .side-nav .nav-grp>button{font-size:.84rem;font-weight:600;padding:8px 12px 8px 28px;border-radius:10px;color:var(--ink2)}
 @media(max-width:820px){ .nav-sec{display:none} .nav-grp{width:100%;flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px;padding:6px} .side-nav .nav-grp .nav-sec.biz{display:flex;width:100%;padding:4px 6px 2px;font-size:.92rem} .side-nav .nav-grp>button{padding:8px 12px} }
+
+/* ===== unslop: calm admin — 회색 바탕 하나, 강조는 남색 하나, 이모지 대신 선 아이콘 ===== */
+:root{--acc:#2C4C8C;--acc-hi:#24427c;--ease:cubic-bezier(.22,1,.36,1)}
+.btn-p,.gate button,.tabs button.on,.btype button.on,.statusbar button.on,.copy,.qbtn{background:var(--acc)!important;color:#fff!important;box-shadow:none!important}
+.btn-p:hover,.qbtn:hover,.copy:hover,.gate button:hover{background:var(--acc-hi)!important}
+.btn-p,.qbtn,.copy{font-weight:600}
+.side-nav{gap:4px}
+.nav-grp{border:0;border-top:0;border-radius:0;background:transparent;padding:4px 0 12px;gap:2px}
+.nav-sec.biz::before{display:none}
+.side-nav .nav-grp .nav-sec.biz{font-size:.78rem;font-weight:600;letter-spacing:0;color:var(--muted);padding:12px 12px 4px}
+.side-nav .nav-grp>button{display:flex;align-items:center;gap:10px;font-size:.88rem;font-weight:500;padding:7px 12px;border-radius:8px;min-height:34px;color:var(--ink2);transition:background-color .15s var(--ease),color .15s var(--ease)}
+.side-nav .nav-grp>button:hover{background:rgba(16,32,64,.05)}
+.side-nav button.on,.side-nav .nav-grp>button.on{background:rgba(44,76,140,.1)!important;color:var(--acc)!important;font-weight:600}
+.side-nav button svg.ic{color:var(--muted)}
+.side-nav button.on svg.ic{color:var(--acc)}
+.nav-lock svg.ic{width:13px;height:13px;color:var(--muted)}
+.side-nav .nbadge{margin-left:auto}
+.side-foot .btn-s{display:inline-flex;align-items:center;gap:8px}
+.bell svg.ic{width:18px;height:18px;vertical-align:-4px}
+.rv-card.big{background:var(--panel)!important}
+.rv-col i.p{background:var(--acc)}
+.gav,.oc-ceocard .gav{background:#2c3a55}
+.tthumb-book,.tthumb-article{background:#2b3240}
+@media(max-width:820px){ .nav-grp{padding:4px 0} .side-nav .nav-grp>button{padding:6px 10px} }
 </style>
 <link rel="icon" href="/assets/brand/favicon.ico?v=2" sizes="any">
 <link rel="icon" href="/assets/brand/favicon.svg?v=2" type="image/svg+xml">
@@ -731,30 +755,30 @@ a{color:var(--navy)}
     <nav class="side-nav">
       <div class="nav-grp" id="itSec" style="--dot:var(--mag2)">
         <div class="nav-sec biz">IM Genesis</div>
-        <button id="tabList" class="on">📋 리스트</button>
-        <button id="tabBoard">🗂 작업진행</button>
-        <button id="tabInsights">📈 분석</button>
-        <button id="tabQuote">🧾 견적서</button>
+        <button id="tabList" class="on"><svg class="ic"><use href="#i-list"/></svg> 리스트</button>
+        <button id="tabBoard"><svg class="ic"><use href="#i-kanban"/></svg> 작업진행</button>
+        <button id="tabInsights"><svg class="ic"><use href="#i-trend"/></svg> 분석</button>
+        <button id="tabQuote"><svg class="ic"><use href="#i-receipt"/></svg> 견적서</button>
       </div>
       <div class="nav-grp into-nav" id="intoSec" style="display:none;--dot:#c27c0e">
         <div class="nav-sec biz">캠프 · INTO</div>
-        <button class="into-nav" data-into="dash" style="display:none">📊 대시보드</button>
-        <button class="into-nav" data-into="board" style="display:none">🧭 캠프생 진행</button>
-        <button class="into-nav" data-into="docs" style="display:none">✈️ 출국 서류</button>
-        <button class="into-nav" data-into="notice" style="display:none">🔔 안내 일정 <span class="nbadge" id="intoNoticeBadge" style="display:none"></span></button>
-        <button class="into-nav" data-into="prog" style="display:none">🏕 캠프·세미나</button>
-        <button class="into-nav" data-into="work" style="display:none">📝 업무·매뉴얼</button>
-        <button class="into-nav" data-into="perm" style="display:none">🔐 권한 관리</button>
+        <button class="into-nav" data-into="dash" style="display:none"><svg class="ic"><use href="#i-chart"/></svg> 대시보드</button>
+        <button class="into-nav" data-into="board" style="display:none"><svg class="ic"><use href="#i-compass"/></svg> 캠프생 진행</button>
+        <button class="into-nav" data-into="docs" style="display:none"><svg class="ic"><use href="#i-plane"/></svg> 출국 서류</button>
+        <button class="into-nav" data-into="notice" style="display:none"><svg class="ic"><use href="#i-bell"/></svg> 안내 일정 <span class="nbadge" id="intoNoticeBadge" style="display:none"></span></button>
+        <button class="into-nav" data-into="prog" style="display:none"><svg class="ic"><use href="#i-tent"/></svg> 캠프·세미나</button>
+        <button class="into-nav" data-into="work" style="display:none"><svg class="ic"><use href="#i-pen"/></svg> 업무·매뉴얼</button>
+        <button class="into-nav" data-into="perm" style="display:none"><svg class="ic"><use href="#i-lock"/></svg> 권한 관리</button>
       </div>
       <div class="nav-grp" id="finSec" style="display:none;--dot:var(--mint)">
-        <div class="nav-sec biz">매출·정산 <span class="nav-lock" title="총관리자만 볼 수 있어요">🔒</span></div>
-        <button id="tabFin">💰 IM Genesis 매출·정산</button>
-        <button class="into-nav" data-into="fin" style="display:none">🎒 캠프 매출·정산</button>
+        <div class="nav-sec biz">매출·정산 <span class="nav-lock" title="총관리자만 볼 수 있어요"><svg class="ic"><use href="#i-lock"/></svg></span></div>
+        <button id="tabFin"><svg class="ic"><use href="#i-wallet"/></svg> IM Genesis 매출·정산</button>
+        <button class="into-nav" data-into="fin" style="display:none"><svg class="ic"><use href="#i-backpack"/></svg> 캠프 매출·정산</button>
       </div>
       <div class="nav-grp">
         <div class="nav-sec biz">회사 공통</div>
-        <button id="tabOrg">🏢 조직도</button>
-        <button id="tabTrain">🎓 직원 교육</button>
+        <button id="tabOrg"><svg class="ic"><use href="#i-building"/></svg> 조직도</button>
+        <button id="tabTrain"><svg class="ic"><use href="#i-cap"/></svg> 직원 교육</button>
       </div>
       <div style="display:none" aria-hidden="true">
         <button id="tabRevenue"></button><button id="tabReport"></button><button id="tabContract"></button>
@@ -762,7 +786,7 @@ a{color:var(--navy)}
     </nav>
     <div class="side-foot">
       <button class="btn-s" id="staffBtn" style="display:none">직원 관리</button>
-      <button class="btn-s" id="trashBtn" style="display:none">🗑 휴지통</button>
+      <button class="btn-s" id="trashBtn" style="display:none"><svg class="ic"><use href="#i-trash"/></svg> 휴지통</button>
       <button class="btn-s" id="refresh">새로고침</button>
       <button class="btn-s" id="logoutTop">로그아웃</button>
     </div>
@@ -771,7 +795,7 @@ a{color:var(--navy)}
     <div class="main-top">
       <div class="summary" id="summary"></div>
       <div class="main-actions">
-        <div class="bellwrap"><button class="btn-s bell" id="bellBtn" title="알림">🔔<span id="bellCount"></span></button><div class="bellpanel" id="bellPanel"></div></div>
+        <div class="bellwrap"><button class="btn-s bell" id="bellBtn" title="알림"><svg class="ic"><use href="#i-bell"/></svg><span id="bellCount"></span></button><div class="bellpanel" id="bellPanel"></div></div>
         <button class="btn-p" id="addBtn">+ 직접 의뢰 추가</button>
       </div>
     </div>
@@ -781,7 +805,7 @@ a{color:var(--navy)}
       <button id="scMine">내 작업</button>
     </div>
     <div style="margin-left:auto;position:relative;flex:0 1 320px;display:flex;align-items:center">
-      <input id="listSearch" placeholder="🔎 프로젝트명 · 담당자 검색" autocomplete="off" style="width:100%;border:1px solid var(--line);border-radius:22px;padding:9px 34px 9px 15px;font-size:.86rem;background:var(--panel)">
+      <input id="listSearch" placeholder="프로젝트명 · 담당자 검색" autocomplete="off" style="width:100%;border:1px solid var(--line);border-radius:22px;padding:9px 34px 9px 15px;font-size:.86rem;background:var(--panel)">
       <button id="listSearchClear" title="지우기" style="display:none;position:absolute;right:8px;border:none;background:transparent;color:var(--muted);font-size:1.1rem;cursor:pointer;line-height:1">&times;</button>
     </div>
   </div>
@@ -835,7 +859,7 @@ a{color:var(--navy)}
 </div></div>
 
 <div class="modal" id="qcModal"><div class="sheet" style="max-width:520px">
-  <div class="mhead"><div><h2>🧾 새 견적서</h2><div class="sub">고객 정보만 입력하면 견적번호가 자동 발행되고 견적서 편집 화면이 열립니다.</div></div><button class="x" id="qcX">&times;</button></div>
+  <div class="mhead"><div><h2><svg class="ic"><use href="#i-receipt"/></svg> 새 견적서</h2><div class="sub">고객 정보만 입력하면 견적번호가 자동 발행되고 견적서 편집 화면이 열립니다.</div></div><button class="x" id="qcX">&times;</button></div>
   <div class="mbody">
     <div class="frow">
       <div class="fld"><label>사업부</label><select id="qc_dba"><option value="@IM">IM Genesis</option><option value="무역">무역 (IM America Group Corp)</option><option value="캠프">캠프 (INTO Global Education)</option><option value="여행">여행 (IM Tour)</option></select></div>
@@ -855,7 +879,8 @@ a{color:var(--navy)}
   </div>
 </div></div>
 
-<script src="into.js?v=20261214c"></script>
+<script src="assets/icons.js?v=1"></script>
+<script src="into.js?v=20261219a"></script>
 <script>
 const SUPABASE_URL = "https://lnrugwschlcesaaertgc.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxucnVnd3NjaGxjZXNhYWVydGdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0ODczNzgsImV4cCI6MjA5NjA2MzM3OH0.JTpEUF2TO2NcuS1ak04hqd2IYfZ2bYn40L3EaLIwVGw";
@@ -1023,7 +1048,7 @@ const cName=code=>{const c=countries.find(x=>x.code===code);return c?c.name_en:(
 const isPMrank=r=>PM_RANKS.includes(r||'');
 let staffData=[], staffMode='list', staffSel=null, orgMembers=[], staffFilter='전체', staffUnit='all';
 // 소속 회사 목록 (aim.business_units) — 회사가 늘어나면 표에 한 줄 추가하면 화면에 자동 반영
-let BUNITS=[{key:'it',name:'IM Genesis',short:'IT',color:'#1E3C78',icon:'💻'},{key:'camp',name:'INTO 캠프·유학',short:'캠프·유학',color:'#B8731A',icon:'🎒'}];
+let BUNITS=[{key:'it',name:'IM Genesis',short:'IT',color:'#1E3C78',icon:''},{key:'camp',name:'INTO 캠프·유학',short:'캠프·유학',color:'#B8731A',icon:''}];
 const unitsOf=s=>Array.isArray(s&&s.units)?s.units.filter(k=>BUNITS.some(b=>b.key===k)):[];
 const adminOf=s=>!!(s&&(s.is_admin||s.role==='owner'));
 const unitPill=k=>{const b=BUNITS.find(x=>x.key===k);return b?`<span class="upill" style="color:${b.color}">${esc(b.short||b.name)}</span>`:'';};
@@ -1069,12 +1094,12 @@ function renderStaff(){
 function staffTeam(s){ if(isPMrank(s.rank)||s.rank==='대표'||s.role==='owner') return 'PM'; return s.department||'미배정'; }
 // 직원 목록: 소속 회사(IT · 캠프·유학 · 겸직 …)로 먼저 나누고, IT 안에서는 팀(PM·부서)으로
 function staffMaster(){
-  const card=s=>{const us=unitsOf(s);return `<button class="stcard ${s.id===staffSel?'on':''}" data-staff="${s.id}"><span class="avatar">${esc(initials(s.name))}</span><span class="stcard-b"><span class="stcard-n">${esc(s.name||'(이름없음)')} ${us.includes('it')?rankBadge(s.rank):''}</span><span class="dim" style="font-size:.75rem">${esc(s.email||'')}</span><span class="stcard-u">${adminOf(s)?'<span class="upill adm">⭐ 총관리자</span>':''}${s.role==='partner'?'<span class="upill" style="color:#8a5a12">캠프 파트너</span>':''}${us.map(unitPill).join('')}${(!us.length&&!adminOf(s)&&s.role!=='partner')?'<span class="upill" style="color:#8b93a3">소속 미지정</span>':''}</span></span><span class="stcard-s">${statusDot(s.status)}</span></button>`;};
+  const card=s=>{const us=unitsOf(s);return `<button class="stcard ${s.id===staffSel?'on':''}" data-staff="${s.id}"><span class="avatar">${esc(initials(s.name))}</span><span class="stcard-b"><span class="stcard-n">${esc(s.name||'(이름없음)')} ${us.includes('it')?rankBadge(s.rank):''}</span><span class="dim" style="font-size:.75rem">${esc(s.email||'')}</span><span class="stcard-u">${adminOf(s)?'<span class="upill adm"><svg class="ic"><use href="#i-star"/></svg> 총관리자</span>':''}${s.role==='partner'?'<span class="upill" style="color:#8a5a12">캠프 파트너</span>':''}${us.map(unitPill).join('')}${(!us.length&&!adminOf(s)&&s.role!=='partner')?'<span class="upill" style="color:#8b93a3">소속 미지정</span>':''}</span></span><span class="stcard-s">${statusDot(s.status)}</span></button>`;};
   const staffOnly=staffData.filter(s=>s.role!=='partner');
   const inU=(s,k)=>unitsOf(s).includes(k);
   const isBoth=s=>unitsOf(s).length>1;
-  const unitFilters=[['all','전체',staffData.length],['admin','⭐ 총관리자',staffData.filter(adminOf).length],
-    ...BUNITS.map(b=>[b.key,`${b.icon||''} ${b.name}`,staffOnly.filter(s=>inU(s,b.key)).length]),
+  const unitFilters=[['all','전체',staffData.length],['admin','<svg class="ic"><use href="#i-star"/></svg> 총관리자',staffData.filter(adminOf).length],
+    ...BUNITS.map(b=>[b.key,`${b.name}`,staffOnly.filter(s=>inU(s,b.key)).length]),
     ['both','겸직',staffOnly.filter(isBoth).length],['none','소속 미지정',staffOnly.filter(s=>!unitsOf(s).length&&!adminOf(s)).length]];
   if(staffData.some(s=>s.role==='partner')) unitFilters.push(['partner','캠프 파트너',staffData.filter(s=>s.role==='partner').length]);
   const uchips='<div class="staff-filter unit">'+unitFilters.map(([k,l,n])=>`<button class="${staffUnit===k?'on':''}" data-sunit="${k}">${l}${n?` ${n}`:''}</button>`).join('')+'</div>';
@@ -1087,10 +1112,10 @@ function staffMaster(){
     const used=new Set();
     const take=f=>{const g=act.filter(s=>!used.has(s.id)&&f(s));g.forEach(s=>used.add(s.id));return g;};
     listHTML=grp('승인 대기',pend,' <span class="dim" style="font-weight:500">· 소속 회사를 정하고 승인하세요</span>')
-      +grp('⭐ 총관리자',take(adminOf))
+      +grp('<svg class="ic"><use href="#i-star"/></svg> 총관리자',take(adminOf))
       +grp('캠프 파트너',take(s=>s.role==='partner'))
       +grp('겸직 · '+BUNITS.map(b=>b.short||b.name).join(' + '),take(isBoth))
-      +BUNITS.map(b=>grp(`${b.icon||''} ${b.name}`,take(s=>inU(s,b.key)))).join('')
+      +BUNITS.map(b=>grp(`${b.name}`,take(s=>inU(s,b.key)))).join('')
       +grp('소속 미지정',take(()=>true))
       +grp('접근 정지',rej);
   } else if(staffUnit==='it'){
@@ -1134,14 +1159,14 @@ function staffDetail(s){
   return `<div class="sd-top">
     <span class="avatar lg">${esc(initials(s.name))}</span>
     <div style="min-width:0"><h3 style="margin:0">${esc(s.name||'(이름없음)')}</h3><div class="dim">${esc(s.email||'')}</div></div>
-    ${adm?'<span class="upill adm" style="margin-left:auto;font-size:.76rem;padding:3px 10px">⭐ 총관리자</span>':''}
+    ${adm?'<span class="upill adm" style="margin-left:auto;font-size:.76rem;padding:3px 10px"><svg class="ic"><use href="#i-star"/></svg> 총관리자</span>':''}
   </div>
   ${partner?`<div class="sd-sec"><div class="sd-sech">캠프 파트너 계정</div><div class="dim" style="font-size:.82rem">외부 상담실장·학원 계정입니다. 본인이 소개한 캠프 학생만 볼 수 있고, 권한은 <b>캠프 › 권한 관리</b>에서 바꿉니다.</div></div>`:`<div class="sd-sec">
     <div class="sd-sech">소속 회사 <span class="dim">· 둘 다 하는 직원은 모두 선택 (겸직)</span></div>
-    <div class="unit-tg">${BUNITS.map(b=>{const on=us.includes(b.key);return `<button type="button" class="${on?'on':''}" style="--uc:${b.color}" data-unit-tg="${esc(b.key)}" data-id="${s.id}" aria-pressed="${on}"><span class="ck">${on?'✓':''}</span>${b.icon||''} ${esc(b.name)}</button>`;}).join('')}</div>
+    <div class="unit-tg">${BUNITS.map(b=>{const on=us.includes(b.key);return `<button type="button" class="${on?'on':''}" style="--uc:${b.color}" data-unit-tg="${esc(b.key)}" data-id="${s.id}" aria-pressed="${on}"><span class="ck">${on?'✓':''}</span>${esc(b.name)}</button>`;}).join('')}</div>
     ${us.length?'':`<div class="dim" style="font-size:.78rem;margin-top:8px">${adm?'총관리자는 소속과 관계없이 모든 회사 화면을 볼 수 있어요.':'소속 회사를 고르면 그 회사 화면만 보이게 됩니다. (미지정이면 우선 IM Genesis 화면이 보여요)'}</div>`}
     <div class="sd-sech" style="margin-top:14px">총관리자 <span class="dim">· 매출·정산, 직원 관리, 캠프 권한 관리</span></div>
-    <div class="unit-tg"><button type="button" class="${adm?'on':''}" style="--uc:#0F2453" data-admin-tg="1" data-id="${s.id}" ${(owner||(me&&s.id===me.id))?'disabled title="대표 계정·본인은 여기서 바꿀 수 없어요"':''}><span class="ck">${adm?'✓':''}</span>⭐ 총관리자${owner?' (대표 계정)':''}</button></div>
+    <div class="unit-tg"><button type="button" class="${adm?'on':''}" style="--uc:#0F2453" data-admin-tg="1" data-id="${s.id}" ${(owner||(me&&s.id===me.id))?'disabled title="대표 계정·본인은 여기서 바꿀 수 없어요"':''}><span class="ck">${adm?'✓':''}</span><svg class="ic"><use href="#i-star"/></svg> 총관리자${owner?' (대표 계정)':''}</button></div>
   </div>`}
   <div class="sd-grid">
     <div class="sd-fld"><label>이름</label><input id="staffName" data-id="${s.id}" value="${esc(s.name||'')}"></div>
@@ -1301,7 +1326,7 @@ function orgChart(ro){
     ${branchM.length?`<div class="oc-stem"></div><div class="oc-cap">Branch Representatives</div><div class="oc-stem" style="height:12px"></div><div class="oc-row">${branchM.map(m=>govCard(m)).join('')}</div>`:''}
     <div class="oc-stem"></div>
     <div class="oc-cap">Project Managers · by country</div>
-    <div class="olv opm-row">${pmSlots}${pmLegacy.length?`<div class="onode"><div class="opm-slot" ${ro?'':'data-drop'} data-pm="NONE"><div class="opm-slot-h dim">🌐 No country</div>${pmLegacy.map(s=>orgPersonCard(s,!ro,false)).join('')}</div></div>`:''}</div>
+    <div class="olv opm-row">${pmSlots}${pmLegacy.length?`<div class="onode"><div class="opm-slot" ${ro?'':'data-drop'} data-pm="NONE"><div class="opm-slot-h dim"><svg class="ic"><use href="#i-globe"/></svg> No country</div>${pmLegacy.map(s=>orgPersonCard(s,!ro,false)).join('')}</div></div>`:''}</div>
     <div class="oc-stem"></div>
     <div class="oc-cap">Teams</div>
     <div class="olv oboard">${cols}</div>
@@ -1495,7 +1520,7 @@ async function autoDueNotify(){
     const latest=(!cur.error&&cur.data&&Array.isArray(cur.data.comments))?[...cur.data.comments]:[...list];
     if(latest.some(c=>c&&c.sys&&typeof c.text==='string'&&c.text.indexOf(marker)>=0))continue;
     const dd=ddayInfo(due); const over=dd?dd.label.replace('D+','')+'일 지남':'';
-    latest.push({who:'시스템',text:`⚠️ ${marker}이 지났습니다${over?` (${over})`:''}. 상태를 업데이트하거나 마감일을 조정해 주세요.`,at:new Date().toISOString(),sys:true});
+    latest.push({who:'시스템',text:`${marker}이 지났습니다${over?` (${over})`:''}. 상태를 업데이트하거나 마감일을 조정해 주세요.`,at:new Date().toISOString(),sys:true});
     const {error}=await sb.from('requests').update({comments:latest}).eq('id',r.id);
     if(!error){ r.comments=latest; if(selId===r.id)openDetail(r.id); }
   }
@@ -1559,7 +1584,7 @@ function toggleBell(){
   p.innerHTML = list.length ? list.map(n=>{
     const tag=n.kind==='over'?'<span class="ntag over">지남</span>':n.kind==='soon'?'<span class="ntag soon">임박</span>':n.kind==='renew'?'<span class="ntag soon">갱신</span>':'<span class="ntag new">새 의뢰</span>';
     return `<div class="nitem" data-id="${n.r.id}">${tag}<div class="nmain"><div class="nt">${esc(n.r.org_name)||'(이름없음)'}</div><div class="nsub">${n.r.assignee?esc(n.r.assignee)+' · ':''}${n.dd?n.dd.label:''}${n.r.due_date?' · '+n.r.due_date:''}</div></div></div>`;
-  }).join('') : '<div class="nempty">새로운 알림이 없어요 🎉</div>';
+  }).join('') : '<div class="nempty">새로운 알림이 없어요</div>';
   p.style.display='block';
   p.querySelectorAll('.nitem[data-id]').forEach(x=>x.addEventListener('click',()=>{p.style.display='none';const v=x.dataset.id;if(String(v).charAt(0)==='c'){setView('contract');}else openDetail(Number(v));}));
   // 지금 보인 알림을 모두 "확인함"으로 기록 → 배지 사라짐. 새/새로 지난 알림이 생기면 다시 표시.
@@ -1612,7 +1637,7 @@ function setScope(s){scope=s;
 }
 // ---- 재무(매출·정산) 묶음 · 권한 ----
 const FIN_VIEWS=['revenue','report','contract'];
-const FIN_TABS=[['revenue','📊 현황'],['report','📅 월간'],['contract','🔁 유지보수']];
+const FIN_TABS=[['revenue','<svg class="ic"><use href="#i-chart"/></svg> 현황'],['report','<svg class="ic"><use href="#i-calendar"/></svg> 월간'],['contract','<svg class="ic"><use href="#i-repeat"/></svg> 유지보수']];
 let lastFin=null;
 // 매출·마진·유지보수는 총관리자만 (staff.is_admin · DB의 aim.is_admin()과 같은 기준)
 function canFinance(){ return isAdmin(); }
@@ -1621,7 +1646,7 @@ function renderFinTabs(v){
   if(!FIN_VIEWS.includes(v)){ el.style.display='none'; return; }
   const tabs=canFinance()?FIN_TABS:[];
   el.style.display='flex';
-  el.innerHTML=`<span class="fin-t">💰 매출·정산</span><div class="tabs">${tabs.map(([k,l])=>`<button class="${v===k?'on':''}" data-fin="${k}">${l}</button>`).join('')}</div>${canFinance()?'':'<span class="dim" style="font-size:.8rem">매출·마진·유지보수는 총관리자만 볼 수 있어요</span>'}`;
+  el.innerHTML=`<span class="fin-t"><svg class="ic"><use href="#i-wallet"/></svg> 매출·정산</span><div class="tabs">${tabs.map(([k,l])=>`<button class="${v===k?'on':''}" data-fin="${k}">${l}</button>`).join('')}</div>${canFinance()?'':'<span class="dim" style="font-size:.8rem">매출·마진·유지보수는 총관리자만 볼 수 있어요</span>'}`;
   el.querySelectorAll('[data-fin]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.fin)));
 }
 function setView(v){
@@ -1701,7 +1726,7 @@ function renderReport(){
   const mQuotes=dbaQuotes().filter(x=>inM(x.quoted_at)).sort((a,b)=>String(b.quoted_at||'').localeCompare(String(a.quoted_at||'')));
   const quoteCard=`<div class="ins-card ins-wide"><h3>견적서 관리 <span class="dim" style="font-weight:500;font-size:.78rem">· 이번달 발행 ${mQuotes.length}건</span></h3>
     ${mQuotes.length?`<div class="qwrap"><table class="qtable"><thead><tr><th>견적번호</th><th>거래처</th><th>상태</th><th>발행일</th><th>금액</th><th></th></tr></thead><tbody>
-      ${mQuotes.map(x=>`<tr><td class="qno">${esc(x.quote_no)}</td><td>${esc(x.org_name)||'(이름없음)'}</td><td class="dim">${esc(qState(x))}</td><td class="dim">${String(x.quoted_at||'').slice(0,10)}</td><td style="font-weight:700">${x.amount?fmtWon(x.amount):'<span class="dim">-</span>'}</td><td><button class="qdl" data-qid="${x.id}">📄 PDF</button></td></tr>`).join('')}
+      ${mQuotes.map(x=>`<tr><td class="qno">${esc(x.quote_no)}</td><td>${esc(x.org_name)||'(이름없음)'}</td><td class="dim">${esc(qState(x))}</td><td class="dim">${String(x.quoted_at||'').slice(0,10)}</td><td style="font-weight:700">${x.amount?fmtWon(x.amount):'<span class="dim">-</span>'}</td><td><button class="qdl" data-qid="${x.id}"><svg class="ic"><use href="#i-file"/></svg> PDF</button></td></tr>`).join('')}
     </tbody></table></div>`:'<p class="dim">이번달 발행한 견적서가 없어요. 견적 관리 탭에서 발행하세요.</p>'}</div>`;
   const kpi=(label,val,tone)=>`<div class="scard ${tone||''}"><div class="n" style="font-size:1.2rem">${val}</div><div class="l">${label}</div></div>`;
   const both=(k,u)=>fmtMoney(k,'KRW')+(u?` <span style="font-size:.8em;opacity:.8">+ ${fmtMoney(u,'USD')}</span>`:'');
@@ -1759,7 +1784,7 @@ function renderQuotes(){
   const stSel=r=>`<select class="qstate" data-qid="${r.id}" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:.8rem;font-weight:700;color:${QSTATE_COLOR[qState(r)]};background:var(--panel)">${QSTATES.map(s=>`<option value="${s}" ${qState(r)===s?'selected':''}>${s}</option>`).join('')}</select>`;
   el.innerHTML=`
     <div class="main-top" style="margin-bottom:14px">
-      <div><h2 style="margin:0;font-size:1.4rem">🧾 견적 관리 <span class="dim" style="font-size:.86rem;font-weight:600">· ${esc(dba==='전체'?'전체 사업부':dbaBrand(dba))}</span></h2></div>
+      <div><h2 style="margin:0;font-size:1.4rem"><svg class="ic"><use href="#i-receipt"/></svg> 견적 관리 <span class="dim" style="font-size:.86rem;font-weight:600">· ${esc(dba==='전체'?'전체 사업부':dbaBrand(dba))}</span></h2></div>
       <div class="main-actions"><button class="btn-p" id="qcNew">＋ 새 견적서</button></div>
     </div>
     <div class="summary" style="margin:0 0 16px">
@@ -1769,7 +1794,7 @@ function renderQuotes(){
       ${kpi('수락 합계', fmtWon(acceptedSum))}
     </div>
     <div class="toolbar" style="margin-bottom:12px">
-      <input id="qSearch" placeholder="🔎 고객명 · 견적번호 검색" value="${esc(quoteQ)}" style="flex:1;max-width:360px;border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-size:.9rem">
+      <input id="qSearch" placeholder="고객명 · 견적번호 검색" value="${esc(quoteQ)}" style="flex:1;max-width:360px;border:1px solid var(--line);border-radius:10px;padding:9px 13px;font-size:.9rem">
     </div>
     ${list.length?`<div class="qwrap"><table class="qtable"><thead><tr><th>견적번호</th>${showDba?'<th>사업부</th>':''}<th>고객 / 단체</th><th>담당자</th><th>금액</th><th>발행일</th><th>상태</th><th>액션</th></tr></thead><tbody>
       ${list.map(r=>`<tr>
@@ -1781,15 +1806,15 @@ function renderQuotes(){
         <td class="dim">${String(r.quoted_at||'').slice(0,10)}</td>
         <td>${stSel(r)}</td>
         <td style="white-space:nowrap">
-          <button class="qdl qedit" data-qid="${r.id}" style="color:#4f6386">✏️ 편집</button>
-          <button class="qdl" data-qpdf="${r.id}">📄 PDF</button>
-          <button class="qdl qlink" data-qid="${r.id}">🔗 링크</button>
+          <button class="qdl qedit" data-qid="${r.id}" style="color:#4f6386"><svg class="ic"><use href="#i-pencil"/></svg> 편집</button>
+          <button class="qdl" data-qpdf="${r.id}"><svg class="ic"><use href="#i-file"/></svg> PDF</button>
+          <button class="qdl qlink" data-qid="${r.id}"><svg class="ic"><use href="#i-link"/></svg> 링크</button>
           ${r.request_id?`<button class="qdl qopen" data-rid="${r.request_id}" title="프로젝트" style="color:#6b7487">프로젝트</button>`:''}
-          ${isOwner()?`<button class="qdl qdel" data-qdel="${r.id}" title="삭제(대표 전용)" style="color:#c0453a">🗑️</button>`:''}
+          ${isOwner()?`<button class="qdl qdel" data-qdel="${r.id}" title="삭제(대표 전용)" style="color:#c0453a"><svg class="ic"><use href="#i-trash"/></svg></button>`:''}
         </td></tr>`).join('')}
     </tbody></table></div>`
     :`<div class="empty" style="text-align:center;padding:50px 20px;color:var(--muted)">
-        <div style="font-size:2.4rem;margin-bottom:8px">🧾</div>
+        <div style="font-size:2.4rem;margin-bottom:8px"><svg class="ic"><use href="#i-receipt"/></svg></div>
         <div style="font-weight:700;color:var(--ink2);margin-bottom:4px">${q?'검색 결과가 없어요.':'아직 발행한 견적서가 없어요.'}</div>
         <div style="font-size:.88rem">${q?'':'“＋ 새 견적서” 로 바로 견적서를 만들어 보세요.'}</div>
       </div>`}`;
@@ -1823,11 +1848,11 @@ function detailQuotesHTML(r){
       <span class="badge" style="background:${QSTATE_COLOR[st]}1a;color:${QSTATE_COLOR[st]};font-weight:700">${st}</span>
       <span style="font-weight:700">${q.amount?fmtWon(q.amount):'<span class="dim">-</span>'}</span>
       <span class="dim" style="font-size:.8rem">${String(q.quoted_at||'').slice(0,10)}</span>
-      <span class="qrow-acts"><button class="qdl" data-qedit="${q.id}" style="color:#4f6386">✏️ 편집</button><button class="qdl" data-qpdf2="${q.id}">📄 PDF</button>${isOwner()?`<button class="qdl" data-qdel="${q.id}" style="color:#c0453a" title="삭제(대표 전용)">🗑️</button>`:''}</span>
+      <span class="qrow-acts"><button class="qdl" data-qedit="${q.id}" style="color:#4f6386"><svg class="ic"><use href="#i-pencil"/></svg> 편집</button><button class="qdl" data-qpdf2="${q.id}"><svg class="ic"><use href="#i-file"/></svg> PDF</button>${isOwner()?`<button class="qdl" data-qdel="${q.id}" style="color:#c0453a" title="삭제(대표 전용)"><svg class="ic"><use href="#i-trash"/></svg></button>`:''}</span>
     </div>`;
   }).join('') : '<div class="dim" style="padding:6px 2px;font-size:.86rem">아직 견적서가 없어요. 아래 “새 견적서 만들기”로 만들어 보세요.</div>';
   return `<div class="qsec">
-    <div class="qsec-head"><label style="font-size:.76rem;font-weight:700;color:var(--navy);letter-spacing:.3px">🧾 견적서 <span class="dim" style="font-weight:500">· ${qs.length}건</span></label></div>
+    <div class="qsec-head"><label style="font-size:.76rem;font-weight:700;color:var(--navy);letter-spacing:.3px"><svg class="ic"><use href="#i-receipt"/></svg> 견적서 <span class="dim" style="font-weight:500">· ${qs.length}건</span></label></div>
     <div class="qrows">${rowsHtml}</div>
   </div>`;
 }
@@ -1887,8 +1912,8 @@ function renderInsights(){
   const notDone=dueByToday.filter(r=>!isClosed(r)).sort((a,b)=>dueOf(a)<dueOf(b)?-1:1);
   const doneCnt=dueByToday.length-notDone.length;
   const todayCard=`<div class="today-card ${notDone.length?'warn':''}">
-    <h3 style="margin:0 0 ${notDone.length?'12px':'0'}">📌 오늘까지 마감 현황 <span class="dim" style="font-weight:500;font-size:.8rem">· 완료 ${doneCnt} · 미완료 ${notDone.length}</span></h3>
-    ${notDone.length?notDone.map(r=>{const dd=ddayInfo(dueOf(r));return `<div class="today-row" data-id="${r.id}"><span class="t">${esc(r.org_name)||'(이름없음)'}</span><span class="dim">${r.assignee?esc(r.assignee)+' · ':''}${esc(r.status||'')}</span><span class="dday ${dd?dd.tone:''}" style="font-weight:800">${dd?dd.label:''} · ${dueOf(r)}</span></div>`;}).join(''):'<div class="dim">오늘까지 마감이 모두 처리됐어요 ✅</div>'}
+    <h3 style="margin:0 0 ${notDone.length?'12px':'0'}"><svg class="ic"><use href="#i-pin"/></svg> 오늘까지 마감 현황 <span class="dim" style="font-weight:500;font-size:.8rem">· 완료 ${doneCnt} · 미완료 ${notDone.length}</span></h3>
+    ${notDone.length?notDone.map(r=>{const dd=ddayInfo(dueOf(r));return `<div class="today-row" data-id="${r.id}"><span class="t">${esc(r.org_name)||'(이름없음)'}</span><span class="dim">${r.assignee?esc(r.assignee)+' · ':''}${esc(r.status||'')}</span><span class="dday ${dd?dd.tone:''}" style="font-weight:800">${dd?dd.label:''} · ${dueOf(r)}</span></div>`;}).join(''):'<div class="dim">오늘까지 마감이 모두 처리됐어요 <svg class="ic"><use href="#i-check"/></svg></div>'}
   </div>`;
   const kpi=(l,v,t)=>`<div class="scard ${t||''}"><div class="n" style="font-size:1.35rem">${v}</div><div class="l">${l}</div></div>`;
   const kpis=`<div class="summary" style="margin:0 0 16px">${kpi('진행중 전체',totalActive+'건')}${kpi('미지정',unassigned+'건',unassigned?'warn':'')}${kpi('직원 수',stat.length+'명')}${kpi('가장 바쁨',esc(busiest))}</div>`;
@@ -1935,7 +1960,7 @@ function renderList(){
   const doneCount=rows.filter(isDone).length, activeCount=rows.length-doneCount;
   el.innerHTML='<div class="listwrap">'+
     '<div class="lrow head"><div>#</div><div>단체명</div><div class="hide-m">방식</div><div class="hide-m">담당자</div><div class="hide-m">마감</div><div>상태</div></div>'+
-    rows.map((r,i)=>`${(doneCount&&i===activeCount)?`<div class="donedivider">✅ 완료 · ⏸ 보류 · ✕ 취소 <span>${doneCount}건</span></div>`:''}<div class="lrow${isDone(r)?' done':''}" data-id="${r.id}">
+    rows.map((r,i)=>`${(doneCount&&i===activeCount)?`<div class="donedivider"><svg class="ic"><use href="#i-check"/></svg> 완료 · <svg class="ic"><use href="#i-pause"/></svg> 보류 · ✕ 취소 <span>${doneCount}건</span></div>`:''}<div class="lrow${isDone(r)?' done':''}" data-id="${r.id}">
       <div class="idx">${i+1}</div>
       <div class="org"><span class="org-n">${esc(r.org_name)||'(이름없음)'}</span>${srcBadge(r)}${r.region?`<span class="rbadge" style="background:${REGION_COLOR[r.region]||'#4f6386'}1a;color:${REGION_COLOR[r.region]||'#4f6386'}">${flagOf(r.region)} ${esc(REGION_LABEL[r.region]||r.region)}</span>`:''}<span class="dim org-meta">${r.request_type?esc(r.request_type)+' · ':''}${fmtDate(r.created_at)}</span>${isOwner()?`<select class="rowregion" data-id="${r.id}"><option value="" ${!r.region?'selected':''}>지역-</option>${REGIONS.map(([v,l])=>`<option value="${v}" ${r.region===v?'selected':''}>${l}</option>`).join('')}</select>`:''}</div>
       <div class="hide-m dim">${MODE_LABEL[r.mode]||r.mode||esc(r.request_type)||'-'}</div>
@@ -2028,8 +2053,8 @@ function dayListHTML(name){
       <div class="dayhead-d">${logDate.slice(5).replace('-','.')} (${wd})${rel?` <span class="dtag">${rel}</span>`:''}</div>
       <button class="dnav" data-dnav="1">내일 ›</button>
     </div>
-    <div class="daysec"><div class="daysec-h">✅ 한 일 <span>${done.length}</span></div>${doneHTML}</div>
-    <div class="daysec"><div class="daysec-h">📌 할 일 <span>${todo.length}</span></div>${todoHTML}</div>`;
+    <div class="daysec"><div class="daysec-h"><svg class="ic"><use href="#i-check"/></svg> 한 일 <span>${done.length}</span></div>${doneHTML}</div>
+    <div class="daysec"><div class="daysec-h"><svg class="ic"><use href="#i-pin"/></svg> 할 일 <span>${todo.length}</span></div>${todoHTML}</div>`;
 }
 function dayLogBlock(name){ ensureLog(); return `<div class="daylog"><div class="daylog-main">${dayListHTML(name)}</div><div class="daylog-cal">${calendarHTML(name)}</div></div>`; }
 function wireDayLog(el,name,rerender){
@@ -2048,7 +2073,7 @@ function renderMyTodos(el){
   const tasks=[];
   rows.forEach(r=>{(Array.isArray(r.checklist)?r.checklist:[]).forEach((t,ti)=>{if((t.a||'')===meName&&effStage(t)!=='끝')tasks.push({r,ti,tid:t.id||'',label:t.t,stage:effStage(t),due:t.due||''});});});
   tasks.forEach(it=>it.b=bucket(it.due)); tasks.sort(byUrgency);
-  const secs=[{k:0,t:'🔴 지남 · 오늘 마감',c:'over'},{k:1,t:'🟠 임박 (3일 이내)',c:'soon'},{k:2,t:'📌 예정',c:''},{k:3,t:'🗓 기한 없음',c:'muted'}];
+  const secs=[{k:0,t:'<i class="icdot over"></i>지남 · 오늘 마감',c:'over'},{k:1,t:'<i class="icdot soon"></i>임박 (3일 이내)',c:'soon'},{k:2,t:'<svg class="ic"><use href="#i-pin"/></svg> 예정',c:''},{k:3,t:'<svg class="ic"><use href="#i-calendar"/></svg> 기한 없음',c:'muted'}];
   let taskBody='';
   secs.forEach(sec=>{const list=tasks.filter(it=>it.b===sec.k);if(!list.length)return;
     taskBody+=`<div class="todo-sec"><div class="todo-h ${sec.c}">${sec.t}<span>${list.length}</span></div>`+
@@ -2058,7 +2083,7 @@ function renderMyTodos(el){
         ${dd?`<span class="dday ${dd.tone}">${dd.label}${it.due?' · '+it.due:''}</span>`:'<span class="dim" style="font-size:.76rem">기한 없음</span>'}
       </div>`;}).join('')+'</div>';
   });
-  if(!tasks.length) taskBody='<div class="dim" style="padding:20px;text-align:center">나에게 배정된 할 일이 없어요 🎉</div>';
+  if(!tasks.length) taskBody='<div class="dim" style="padding:20px;text-align:center">나에게 배정된 할 일이 없어요</div>';
   // 2) 담당 프로젝트
   const projs=[];
   rows.forEach(r=>{if(mineMatch(r)&&!isClosed(r))projs.push({r,stage:r.status||'접수·견적',due:dueOf(r)});});
@@ -2070,8 +2095,8 @@ function renderMyTodos(el){
     </div>`;}).join('')+'</div>'):'<div class="dim" style="padding:20px;text-align:center">담당 프로젝트가 없어요.</div>';
   el.innerHTML=`<div class="todo-top"><b>${esc(meName||'내')} 님의 작업</b></div>`
     +dayLogBlock(meName)
-    +`<div class="todo" style="margin-top:20px"><div class="todo-top" style="font-size:.95rem;margin-bottom:10px"><b>✅ 급한 할 일</b><span class="dim"> · 내 세부 작업 · 마감 급한 순</span></div>${taskBody}</div>`
-    +`<div class="todo" style="margin-top:22px"><div class="todo-top" style="font-size:.95rem;margin-bottom:10px"><b>📁 담당 프로젝트</b><span class="dim"> · ${myRegion()?((REGION_LABEL[myRegion()]||myRegion())+' 프로젝트 전체(PM) · '):''}마감 급한 순</span></div>${projBody}</div>`;
+    +`<div class="todo" style="margin-top:20px"><div class="todo-top" style="font-size:.95rem;margin-bottom:10px"><b><svg class="ic"><use href="#i-check"/></svg> 급한 할 일</b><span class="dim"> · 내 세부 작업 · 마감 급한 순</span></div>${taskBody}</div>`
+    +`<div class="todo" style="margin-top:22px"><div class="todo-top" style="font-size:.95rem;margin-bottom:10px"><b><svg class="ic"><use href="#i-folder"/></svg> 담당 프로젝트</b><span class="dim"> · ${myRegion()?((REGION_LABEL[myRegion()]||myRegion())+' 프로젝트 전체(PM) · '):''}마감 급한 순</span></div>${projBody}</div>`;
   wireDayLog(el,meName,()=>renderMyTodos(el));
   el.querySelectorAll('.todo-item[data-id]').forEach(x=>x.addEventListener('click',()=>openDetail(Number(x.dataset.id))));
   el.querySelectorAll('.mystage').forEach(sel=>{
@@ -2092,9 +2117,9 @@ async function setTaskStage(rid,tid,stage){
 // ===== 직원 교육 (트레이닝) =====
 const TRAIN_CATS=['디자인','테크','마케팅','철학·인문','크리에이티브','리더십·마인드셋','공통'];
 const TRAIN_COLOR={'디자인':'#6a4fc0','테크':'#4f6386','마케팅':'#a8741a','철학·인문':'#3c7f78','크리에이티브':'#b8407f','리더십·마인드셋':'#6a5fa0','공통':'#5f6672'};
-const TRAIN_KINDS=[['video','📺 영상'],['book','📖 도서'],['article','🔗 아티클']];
+const TRAIN_KINDS=[['video','영상'],['book','도서'],['article','아티클']];
 function kindOf(t){return t.kind||'video';}
-function kindIcon(k){return k==='book'?'📖':k==='article'?'🔗':'📺';}
+function kindIcon(k){return k==='book'?'<svg class="ic"><use href="#i-book"/></svg>':k==='article'?'<svg class="ic"><use href="#i-link"/></svg>':'<svg class="ic"><use href="#i-video"/></svg>';}
 function doneLabel(t){return kindOf(t)==='book'?'완독':'완료';}
 function ytId(u){if(!u)return'';const m=String(u).match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:'';}
 function isOwner(){return !!(me&&me.role==='owner');}
@@ -2159,7 +2184,7 @@ function trainList(){
   const reqTot=trainings.filter(t=>t.required).length, reqDone=trainings.filter(t=>t.required&&myDone(t)).length;
   const progHTML=`<div class="tprog">
      ${prog.map(p=>`<span class="tprog-i" style="border-color:${TRAIN_COLOR[p.c]}"><b style="color:${TRAIN_COLOR[p.c]}">${p.c}</b> ${p.done}/${p.total}</span>`).join('')||'<span class="dim">아직 등록된 교육이 없어요.</span>'}
-     ${reqTot?`<span class="tprog-i ${reqDone<reqTot?'warn':''}">필수 ${reqDone}/${reqTot} ${reqDone<reqTot?'⚠':'✅'}</span>`:''}
+     ${reqTot?`<span class="tprog-i ${reqDone<reqTot?'warn':''}">필수 ${reqDone}/${reqTot} ${reqDone<reqTot?'<svg class="ic"><use href="#i-alert"/></svg>':'<svg class="ic"><use href="#i-check"/></svg>'}</span>`:''}
    </div>`;
   const chips='<div class="btype">'+cats.map(c=>`<button class="${trainCat===c?'on':''}" data-tcat="${esc(c)}">${c}</button>`).join('')+'</div>';
   const list=(trainCat==='전체'?trainings:trainings.filter(t=>t.category===trainCat));
@@ -2170,14 +2195,14 @@ function trainList(){
     const badge=done?`<span class="tdone-badge">✓ ${doneLabel(t)}</span>`:'';
     const thumb=k==='video'
       ? `<div class="tthumb">${id?`<img src="https://img.youtube.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy">`:'<div class="tthumb-x">▶</div>'}${badge}</div>`
-      : `<div class="tthumb tthumb-${k}"><div class="tthumb-x">${k==='book'?'📖':'🔗'}</div>${badge}</div>`;
+      : `<div class="tthumb tthumb-${k}"><div class="tthumb-x">${k==='book'?'<svg class="ic"><use href="#i-book"/></svg>':'<svg class="ic"><use href="#i-link"/></svg>'}</div>${badge}</div>`;
     return `<div class="tcard" data-tid="${t.id}">
       ${thumb}
       <div class="tcard-b">
         <div class="tcard-top"><span class="tcat" style="background:${TRAIN_COLOR[t.category]||'#888'}">${esc(t.category||'공통')}</span>${t.required?'<span class="treq">필수</span>':''}${t.required&&t.due_date?(()=>{const dd=ddayInfo(t.due_date);return `<span class="tdue-badge ${dd?dd.tone:''}">~${String(t.due_date).slice(5)}</span>`;})():''}<span class="tkind">${kindIcon(k)}</span></div>
         <div class="tcard-t">${esc(t.title||'')}</div>
         ${k==='book'&&t.author?`<div class="dim" style="font-size:.76rem;margin:-2px 0 5px">✍ ${esc(t.author)}</div>`:''}
-        <div class="tcard-m dim">👥 ${cnt}명 ${doneLabel(t)} · 💬 ${nc}</div>
+        <div class="tcard-m dim"><svg class="ic"><use href="#i-users"/></svg> ${cnt}명 ${doneLabel(t)} · <svg class="ic"><use href="#i-message"/></svg> ${nc}</div>
       </div>
     </div>`;}).join(''):'<div class="dim" style="padding:24px;text-align:center;grid-column:1/-1">이 분야의 자료가 아직 없어요.</div>';
   return `<div class="staff-head"><div><h2 style="margin:0">직원 교육 · 성장</h2><div class="dim" style="font-size:.84rem">영상·도서로 배우고 느낀점을 남겨요 · 실무 + 성장</div></div><div style="display:flex;gap:8px;align-items:center">${trainModeToggle()}${addBtn}</div></div>
@@ -2197,7 +2222,7 @@ function trainForm(t){t=t||{};
     <input id="tf_author" placeholder="저자 (도서일 때)" value="${esc(t.author||'')}">
     <input id="tf_url" placeholder="링크 — 영상: 유튜브 / 도서: 소개·구매(선택) / 아티클: URL" value="${esc(t.url||'')}">
     <textarea id="tf_desc" placeholder="설명 / 추천 이유 (선택)" rows="2">${esc(t.description||'')}</textarea>
-    <textarea id="tf_ceo" placeholder="💬 대표 한마디 — 왜 이걸 보게 하나요? (선택)" rows="2">${esc(t.ceo_msg||'')}</textarea>
+    <textarea id="tf_ceo" placeholder="대표 한마디 — 왜 이걸 보게 하나요? (선택)" rows="2">${esc(t.ceo_msg||'')}</textarea>
     <div class="tform-act"><button class="btn-p" id="tf_save">${t.id?'저장':'추가'}</button><button class="btn-s" id="tf_cancel">취소</button></div>
   </div>`;
 }
@@ -2212,18 +2237,18 @@ function trainDetail(t){
   const doneNames=cnt.map(d=>esc(d.name)).join(', ');
   const media = k==='video'
     ? `<div class="tvid">${id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}" title="video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`:`<a href="${esc(t.url)}" target="_blank" class="dim">${esc(t.url)}</a>`}</div>`
-    : `<div class="tbook"><div class="tbook-ic">${k==='book'?'📖':'🔗'}</div><div style="min-width:0"><div class="tbook-t">${esc(t.title||'')}</div>${t.author?`<div class="dim">✍ ${esc(t.author)}</div>`:''}${t.url?`<a class="tbook-link" href="${esc(t.url)}" target="_blank">${k==='book'?'📗 책 정보 보기':'🔗 링크 열기'}</a>`:''}</div></div>`;
-  const ceo = t.ceo_msg?`<div class="tceo"><div class="tceo-h">💬 대표 한마디</div><div class="tceo-t">${esc(t.ceo_msg)}</div></div>`:'';
+    : `<div class="tbook"><div class="tbook-ic">${k==='book'?'<svg class="ic"><use href="#i-book"/></svg>':'<svg class="ic"><use href="#i-link"/></svg>'}</div><div style="min-width:0"><div class="tbook-t">${esc(t.title||'')}</div>${t.author?`<div class="dim">✍ ${esc(t.author)}</div>`:''}${t.url?`<a class="tbook-link" href="${esc(t.url)}" target="_blank">${k==='book'?'<svg class="ic"><use href="#i-book"/></svg> 책 정보 보기':'<svg class="ic"><use href="#i-link"/></svg> 링크 열기'}</a>`:''}</div></div>`;
+  const ceo = t.ceo_msg?`<div class="tceo"><div class="tceo-h"><svg class="ic"><use href="#i-message"/></svg> 대표 한마디</div><div class="tceo-t">${esc(t.ceo_msg)}</div></div>`:'';
   const notePh = k==='book'?'이 책에서 느낀 점이나 배운 점을 적어보세요 (독후감)':'이 자료에서 느낀 점이나 배운 점을 적어보세요';
   return `<div class="tdet">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="btn-s tback" id="trBack">‹ 목록</button><button class="btn-s" id="trShare">🔗 공유 링크 복사</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><button class="btn-s tback" id="trBack">‹ 목록</button><button class="btn-s" id="trShare"><svg class="ic"><use href="#i-link"/></svg> 공유 링크 복사</button></div>
     <div class="tdet-head"><span class="tcat" style="background:${TRAIN_COLOR[t.category]||'#888'}">${esc(t.category||'공통')}</span><span class="tkind">${kindIcon(k)}</span>${t.required?'<span class="treq">필수</span>':''}${t.required&&t.due_date?(()=>{const dd=ddayInfo(t.due_date);return `<span class="tdue-badge ${dd?dd.tone:''}">마감 ${String(t.due_date).slice(5)}${dd?` · ${dd.label}`:''}</span>`;})():''}<h2 style="margin:6px 0 0">${esc(t.title||'')}</h2></div>
     ${media}
     ${ceo}
     ${t.description?`<p class="tdesc">${esc(t.description)}</p>`:''}
     <div class="tdet-bar">
       <button class="btn-${done?'s':'p'}" id="trDone">${done?`✓ ${doneLabel(t)}함 (취소)`:`${doneLabel(t)} 표시`}</button>
-      <span class="dim">👥 ${cnt.length}명 ${doneLabel(t)}${doneNames?` · ${doneNames}`:''}</span>
+      <span class="dim"><svg class="ic"><use href="#i-users"/></svg> ${cnt.length}명 ${doneLabel(t)}${doneNames?` · ${doneNames}`:''}</span>
       ${isOwner()?'<span style="margin-left:auto"><button class="btn-s" id="trEdit">수정</button> <button class="btn-s" id="trDel" style="color:#c0453a">삭제</button></span>':''}
     </div>
     ${(isOwner()&&trainAdding)?trainForm(t):''}
@@ -2333,7 +2358,7 @@ function renderBoard(){
     .filter(x=>x.dd&&x.dd.tone!=='normal')
     .sort((a,b)=>dueOf(a.r)<dueOf(b.r)?-1:1).slice(0,8);
   const upHtml=up.length
-    ? '<div class="updue-h">📅 다가오는 마감</div><div class="updue">'+
+    ? '<div class="updue-h"><svg class="ic"><use href="#i-calendar"/></svg> 다가오는 마감</div><div class="updue">'+
       up.map(x=>`<div class="u" data-id="${x.r.id}"><span>${esc(x.r.org_name)||'(이름없음)'}</span><span class="dday ${x.dd.tone}">${x.dd.label}</span></div>`).join('')+'</div>'
     : '';
   // 활성 칼럼 (완료 제외)
@@ -2350,11 +2375,11 @@ function renderBoard(){
   const doneAll=rows.filter(r=>(r.status||'')==='완료').sort((a,b)=>(b.done_at||b.created_at||'').localeCompare(a.done_at||a.created_at||''));
   const dTotal=doneAll.length, dShown=showAllDone?doneAll:doneAll.slice(0,12);
   const doneStrip=`<div class="donebar" data-st="완료">
-    <div class="donebar-h"><span>✅ 완료 <b>${dTotal}</b></span>${dTotal>12?`<button class="donemore" data-more="${showAllDone?0:1}">${showAllDone?'접기':'+ '+(dTotal-12)+'건 더'}</button>`:''}</div>
+    <div class="donebar-h"><span><svg class="ic"><use href="#i-check"/></svg> 완료 <b>${dTotal}</b></span>${dTotal>12?`<button class="donemore" data-more="${showAllDone?0:1}">${showAllDone?'접기':'+ '+(dTotal-12)+'건 더'}</button>`:''}</div>
     <div class="donebar-list">${dTotal?dShown.map(r=>`<button class="donechip" data-id="${r.id}">${esc(r.org_name)||'(이름없음)'}<span class="dim">${r.done_at||''}</span></button>`).join(''):'<span class="dim">완료된 프로젝트가 없어요.</span>'}</div>
   </div>`;
   const held=rows.filter(r=>HOLD_STATES.includes(r.status||''));
-  const holdStrip=held.length?`<div class="donebar holdbar"><div class="donebar-h"><span>⏸ 보류 · ✕ 취소 <b>${held.length}</b></span></div><div class="donebar-list">${held.map(r=>`<button class="donechip" data-id="${r.id}">${r.status==='취소'?'✕':'⏸'} ${esc(r.org_name)||'(이름없음)'}<span class="dim">${esc(r.hold_reason||'')}</span></button>`).join('')}</div></div>`:'';
+  const holdStrip=held.length?`<div class="donebar holdbar"><div class="donebar-h"><span><svg class="ic"><use href="#i-pause"/></svg> 보류 · ✕ 취소 <b>${held.length}</b></span></div><div class="donebar-list">${held.map(r=>`<button class="donechip" data-id="${r.id}">${r.status==='취소'?'✕':'<svg class="ic"><use href="#i-pause"/></svg>'} ${esc(r.org_name)||'(이름없음)'}<span class="dim">${esc(r.hold_reason||'')}</span></button>`).join('')}</div></div>`:'';
   el.innerHTML=chips+upHtml+'<div class="board" style="grid-template-columns:repeat('+colDefs.length+',minmax(0,1fr))">'+cols+'</div>'+doneStrip+holdStrip;
   el.querySelectorAll('.btype button').forEach(b=>b.addEventListener('click',()=>setBoardType(b.dataset.btype)));
   el.querySelectorAll('[data-more]').forEach(b=>b.addEventListener('click',()=>{showAllDone=b.dataset.more==='1';renderBoard();}));
@@ -2397,8 +2422,8 @@ function openDetail(id){
     </div>
     <div class="mbody">
       <div class="fld" style="margin-bottom:14px"><label>작업 유형</label><select id="f_type">${['홈페이지','어플','홍보물'].map(t=>`<option ${((r.request_type||'홈페이지')===t)?'selected':''}>${t}</option>`).join('')}</select></div>
-      <div class="statusbar">${pipelineOf(r).map(s=>`<button class="${(r.status||'접수·견적')===s?'on':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}<span class="sb-sep"></span>${HOLD_STATES.map(s=>`<button class="hold ${(r.status||'')===s?'on':''}" data-s="${s}">${s==='보류'?'⏸ 보류':'✕ 취소'}</button>`).join('')}</div>
-      ${HOLD_STATES.includes(r.status||'')?`<div class="holdnote">${r.status==='취소'?'✕ 취소됨':'⏸ 보류 중'}${r.hold_reason?' — '+esc(r.hold_reason):''} <span class="dim">· 다시 진행하려면 위 단계를 누르세요</span></div>`:''}
+      <div class="statusbar">${pipelineOf(r).map(s=>`<button class="${(r.status||'접수·견적')===s?'on':''}" data-s="${esc(s)}">${esc(s)}</button>`).join('')}<span class="sb-sep"></span>${HOLD_STATES.map(s=>`<button class="hold ${(r.status||'')===s?'on':''}" data-s="${s}">${s==='보류'?'<svg class="ic"><use href="#i-pause"/></svg> 보류':'✕ 취소'}</button>`).join('')}</div>
+      ${HOLD_STATES.includes(r.status||'')?`<div class="holdnote">${r.status==='취소'?'✕ 취소됨':'<svg class="ic"><use href="#i-pause"/></svg> 보류 중'}${r.hold_reason?' — '+esc(r.hold_reason):''} <span class="dim">· 다시 진행하려면 위 단계를 누르세요</span></div>`:''}
       <div class="frow" style="margin-bottom:14px">
         <div class="fld"><label>담당자</label><div class="assignwrap"><select id="f_assignee">${assigneeOptions(r.assignee)}</select></div></div>
         <div class="fld"><label>사업부</label><select id="f_dba">${DBAS.map(d=>`<option value="${d.k}" ${((r.dba||'@IM')===d.k)?'selected':''}>${d.label}</option>`).join('')}</select></div>
@@ -2451,11 +2476,11 @@ function openDetail(id){
       ${filesHTML(r)}
       ${detailQuotesHTML(r)}
       <div class="mfoot">
-        <button class="qbtn" id="quoteNew">🧾 새 견적서 만들기</button>
-        <button class="copy" id="copyBtn">📋 내용 복사 (Claude에게 붙여넣기)</button>
-        <button class="lnk" id="statusLinkBtn">🔗 고객 진행 링크 복사</button>
-        ${canFinance()?'<button class="lnk" id="contractNewBtn">🔁 유지보수 계약 추가</button>':''}
-        ${isOwner()?'<button class="del" id="delBtn">🗑 휴지통으로</button>':''}
+        <button class="qbtn" id="quoteNew"><svg class="ic"><use href="#i-receipt"/></svg> 새 견적서 만들기</button>
+        <button class="copy" id="copyBtn"><svg class="ic"><use href="#i-list"/></svg> 내용 복사 (Claude에게 붙여넣기)</button>
+        <button class="lnk" id="statusLinkBtn"><svg class="ic"><use href="#i-link"/></svg> 고객 진행 링크 복사</button>
+        ${canFinance()?'<button class="lnk" id="contractNewBtn"><svg class="ic"><use href="#i-repeat"/></svg> 유지보수 계약 추가</button>':''}
+        ${isOwner()?'<button class="del" id="delBtn"><svg class="ic"><use href="#i-trash"/></svg> 휴지통으로</button>':''}
       </div>
     </div>`;
   modal.classList.add('show'); bindDetail(r);
@@ -2566,7 +2591,7 @@ function msumHTML(r){ const m=moneyOf(r), cur=m.cur;
 function moneyHTML(r){
   const m=moneyOf(r), cur=m.cur;
   return `<div class="money">
-    <div class="money-h"><label>💰 금액 · 정산</label>
+    <div class="money-h"><label><svg class="ic"><use href="#i-wallet"/></svg> 금액 · 정산</label>
       <span class="msum" id="mSum">${msumHTML(r)}</span></div>
     <div class="mgrid">
       <div class="fld"><label>통화</label><select id="f_cur"><option value="KRW" ${cur!=='USD'?'selected':''}>₩ 원화 (KRW)</option><option value="USD" ${cur==='USD'?'selected':''}>$ 달러 (USD)</option></select></div>
@@ -2581,10 +2606,10 @@ function moneyHTML(r){
 }
 // ================= 첨부파일 =================
 function fsize(n){n=Number(n||0);return n>1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';}
-function fileIcon(t,name){t=t||'';name=name||'';if(t.startsWith('image/'))return '🖼';if(t==='application/pdf'||/\.pdf$/i.test(name))return '📄';if(/zip/.test(t))return '🗜';return '📎';}
+function fileIcon(t,name){t=t||'';name=name||'';if(t.startsWith('image/'))return '<svg class="ic"><use href="#i-image"/></svg>';if(t==='application/pdf'||/\.pdf$/i.test(name))return '<svg class="ic"><use href="#i-file"/></svg>';if(/zip/.test(t))return '<svg class="ic"><use href="#i-archive"/></svg>';return '<svg class="ic"><use href="#i-clip"/></svg>';}
 function filesHTML(r){
   const fs=Array.isArray(r.attachments)?r.attachments:[];
-  return `<div class="files"><label>📎 첨부파일 <span class="dim">${fs.length}</span></label>
+  return `<div class="files"><label><svg class="ic"><use href="#i-clip"/></svg> 첨부파일 <span class="dim">${fs.length}</span></label>
     <div class="flist">${fs.length?fs.map(f=>`<button class="fitem" data-path="${esc(f.path)}" title="열기">${fileIcon(f.type,f.name)} <span class="fn">${esc(f.name||f.path)}</span><span class="dim">${fsize(f.size)}${f.who?' · '+esc(f.who):''}</span></button>`).join(''):'<span class="dim" style="font-size:.84rem">첨부파일이 없어요. 고객이 의뢰서에서 올리거나, 여기서 직접 올릴 수 있어요.</span>'}</div>
     <label class="fup">+ 파일 올리기 <span class="dim">(10MB 이하)</span><input type="file" id="f_upload" multiple hidden></label>
     <span class="dim" id="upMsg" style="font-size:.8rem;margin-left:8px"></span></div>`;
@@ -2649,7 +2674,7 @@ function renderContracts(){
   const yearly=cur=>act.filter(c=>(c.currency||'KRW')===cur).reduce((s,c)=>s+Number(c.fee||0)*(c.cycle==='월'?12:c.cycle==='1회'?0:1),0);
   const soon=act.filter(c=>{const d=ddayInfo(ctDue(c));return d&&(d.tone==='over'||Number(d.label.replace(/[^0-9]/g,''))<=30||d.label==='D-Day');}).length;
   const kpi=(l,v,t)=>`<div class="scard ${t||''}"><div class="n" style="font-size:1.25rem">${v}</div><div class="l">${l}</div></div>`;
-  el.innerHTML=`<div class="staff-head"><div><h2 style="margin:0">🔁 유지보수 · 계약</h2><div class="dim" style="font-size:.84rem">유지보수·호스팅·도메인 반복 매출 · 갱신 30일 전부터 알림(🔔 + 매일 아침 이메일)</div></div>
+  el.innerHTML=`<div class="staff-head"><div><h2 style="margin:0"><svg class="ic"><use href="#i-repeat"/></svg> 유지보수 · 계약</h2><div class="dim" style="font-size:.84rem">유지보수·호스팅·도메인 반복 매출 · 갱신 30일 전부터 알림(<svg class="ic"><use href="#i-bell"/></svg> + 매일 아침 이메일)</div></div>
       <button class="btn-p" id="ctAdd">+ 계약 추가</button></div>
     <div class="summary" style="margin:0 0 16px">${kpi('활성 계약',act.length+'건')}${kpi('연 반복매출 (₩)',fmtMoney(yearly('KRW'),'KRW'))}${kpi('연 반복매출 ($)',fmtMoney(yearly('USD'),'USD'))}${kpi('30일 안 갱신',soon+'건',soon?'warn':'')}</div>
     <div class="listwrap">${list.length?`<div class="ctrow head"><div>고객</div><div>종류</div><div>금액 · 누적입금</div><div>갱신일</div><div>도메인 만료</div><div>상태</div></div>`+list.map(c=>{const rd=ddayInfo(c.renew_date),dd=ddayInfo(c.domain_expiry);return `<div class="ctrow${c.active?'':' off'}" data-ct="${c.id}">
@@ -2658,7 +2683,7 @@ function renderContracts(){
         <div>${c.fee?fmtMoney(c.fee,c.currency)+' / '+esc(c.cycle):'<span class="dim">-</span>'}<span class="dim" style="display:block;font-size:.76rem">누적 ${fmtMoney(ctPaid(c),c.currency)}</span></div>
         <div>${c.renew_date?`${c.renew_date}${rd&&c.active?` <span class="dday ${rd.tone==='normal'&&Number(rd.label.replace(/[^0-9]/g,''))<=30?'soon':rd.tone}">${rd.label}</span>`:''}`:'<span class="dim">-</span>'}</div>
         <div>${c.domain_expiry?`${c.domain_expiry}${dd&&c.active?` <span class="dday ${dd.tone==='normal'&&Number(dd.label.replace(/[^0-9]/g,''))<=30?'soon':dd.tone}">${dd.label}</span>`:''}`:'<span class="dim">-</span>'}</div>
-        <div>${c.active?'<span class="badge st-개발">활성</span>':'<span class="badge st-취소">종료</span>'}${c.auto_renew?' <span class="dim" style="font-size:.74rem">자동갱신</span>':''}</div></div>`;}).join(''):'<div class="empty">아직 등록된 계약이 없어요. 의뢰 상세의 "🔁 유지보수 계약 추가" 또는 위 버튼으로 등록하세요.</div>'}</div>`;
+        <div>${c.active?'<span class="badge st-개발">활성</span>':'<span class="badge st-취소">종료</span>'}${c.auto_renew?' <span class="dim" style="font-size:.74rem">자동갱신</span>':''}</div></div>`;}).join(''):'<div class="empty">아직 등록된 계약이 없어요. 의뢰 상세의 "<svg class="ic"><use href="#i-repeat"/></svg> 유지보수 계약 추가" 또는 위 버튼으로 등록하세요.</div>'}</div>`;
   document.getElementById('ctAdd').addEventListener('click',()=>openContractForm({dba:dba==='전체'?'@IM':dba}));
   el.querySelectorAll('[data-ct]').forEach(x=>x.addEventListener('click',()=>{const c=contracts.find(v=>v.id===Number(x.dataset.ct)); if(c) openContractForm(c);}));
 }
@@ -2666,7 +2691,7 @@ function openContractForm(c){
   c=Object.assign({kind:'유지보수',currency:'KRW',cycle:'연',active:true,auto_renew:false},c||{});
   selId=null;
   const isNew=!c.id;
-  sheet.innerHTML=`<div class="mhead"><div><h2>${isNew?'🔁 새 계약':'🔁 계약 수정'}</h2><div class="sub">유지보수 · 호스팅 · 도메인 — 갱신일 30일 전부터 알림</div></div><button class="x" id="ctX">&times;</button></div>
+  sheet.innerHTML=`<div class="mhead"><div><h2>${isNew?'<svg class="ic"><use href="#i-repeat"/></svg> 새 계약':'<svg class="ic"><use href="#i-repeat"/></svg> 계약 수정'}</h2><div class="sub">유지보수 · 호스팅 · 도메인 — 갱신일 30일 전부터 알림</div></div><button class="x" id="ctX">&times;</button></div>
     <div class="mbody">
       <div class="frow"><div class="fld"><label>고객 / 단체명 *</label><input id="c_org" value="${esc(c.org_name||'')}"></div>
         <div class="fld"><label>사업부</label><select id="c_dba">${DBAS.map(d=>`<option value="${d.k}" ${((c.dba||'@IM')===d.k)?'selected':''}>${d.label}</option>`).join('')}</select></div></div>
@@ -2680,11 +2705,11 @@ function openContractForm(c){
         <div class="fld"><label>도메인 만료일</label><input type="date" id="c_dexp" value="${c.domain_expiry||''}"></div></div>
       <div class="frow"><label class="ck"><input type="checkbox" id="c_auto" ${c.auto_renew?'checked':''}> 자동 갱신</label><label class="ck"><input type="checkbox" id="c_active" ${c.active?'checked':''}> 활성 계약</label></div>
       ${!isNew?`<div class="fld" style="margin:10px 0 6px"><label>입금 기록 <span class="dim" style="font-weight:400">· 누적 ${fmtMoney(ctPaid(c),c.currency)} · ${(c.payments||[]).length}회</span></label>
-        <div class="paylist">${(c.payments||[]).slice().reverse().map(p=>`<div class="payrow"><span>${esc(p.date||'')}</span><b>${fmtMoney(p.amt,p.cur||c.currency)}</b><span class="dim">${esc(p.note||'')}${p.who?' · '+esc(p.who):''}</span></div>`).join('')||'<span class="dim" style="font-size:.84rem">아직 입금 기록이 없어요. 받을 때마다 "💵 입금 기록"을 눌러 주세요.</span>'}</div></div>`:''}
+        <div class="paylist">${(c.payments||[]).slice().reverse().map(p=>`<div class="payrow"><span>${esc(p.date||'')}</span><b>${fmtMoney(p.amt,p.cur||c.currency)}</b><span class="dim">${esc(p.note||'')}${p.who?' · '+esc(p.who):''}</span></div>`).join('')||'<span class="dim" style="font-size:.84rem">아직 입금 기록이 없어요. 받을 때마다 "<svg class="ic"><use href="#i-cash"/></svg> 입금 기록"을 눌러 주세요.</span>'}</div></div>`:''}
       <div class="fld" style="margin:10px 0 16px"><label>메모</label><textarea id="c_notes" placeholder="호스팅 업체, 계정 위치, 포함 범위 등">${esc(c.notes||'')}</textarea></div>
       <div class="mfoot" style="margin-top:0">
         <button class="btn-p" id="c_save">${isNew?'추가하기':'저장'}</button>
-        ${!isNew?'<button class="lnk" id="c_pay">💵 입금 기록</button>':''}
+        ${!isNew?'<button class="lnk" id="c_pay"><svg class="ic"><use href="#i-cash"/></svg> 입금 기록</button>':''}
         ${(!isNew&&c.renew_date)?'<button class="lnk" id="c_roll">↻ 갱신 처리 (다음 주기로)</button>':''}
         ${(!isNew&&isOwner())?'<button class="del" id="c_del">삭제</button>':''}
         <span class="err" id="c_err"></span></div>
@@ -2726,7 +2751,7 @@ function openContractForm(c){
 }
 
 
-// ================= 📊 매출 현황 (전체 기간 · 연도별 · 유지보수 포함) =================
+// ================= 매출 현황 (전체 기간 · 연도별 · 유지보수 포함) =================
 let revPeriod='all';
 function fxRate(){ try{ const v=Number(localStorage.getItem('aim_fx')); return v>0?v:1400; }catch(e){ return 1400; } }
 function revEvents(){
@@ -2767,7 +2792,7 @@ function renderRevenue(){
   const listCard=(title,rows,color,lim)=>{const mx=Math.max(1,...rows.map(x=>x[1]));return `<div class="ins-card"><h3>${title}</h3>${rows.length?rows.slice(0,lim||8).map(([k,v])=>`<div class="insbar"><div class="insbar-l"><span>${esc(k)}</span><span>${fmtMoney(Math.round(v),'KRW')}</span></div><div class="insbar-t"><i style="width:${v/mx*100}%;background:${color}"></i></div></div>`).join(''):'<p class="dim">기록이 없어요.</p>'}</div>`;};
   const recent=ev.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,12);
   el.innerHTML=`
-    <div class="staff-head"><div><h2 style="margin:0">📊 매출 현황</h2><div class="dim" style="font-size:.84rem">실제 입금 기준 · 프로젝트(계약금+잔금) + 유지보수 입금 · 사업부 필터 적용</div></div>
+    <div class="staff-head"><div><h2 style="margin:0"><svg class="ic"><use href="#i-chart"/></svg> 매출 현황</h2><div class="dim" style="font-size:.84rem">실제 입금 기준 · 프로젝트(계약금+잔금) + 유지보수 입금 · 사업부 필터 적용</div></div>
       <div class="rv-tools"><div class="tabs">${['all',...years].map(y=>`<button class="${revPeriod===y?'on':''}" data-rp="${y}">${y==='all'?'전체':y+'년'}</button>`).join('')}</div>
       <label class="rv-fx">환율 $1 = ₩<input type="number" id="rvFx" value="${fx}"></label></div></div>
     <div class="rv-grid">
@@ -2787,7 +2812,7 @@ function renderRevenue(){
       ${listCard('고객별 매출 TOP 10',group(e=>e.name),'#12936a',10)}
       <div class="ins-card"><h3>최근 입금</h3>${recent.length?recent.map(e=>`<div class="insrow" ${e.id?`data-id="${e.id}"`:e.src==='contract'?'data-ct="1"':''}><span class="t">${esc(e.name)} <span class="ctkind">${esc(e.kind)}</span></span><span class="dim">${e.date}</span><span style="font-weight:800;color:var(--mint)">${fmtMoney(e.amt,e.cur)}</span></div>`).join(''):'<p class="dim">입금 기록이 없어요.</p>'}</div>
     </div>
-    <p class="dim" style="font-size:.8rem;margin-top:14px">※ 프로젝트: 의뢰 상세의 계약금 입금일 / 완납일 기준. 유지보수: 계약의 "💵 입금 기록" 기준. IM 뉴스룸: 매체 구독료 카드결제(환불 차감) — IM 뉴스룸에서 결제되면 자동 반영. 달러는 위 환율로 환산해 합산합니다.</p>`;
+    <p class="dim" style="font-size:.8rem;margin-top:14px">※ 프로젝트: 의뢰 상세의 계약금 입금일 / 완납일 기준. 유지보수: 계약의 "<svg class="ic"><use href="#i-cash"/></svg> 입금 기록" 기준. IM 뉴스룸: 매체 구독료 카드결제(환불 차감) — IM 뉴스룸에서 결제되면 자동 반영. 달러는 위 환율로 환산해 합산합니다.</p>`;
   el.querySelectorAll('[data-rp]').forEach(b=>b.addEventListener('click',()=>{revPeriod=b.dataset.rp;renderRevenue();}));
   const fxIn=document.getElementById('rvFx'); if(fxIn) fxIn.addEventListener('change',()=>{const v=Number(fxIn.value);if(v>0){try{localStorage.setItem('aim_fx',String(v))}catch(e){} renderRevenue();}});
   el.querySelectorAll('.insrow[data-id]').forEach(x=>x.addEventListener('click',()=>openDetail(Number(x.dataset.id))));
@@ -2861,7 +2886,7 @@ function renderTrash(){
   const el=document.getElementById('trashView');
   if(!isOwner()){el.innerHTML='<div class="listwrap"><div class="empty">휴지통은 대표만 볼 수 있어요.</div></div>';return;}
   const list=trash.slice().sort((a,b)=>String(b.deleted_at||'').localeCompare(String(a.deleted_at||'')));
-  el.innerHTML=`<div class="staff-head"><div><h2 style="margin:0">🗑 휴지통</h2><div class="dim" style="font-size:.84rem">삭제한 의뢰 ${list.length}건 · 복구하면 원래 목록으로 돌아갑니다</div></div></div>
+  el.innerHTML=`<div class="staff-head"><div><h2 style="margin:0"><svg class="ic"><use href="#i-trash"/></svg> 휴지통</h2><div class="dim" style="font-size:.84rem">삭제한 의뢰 ${list.length}건 · 복구하면 원래 목록으로 돌아갑니다</div></div></div>
     <div class="listwrap">${list.length?list.map(r=>`<div class="trow-trash"><div class="tt-main"><b>${esc(r.org_name)||'(이름없음)'}</b><span class="dim">${esc(r.request_type||'')} · ${esc(r.status||'')} · 삭제 ${fmtDate(r.deleted_at)}${r.deleted_by?' · '+esc(r.deleted_by):''}</span></div>
       <button class="btn-s" data-restore="${r.id}">↩ 복구</button><button class="del" data-purge="${r.id}">영구 삭제</button></div>`).join(''):'<div class="empty">휴지통이 비어 있어요.</div>'}</div>`;
   el.querySelectorAll('[data-restore]').forEach(b=>b.addEventListener('click',()=>restoreReq(Number(b.dataset.restore))));

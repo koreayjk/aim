@@ -26,14 +26,14 @@
 .toolbar{margin:56px 0 26px}
 .hint{color:var(--muted);font-size:.9rem}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;transition:.35s;display:flex;flex-direction:column;cursor:pointer;outline:none}
-.card:hover,.card:focus-visible{transform:translateY(-5px);border-color:var(--line2);box-shadow:0 40px 70px -40px rgba(0,0,0,.9)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;transition:border-color .18s var(--ease,ease);display:flex;flex-direction:column;cursor:pointer;outline:none}
+.card:hover,.card:focus-visible{border-color:var(--line2)}
 .card .cover{aspect-ratio:4/3;overflow:hidden;position:relative;margin:10px 10px 0;border-radius:16px;display:grid;place-items:center;
-  background:radial-gradient(420px 260px at 20% 15%,rgba(242,179,91,.28),transparent 70%),radial-gradient(420px 260px at 90% 95%,rgba(224,84,159,.24),transparent 70%),#232026}
+  background:#1d1f25}
 .card .cover img{position:absolute;left:7%;top:7%;width:86%;height:86%;object-fit:contain;filter:drop-shadow(0 24px 30px rgba(0,0,0,.6));transition:.6s}
-.card:hover .cover img{transform:scale(1.04) rotate(-1deg)}
+.card:hover .cover img{transform:none}
 .card .cover .webcover{font-size:2.6rem;color:#fff}
-.card .pdfbadge{position:absolute;top:14px;left:14px;background:rgba(12,14,20,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid var(--line2);color:#fff;font-size:.72rem;font-weight:600;letter-spacing:.5px;padding:6px 12px;border-radius:30px}
+.card .pdfbadge{position:absolute;top:14px;left:14px;background:rgba(12,14,20,.84);border:1px solid var(--line2);color:#fff;font-size:.72rem;font-weight:600;letter-spacing:.5px;padding:6px 12px;border-radius:30px}
 .card .body{padding:24px 26px 26px;display:flex;flex-direction:column;flex:1}
 .card .body .idx{color:var(--print);font-size:.8rem;font-weight:600;letter-spacing:.1em;margin-bottom:8px}
 .card .body h3{font-size:1.4rem;font-weight:600;letter-spacing:-.02em;margin-bottom:6px;line-height:1.25;color:#fff}
@@ -80,6 +80,7 @@
 }
 @media (prefers-reduced-motion:reduce){ .card,.card .cover img{transition:none} }
 </style>
+<link rel="stylesheet" href="../assets/im-calm.css?v=2">
 <link rel="icon" href="/assets/brand/favicon.ico?v=2" sizes="any">
 <link rel="icon" href="/assets/brand/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png?v=2">
@@ -87,7 +88,7 @@
 </head>
 <body>
 <div class="page">
-<header class="top" style="--tint:rgba(242,179,91,.22)">
+<header class="top">
   <div class="top-bg" style="background-image:url('../img/hero.jpg')"></div>
   <nav class="nav">
     <a class="brand" href="../"><img class="mk" src="/assets/brand/imgenesis-mark-white.svg?v=2" alt="" width="47" height="30"><span class="bn">IM Genesis</span></a>
@@ -130,7 +131,7 @@
     <div class="fgrid">
       <div class="fcol">
         <a class="brand" href="../"><img class="mk" src="/assets/brand/imgenesis-mark-white.svg?v=2" alt="" width="47" height="30"><span>IM Genesis</span></a>
-        <p data-i18n="fAbout">텍사스의 AI 기반 IT 회사. 웹·앱·소프트웨어로 사람과 비즈니스를 돕습니다.</p>
+        <p data-i18n="fAbout">기업·교회·선교단체를 위한 홈페이지, 앱, 홍보물. 텍사스, 미국</p>
       </div>
       <div class="fcol"><h5 data-i18n="fExplore">Explore</h5><a href="../business/" data-i18n="nWeb">홈페이지</a><a href="../app/" data-i18n="nApp">앱</a><a href="../print/" data-i18n="nPrint">홍보물</a><a href="../church/" data-i18n="fChurch">교회</a></div>
       <div class="fcol"><h5 data-i18n="fStudio">Studio</h5><a href="../about.html" data-i18n="nAbout">소개</a><a href="../org.html" data-i18n="nOrg">조직도</a><a href="../request.html" data-i18n="nReq">제작 의뢰</a></div>

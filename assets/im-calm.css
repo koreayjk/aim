@@ -1,6 +1,6 @@
 /* ==========================================================
    IM Genesis — calm layer (unslop pass, same direction as the homepage)
-   im.css 위에 덧씌우는 스타일. 지금은 app/ 페이지에서만 불러옵니다.
+   im.css 위에 덧씌우는 스타일. 하위 페이지 전체(app·business·church·print·about·org·request·status)에서 불러옵니다.
    - 강조색은 브랜드 남색 하나, 색 번짐·그라데이션 글씨·빛 그림자 없음
    - 대문자 소제목 없음, 마우스를 올리면 테두리만 바뀜, 움직임은 한 가지 곡선
    unslop by Damir Sokolovsky (@heydamir), CC BY 4.0
@@ -9,6 +9,9 @@
   --acc:#2C4C8C; --acc-hi:#36599f; --acc-text:#9db4e6; --raised:#232327;
   --ease:cubic-bezier(.22,1,.36,1);
   --mono:ui-monospace,'SFMono-Regular',Menlo,monospace;
+  /* 예전 민트·영역별 색은 브랜드 남색 계열 한 가지로 */
+  --mint:#9db4e6; --mint-ink:#0b1a3f; --tint:transparent;
+  --web:#8a93a6; --app:#8a93a6; --print:#a3a9b8;
 }
 
 /* ---------- header card: photo + dark overlay only ---------- */
@@ -33,8 +36,10 @@ html:lang(ko) .top-copy h1{font-weight:700;letter-spacing:-.02em;line-height:1.1
 .stats>span{background:rgba(12,14,20,.84);backdrop-filter:none;-webkit-backdrop-filter:none;padding:8px 14px}
 .stats b{font-variant-numeric:tabular-nums}
 
-/* ---------- labels: no uppercase tracked kickers (headings say it) ---------- */
-.kick{display:none}
+/* ---------- labels: quiet sentence-case line, no uppercase tracking ---------- */
+.kick{font-size:.9rem;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);margin-bottom:12px}
+.kick::before{content:none}
+.sh h2 em,.top-copy em,.band em,h2 em,h1 em{font-style:normal;background:none;-webkit-background-clip:initial;background-clip:initial;color:inherit}
 .sh{gap:32px;margin-bottom:48px}
 .sh h2{letter-spacing:-.03em;line-height:1.06;margin-top:0}
 html:lang(ko) .sh h2{font-weight:700;letter-spacing:-.02em;line-height:1.16}

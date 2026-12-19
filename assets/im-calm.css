@@ -1,0 +1,84 @@
+/* ==========================================================
+   IM Genesis — calm layer (unslop pass, same direction as the homepage)
+   im.css 위에 덧씌우는 스타일. 지금은 app/ 페이지에서만 불러옵니다.
+   - 강조색은 브랜드 남색 하나, 색 번짐·그라데이션 글씨·빛 그림자 없음
+   - 대문자 소제목 없음, 마우스를 올리면 테두리만 바뀜, 움직임은 한 가지 곡선
+   unslop by Damir Sokolovsky (@heydamir), CC BY 4.0
+   ========================================================== */
+:root{
+  --acc:#2C4C8C; --acc-hi:#36599f; --acc-text:#9db4e6; --raised:#232327;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --mono:ui-monospace,'SFMono-Regular',Menlo,monospace;
+}
+
+/* ---------- header card: photo + dark overlay only ---------- */
+.top-bg{transform:none;animation:none}
+.top::before{background:
+  linear-gradient(90deg,rgba(8,10,16,.92) 0%,rgba(8,10,16,.78) 45%,rgba(8,10,16,.50) 100%),
+  linear-gradient(180deg,rgba(8,10,16,.55) 0%,rgba(8,10,16,0) 30%,rgba(8,10,16,0) 70%,rgba(8,10,16,.5) 100%)}
+.brand{letter-spacing:0}
+.links a{transition:color .16s var(--ease)}
+.links a.on::after{background:#fff;height:1.5px}
+.lang button{transition:color .16s var(--ease);border-radius:8px}
+.pill{background:#f1efeb;transition:background-color .16s var(--ease),transform .16s var(--ease)}
+.pill:hover{background:#fff;transform:none;box-shadow:none}
+.pill:active{transform:scale(.98)}
+
+.top-copy h1{letter-spacing:-.03em;line-height:1.04;margin:0 0 20px}
+html:lang(ko) .top-copy h1{font-weight:700;letter-spacing:-.02em;line-height:1.14}
+.top-copy h1 em{background:none;-webkit-background-clip:initial;background-clip:initial;color:inherit}
+.top-copy>*{transform:translateY(10px);animation-duration:.5s;animation-timing-function:var(--ease)}
+.top-copy>*:nth-child(1){animation-delay:.05s}.top-copy>*:nth-child(2){animation-delay:.1s}.top-copy>*:nth-child(3){animation-delay:.15s}.top-copy>*:nth-child(4){animation-delay:.2s}
+.stats{gap:8px;margin-top:24px}
+.stats>span{background:rgba(12,14,20,.84);backdrop-filter:none;-webkit-backdrop-filter:none;padding:8px 14px}
+.stats b{font-variant-numeric:tabular-nums}
+
+/* ---------- labels: no uppercase tracked kickers (headings say it) ---------- */
+.kick{display:none}
+.sh{gap:32px;margin-bottom:48px}
+.sh h2{letter-spacing:-.03em;line-height:1.06;margin-top:0}
+html:lang(ko) .sh h2{font-weight:700;letter-spacing:-.02em;line-height:1.16}
+.fcol h5{font-size:.86rem;letter-spacing:0;text-transform:none;font-weight:500}
+.fcol a{margin-bottom:12px;transition:color .16s var(--ease)}
+
+/* ---------- buttons ---------- */
+.btn-main{background:var(--acc);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);padding:6px 6px 6px 24px;transition:background-color .16s var(--ease),transform .16s var(--ease)}
+.btn-main i{width:40px;height:40px;transition:transform .16s var(--ease)}
+.btn-main:hover{background:var(--acc-hi);transform:none}
+.btn-main:hover i{transform:translateX(2px)}
+.btn-main:active{transform:scale(.98)}
+.btn-ghost{transition:background-color .16s var(--ease),border-color .16s var(--ease)}
+
+/* ---------- tags: quiet, not glowing pills ---------- */
+.chip,.tag{font-size:.76rem;font-weight:500;padding:4px 10px;border-radius:6px;background:rgba(255,255,255,.06);color:var(--ink2)}
+.chip.live{background:rgba(255,255,255,.06);color:var(--ink2)}
+.chip.soon{background:transparent;color:var(--muted);padding-left:0}
+
+/* ---------- CTA band: one neutral surface ---------- */
+.band{background:var(--card);padding:56px}
+.band h2{letter-spacing:-.03em;margin-top:0}
+html:lang(ko) .band h2{font-weight:700;letter-spacing:-.02em}
+.band h2 em{color:inherit}
+
+/* ---------- filters ---------- */
+.filters button{border-radius:10px;transition:color .16s var(--ease),border-color .16s var(--ease),background-color .16s var(--ease)}
+.filters button em{font-variant-numeric:tabular-nums}
+
+/* ---------- project cards: still, border on hover ---------- */
+.grid{gap:16px}
+.proj{transform:translateY(12px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.win{border-radius:20px;transition:border-color .18s var(--ease)}
+.proj:hover .win{transform:none;box-shadow:none;border-color:var(--line2)}
+.proj:hover .dots i:nth-child(n){background:rgba(255,255,255,.16)}
+.url{font-family:var(--mono);font-size:.74rem;border-radius:6px}
+.shot img{transition:none}
+.proj:hover .shot img{transform:none}
+.meta{padding:20px 20px 20px}
+.meta h3{letter-spacing:-.01em}
+.visit svg,.avail .go svg{transition:transform .16s var(--ease)}
+.proj:hover .avail .go svg{transform:translateX(2px)}
+
+/* ---------- motion ---------- */
+.rv{transform:translateY(12px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+
+@media (max-width:760px){ .band{padding:40px 24px} }

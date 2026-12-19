@@ -29,6 +29,7 @@
 .avail .go svg{transition:.25s}.proj:hover .avail .go svg{transform:translateX(3px)}
 .meta .tags{margin-bottom:4px}
 </style>
+<link rel="stylesheet" href="../assets/im-calm.css?v=1">
 <link rel="icon" href="/assets/brand/favicon.ico?v=2" sizes="any">
 <link rel="icon" href="/assets/brand/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png?v=2">
@@ -36,7 +37,7 @@
 </head>
 <body>
 <div class="page">
-<header class="top" style="--tint:rgba(199,155,255,.26)">
+<header class="top">
   <div class="top-bg" style="background-image:url('../img/hero.jpg')"></div>
   <nav class="nav">
     <a class="brand" href="../"><img class="mk" src="/assets/brand/imgenesis-mark-white.svg?v=2" alt="" width="47" height="30"><span class="bn">IM Genesis</span></a>
@@ -54,7 +55,7 @@
   </nav>
   <div class="top-copy">
     <div class="kick" data-i18n="eyebrow">IM Genesis Apps</div>
-    <h1 data-i18n="h1">앱 <em>개발</em></h1>
+    <h1 data-i18n="h1">앱 개발</h1>
     <p class="lead" data-i18n="sub">모바일·웹 앱을 기획하고 개발합니다. App Store · Google Play 출시까지, IM Genesis가 만든 앱을 이곳에 모읍니다.</p>
     <div class="stats"><span><b id="cAll">0</b><span data-i18n="sApps">앱</span></span><span><b id="cLive">0</b><span data-i18n="sLive">스토어 출시</span></span><span><b id="cDev">0</b><span data-i18n="sDev">개발 · 준비 중</span></span></div>
   </div>
@@ -75,7 +76,7 @@
     <div class="band rv">
       <div>
         <div class="kick" data-i18n="ctaKick">Start an app</div>
-        <h2 data-i18n="ctaTitle">앱 아이디어가 <em>있으신가요?</em></h2>
+        <h2 data-i18n="ctaTitle">앱 아이디어가 있으신가요?</h2>
         <p data-i18n="ctaSub">모바일·웹 앱, IM Genesis가 기획부터 App Store · Google Play 출시까지 함께합니다.</p>
       </div>
       <a class="btn-main" href="../request.html"><span data-i18n="ctaBtn">앱 개발 문의</span><i>&rarr;</i></a>
@@ -86,7 +87,7 @@
     <div class="fgrid">
       <div class="fcol">
         <a class="brand" href="../"><img class="mk" src="/assets/brand/imgenesis-mark-white.svg?v=2" alt="" width="47" height="30"><span>IM Genesis</span></a>
-        <p data-i18n="fAbout">텍사스의 AI 기반 IT 회사. 웹·앱·소프트웨어로 사람과 비즈니스를 돕습니다.</p>
+        <p data-i18n="fAbout">기업·교회·선교단체를 위한 홈페이지, 앱, 홍보물. 텍사스, 미국</p>
       </div>
       <div class="fcol"><h5 data-i18n="fExplore">Explore</h5><a href="../business/" data-i18n="nWeb">홈페이지</a><a href="../app/" data-i18n="nApp">앱</a><a href="../print/" data-i18n="nPrint">홍보물</a><a href="../church/" data-i18n="fChurch">교회</a></div>
       <div class="fcol"><h5 data-i18n="fStudio">Studio</h5><a href="../about.html" data-i18n="nAbout">소개</a><a href="../org.html" data-i18n="nOrg">조직도</a><a href="../request.html" data-i18n="nReq">제작 의뢰</a></div>
@@ -110,16 +111,16 @@ const PROJECTS = window.APPS || [];
 const pick=(v,l)=>v&&typeof v==='object'&&!Array.isArray(v)?(v[l]||v.ko||''):(v||'');
 const live=p=>!!(p.appStore||p.playStore);
 const T = imMerge({
-  ko:{ title:"IM Genesis — 앱 개발", eyebrow:"IM Genesis Apps", h1:"앱 <em>개발</em>",
+  ko:{ title:"IM Genesis — 앱 개발", eyebrow:"IM Genesis Apps", h1:"앱 개발", fAbout:"기업·교회·선교단체를 위한 홈페이지, 앱, 홍보물. 텍사스, 미국",
        sub:"모바일·웹 앱을 기획하고 개발합니다. App Store · Google Play 출시까지, IM Genesis가 만든 앱을 이곳에 모읍니다.",
        sApps:"앱", sLive:"스토어 출시", sDev:"개발 · 준비 중", fAll:"전체", hint:"카드를 누르면 앱 소개와 설치 버튼이 있는 페이지로 이동합니다.",
        visit:"자세히 보기", soon:"출시 예정", ghostT:"다음 앱을 준비 중", ghostP:"새로운 앱이 곧 올라옵니다.", ghostA:"앱 개발 문의 →",
-       ctaKick:"Start an app", ctaTitle:"앱 아이디어가 <em>있으신가요?</em>", ctaSub:"모바일·웹 앱, IM Genesis가 기획부터 App Store · Google Play 출시까지 함께합니다.", ctaBtn:"앱 개발 문의" },
-  en:{ title:"IM Genesis — App Development", eyebrow:"IM Genesis Apps", h1:"App <em>development</em>",
-       sub:"We design and build mobile and web apps — all the way to the App Store and Google Play. IM Genesis's apps live here.",
+       ctaKick:"Start an app", ctaTitle:"앱 아이디어가 있으신가요?", ctaSub:"모바일·웹 앱을 기획부터 App Store · Google Play 출시까지 함께 만듭니다.", ctaBtn:"앱 개발 문의" },
+  en:{ title:"IM Genesis — App Development", eyebrow:"IM Genesis Apps", h1:"App development", fAbout:"Websites, apps and print for companies, churches and missions. Texas, USA",
+       sub:"We plan and build mobile and web apps and take them to the App Store and Google Play. These are the apps IM Genesis has made.",
        sApps:"apps", sLive:"On the stores", sDev:"In development", fAll:"All", hint:"Each card opens the app's page with install buttons.",
        visit:"Learn more", soon:"Coming soon", ghostT:"Next app in the works", ghostP:"New apps are on the way.", ghostA:"Start an app →",
-       ctaKick:"Start an app", ctaTitle:"Got an <em>app idea?</em>", ctaSub:"Mobile and web apps — IM Genesis takes you from concept to App Store and Google Play launch.", ctaBtn:"Start an app" }
+       ctaKick:"Start an app", ctaTitle:"Got an app idea?", ctaSub:"We take mobile and web apps from first idea to App Store and Google Play launch.", ctaBtn:"Start an app" }
 });
 let FILTER='all', LANG='ko';
 const grid=document.getElementById('grid');

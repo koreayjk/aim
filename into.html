@@ -18,6 +18,7 @@
 <meta name="twitter:image" content="https://im.imamericagroup.com/assets/og/into.jpg">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/icons.js?v=2"></script>
 <style>
 :root{--bg:#121212;--panel:#1b1b1d;--panel2:#232326;--col:#18181a;--ink:#f5f3ef;--ink2:rgba(245,243,239,.8);--muted:rgba(245,243,239,.56);--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
 --camp:#e0a23a;--campBg:rgba(224,162,58,.14);--acc:#7fa8ff;
@@ -149,6 +150,19 @@ label.f textarea{height:auto;min-height:72px;padding:8px 10px;resize:vertical}
 @media(max-width:900px){.drawer{position:fixed;inset:0;max-height:none;border-radius:0;z-index:30;flex:none;top:0}.layout{display:block}}
 @media(max-width:600px){.tools{width:100%}.tools input{flex:1 1 100%;width:auto}.tools select{flex:1}.col{flex-basis:80vw}.grid,.docgrid{grid-template-columns:minmax(0,1fr)}
  .stack thead{display:none}.stack tr{display:grid;padding:8px 10px;border-top:1px solid var(--line)}.stack td{border:0;padding:3px 0}}
+
+/* ===== unslop: 관리자 화면과 같은 방향 — 강조는 남색 하나, 이모지 대신 선 아이콘 ===== */
+:root{--camp:#9db4e6;--campBg:rgba(157,180,230,.12);--accBtn:#2C4C8C;--accBtnHi:#36599f}
+.mk{font-weight:600}
+.mk i{background:var(--accBtn);color:#fff;font-weight:600;border-radius:6px}
+.btn,.seg button[aria-pressed=true]{background:var(--accBtn);color:#fff;font-weight:600;transition:background-color .15s cubic-bezier(.22,1,.36,1)}
+.btn:hover{background:var(--accBtnHi)}
+.btn:active,.ghost:active{transform:scale(.98)}
+.ghost{display:inline-flex;align-items:center;gap:8px}
+.card{transition:border-color .15s cubic-bezier(.22,1,.36,1)}
+.card:hover{border-color:var(--line2)}
+.cprog{color:var(--muted);font-weight:500}
+.res a{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 </style>
 </head>
 <body>
@@ -290,7 +304,7 @@ label.f textarea{height:auto;min-height:72px;padding:8px 10px;resize:vertical}
       <p class="pnote">커미션은 실수령 금액이며 원천세(3.3%)는 인투유학이 부담합니다. 지급 시점: 유학은 완납 후 영업일 10일 이내, 캠프는 캠프 시작일. 참가 전 전액 환불 시 제외됩니다.</p>
       <h2 class="ph">홍보자료</h2>
       <div class="tbox" id="rList"></div>
-      <div class="acts" style="margin-top:16px"><button class="ghost" type="button" id="ptPrint">🖨 이번 달 현황 보고서 인쇄·PDF 저장</button></div>
+      <div class="acts" style="margin-top:16px"><button class="ghost" type="button" id="ptPrint"><svg class="ic"><use href="#i-printer"/></svg>이번 달 현황 보고서 인쇄·PDF 저장</button></div>
       <p style="font-size:13px;color:var(--muted);margin-top:10px">진행 단계: 소개 접수 → 상담 → 등록(계약금) → 완납 → 출국 준비 → 현지 체류. 상담·계약·수속은 인투유학 본사가 직접 진행하며, 단계가 바뀌면 이 화면에 반영됩니다.</p>
     </div>
   </div>

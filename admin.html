@@ -3125,7 +3125,7 @@ window.CP=(function(){
     // 대화
     const nameOf=c=>c.author==='client'?(c.name||'고객'):('IM Genesis'+(c.name?' · '+c.name:''));
     const where=c=>c.deliverable_id?('#'+((d.dv.find(x=>x.id===c.deliverable_id)||{}).no||'')+' '+((d.dv.find(x=>x.id===c.deliverable_id)||{}).title||'납품물')):(c.stage||'전체');
-    const cmHTML=`<div class="cp-sec"><div class="cp-sech"><b>고객 대화</b><span class="dim">${d.cms.length}개 · 고객이 링크에서 보는 대화예요</span></div>
+    const cmHTML=`<div class="cp-sec"><div class="cp-sech"><b>고객 문의·메모</b><span class="dim">${d.cms.length}개 · 고객 화면에는 단계별로 보여요 · 영업일 1일 안에 답변 안내 중</span></div>
       <div class="cp-thread">${d.cms.slice(-40).map(c=>`<div class="cp-msg ${c.author==='client'?'cl':''}"><div class="h"><b>${esc(nameOf(c))}</b><span>${esc(where(c))} · ${fmt(c.created_at)}</span></div><div class="t">${esc(c.body)}</div>${(c.files||[]).map(f=>`<button type="button" class="cp-file" data-path="${esc(f.path)}">${ic('clip')} ${esc(f.name)}</button>`).join('')}</div>`).join('')||'<div class="dim cp-empty">아직 대화가 없어요.</div>'}</div>
       <form class="cp-reply"><select>${pl.map(s=>`<option ${s===cur?'selected':''}>${esc(s)}</option>`).join('')}${d.dv.map(x=>`<option value="dv:${x.id}">#${esc(x.no||'')} ${esc(x.title)}</option>`).join('')}</select><textarea placeholder="고객에게 보일 답글 (카톡으로 링크 안내와 함께 보내세요)"></textarea><button type="submit">답글 남기기</button><div class="cp-att"><label class="cp-attl"><svg class="ic"><use href="#i-clip"/></svg> 파일 첨부 <span class="dim">(25MB 이하 · 고객이 내려받을 수 있어요)</span><input type="file" multiple hidden></label><span class="cp-fn dim"></span></div></form></div>`;
     const empty=!d.items.length;

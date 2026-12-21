@@ -132,6 +132,12 @@
 .top.sm .top-copy h1{font-size:clamp(1.9rem,4.4vw,3rem);margin:8px 0 12px}
 .top.sm .top-copy .lead{font-size:.95rem;color:var(--muted)}
 .stbox{word-break:keep-all;overflow-wrap:anywhere}
+.demo-note{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;border-radius:14px;border:1px dashed rgba(157,180,230,.4);font-size:.86rem;color:var(--ink2)}
+.demo-note b{color:#fff;font-weight:600}
+.demo-tabs{margin-left:auto;display:flex;gap:4px}
+.demo-tabs a{padding:6px 12px;border-radius:8px;color:var(--ink2);text-decoration:none;border:1px solid var(--line)}
+.demo-tabs a.on{background:#2C4C8C;border-color:#2C4C8C;color:#fff}
+@media(max-width:760px){ .demo-tabs{margin-left:0;width:100%} .demo-tabs a{flex:1;text-align:center} }
 @media(max-width:760px){ .top.sm .top-copy{padding:28px 20px 24px} }
 </style>
 <link rel="icon" href="/assets/brand/favicon.ico?v=2" sizes="any">
@@ -193,6 +199,7 @@ const STEP_EN={'접수·견적':'Received · Quote','계약':'Contract','자료 
 const T=imMerge({ko:{kick:"진행 상황",sub:"작업이 어디까지 왔는지, 무엇이 필요한지 한눈에 보여 드려요.",loading:"불러오는 중…",title:"IM Genesis — 진행 상황"},
   en:{kick:"Project status",sub:"Where your project is, and what we need from you.",loading:"Loading…",title:"IM Genesis — Project status"}});
 let LANG='ko', DATA, TOKEN='';
+const DEMO=(k=>['web','app','video'].includes(k)?k:'')(new URLSearchParams(location.search).get('demo'));   // 예시 화면 (assets/status-demo.js) — 서버에 저장하지 않음
 const OPEN=new Set();   // 펼쳐 둔 단계·납품물 (다시 그려도 유지)
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const L=(ko,en)=>LANG==='en'?en:ko;
@@ -240,6 +247,7 @@ function render(){
   const isBatch=d.kind==='batch'||dv.length>0;
   const dvDone=dv.filter(x=>x.done_at).length;
   let h='';
+  if(DEMO) h+=`<div class="demo-note"><b>${L('예시 화면','Example')}</b><span>${L('실제 고객에게는 프로젝트마다 다른 링크가 나가요. 여기서 보내는 글은 저장되지 않아요.','Each client gets their own link. Nothing you send here is saved.')}</span><span class="demo-tabs">${[['web','홈페이지'],['app','앱 개발'],['video','영상 제작']].map(([k,n])=>`<a href="?demo=${k}"${k===DEMO?' class="on"':''}>${n}</a>`).join('')}</span></div>`;
   if(held) h+=`<div class="hold">${d.status==='취소'?L('이 작업은 취소되었어요.','This project has been cancelled.'):L('잠시 보류 중이에요.','This project is on hold.')}${d.hold_reason?' — '+esc(d.hold_reason):''}</div>`;
   h+=`<div class="card sum"><div><div class="now">${L('현재 단계','Current stage')}<b>${esc(held?d.status:SN(d.status))}</b></div>${desc&&LANG!=='en'?`<div class="ds">${esc(desc)}</div>`:''}</div>
     <div class="pct"><small>${L('전체 '+pl.length+'단계 중 '+(Math.max(ci,0)+1)+'단계','Stage '+(Math.max(ci,0)+1)+' of '+pl.length)} · ${pct}%</small><div class="track" aria-hidden="true">${pl.map((s,i)=>`<i class="${doneAll||i<ci?'on':i===ci&&!held?'cur':''}" title="${esc(SN(s))}"></i>`).join('')}</div><div class="track-l"><span>${esc(SN(pl[0]))}</span><span>${esc(SN(pl[pl.length-1]))}</span></div>
@@ -280,6 +288,7 @@ function render(){
 }
 async function uploadFiles(input){
   const out=[]; const files=[...(input&&input.files||[])].slice(0,10);
+  if(DEMO) return files.map(f=>({name:f.name}));
   for(const f of files){
     if(f.size>25*1024*1024) throw new Error(L(`${f.name}: 25MB 이하 파일만 올릴 수 있어요`,`${f.name}: files must be 25 MB or smaller`));
     const safe=f.name.replace(/[^\w.\-가-힣]+/g,'_').slice(-80)||'file';
@@ -303,11 +312,13 @@ document.addEventListener('click',async e=>{
     const files=await uploadFiles(fi);
     if(bi){
       if(!ta.value.trim()&&!files.length) throw new Error(L('내용을 적거나 파일을 골라 주세요.','Write something or choose a file.'));
+      if(DEMO){ const it=DATA.items.find(x=>x.id===Number(bi.dataset.sendItem)); it.submitted_at=new Date().toISOString(); it.answer=[it.answer,ta.value.trim()].filter(Boolean).join('\n')||null; it.files=(it.files||[]).concat(files); render(); return; }
       const {error}=await sb.rpc('public_item_submit',{p_token:TOKEN,p_item:Number(bi.dataset.sendItem),p_answer:ta.value,p_files:files});
       if(error) throw new Error(error.message);
     }else{
       const nm=form.querySelector('.nm').value.trim(); if(nm) setName(nm);
       if(!ta.value.trim()) throw new Error(L('메시지를 적어 주세요.','Please write a message.'));
+      if(DEMO){ DATA.comments.push({id:Date.now(),stage:bc.dataset.stage||null,deliverable_id:bc.dataset.deliv?Number(bc.dataset.deliv):null,author:'client',name:nm||null,body:ta.value.trim(),files,created_at:new Date().toISOString()}); render(); return; }
       const {error}=await sb.rpc('public_comment',{p_token:TOKEN,p_body:ta.value,p_name:nm||null,p_stage:bc.dataset.stage||null,p_deliverable:bc.dataset.deliv?Number(bc.dataset.deliv):null,p_files:files});
       if(error) throw new Error(error.message);
     }
@@ -322,8 +333,11 @@ document.querySelectorAll('#lang button').forEach(b=>b.addEventListener('click',
 (async function(){
   let l=(navigator.language||'').toLowerCase().startsWith('ko')?'ko':'en';
   try{const s=localStorage.getItem('imLang');if(s)l=s}catch(e){}
+  if(DEMO) l='ko';   // 예시 내용은 한국어
   const u=new URLSearchParams(location.search).get('lang'); if(u)l=u; if(l!=='ko'&&l!=='en')l='ko';
   setLang(l);
+  if(DEMO){ await new Promise(ok=>{const sc=document.createElement('script');sc.src='assets/status-demo.js?v=1';sc.onload=ok;sc.onerror=ok;document.head.appendChild(sc);});
+    DATA=window.STATUS_DEMO?JSON.parse(JSON.stringify(window.STATUS_DEMO[DEMO])):null; render(); return; }
   TOKEN=new URLSearchParams(location.search).get('t')||'';
   if(!/^[0-9a-f-]{36}$/i.test(TOKEN)){ DATA=null; render(); return; }
   await reload();

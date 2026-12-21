@@ -3100,7 +3100,7 @@ function esc(s){return (s==null?'':String(s)).replace(/[&<>"]/g,c=>({'&':'&amp;'
 <script>
 /* =====================================================================
    고객 진행 페이지 관리 (58) — 의뢰 상세 안의 "고객 진행 페이지" 패널
-   · 단계별 "우리가 할 일 / 고객님께 필요한 것" (aim.client_items)
+   · 단계별 "우리가 할 일 / 고객님께서 해 주셔야 할 일" (aim.client_items)
    · 납품물: 여러 편·정기 작업 (aim.deliverables)
    · 고객 대화 (aim.client_comments) — 고객 글은 열어 보면 '확인함'
    · 카톡 안내 문구 만들기 · 링크 새로 만들기 · 단계 편집 · 단계 템플릿 관리
@@ -3169,8 +3169,8 @@ window.CP=(function(){
         <span class="cp-badges">${c==='cur'?'<span class="now">진행 중</span>':''}${we.length?`<span>할 일 ${we.filter(x=>x.done).length}/${we.length}</span>`:''}${wait?`<span>고객 대기 ${wait}</span>`:''}${got?`<span class="hot">받음 ${got}</span>`:''}${cms.length?`<span>${ic('message')} ${cms.length}</span>`:''}${newc?`<span class="hot">새 글 ${newc}</span>`:''}</span><span class="cp-chev">▾</span></button>
         <div class="acc-b"><div><div class="cp-stg-b">
           <div class="cp-col"><h4>우리가 할 일</h4>${we.map(x=>itemRow(x,canMng)).join('')||'<div class="dim cp-empty">없음</div>'}</div>
-          <div class="cp-col"><h4>고객님께 필요한 것</h4>${cl.map(x=>itemRow(x,canMng)).join('')||'<div class="dim cp-empty">없음</div>'}</div>
-          ${canMng?`<form class="cp-add" data-stage="${esc(s)}"><select><option value="we">우리가 할 일</option><option value="client">고객 요청</option></select><input maxlength="200" placeholder="항목 추가 후 Enter"><button type="submit">추가</button>${hasDef?`<button type="button" class="cp-def" data-def="${esc(s)}">템플릿 기본 항목</button>`:''}</form>`:''}
+          <div class="cp-col"><h4>고객님께서 해 주셔야 할 일</h4>${cl.map(x=>itemRow(x,canMng)).join('')||'<div class="dim cp-empty">없음</div>'}</div>
+          ${canMng?`<form class="cp-add" data-stage="${esc(s)}"><select><option value="we">우리가 할 일</option><option value="client">고객님께서 하실 일</option></select><input maxlength="200" placeholder="항목 추가 후 Enter"><button type="submit">추가</button>${hasDef?`<button type="button" class="cp-def" data-def="${esc(s)}">템플릿 기본 항목</button>`:''}</form>`:''}
           <div class="cp-board"><h4>문의·메모 <span class="dim">${cms.length}</span></h4>${cms.map(cmtRow).join('')||'<div class="dim cp-empty">이 단계에 남긴 글이 없어요.</div>'}${replyForm(s,false)}</div>
         </div></div></div></div>`;}).join('');
     // 납품물
@@ -3336,7 +3336,7 @@ window.CP=(function(){
     const draw=m=>{const t=TEMPLATES[sel]||{name:sel,kind:'single',stages:[],unit_stages:[]};
       m.querySelector('#cpTbody').innerHTML=`<div class="frow" style="margin-bottom:10px"><div class="fld"><label>방식</label><select id="cpTkind"><option value="single" ${t.kind!=='batch'?'selected':''}>한 번에 끝나는 작업</option><option value="batch" ${t.kind==='batch'?'selected':''}>여러 편·정기 (납품물)</option></select></div>
         <div class="fld"><label>납품물 1편의 단계 (방식이 여러 편일 때, 쉼표로)</label><input id="cpTunit" value="${esc((t.unit_stages||[]).join(', '))}" placeholder="기획, 제작, 고객 확인, 수정, 납품"></div></div>
-        <label class="dim" style="font-size:.8rem"># 단계 이름 | 설명 &nbsp; + 우리가 할 일 &nbsp; - 고객님께 필요한 것</label>
+        <label class="dim" style="font-size:.8rem"># 단계 이름 | 설명 &nbsp; + 우리가 할 일 &nbsp; - 고객님께서 해 주셔야 할 일</label>
         <textarea id="cpTtx" rows="16" style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:.84rem">${esc(toText(t))}</textarea>`;};
     sheetModal('단계 템플릿',`<div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap"><select id="cpTsel">${names.map(n=>`<option ${n===sel?'selected':''}>${esc(n)}</option>`).join('')}</select>
         <button type="button" class="btn-s" id="cpTnew">+ 새 작업 유형</button><span class="dim" style="font-size:.8rem">작업 유형마다 단계와 기본 항목을 정해 두면, 새 프로젝트에서 그대로 쓰여요.</span></div>

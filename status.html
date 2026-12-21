@@ -436,7 +436,7 @@ function stageBody(s,i){
   return `<div class="tl-in">
     <div class="tl-cols">
       <div class="blk"><h3>${L('우리가 하는 일','What we do')}${we.length?`<span class="cnt">${wd}/${we.length}</span>`:''}</h3>${we.length?`<div class="mini"><i style="transform:scaleX(${we.length?wd/we.length:0})"></i></div>`+we.map(itemHTML).join(''):`<div class="empty">${L('이 단계에 정리된 작업이 아직 없어요.','Nothing listed yet.')}</div>`}</div>
-      <div class="blk"><h3>${L('고객님께 필요한 것','What we need from you')}${cl.length?`<span class="cnt">${cl.filter(x=>x.done||x.submitted_at).length}/${cl.length}</span>`:''}</h3>${cl.length?cl.map(itemHTML).join(''):`<div class="empty">${L('이 단계에서는 따로 필요한 게 없어요.','Nothing needed from you here.')}</div>`}</div>
+      <div class="blk"><h3>${L('고객님께서 해 주셔야 할 일','What we need from you')}${cl.length?`<span class="cnt">${cl.filter(x=>x.done||x.submitted_at).length}/${cl.length}</span>`:''}</h3>${cl.length?cl.map(itemHTML).join(''):`<div class="empty">${L('이 단계에서는 따로 해 주실 일이 없어요.','Nothing needed from you here.')}</div>`}</div>
     </div>
     ${boardHTML(cms.filter(c=>!c.deliverable_id&&(c.stage===s||(!c.stage&&i===CTX.ci))),s,null)}
   </div>`;
@@ -475,7 +475,7 @@ function render(){
     ${isBatch&&dv.length?`<div class="dvbar"><span>${L('납품','Delivered')} <b>${dvDone}</b> / ${dv.length}</span><div class="mini"><i style="transform:scaleX(${dvDone/dv.length})"></i></div></div>`:''}
   </section>`;
   // ② 지금 필요한 것
-  if(needs.length) h+=`<section class="card need"><h2>${L('고객님께 필요한 것','What we need from you')}<span>${needs.length}</span></h2><p>${L('아래 항목을 보내 주시면 바로 다음 작업을 이어 갈게요.','Send these and we will keep things moving.')}</p>${needs.map(itemHTML).join('')}</section>`;
+  if(needs.length) h+=`<section class="card need"><h2>${L('고객님께서 해 주셔야 할 일','What we need from you')}<span>${needs.length}</span></h2><p>${L('아래 항목을 보내 주시면 바로 다음 작업을 이어 갈게요.','Send these and we will keep things moving.')}</p>${needs.map(itemHTML).join('')}</section>`;
   if(d.upload_url) h+=`<section class="card bigcard"><div><b>${L('큰 파일 올리는 곳','Large files')}</b><p>${L('영상·사진 원본처럼 25MB가 넘는 파일은 이 프로젝트 전용 폴더에 올려 주세요. 구글 계정으로 로그인하면 올릴 수 있어요. 올린 뒤 해당 항목에 \'올렸어요\'라고 남겨 주시면 확인할게요.','Put files over 25 MB (raw video, photos) in this project folder. Sign in with Google to upload, then leave a note on the item.')}</p></div><a class="bigbtn" href="${esc(d.upload_url)}" target="_blank" rel="noopener">${L('큰 파일 올리기','Upload large files')} ↗</a></section>`;
   // 최근 소식 — 우리가 남긴 글 3개 (대화방이 아니라 진행 기록처럼)
   const recent=cms.filter(c=>c.author!=='client').slice(-3).reverse();

@@ -292,6 +292,15 @@ body{background:#fff;color:var(--ink)}
 .cmt .fl{font-size:.8rem;color:var(--muted);margin-top:4px}
 .board-form{background:#f8f9fb;border:1px solid var(--line);border-radius:12px;padding:12px}
 .board-form .sla{font-size:.8rem;color:var(--muted);margin:0}
+.ulink{color:var(--navy);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.bigf{display:block;font-size:.8rem;color:var(--muted);margin-top:2px}
+.bigf a{color:var(--navy);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.bigcard{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px}
+.bigcard b{display:block;font-weight:600;color:var(--ink)}
+.bigcard p{font-size:.86rem;color:var(--ink2);margin-top:2px}
+.bigbtn{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;border-radius:10px;padding:10px 16px;font-weight:600;font-size:.9rem;text-decoration:none;transition:background-color .16s}
+.bigbtn:hover{background:var(--navy2)}
+@media(max-width:760px){ .bigcard{flex-direction:column;align-items:stretch} .bigbtn{justify-content:center} }
 .newc{font-size:.72rem;font-weight:600;border-radius:6px;padding:3px 8px;background:#e9f6ef;color:#1f7a4d}
 /* 최근 소식 */
 .news{padding:18px 20px}
@@ -379,13 +388,18 @@ function stagesOf(d){ const s=Array.isArray(d.stages)&&d.stages.length?d.stages:
 function itemHTML(it){
   if(it.side==='we') return `<div class="it ${it.done?'done':''}"><span class="ck">${it.done?'✓':''}</span><div class="tx"><b>${esc(it.title)}</b>${it.note?`<small>${esc(it.note)}</small>`:''}</div><span class="st">${it.done?L('완료','Done'):L('진행 예정','Planned')}</span></div>`;
   const st=it.done?`<span class="st">${L('✓ 확인 완료','✓ Received')}</span>`:it.submitted_at?`<span class="st sent">${L('보냄 · 확인 중','Sent · checking')}</span>`:`<span class="st">${L('필요해요','Needed')}</span>`;
-  const sent=(it.answer||(it.files&&it.files.length))?`<small>${it.answer?esc(it.answer):''}${it.files&&it.files.length?`${it.answer?'\n':''}${L('파일','Files')}: ${fileLinks(it.files)}`:''}</small>`:'';
+  const sent=(it.answer||(it.files&&it.files.length))?`<small>${it.answer?linkify(esc(it.answer)):''}${it.files&&it.files.length?`${it.answer?'\n':''}${L('파일','Files')}: ${fileLinks(it.files)}`:''}</small>`:'';
   return `<div class="it ${it.done?'done':''}" data-item="${it.id}"><span class="ck">${it.done?'✓':''}</span><div class="tx"><b>${esc(it.title)}</b>${it.note?`<small>${esc(it.note)}</small>`:''}${sent}
     ${it.done?'':`<button type="button" class="ansbtn" data-ans="${it.id}">${it.submitted_at?L('더 보내기','Send more'):L('보내기','Send')}</button><div class="form" data-form="i${it.id}" hidden>
       <textarea placeholder="${L('내용을 적어 주세요 (선택)','Write here (optional)')}"></textarea>
-      <div class="row"><label class="attach"><svg class="ic" viewBox="0 0 24 24"><path d="M21.4 11.1l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg><span>${L('파일 첨부','Attach files')}</span><input type="file" class="file" multiple></label><span class="fnames"></span><button type="button" class="send" data-send-item="${it.id}">${L('보내기','Send')}</button></div><div class="err"></div></div>`}
+      <div class="row"><label class="attach"><svg class="ic" viewBox="0 0 24 24"><path d="M21.4 11.1l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg><span>${L('파일 첨부','Attach files')}</span><input type="file" class="file" multiple></label><span class="fnames"></span><button type="button" class="send" data-send-item="${it.id}">${L('보내기','Send')}</button></div>${bigLine()}<div class="err"></div></div>`}
     </div>${st}</div>`;
 }
+// 글 속 링크(구글 드라이브 등)를 눌러 열 수 있게 — esc() 한 뒤에 씀
+const linkify=t=>t.replace(/(https?:\/\/[^\s<]+[^\s<.,)\]])/g,'<a class="ulink" href="$1" target="_blank" rel="noopener nofollow">$1</a>');
+const BIGMAX=25*1024*1024;
+function bigMsg(){ return DATA&&DATA.upload_url?L("25MB가 넘는 파일은 위의 '큰 파일 올리기' 폴더에 올려 주시고, 여기에는 '올렸어요'라고 남겨 주세요.","Files over 25 MB go in the 'Upload large files' folder above; then leave a note here."):L('25MB가 넘는 파일은 구글 드라이브 같은 공유 링크를 글에 붙여 주세요.','For files over 25 MB, paste a share link (Google Drive etc.) in your note.'); }
+function bigLine(){ return DATA&&DATA.upload_url?`<span class="bigf">${L('25MB 넘는 영상·원본은','Over 25 MB?')} <a href="${esc(DATA.upload_url)}" target="_blank" rel="noopener">${L('큰 파일 올리기 ↗','Upload large files ↗')}</a></span>`:''; }
 // 파일 이름 — 이 프로젝트 폴더에 있는 파일(경로가 내려온 것)만 눌러서 내려받기
 function fileLinks(fs){ return (fs||[]).map(f=>f.path?`<button type="button" class="flink" data-file="${esc(f.path)}">${esc(f.name)}</button>`:esc(f.name)).join(', '); }
 const CLIP='<svg class="ic" viewBox="0 0 24 24"><path d="M21.4 11.1l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg>';
@@ -404,7 +418,7 @@ function markSeen(k){ try{const m=seenMap(); m[k]=new Date().toISOString(); loca
 function newFor(k,list){ const m=seenMap(), t=m[k]||m._first; return list.filter(c=>c.author!=='client'&&(!t||c.created_at>t)).length; }
 function initSeen(){ try{ const m=seenMap(); if(!m._first){ m._first=new Date().toISOString(); localStorage.setItem(SEEN_KEY(),JSON.stringify(m)); } }catch(e){} }   // 처음 연 날 이전 글은 '새 답변'으로 치지 않음
 function cmtHTML(c){ const me=c.author==='client';
-  return `<div class="cmt ${me?'me':'us'}"><div class="cmt-h"><b>${me?esc(c.name||L('고객','You')):'IM Genesis'+(c.name?' · '+esc(c.name):'')}</b>${me?'':`<span class="role">${L('담당','Team')}</span>`}<span class="when">${fmtD(c.created_at,true)}</span></div><div class="cmt-b">${esc(c.body)}</div>${c.files&&c.files.length?`<div class="fl">${L('첨부','Files')}: ${fileLinks(c.files)}</div>`:''}</div>`; }
+  return `<div class="cmt ${me?'me':'us'}"><div class="cmt-h"><b>${me?esc(c.name||L('고객','You')):'IM Genesis'+(c.name?' · '+esc(c.name):'')}</b>${me?'':`<span class="role">${L('담당','Team')}</span>`}<span class="when">${fmtD(c.created_at,true)}</span></div><div class="cmt-b">${linkify(esc(c.body))}</div>${c.files&&c.files.length?`<div class="fl">${L('첨부','Files')}: ${fileLinks(c.files)}</div>`:''}</div>`; }
 function boardHTML(list,stage,deliv){
   return `<div class="board"><h3>${L('문의·메모','Questions & notes')}${list.length?`<span class="cnt">${list.length}</span>`:''}</h3>
     ${list.length?`<div class="cmts">${list.map(cmtHTML).join('')}</div>`:`<div class="empty">${L('이 단계에 남긴 글이 아직 없어요.','Nothing here yet.')}</div>`}
@@ -412,7 +426,7 @@ function boardHTML(list,stage,deliv){
       <p class="sla">${REPLY_NOTE()} ${L('급한 일은 전화나 카카오톡으로 연락 주세요.','For anything urgent, call or message us on KakaoTalk.')}</p>
       ${getName()?`<div class="asme">${L(esc(getName())+' 님으로 남겨요','Posting as '+esc(getName()))}<button type="button" data-rename>${L('이름 바꾸기','Change')}</button></div>`:''}<input type="text" class="nm" maxlength="40" placeholder="${L('이름','Your name')}" value="${esc(getName())}"${getName()?' hidden':''}>
       <textarea rows="3" placeholder="${L('궁금한 점이나 전달할 내용을 남겨 주세요','Leave a question or a note')}"></textarea>
-      <div class="row"><label class="attach">${CLIP}<span>${L('파일 첨부','Attach files')}</span><input type="file" class="file" multiple></label><span class="fnames"></span><button type="button" class="send" data-send-cm="1" data-stage="${esc(stage||'')}" data-deliv="${deliv||''}">${L('남기기','Post')}</button></div><div class="err"></div>
+      <div class="row"><label class="attach">${CLIP}<span>${L('파일 첨부','Attach files')}</span><input type="file" class="file" multiple></label><span class="fnames"></span><button type="button" class="send" data-send-cm="1" data-stage="${esc(stage||'')}" data-deliv="${deliv||''}">${L('남기기','Post')}</button></div>${bigLine()}<div class="err"></div>
     </div></div>`;
 }
 function stageBody(s,i){
@@ -462,6 +476,7 @@ function render(){
   </section>`;
   // ② 지금 필요한 것
   if(needs.length) h+=`<section class="card need"><h2>${L('고객님께 필요한 것','What we need from you')}<span>${needs.length}</span></h2><p>${L('아래 항목을 보내 주시면 바로 다음 작업을 이어 갈게요.','Send these and we will keep things moving.')}</p>${needs.map(itemHTML).join('')}</section>`;
+  if(d.upload_url) h+=`<section class="card bigcard"><div><b>${L('큰 파일 올리는 곳','Large files')}</b><p>${L('영상·사진 원본처럼 25MB가 넘는 파일은 이 프로젝트 전용 폴더에 올려 주세요. 구글 계정으로 로그인하면 올릴 수 있어요. 올린 뒤 해당 항목에 \'올렸어요\'라고 남겨 주시면 확인할게요.','Put files over 25 MB (raw video, photos) in this project folder. Sign in with Google to upload, then leave a note on the item.')}</p></div><a class="bigbtn" href="${esc(d.upload_url)}" target="_blank" rel="noopener">${L('큰 파일 올리기','Upload large files')} ↗</a></section>`;
   // 최근 소식 — 우리가 남긴 글 3개 (대화방이 아니라 진행 기록처럼)
   const recent=cms.filter(c=>c.author!=='client').slice(-3).reverse();
   if(recent.length) h+=`<section class="card news"><h2>${L('최근 소식','Latest updates')}</h2>${recent.map(c=>{const k=c.deliverable_id?'':c.stage; const gi=k?pl.indexOf(k):-1;
@@ -536,9 +551,10 @@ function openStage(i,scroll){
 }
 async function uploadFiles(input){
   const out=[]; const files=[...(input&&input.files||[])].slice(0,10);
+  if(files.some(f=>f.size>BIGMAX)) throw new Error(`${files.find(f=>f.size>BIGMAX).name} — `+bigMsg());
   if(DEMO) return files.map(f=>({name:f.name}));
   for(const f of files){
-    if(f.size>25*1024*1024) throw new Error(L(`${f.name}: 25MB 이하 파일만 올릴 수 있어요`,`${f.name}: files must be 25 MB or smaller`));
+    if(f.size>BIGMAX) throw new Error(`${f.name} — `+bigMsg());
     const safe=f.name.replace(/[^\w.\-가-힣]+/g,'_').slice(-80)||'file';
     const path=`client/${TOKEN}/${Date.now()}-${Math.random().toString(36).slice(2,8)}-${safe}`;
     const {error}=await sb.storage.from('request-files').upload(path,f,{contentType:f.type||'application/octet-stream',upsert:false});
@@ -549,8 +565,10 @@ async function uploadFiles(input){
 }
 async function reload(){ const {data,error}=await sb.rpc('public_status',{p_token:TOKEN}); PENDING=null; DATA=(!error&&data)?data:null; render(); }
 document.addEventListener('change',e=>{ const fi=e.target.closest('.form .file'); if(!fi) return;
-  const out=fi.closest('.row').querySelector('.fnames'); if(out) out.textContent=[...fi.files].map(f=>f.name).join(', '); });
+  const out=fi.closest('.row').querySelector('.fnames'); if(out) out.textContent=[...fi.files].map(f=>f.name).join(', ');
+  const big=[...fi.files].find(f=>f.size>BIGMAX), err=fi.closest('.form').querySelector('.err'); if(err) err.textContent=big?`${big.name} (${Math.round(big.size/1048576)}MB) — `+bigMsg():''; });
 document.addEventListener('click',async e=>{
+  if(DEMO&&e.target.closest('.bigbtn,.bigf a')){ e.preventDefault(); alert(L('예시 화면이라 실제 폴더는 열리지 않아요. 실제 프로젝트에서는 우리 구글 드라이브 폴더가 열려요.','This is an example; a real project opens our Google Drive folder.')); return; }
   const fl=e.target.closest('[data-file]'); if(fl){ e.preventDefault(); if(DEMO){ alert(L('예시 화면이라 파일은 열리지 않아요.','Files do not open in the example.')); return; }
     const w=window.open('about:blank','_blank'); const {data,error}=await sb.storage.from('request-files').createSignedUrl(fl.dataset.file,600,{download:false});
     if(error||!data){ if(w)w.close(); alert(L('파일을 열지 못했어요. 잠시 후 다시 시도해 주세요.','Could not open the file. Please try again.')); return; }
@@ -593,7 +611,7 @@ document.querySelectorAll('#lang button').forEach(b=>b.addEventListener('click',
   if(DEMO) l='ko';   // 예시 내용은 한국어
   const u=new URLSearchParams(location.search).get('lang'); if(u)l=u; if(l!=='ko'&&l!=='en')l='ko';
   setLang(l);
-  if(DEMO){ await new Promise(ok=>{const sc=document.createElement('script');sc.src='assets/status-demo.js?v=1';sc.onload=ok;sc.onerror=ok;document.head.appendChild(sc);});
+  if(DEMO){ await new Promise(ok=>{const sc=document.createElement('script');sc.src='assets/status-demo.js?v=2';sc.onload=ok;sc.onerror=ok;document.head.appendChild(sc);});
     DATA=window.STATUS_DEMO?JSON.parse(JSON.stringify(window.STATUS_DEMO[DEMO])):null; render(); return; }
   TOKEN=new URLSearchParams(location.search).get('t')||'';
   if(!/^[0-9a-f-]{36}$/i.test(TOKEN)){ DATA=null; render(); return; }

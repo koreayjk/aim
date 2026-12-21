@@ -71,7 +71,7 @@
   ]);
 
   /* ───────── 2. 어플 — 브루하우스 커피 미리 주문 앱 (테스트 단계) ───────── */
-  const app=build({org_name:'브루하우스 커피',request_type:'어플',status:'테스트',created_at:iso('2026-09-29 11:00'),site_url:null},[
+  const app=build({org_name:'브루하우스 커피',request_type:'어플',status:'테스트',created_at:iso('2026-09-29 11:00'),site_url:null,upload_url:'https://drive.google.com/'},[
     {n:'접수·견적',d:'어떤 앱인지, 누가 쓰는지 듣고 범위와 견적을 정해요',at:'10-01',
      we:['✓상담 (사용자·핵심 기능·비슷한 앱)','✓기능 목록 — 1차 출시 / 다음 버전 나누기','✓견적서·일정표 보내기'],
      c:[{t:'참고할 앱',done:1,a:'대형 카페 앱처럼 미리 주문하고 찾아가는 방식이요.',at:'09-29 15:00'},
@@ -131,7 +131,7 @@
   ]);
 
   /* ───────── 3. 영상 — 한결치과 소개 영상 (수정 단계) ───────── */
-  const video=build({org_name:'한결치과',request_type:'영상',status:'수정',created_at:iso('11-24 10:00'),site_url:null},[
+  const video=build({org_name:'한결치과',request_type:'영상',status:'수정',created_at:iso('11-24 10:00'),site_url:null,upload_url:'https://drive.google.com/'},[
     {n:'접수·견적',d:'어디에 쓸 영상인지 듣고 길이·방식·견적을 정해요',at:'11-25',
      we:['✓상담 (용도·올릴 곳·길이)','✓제작 방식 제안 (촬영 + 인터뷰 + 자막)','✓견적서·일정 보내기'],
      c:[{t:'영상 용도와 올릴 곳',done:1,a:'홈페이지 메인, 유튜브, 네이버 플레이스',at:'11-24 11:00'},

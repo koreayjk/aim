@@ -2,6 +2,7 @@
 // aim-notify — IM Genesis 관리자 이메일 알림 (Supabase Edge Function)
 //   { type: "new",   id }  : 새 의뢰 접수 알림 (요청 1건당 1회)
 //   { type: "daily" }      : 매일 아침 요약 (마감 지남/임박, 미배정, 계약 갱신, 미수금)
+//   { type: "client", kind: "comment"|"item", id } : 고객 진행 페이지에서 댓글·자료가 올라옴 (58)
 // 필요한 비밀값 (Supabase > Edge Functions > Secrets):
 //   RESEND_API_KEY  (필수)   resend.com API 키
 //   NOTIFY_TO       (선택)   받는 주소, 쉼표로 여러 개. 기본 admin@imamericagroup.com
@@ -49,10 +50,10 @@ async function unclaim(kind: string, ref: string) {
   await sb.from("notify_log").delete().eq("kind", kind).eq("ref", ref);
 }
 
-async function send(subject: string, html: string): Promise<{ ok: boolean; detail: string }> {
+async function send(subject: string, html: string, extraTo: string[] = []): Promise<{ ok: boolean; detail: string }> {
   const key = Deno.env.get("RESEND_API_KEY");
   if (!key) return { ok: false, detail: "RESEND_API_KEY 없음" };
-  const to = (Deno.env.get("NOTIFY_TO") || "admin@imamericagroup.com").split(",").map((s) => s.trim()).filter(Boolean);
+  const to = [...new Set([...(Deno.env.get("NOTIFY_TO") || "admin@imamericagroup.com").split(","), ...extraTo].map((s) => s.trim()).filter(Boolean))];
   const from = Deno.env.get("NOTIFY_FROM") || "IM Admin <onboarding@resend.dev>";
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -131,12 +132,45 @@ async function onDaily() {
   return out;
 }
 
+// 고객 진행 페이지 활동 → 직원에게만 (고객에게는 알림 없음, 카톡으로 안내)
+async function onClient(kind: string, id: number) {
+  if (!Deno.env.get("RESEND_API_KEY")) return { skipped: "RESEND_API_KEY 없음" };
+  let reqId = 0, title = "", text = "", stage = "", files = 0, who = "고객", sub = "";
+  if (kind === "comment") {
+    const { data: c } = await sb.from("client_comments").select("*").eq("id", id).maybeSingle();
+    if (!c || c.author !== "client") return { skipped: "not a client comment" };
+    reqId = c.request_id; title = "고객 댓글"; text = c.body; stage = c.stage || ""; who = c.name || "고객";
+    files = Array.isArray(c.files) ? c.files.length : 0;
+  } else if (kind === "item") {
+    const { data: i } = await sb.from("client_items").select("*").eq("id", id).maybeSingle();
+    if (!i || !i.submitted_at) return { skipped: "not submitted" };
+    reqId = i.request_id; title = `자료 제출 · ${i.title}`; text = i.answer || ""; stage = i.stage || "";
+    files = Array.isArray(i.files) ? i.files.length : 0; sub = String(i.submitted_at);
+  } else return { skipped: "unknown kind" };
+  const ref = `${kind}:${id}${sub ? ":" + sub : ""}`;   // 같은 항목을 다시 제출하면 (제출 시각이 바뀌어) 새 알림
+  if (!(await claim("client", ref))) return { skipped: "already sent" };
+  const { data: r } = await sb.from("requests").select("id,org_name,assignee,request_type").eq("id", reqId).maybeSingle();
+  if (!r) return { skipped: "request not found" };
+  const extra: string[] = [];
+  if (r.assignee) {
+    const { data: st } = await sb.from("staff").select("email").eq("name", r.assignee).maybeSingle();
+    if (st && st.email) extra.push(st.email);
+  }
+  const body = `<table style="border-collapse:collapse;font-size:14px;width:100%">
+    ${row("프로젝트", r.org_name)}${row("단계", stage)}${row("보낸 사람", who)}${row("내용", text)}${row("첨부", files ? files + "개" : "")}</table>
+    <p style="margin-top:18px"><a href="${ADMIN}?req=${r.id}" style="background:#2C4C8C;color:#fff;text-decoration:none;padding:11px 20px;border-radius:30px;font-weight:600">프로젝트 열기 →</a></p>`;
+  const out = await send(`[IM Genesis] ${title} · ${r.org_name || "(이름 없음)"}`, shell(`${r.org_name || "프로젝트"} — ${title}`, body), extra);
+  if (!out.ok) await unclaim("client", ref);
+  return out;
+}
+
 Deno.serve(async (req: Request) => {
   try {
     const body = await req.json().catch(() => ({}));
     let out: unknown;
     if (body.type === "new" && Number(body.id)) out = await onNew(Number(body.id));
     else if (body.type === "daily") out = await onDaily();
+    else if (body.type === "client" && Number(body.id)) out = await onClient(String(body.kind || ""), Number(body.id));
     else out = { error: "unknown type" };
     console.log(JSON.stringify({ type: body.type, id: body.id, out }));
     return new Response(JSON.stringify(out), { headers: { "Content-Type": "application/json" } });

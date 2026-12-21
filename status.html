@@ -25,30 +25,88 @@
 <meta name="robots" content="noindex, nofollow">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
-.stbox{margin-top:56px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:40px 40px 36px}
-.sthead{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:30px}
-.sthead .now{font-size:.82rem;color:var(--muted)}
-.sthead .now b{display:block;font-size:1.6rem;color:#fff;font-weight:600;letter-spacing:-.02em;margin-top:4px}
-.pct{min-width:220px}
-.pct .pbar{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
-.pct .pbar i{display:block;height:100%;border-radius:8px;background:var(--acc-text,#9db4e6)}
-.pct small{color:var(--muted);font-size:.82rem}
-.steps{display:grid;gap:0;position:relative}
-.step{display:grid;grid-template-columns:40px 1fr auto;gap:14px;align-items:center;padding:14px 0;position:relative}
-.step:not(:last-child)::after{content:"";position:absolute;left:19px;top:48px;bottom:-14px;width:2px;background:rgba(255,255,255,.1)}
-.step.done:not(:last-child)::after{background:var(--mint)}
-.dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(255,255,255,.16);color:var(--muted);font-weight:600;font-size:.86rem;background:var(--bg);position:relative;z-index:1}
-.step.done .dot{background:var(--mint);border-color:var(--mint);color:var(--mint-ink)}
-.step.cur .dot{border-color:var(--mag2);color:#fff;background:var(--acc,#2C4C8C);box-shadow:0 0 0 4px rgba(157,180,230,.16)}
-.step .nm{font-weight:600;color:var(--ink2);font-size:1.04rem}
-.step.cur .nm{color:#fff}
-.step .ds{font-size:.82rem;color:var(--muted)}
-.step .tag{font-size:.74rem;font-weight:600;padding:4px 10px;border-radius:20px;background:rgba(61,99,174,.22);color:#c9d6f0}
-.hold{margin-bottom:24px;padding:14px 18px;border-radius:16px;border:1px dashed rgba(242,179,91,.5);background:rgba(242,179,91,.08);color:#f2c98a}
-.acts{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
+/* ===== 고객 진행 페이지 (58) — 카톡 안 브라우저에서도 보기 좋게, 휴대폰 우선 ===== */
+.stbox{margin-top:40px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.sum{display:grid;grid-template-columns:1fr minmax(220px,320px);gap:24px;align-items:center}
+.sum .now{font-size:.86rem;color:var(--muted)}
+.sum .now b{display:block;font-size:1.6rem;color:#fff;font-weight:600;letter-spacing:-.01em;margin-top:4px}
+.sum .ds{color:var(--ink2);margin-top:6px;font-size:.95rem}
+.pbar{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
+.pbar i{display:block;height:100%;border-radius:8px;background:#9db4e6}
+.pct small{color:var(--muted);font-size:.84rem}
+.need{border-color:rgba(157,180,230,.35);background:rgba(44,76,140,.14)}
+.need h2{font-size:1.06rem;color:#fff;font-weight:600;margin-bottom:4px}
+.need p{color:var(--ink2);font-size:.9rem;margin-bottom:12px}
+.hold{padding:14px 18px;border-radius:16px;border:1px dashed rgba(242,179,91,.5);background:rgba(242,179,91,.08);color:#f2c98a}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:8px 4px 0}
+.sec-h h2{font-size:1.1rem;color:#fff;font-weight:600}
+.sec-h span{color:var(--muted);font-size:.86rem}
+
+/* 단계 */
+.stg{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+.stg>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:16px 18px;cursor:pointer}
+.stg>summary::-webkit-details-marker{display:none}
+.stg .dot{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(255,255,255,.16);color:var(--muted);font-weight:600;font-size:.82rem}
+.stg.done .dot{background:#9db4e6;border-color:#9db4e6;color:#0b1a3f}
+.stg.cur{border-color:rgba(157,180,230,.4)}
+.stg.cur .dot{background:#2C4C8C;border-color:#2C4C8C;color:#fff}
+.stg .nm{font-weight:600;color:var(--ink2);flex:1;min-width:0}
+.stg.cur .nm,.stg.done .nm{color:#fff}
+.stg .nm small{display:block;font-weight:400;color:var(--muted);font-size:.82rem;margin-top:2px}
+.stg .badge{font-size:.76rem;font-weight:500;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,.07);color:var(--ink2);white-space:nowrap}
+.stg .badge.ask{background:rgba(44,76,140,.35);color:#dfe7f7}
+.stg .chev{color:var(--muted);transition:transform .16s cubic-bezier(.22,1,.36,1)}
+.stg[open] .chev{transform:rotate(180deg)}
+.stg-b{padding:0 18px 18px;display:flex;flex-direction:column;gap:16px}
+.blk h3{font-size:.86rem;font-weight:600;color:var(--muted);margin-bottom:8px}
+.it{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.it:first-of-type{border-top:0}
+.it .ck{width:20px;height:20px;flex:none;border-radius:6px;border:1.5px solid rgba(255,255,255,.25);display:grid;place-items:center;font-size:.72rem;margin-top:2px;color:#0b1a3f}
+.it.done .ck{background:#9db4e6;border-color:#9db4e6}
+.it .tx{flex:1;min-width:0}
+.it .tx b{font-weight:500;color:#fff}
+.it.done .tx b{color:var(--ink2)}
+.it .tx small{display:block;color:var(--muted);font-size:.82rem;margin-top:2px;white-space:pre-wrap}
+.it .st{font-size:.76rem;color:var(--muted);white-space:nowrap}
+.it .st.sent{color:#c9d6f0}
+.ansbtn{margin-top:8px;display:flex;width:max-content;align-items:center;gap:6px;border:1px solid var(--line2);background:rgba(255,255,255,.04);color:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-size:.86rem;cursor:pointer}
+.form{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.form[hidden]{display:none}
+.form textarea,.form input[type=text]{width:100%;border:1px solid var(--line2);background:#16171a;color:#fff;border-radius:10px;padding:10px 12px;font:inherit;font-size:16px}
+.form textarea{min-height:84px;resize:vertical}
+.form .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.form .file{font-size:.84rem;color:var(--ink2)}
+.form .send{border:0;background:#2C4C8C;color:#fff;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;margin-left:auto}
+.form .send:disabled{opacity:.5;cursor:wait}
+.form .err{color:#ff9b8f;font-size:.84rem}
+
+/* 대화 */
+.thread{display:flex;flex-direction:column;gap:8px}
+.msg{max-width:88%;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.06);font-size:.92rem;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:rgba(44,76,140,.4)}
+.msg .who{display:block;font-size:.76rem;color:var(--muted);margin-bottom:3px}
+.msg .fl{display:block;font-size:.78rem;color:#c9d6f0;margin-top:4px}
+.empty{color:var(--muted);font-size:.88rem}
+
+/* 납품물 */
+.batch{margin-top:4px}
+.batch>b{display:block;font-size:.86rem;color:var(--muted);font-weight:600;margin:12px 4px 6px}
+.dv{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:8px;overflow:hidden}
+.dv>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
+.dv>summary::-webkit-details-marker{display:none}
+.dv .no{font-family:ui-monospace,Menlo,monospace;color:var(--muted);font-size:.8rem;min-width:34px}
+.dv .tt{flex:1;min-width:0;color:#fff;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dv .ps{display:flex;gap:3px}
+.dv .ps i{width:14px;height:6px;border-radius:3px;background:rgba(255,255,255,.12)}
+.dv .ps i.on{background:#9db4e6}
+.dv .sn{font-size:.78rem;color:var(--ink2);white-space:nowrap}
+.dv-b{padding:0 14px 14px;display:flex;flex-direction:column;gap:12px}
+.dv-b a.lk{color:#fff;text-decoration:underline;text-underline-offset:4px;font-size:.9rem}
+.acts2{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .msgbox{text-align:center;padding:30px 10px;color:var(--ink2)}
 .msgbox h2{color:#fff;font-size:1.5rem;margin-bottom:10px}
-@media(max-width:760px){ .stbox{padding:26px 20px;margin-top:36px} .sthead .now b{font-size:1.3rem} }
+@media(max-width:760px){ .card{padding:18px} .sum{grid-template-columns:1fr;gap:14px} .sum .now b{font-size:1.3rem} .stg>summary{padding:14px} .stg-b{padding:0 14px 14px} .stbox{margin-top:24px} }
 </style>
 <link rel="stylesheet" href="assets/im-calm.css?v=2">
 <link rel="icon" href="/assets/brand/favicon.ico?v=2" sizes="any">
@@ -75,14 +133,14 @@
     </div>
   </nav>
   <div class="top-copy">
-    <div class="kick" data-i18n="kick">진행 상황 · Project status</div>
+    <div class="kick" data-i18n="kick">진행 상황</div>
     <h1 id="hOrg">불러오는 중…</h1>
-    <p class="lead" id="hSub" data-i18n="sub">IM Genesis가 진행 중인 작업의 현재 단계를 보여 드려요.</p>
+    <p class="lead" id="hSub">작업이 어디까지 왔는지, 무엇이 필요한지 한눈에 보여 드려요.</p>
   </div>
 </header>
 
 <main class="wrap">
-  <div class="stbox rv in" id="box"><div class="msgbox" data-i18n="loading">불러오는 중…</div></div>
+  <div class="stbox" id="box"><div class="card msgbox" data-i18n="loading">불러오는 중…</div></div>
   <footer class="ft">
     <div class="fgrid">
       <div class="fcol">
@@ -103,57 +161,145 @@
 </div>
 <script src="assets/im.js"></script>
 <script>
-const sb=window.supabase.createClient("https://lnrugwschlcesaaertgc.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxucnVnd3NjaGxjZXNhYWVydGdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0ODczNzgsImV4cCI6MjA5NjA2MzM3OH0.JTpEUF2TO2NcuS1ak04hqd2IYfZ2bYn40L3EaLIwVGw",{db:{schema:'aim'},auth:{persistSession:false}});
-const PIPELINES={
-  '홈페이지':['접수·견적','계약','개발','검수','오픈','완료'],
-  '어플':['접수·견적','계약','기획','개발','테스트','스토어 출시','완료'],
-  '홍보물':['접수·견적','계약','시안','수정','인쇄·납품','완료']
-};
-const STEP_EN={'접수·견적':'Received · Quote','계약':'Contract','개발':'Development','검수':'Your review','오픈':'Launch','완료':'Done','기획':'Planning','테스트':'Testing','스토어 출시':'Store release','시안':'Draft','수정':'Revisions','인쇄·납품':'Print · Delivery'};
-const STEP_DESC={'접수·견적':'의뢰 내용을 확인하고 견적을 드려요','계약':'계약과 계약금 확인','개발':'디자인과 개발을 진행해요','검수':'고객님이 확인하고 수정 요청을 주세요','오픈':'도메인 연결 · 공개','완료':'모든 작업이 끝났어요','기획':'기능과 화면을 설계해요','테스트':'기기별로 테스트해요','스토어 출시':'App Store · Google Play 심사·출시','시안':'첫 시안을 보내 드려요','수정':'의견을 반영해 다듬어요','인쇄·납품':'인쇄 후 전달해 드려요'};
-const T=imMerge({ko:{kick:"진행 상황 · Project status",sub:"IM Genesis가 진행 중인 작업의 현재 단계를 보여 드려요.",loading:"불러오는 중…",title:"IM Genesis — 진행 상황"},
-  en:{kick:"Project status",sub:"The current stage of your project with IM Genesis.",loading:"Loading…",title:"IM Genesis — Project status"}});
-let LANG='ko', DATA=null;
+/* 고객 진행 페이지 — 링크(t=토큰)로만 열림. 로그인·설치 없이 확인하고, 자료를 보내고, 대화합니다.
+   데이터: aim.public_status / public_comment / public_item_submit (supabase/58_client_portal.sql) */
+const sb=window.supabase.createClient("https://lnrugwschlcesaaertgc.supabase.co","eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxucnVnd3NjaGxjZXNhYWVydGdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0ODczNzgsImV4cCI6MjA5NjA2MzM3OH0.JTpEUF2TO2NcuS1ak04hqd2IYfZ2bYn40L3EaLIwVGw",{db:{schema:'aim'}});
+const OLD={'홈페이지':['접수·견적','계약','개발','검수','오픈','완료'],'어플':['접수·견적','계약','기획','개발','테스트','스토어 출시','완료'],'홍보물':['접수·견적','계약','시안','수정','인쇄·납품','완료']};
+const STEP_EN={'접수·견적':'Received · Quote','계약':'Contract','자료 수집':'Materials','디자인':'Design','개발':'Development','검수':'Your review','오픈':'Launch','완료':'Done','기획':'Planning','테스트':'Testing','스토어 출시':'Store launch','시안':'Draft','수정':'Revisions','인쇄·납품':'Print · Delivery','기획·대본':'Planning · Script','촬영·소스':'Filming · Sources','편집':'Editing','납품':'Delivery','제작 진행':'In production','제작':'Production','고객 확인':'Your review'};
+const T=imMerge({ko:{kick:"진행 상황",sub:"작업이 어디까지 왔는지, 무엇이 필요한지 한눈에 보여 드려요.",loading:"불러오는 중…",title:"IM Genesis — 진행 상황"},
+  en:{kick:"Project status",sub:"Where your project is, and what we need from you.",loading:"Loading…",title:"IM Genesis — Project status"}});
+let LANG='ko', DATA, TOKEN='';
+const OPEN=new Set();   // 펼쳐 둔 단계·납품물 (다시 그려도 유지)
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function fmtD(d){ if(!d)return ''; const t=new Date(String(d).length<=10?d+'T00:00:00':d); return LANG==='en'?t.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):t.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric'}); }
-function render(){
-  const box=document.getElementById('box'); const en=LANG==='en';
-  if(!DATA){ document.getElementById('hOrg').textContent=en?'Link not found':'링크를 찾을 수 없어요';
-    box.innerHTML=`<div class="msgbox"><h2>${en?'We could not find this project':'진행 정보를 찾을 수 없어요'}</h2><p>${en?'Please check the link, or contact us.':'링크가 정확한지 확인하시거나 아래로 문의해 주세요.'}</p><div class="acts" style="justify-content:center;border:none"><a class="btn-main" href="mailto:admin@imamericagroup.com"><span>${en?'Contact us':'문의하기'}</span><i>&rarr;</i></a></div></div>`; return; }
-  const d=DATA, pl=PIPELINES[d.request_type]||PIPELINES['홈페이지'];
-  const held=['보류','취소'].includes(d.status);
-  let ci=pl.indexOf(d.status); if(ci<0) ci=held?-1:1;
-  const doneAll=d.status==='완료';
-  document.getElementById('hOrg').textContent=d.org_name||(en?'Your project':'의뢰하신 작업');
-  document.getElementById('hSub').textContent=(en?'':'')+(d.request_type||'')+' · '+(en?'received ':'접수 ')+fmtD(d.created_at);
-  const pct=doneAll?100:Math.round(Math.max(0,ci)/(pl.length-1)*100);
-  const taskPct=d.tasks_total?Math.round(d.tasks_done/d.tasks_total*100):null;
-  const steps=pl.map((s,i)=>{const cls=(doneAll||i<ci)?'done':(i===ci&&!held?'cur':''); const due=d.stage_due&&d.stage_due[s];
-    return `<div class="step ${cls}"><div class="dot">${cls==='done'?'✓':i+1}</div><div><div class="nm">${en?esc(STEP_EN[s]||s):esc(s)}</div><div class="ds">${en?'':esc(STEP_DESC[s]||'')}${due?` · ${en?'target ':'목표일 '}${fmtD(due)}`:''}</div></div>${cls==='cur'?`<span class="tag">${en?'In progress':'진행 중'}</span>`:''}</div>`;}).join('');
-  box.innerHTML=`
-    ${held?`<div class="hold">${d.status==='취소'?(en?'✕ This project has been cancelled.':'✕ 이 작업은 취소되었어요.'):(en?'⏸ This project is on hold.':'⏸ 잠시 보류 중이에요.')}${d.hold_reason?' — '+esc(d.hold_reason):''}</div>`:''}
-    <div class="sthead">
-      <div class="now">${en?'Current stage':'현재 단계'}<b>${held?esc(d.status):(en?esc(STEP_EN[d.status]||d.status):esc(d.status))}</b></div>
-      <div class="pct"><small>${en?'Overall progress':'전체 진행률'} · ${pct}%</small><div class="pbar"><i style="width:${pct}%"></i></div>
-        ${taskPct!=null?`<small style="display:block;margin-top:10px">${en?'Tasks':'세부 작업'} ${d.tasks_done}/${d.tasks_total} · ${taskPct}%</small><div class="pbar"><i style="width:${taskPct}%;background:var(--mint)"></i></div>`:''}</div>
-    </div>
-    <div class="steps">${steps}</div>
-    <div class="acts">
-      ${d.site_url?`<a class="btn-main" href="${esc(/^https?:/i.test(d.site_url)?d.site_url:'https://'+d.site_url)}" target="_blank" rel="noopener"><span>${en?'Open your site':'제작 중인 사이트 보기'}</span><i>&#8599;</i></a>`:''}
-      <a class="btn-link" href="mailto:admin@imamericagroup.com?subject=${encodeURIComponent('[진행 문의] '+(d.org_name||''))}">${en?'Ask a question':'담당자에게 문의하기'}</a>
-    </div>`;
+const L=(ko,en)=>LANG==='en'?en:ko;
+const SN=s=>LANG==='en'?(STEP_EN[s]||s):s;
+function fmtD(d,withTime){ if(!d)return ''; const t=new Date(String(d).length<=10?d+'T00:00:00':d);
+  const o=LANG==='en'?{month:'short',day:'numeric'}:{month:'numeric',day:'numeric'}; if(withTime){o.hour='numeric';o.minute='2-digit';}
+  return t.toLocaleString(LANG==='en'?'en-US':'ko-KR',o); }
+const getName=()=>{try{return localStorage.getItem('imClientName')||''}catch(e){return ''}};
+const setName=n=>{try{localStorage.setItem('imClientName',n)}catch(e){}};
+
+function stagesOf(d){ const s=Array.isArray(d.stages)&&d.stages.length?d.stages:(OLD[d.request_type]||OLD['홈페이지']); return s; }
+function itemHTML(it){
+  if(it.side==='we') return `<div class="it ${it.done?'done':''}"><span class="ck">${it.done?'✓':''}</span><div class="tx"><b>${esc(it.title)}</b>${it.note?`<small>${esc(it.note)}</small>`:''}</div><span class="st">${it.done?L('완료','Done'):L('진행 예정','Planned')}</span></div>`;
+  const st=it.done?`<span class="st">${L('✓ 확인 완료','✓ Received')}</span>`:it.submitted_at?`<span class="st sent">${L('보냄 · 확인 중','Sent · checking')}</span>`:`<span class="st">${L('필요해요','Needed')}</span>`;
+  const sent=(it.answer||(it.files&&it.files.length))?`<small>${it.answer?esc(it.answer):''}${it.files&&it.files.length?`${it.answer?'\n':''}${L('파일','Files')}: ${it.files.map(f=>esc(f.name)).join(', ')}`:''}</small>`:'';
+  return `<div class="it ${it.done?'done':''}" data-item="${it.id}"><span class="ck">${it.done?'✓':''}</span><div class="tx"><b>${esc(it.title)}</b>${it.note?`<small>${esc(it.note)}</small>`:''}${sent}
+    ${it.done?'':`<button type="button" class="ansbtn" data-ans="${it.id}">${it.submitted_at?L('더 보내기','Send more'):L('보내기 (글·파일)','Send (text · files)')}</button><div class="form" data-form="i${it.id}" hidden>
+      <textarea placeholder="${L('내용을 적어 주세요 (선택)','Write here (optional)')}"></textarea>
+      <div class="row"><input type="file" class="file" multiple><button type="button" class="send" data-send-item="${it.id}">${L('보내기','Send')}</button></div><div class="err"></div></div>`}
+    </div>${st}</div>`;
 }
+function threadHTML(list,key,stage,deliv){
+  const msgs=list.length?list.map(c=>`<div class="msg ${c.author==='client'?'me':''}"><span class="who">${c.author==='client'?esc(c.name||L('고객','You')):'IM Genesis'+(c.name?' · '+esc(c.name):'')} · ${fmtD(c.created_at,true)}</span>${esc(c.body)}${c.files&&c.files.length?`<span class="fl">${L('첨부','Files')}: ${c.files.map(f=>esc(f.name)).join(', ')}</span>`:''}</div>`).join(''):`<div class="empty">${L('아직 대화가 없어요. 궁금한 점을 남겨 주세요.','No messages yet. Ask us anything here.')}</div>`;
+  return `<div class="blk"><h3>${L('대화','Messages')}</h3><div class="thread">${msgs}</div>
+    <div class="form" data-form="${key}">
+      <input type="text" class="nm" maxlength="40" placeholder="${L('이름','Your name')}" value="${esc(getName())}">
+      <textarea placeholder="${L('메시지를 남겨 주세요','Write a message')}"></textarea>
+      <div class="row"><input type="file" class="file" multiple><button type="button" class="send" data-send-cm="${key}" data-stage="${esc(stage||'')}" data-deliv="${deliv||''}">${L('남기기','Send')}</button></div><div class="err"></div></div></div>`;
+}
+function render(){
+  const box=document.getElementById('box');
+  if(DATA===undefined) return;
+  if(!DATA){ document.getElementById('hOrg').textContent=L('링크를 찾을 수 없어요','Link not found');
+    box.innerHTML=`<div class="card msgbox"><h2>${L('진행 정보를 찾을 수 없어요','We could not find this project')}</h2><p>${L('링크가 정확한지 확인하시거나 담당자에게 문의해 주세요.','Please check the link, or contact us.')}</p></div>`; return; }
+  const d=DATA, pl=stagesOf(d), held=['보류','취소'].includes(d.status), doneAll=d.status==='완료';
+  let ci=pl.indexOf(d.status); if(ci<0) ci=held?-1:0;
+  const items=d.items||[], dv=d.deliverables||[], cms=d.comments||[];
+  document.getElementById('hOrg').textContent=d.org_name||L('의뢰하신 작업','Your project');
+  document.getElementById('hSub').textContent=(d.request_type||'')+' · '+L('접수 ','received ')+fmtD(d.created_at);
+  const pct=doneAll?100:Math.round(Math.max(0,ci)/Math.max(1,pl.length-1)*100);
+  const desc=(d.stage_desc&&d.stage_desc[d.status])||'';
+  // 지금 고객님께 필요한 것: 현재·지난 단계의 보내지 않은 요청 (납품물 요청 포함)
+  const idxOf=s=>{const i=pl.indexOf(s);return i<0?0:i;};
+  const needs=items.filter(i=>i.side==='client'&&!i.done&&!i.submitted_at&&(i.deliverable_id||!i.stage||idxOf(i.stage)<=Math.max(ci,0)));
+  const isBatch=d.kind==='batch'||dv.length>0;
+  const dvDone=dv.filter(x=>x.done_at).length;
+  let h='';
+  if(held) h+=`<div class="hold">${d.status==='취소'?L('이 작업은 취소되었어요.','This project has been cancelled.'):L('잠시 보류 중이에요.','This project is on hold.')}${d.hold_reason?' — '+esc(d.hold_reason):''}</div>`;
+  h+=`<div class="card sum"><div><div class="now">${L('현재 단계','Current stage')}<b>${esc(held?d.status:SN(d.status))}</b></div>${desc&&LANG!=='en'?`<div class="ds">${esc(desc)}</div>`:''}</div>
+    <div class="pct"><small>${L('전체 진행률','Overall progress')} · ${pct}%</small><div class="pbar"><i style="width:${pct}%"></i></div>
+    ${isBatch&&dv.length?`<small style="display:block;margin-top:12px">${L('납품','Delivered')} ${dvDone} / ${dv.length}</small><div class="pbar"><i style="width:${Math.round(dvDone/dv.length*100)}%"></i></div>`:''}</div></div>`;
+  if(needs.length) h+=`<div class="card need"><h2>${L('고객님께 필요한 것','What we need from you')} · ${needs.length}</h2><p>${L('아래 항목을 보내 주시면 바로 다음 작업을 이어 갈게요.','Send these and we will keep things moving.')}</p>${needs.map(itemHTML).join('')}</div>`;
+  if(isBatch&&dv.length){
+    const us=Array.isArray(d.unit_stages)&&d.unit_stages.length?d.unit_stages:['기획','제작','고객 확인','수정','납품'];
+    const groups={}; dv.forEach(x=>{const k=x.batch||L('기타','Other');(groups[k]=groups[k]||[]).push(x);});
+    h+=`<div class="sec-h"><h2>${L('납품물','Deliverables')}</h2><span>${dvDone} / ${dv.length}</span></div>`;
+    h+=Object.keys(groups).map(g=>`<div class="batch"><b>${esc(g)}</b>${groups[g].map(x=>{
+      const si=x.done_at?us.length:Math.max(0,us.indexOf(x.stage)); const key='d'+x.id;
+      const its=items.filter(i=>i.deliverable_id===x.id); const cs=cms.filter(c=>c.deliverable_id===x.id);
+      const ask=its.filter(i=>i.side==='client'&&!i.done&&!i.submitted_at).length;
+      return `<details class="dv" data-key="${key}" ${OPEN.has(key)?'open':''}><summary><span class="no">${x.no!=null?'#'+esc(x.no):''}</span><span class="tt">${esc(x.title)}</span>
+        <span class="ps">${us.map((s,i)=>`<i class="${i<si||(i===si&&x.done_at)?'on':''}" title="${esc(SN(s))}"></i>`).join('')}</span><span class="sn">${x.done_at?L('납품 완료','Delivered'):esc(SN(x.stage||us[0]))}${ask?' · '+L('요청 '+ask,ask+' needed'):''}</span></summary>
+        <div class="dv-b">${x.due?`<div class="empty">${L('목표일','Target')} ${fmtD(x.due)}</div>`:''}${x.url?`<a class="lk" href="${esc(/^https?:/i.test(x.url)?x.url:'https://'+x.url)}" target="_blank" rel="noopener">${L('결과물 보기 ↗','Open ↗')}</a>`:''}${x.note?`<div class="empty" style="white-space:pre-wrap">${esc(x.note)}</div>`:''}
+        ${its.length?`<div class="blk">${its.map(itemHTML).join('')}</div>`:''}${threadHTML(cs,key,'',x.id)}</div></details>`;}).join('')}</div>`).join('');
+  }
+  h+=`<div class="sec-h"><h2>${L('단계별 진행','Stages')}</h2><span>${Math.max(ci,0)+1} / ${pl.length}</span></div>`;
+  h+=pl.map((s,i)=>{
+    const cls=(doneAll||i<ci)?'done':(i===ci&&!held?'cur':''); const key='s'+i;
+    const we=items.filter(x=>x.stage===s&&!x.deliverable_id&&x.side==='we'), cl=items.filter(x=>x.stage===s&&!x.deliverable_id&&x.side==='client');
+    const cs=cms.filter(c=>c.stage===s&&!c.deliverable_id);
+    const ask=cl.filter(x=>!x.done&&!x.submitted_at).length; const due=d.stage_due&&d.stage_due[s];
+    const open=OPEN.has(key)||(!OPEN.size&&cls==='cur');
+    return `<details class="stg ${cls}" data-key="${key}" ${open?'open':''}><summary><span class="dot">${cls==='done'?'✓':i+1}</span>
+      <span class="nm">${esc(SN(s))}<small>${LANG!=='en'&&d.stage_desc&&d.stage_desc[s]?esc(d.stage_desc[s]):''}${due?` · ${L('목표','target')} ${fmtD(due)}`:''}</small></span>
+      ${ask&&cls!=='done'?`<span class="badge ask">${L('요청 '+ask,ask+' needed')}</span>`:cs.length?`<span class="badge">${L('대화 '+cs.length,cs.length+' msgs')}</span>`:''}<span class="chev">▾</span></summary>
+      <div class="stg-b">
+        ${we.length?`<div class="blk"><h3>${L('우리가 할 일','What we do')}</h3>${we.map(itemHTML).join('')}</div>`:''}
+        ${cl.length?`<div class="blk"><h3>${L('고객님께 필요한 것','What we need from you')}</h3>${cl.map(itemHTML).join('')}</div>`:''}
+        ${threadHTML(cs,key,s,null)}
+      </div></details>`;}).join('');
+  h+=`<div class="card acts2">${d.site_url?`<a class="btn-main" href="${esc(/^https?:/i.test(d.site_url)?d.site_url:'https://'+d.site_url)}" target="_blank" rel="noopener"><span>${L('제작 중인 결과물 보기','Open your site')}</span><i>&rarr;</i></a>`:''}
+    <span class="empty">${L('급한 일은 카카오톡이나 이메일로도 연락 주세요.','For anything urgent, reach us on KakaoTalk or email.')}</span>
+    <a class="btn-link" href="mailto:admin@imamericagroup.com?subject=${encodeURIComponent('[진행 문의] '+(d.org_name||''))}">${L('이메일 문의','Email us')}</a></div>`;
+  box.innerHTML=h;
+}
+async function uploadFiles(input){
+  const out=[]; const files=[...(input&&input.files||[])].slice(0,10);
+  for(const f of files){
+    if(f.size>25*1024*1024) throw new Error(L(`${f.name}: 25MB 이하 파일만 올릴 수 있어요`,`${f.name}: files must be 25 MB or smaller`));
+    const safe=f.name.replace(/[^\w.\-가-힣]+/g,'_').slice(-80)||'file';
+    const path=`client/${TOKEN}/${Date.now()}-${Math.random().toString(36).slice(2,8)}-${safe}`;
+    const {error}=await sb.storage.from('request-files').upload(path,f,{contentType:f.type||'application/octet-stream',upsert:false});
+    if(error) throw new Error(L('파일을 올리지 못했어요: ','Upload failed: ')+f.name);
+    out.push({path,name:f.name,size:f.size,type:f.type||''});
+  }
+  return out;
+}
+async function reload(){ const {data,error}=await sb.rpc('public_status',{p_token:TOKEN}); DATA=(!error&&data)?data:null; render(); }
+document.addEventListener('click',async e=>{
+  const ans=e.target.closest('[data-ans]'); if(ans){const f=document.querySelector(`[data-form="i${ans.dataset.ans}"]`);if(f){f.hidden=!f.hidden;if(!f.hidden)f.querySelector('textarea').focus();}return;}
+  const bi=e.target.closest('[data-send-item]'), bc=e.target.closest('[data-send-cm]'); const btn=bi||bc; if(!btn)return;
+  const form=btn.closest('.form'), err=form.querySelector('.err'), ta=form.querySelector('textarea'), fi=form.querySelector('.file');
+  err.textContent=''; btn.disabled=true;
+  try{
+    const files=await uploadFiles(fi);
+    if(bi){
+      if(!ta.value.trim()&&!files.length) throw new Error(L('내용을 적거나 파일을 골라 주세요.','Write something or choose a file.'));
+      const {error}=await sb.rpc('public_item_submit',{p_token:TOKEN,p_item:Number(bi.dataset.sendItem),p_answer:ta.value,p_files:files});
+      if(error) throw new Error(error.message);
+    }else{
+      const nm=form.querySelector('.nm').value.trim(); if(nm) setName(nm);
+      if(!ta.value.trim()) throw new Error(L('메시지를 적어 주세요.','Please write a message.'));
+      const {error}=await sb.rpc('public_comment',{p_token:TOKEN,p_body:ta.value,p_name:nm||null,p_stage:bc.dataset.stage||null,p_deliverable:bc.dataset.deliv?Number(bc.dataset.deliv):null,p_files:files});
+      if(error) throw new Error(error.message);
+    }
+    await reload();
+  }catch(x){ err.textContent=x.message||String(x); btn.disabled=false; }
+});
+document.addEventListener('toggle',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.key;if(!k)return;if(e.target.open)OPEN.add(k);else OPEN.delete(k);},true);
 function setLang(l){const t=T[l];LANG=l;document.documentElement.lang=l;try{localStorage.setItem('imLang',l)}catch(e){}document.title=t.title;
   document.querySelectorAll('[data-i18n]').forEach(e=>{const k=e.getAttribute('data-i18n');if(t[k]!==undefined)e.innerHTML=t[k];});
-  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l)); if(DATA!==undefined) render();}
+  document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.lang===l)); render();}
 document.querySelectorAll('#lang button').forEach(b=>b.addEventListener('click',()=>setLang(b.dataset.lang)));
 (async function(){
-  var l='en';try{var s=localStorage.getItem('imLang');if(s)l=s}catch(e){}var u=new URLSearchParams(location.search).get('lang');if(u)l=u;if(l!=='ko'&&l!=='en')l='en';
-  DATA=undefined; setLang(l);
-  const tok=new URLSearchParams(location.search).get('t')||'';
-  if(!/^[0-9a-f-]{36}$/i.test(tok)){ DATA=null; render(); return; }
-  const {data,error}=await sb.rpc('public_status',{p_token:tok});
-  DATA=(!error&&data)?data:null; render();
+  let l=(navigator.language||'').toLowerCase().startsWith('ko')?'ko':'en';
+  try{const s=localStorage.getItem('imLang');if(s)l=s}catch(e){}
+  const u=new URLSearchParams(location.search).get('lang'); if(u)l=u; if(l!=='ko'&&l!=='en')l='ko';
+  setLang(l);
+  TOKEN=new URLSearchParams(location.search).get('t')||'';
+  if(!/^[0-9a-f-]{36}$/i.test(TOKEN)){ DATA=null; render(); return; }
+  await reload();
 })();
 </script>
 </body>

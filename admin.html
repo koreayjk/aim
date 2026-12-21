@@ -827,6 +827,8 @@ a{color:var(--navy)}
 .cpanel .cp-stg .cp-col,.cpanel .cp-stg .cp-board{background:#fff}
 .cpanel .cp-dot,.cpanel .cp-sdot{background:#fff}
 .cpanel .cp-stgs{display:flex;flex-direction:column;gap:8px}
+.fxnote{font-size:.76rem;color:var(--muted);margin-left:8px;white-space:nowrap}
+.fxauto{border:0;background:none;color:var(--acc,#2C4C8C);text-decoration:underline;font:inherit;cursor:pointer;padding:0}
 .cp-maph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.84rem;color:var(--ink2);margin:4px 2px 0}
 .cp-maph b{color:var(--acc,#2C4C8C);font-weight:700}
 .cp-maph .dim{font-size:.78rem;font-variant-numeric:tabular-nums}
@@ -1043,7 +1045,7 @@ a{color:var(--navy)}
 </div></div>
 
 <script src="assets/icons.js?v=2"></script>
-<script src="into.js?v=20261219a"></script>
+<script src="into.js?v=20261221a"></script>
 <script>
 const SUPABASE_URL = "https://lnrugwschlcesaaertgc.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxucnVnd3NjaGxjZXNhYWVydGdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0ODczNzgsImV4cCI6MjA5NjA2MzM3OH0.JTpEUF2TO2NcuS1ak04hqd2IYfZ2bYn40L3EaLIwVGw";
@@ -1630,6 +1632,7 @@ async function renameAssignee(oldName,newName){
 }
 
 async function loadAll(){
+  refreshFx();   // 환율 시세 (6시간마다)
   const [r,a,q,ct,mn,xr,cy,pt,ccn,cit]=await Promise.all([
     sb.from('requests').select('*').order('created_at',{ascending:true}),
     sb.from('staff').select('name,status').eq('status','approved').neq('role','partner').order('name'),
@@ -2935,6 +2938,26 @@ function openContractForm(c){
 // ================= 매출 현황 (전체 기간 · 연도별 · 유지보수 포함) =================
 let revPeriod='all';
 function fxRate(){ try{ const v=Number(localStorage.getItem('aim_fx')); return v>0?v:1400; }catch(e){ return 1400; } }
+/* 환율 자동 — 시세 사이트(open.er-api.com, 안 되면 ECB 기준 frankfurter)에서 $1→₩ 를 받아 6시간마다 갱신.
+   직접 고친 값은 '수동'으로 고정되고, '자동으로'를 누르면 다시 시세를 씀. IM Genesis·캠프 매출 화면이 같은 값을 씀. */
+const FX_TTL=6*3600e3;
+function fxInfo(){ try{ return {v:fxRate(),at:localStorage.getItem('aim_fx_at')||'',src:localStorage.getItem('aim_fx_src')||'',manual:localStorage.getItem('aim_fx_manual')==='1'}; }catch(e){ return {v:1400,at:'',src:'',manual:false}; } }
+async function refreshFx(force){
+  const i=fxInfo(); if(i.manual&&!force) return; if(!force&&i.at&&Date.now()-new Date(i.at).getTime()<FX_TTL) return;
+  const get=async(u,pick)=>{ try{ const r=await fetch(u,{cache:'no-store'}); if(!r.ok) return null; const v=pick(await r.json()); return v>0?v:null; }catch(e){ return null; } };
+  let src='open.er-api.com', rate=await get('https://open.er-api.com/v6/latest/USD',j=>j&&j.rates&&j.rates.KRW);
+  if(!rate){ src='ECB(frankfurter)'; rate=await get('https://api.frankfurter.dev/v1/latest?base=USD&symbols=KRW',j=>j&&j.rates&&j.rates.KRW); }
+  if(!rate) return;
+  try{ localStorage.setItem('aim_fx',String(Math.round(rate*100)/100)); localStorage.setItem('aim_fx_at',new Date().toISOString()); localStorage.setItem('aim_fx_src',src); localStorage.removeItem('aim_fx_manual'); }catch(e){}
+  window.dispatchEvent(new CustomEvent('aim-fx'));
+}
+function fxSetManual(v){ try{ localStorage.setItem('aim_fx',String(v)); localStorage.setItem('aim_fx_manual','1'); }catch(e){} window.dispatchEvent(new CustomEvent('aim-fx')); }
+function fxNote(){ const i=fxInfo(); if(i.manual) return `<span class="fxnote">직접 입력한 환율 · <button type="button" class="fxauto">자동 시세로</button></span>`;
+  if(!i.at) return '<span class="fxnote">시세 불러오는 중…</span>';
+  const d=new Date(i.at); return `<span class="fxnote">자동 · ${d.toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'})} 시세 (${esc(i.src)})</span>`; }
+window.AIM_FX={info:fxInfo,refresh:refreshFx,setManual:fxSetManual,note:fxNote};
+window.addEventListener('aim-fx',()=>{ if(typeof view!=='undefined'&&view==='revenue') renderRevenue(); });
+document.addEventListener('click',e=>{ if(e.target.closest('.fxauto')){ try{localStorage.removeItem('aim_fx_manual')}catch(_){} refreshFx(true); } });
 function revEvents(){
   const ev=[];
   dbaRows().filter(r=>r.status!=='취소').forEach(r=>incomeEvents(r).forEach(e=>ev.push({date:e.date,amt:e.amt,cur:e.cur,src:'project',kind:e.kind,name:r.org_name||'(이름없음)',type:r.request_type||'홈페이지',dba:r.dba||'@IM',id:r.id})));
@@ -2975,7 +2998,7 @@ function renderRevenue(){
   el.innerHTML=`
     <div class="staff-head"><div><h2 style="margin:0"><svg class="ic"><use href="#i-chart"/></svg> 매출 현황</h2><div class="dim" style="font-size:.84rem">실제 입금 기준 · 프로젝트(계약금+잔금) + 유지보수 입금 · 사업부 필터 적용</div></div>
       <div class="rv-tools"><div class="tabs">${['all',...years].map(y=>`<button class="${revPeriod===y?'on':''}" data-rp="${y}">${y==='all'?'전체':y+'년'}</button>`).join('')}</div>
-      <label class="rv-fx">환율 $1 = ₩<input type="number" id="rvFx" value="${fx}"></label></div></div>
+      <label class="rv-fx">환율 $1 = ₩<input type="number" id="rvFx" step="any" value="${fx}"></label>${fxNote()}</div></div>
     <div class="rv-grid">
       ${card(revPeriod==='all'?'총 매출 (전체 기간)':revPeriod+'년 매출', fmtMoney(Math.round(totalK),'KRW'), `원화 ${fmtMoney(sum(ev,'KRW'),'KRW')}${sum(ev,'USD')?' + '+fmtMoney(sum(ev,'USD'),'USD'):''} · 환산`,'big')}
       ${card('프로젝트 매출', both(sum(proj,'KRW'),sum(proj,'USD')), proj.length+'건 입금')}
@@ -2995,7 +3018,7 @@ function renderRevenue(){
     </div>
     <p class="dim" style="font-size:.8rem;margin-top:14px">※ 프로젝트: 의뢰 상세의 계약금 입금일 / 완납일 기준. 유지보수: 계약의 "<svg class="ic"><use href="#i-cash"/></svg> 입금 기록" 기준. IM 뉴스룸: 매체 구독료 카드결제(환불 차감) — IM 뉴스룸에서 결제되면 자동 반영. 달러는 위 환율로 환산해 합산합니다.</p>`;
   el.querySelectorAll('[data-rp]').forEach(b=>b.addEventListener('click',()=>{revPeriod=b.dataset.rp;renderRevenue();}));
-  const fxIn=document.getElementById('rvFx'); if(fxIn) fxIn.addEventListener('change',()=>{const v=Number(fxIn.value);if(v>0){try{localStorage.setItem('aim_fx',String(v))}catch(e){} renderRevenue();}});
+  const fxIn=document.getElementById('rvFx'); if(fxIn) fxIn.addEventListener('change',()=>{const v=Number(fxIn.value);if(v>0) fxSetManual(v);});
   el.querySelectorAll('.insrow[data-id]').forEach(x=>x.addEventListener('click',()=>openDetail(Number(x.dataset.id))));
   el.querySelectorAll('.insrow[data-ct]').forEach(x=>x.addEventListener('click',()=>setView('contract')));
 }

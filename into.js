@@ -266,6 +266,21 @@ function css(){
 #intoView .iv-chipb{height:30px;padding:0 12px;border:1px solid var(--line2);border-radius:16px;background:var(--panel);color:var(--ink2);font-weight:600;font-size:.82rem;cursor:pointer}
 #intoView .iv-chipb.on{background:#2C4C8C;border-color:#2C4C8C;color:#fff}
 #intoView .fxnote{font-size:.76rem;color:var(--muted);margin:0 8px}
+/* 프로그램별 순이익 — 휴대폰에서는 프로그램마다 카드 */
+@media(max-width:720px){
+  #intoView .iv-progbox{overflow:visible;border:0;background:transparent}
+  #intoView .iv-progt,#intoView .iv-progt tbody{display:block;width:100%}
+  #intoView .iv-progt thead{display:none}
+  #intoView .iv-progt tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;padding:14px 16px;margin-bottom:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+  #intoView .iv-progt tr.tot{background:#f1f5fc;border-color:#9db4e6}
+  #intoView .iv-progt td{display:flex;flex-direction:column;gap:2px;padding:0!important;border:0!important;text-align:left!important;white-space:normal;font-size:.9rem}
+  #intoView .iv-progt td::before{content:attr(data-l);font-size:.72rem;font-weight:500;color:var(--muted)}
+  #intoView .iv-progt td.nm{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:8px;padding-bottom:8px!important;border-bottom:1px solid var(--line)!important}
+  #intoView .iv-progt td.nm::before{display:none}
+  #intoView .iv-progt td.nm b{font-size:1rem}
+  #intoView .iv-progt td.net{grid-column:1/-1;order:-1;font-size:1.25rem}
+  #intoView .iv-progt td.nm{order:-2}
+}
 #intoView .fxauto{border:0;background:none;color:#2C4C8C;text-decoration:underline;font:inherit;cursor:pointer;padding:0}
 #intoView .iv-pcard{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--ink);display:flex;flex-direction:column;gap:4px;cursor:pointer}
 #intoView .iv-pcard.sel{outline:2px solid #2C4C8C;outline-offset:-1px}
@@ -917,12 +932,14 @@ function renderFin(){
     for(const c of CF){if(c.status==='제외')continue;const s=SF.find(k=>k.id===c.student_id);madd(g(s?(s.program||'(프로그램 없음)'):'공통 비용').cm,'KRW',gross(c.net_amount))}
     const keys=Object.keys(P).sort((a,b)=>(a==='공통 비용')-(b==='공통 비용')||a.localeCompare(b));
     const tot={n:0,c:M(),r:M(),due:M(),x:M(),cm:M()};for(const k of keys){const o=P[k];tot.n+=o.n;for(const f of ['c','r','due','x','cm'])tot[f]=mplus(tot[f],o[f])}
-    const pctOf=(net,r)=>{const p=[];for(const [c,sym] of [['KRW','₩'],['USD','$']])if(r[c]>0)p.push((r.KRW>0&&r.USD>0?sym+' ':'')+Math.round(net[c]/r[c]*100)+'%');if(r.KRW>0&&r.USD>0&&conv(r)>0)p.push('<span class="iv-muted" style="font-size:.75rem">환산 '+Math.round(conv(net)/conv(r)*100)+'%</span>');return p.join('<br>')||'-'};
+    const pctOf=(net,r)=>{ if(conv(r)<=0) return '-';   // 달러가 섞이면 환율로 합쳐서 한 번에 계산
+      if(net.USD||r.USD) return Math.round(conv(net)/conv(r)*100)+'%<span class="iv-muted" style="display:block;font-size:.72rem">환산 기준</span>';
+      return Math.round(net.KRW/r.KRW*100)+'%'; };
     const row=(k,o,b)=>{const net=mminus(mminus(o.r,o.x),o.cm),exp=mminus(mminus(o.c,o.x),o.cm);const col=v=>(v.USD&&v.KRW?conv(v)<0:mneg(v))?'color:#c8412f':'color:#12936a';
-      return '<tr'+(b?' style="font-weight:700"':'')+'><td class="nm"><b>'+esc(k)+'</b>'+(k!=='공통 비용'&&o.n?'<span>학생 '+o.n+'명</span>':'')+'</td><td class="nw" style="text-align:right">'+ms(o.c)+'</td><td class="nw" style="text-align:right">'+ms(o.r)+'</td><td class="nw" style="text-align:right">'+ms(o.due)+'</td><td class="nw" style="text-align:right">'+ms(o.x)+'</td><td class="nw" style="text-align:right">'+ms(o.cm)+'</td>'+
-        '<td class="nw" style="text-align:right;'+col(net)+'"><b>'+mx(net)+'</b></td><td class="nw" style="text-align:right">'+pctOf(net,o.r)+'</td><td class="nw" style="text-align:right;'+col(exp)+'">'+mx(exp)+'</td></tr>'};
+      return '<tr class="'+(b?'tot':'')+'"'+(b?' style="font-weight:700"':'')+'><td class="nm"><b>'+esc(k)+'</b>'+(k!=='공통 비용'&&o.n?'<span>학생 '+o.n+'명</span>':'')+'</td><td class="nw" data-l="청구" style="text-align:right">'+ms(o.c)+'</td><td class="nw" data-l="입금" style="text-align:right">'+ms(o.r)+'</td><td class="nw" data-l="미수" style="text-align:right">'+ms(o.due)+'</td><td class="nw" data-l="지출" style="text-align:right">'+ms(o.x)+'</td><td class="nw" data-l="커미션 비용" style="text-align:right">'+ms(o.cm)+'</td>'+
+        '<td class="nw net" data-l="순이익" style="text-align:right;'+col(net)+'"><b>'+mx(net)+'</b></td><td class="nw" data-l="이익률" style="text-align:right">'+pctOf(net,o.r)+'</td><td class="nw" data-l="예상 순이익" style="text-align:right;'+col(exp)+'">'+mx(exp)+'</td></tr>'};
     $('finV').innerHTML=head+(expErr?'<p class="iv-muted" style="color:#c8412f;margin-bottom:8px">지출 표가 아직 없어 지출 0원으로 계산했습니다 (42_into_expenses.sql 적용 필요).</p>':'')+
-      '<div class="iv-tbox"><table class="iv-dt"><thead><tr><th>프로그램</th><th style="text-align:right">청구</th><th style="text-align:right">입금</th><th style="text-align:right">미수</th><th style="text-align:right">지출</th><th style="text-align:right">커미션 비용</th><th style="text-align:right">순이익</th><th style="text-align:right">이익률</th><th style="text-align:right">예상 순이익</th></tr></thead><tbody>'+
+      '<div class="iv-tbox iv-progbox"><table class="iv-dt iv-progt"><thead><tr><th>프로그램</th><th style="text-align:right">청구</th><th style="text-align:right">입금</th><th style="text-align:right">미수</th><th style="text-align:right">지출</th><th style="text-align:right">커미션 비용</th><th style="text-align:right">순이익</th><th style="text-align:right">이익률</th><th style="text-align:right">예상 순이익</th></tr></thead><tbody>'+
       (keys.length?keys.map(k=>row(k,P[k])).join('')+(keys.length>1?row('합계',tot,true):''):'<tr><td colspan="9"><span class="iv-muted">아직 정산 데이터가 없습니다.</span></td></tr>')+'</tbody></table></div>'+
       '<p class="iv-muted" style="margin-top:8px">순이익 = 입금(환불 차감) − 지출 − 소개 수수료(‘제외’ 빼고). 예상 순이익은 입금 대신 청구액으로 계산한 값으로, 미수금이 다 들어왔을 때의 순이익입니다. 이익률은 입금 대비 순이익입니다. 원화와 달러는 따로 계산하고, 달러가 있으면 ‘≈ 환산’ 줄에 위 환율로 합친 값을 보여 줍니다.</p>';
   }else{

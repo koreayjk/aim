@@ -102,6 +102,8 @@
 .msg.me{align-self:flex-end;background:rgba(44,76,140,.4)}
 .msg .who{display:block;font-size:.76rem;color:var(--muted);margin-bottom:3px}
 .msg .fl{display:block;font-size:.78rem;color:#c9d6f0;margin-top:4px}
+.flink{background:none;border:0;padding:0;font:inherit;color:#c9d6f0;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.flink:hover{color:#fff}
 .empty{color:var(--muted);font-size:.88rem}
 
 /* 납품물 */
@@ -214,15 +216,17 @@ function stagesOf(d){ const s=Array.isArray(d.stages)&&d.stages.length?d.stages:
 function itemHTML(it){
   if(it.side==='we') return `<div class="it ${it.done?'done':''}"><span class="ck">${it.done?'✓':''}</span><div class="tx"><b>${esc(it.title)}</b>${it.note?`<small>${esc(it.note)}</small>`:''}</div><span class="st">${it.done?L('완료','Done'):L('진행 예정','Planned')}</span></div>`;
   const st=it.done?`<span class="st">${L('✓ 확인 완료','✓ Received')}</span>`:it.submitted_at?`<span class="st sent">${L('보냄 · 확인 중','Sent · checking')}</span>`:`<span class="st">${L('필요해요','Needed')}</span>`;
-  const sent=(it.answer||(it.files&&it.files.length))?`<small>${it.answer?esc(it.answer):''}${it.files&&it.files.length?`${it.answer?'\n':''}${L('파일','Files')}: ${it.files.map(f=>esc(f.name)).join(', ')}`:''}</small>`:'';
+  const sent=(it.answer||(it.files&&it.files.length))?`<small>${it.answer?esc(it.answer):''}${it.files&&it.files.length?`${it.answer?'\n':''}${L('파일','Files')}: ${fileLinks(it.files)}`:''}</small>`:'';
   return `<div class="it ${it.done?'done':''}" data-item="${it.id}"><span class="ck">${it.done?'✓':''}</span><div class="tx"><b>${esc(it.title)}</b>${it.note?`<small>${esc(it.note)}</small>`:''}${sent}
     ${it.done?'':`<button type="button" class="ansbtn" data-ans="${it.id}">${it.submitted_at?L('더 보내기','Send more'):L('보내기','Send')}</button><div class="form" data-form="i${it.id}" hidden>
       <textarea placeholder="${L('내용을 적어 주세요 (선택)','Write here (optional)')}"></textarea>
       <div class="row"><label class="attach"><svg class="ic" viewBox="0 0 24 24"><path d="M21.4 11.1l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg><span>${L('파일 첨부','Attach files')}</span><input type="file" class="file" multiple></label><span class="fnames"></span><button type="button" class="send" data-send-item="${it.id}">${L('보내기','Send')}</button></div><div class="err"></div></div>`}
     </div>${st}</div>`;
 }
+// 파일 이름 — 이 프로젝트 폴더에 있는 파일(경로가 내려온 것)만 눌러서 내려받기
+function fileLinks(fs){ return (fs||[]).map(f=>f.path?`<button type="button" class="flink" data-file="${esc(f.path)}">${esc(f.name)}</button>`:esc(f.name)).join(', '); }
 function threadHTML(list,key,stage,deliv){
-  const msgs=list.length?list.map(c=>`<div class="msg ${c.author==='client'?'me':''}"><span class="who">${c.author==='client'?esc(c.name||L('고객','You')):'IM Genesis'+(c.name?' · '+esc(c.name):'')} · ${fmtD(c.created_at,true)}</span>${esc(c.body)}${c.files&&c.files.length?`<span class="fl">${L('첨부','Files')}: ${c.files.map(f=>esc(f.name)).join(', ')}</span>`:''}</div>`).join(''):`<div class="empty">${L('아직 대화가 없어요. 궁금한 점을 남겨 주세요.','No messages yet. Ask us anything here.')}</div>`;
+  const msgs=list.length?list.map(c=>`<div class="msg ${c.author==='client'?'me':''}"><span class="who">${c.author==='client'?esc(c.name||L('고객','You')):'IM Genesis'+(c.name?' · '+esc(c.name):'')} · ${fmtD(c.created_at,true)}</span>${esc(c.body)}${c.files&&c.files.length?`<span class="fl">${L('첨부','Files')}: ${fileLinks(c.files)}</span>`:''}</div>`).join(''):`<div class="empty">${L('아직 대화가 없어요. 궁금한 점을 남겨 주세요.','No messages yet. Ask us anything here.')}</div>`;
   return `<div class="blk"><h3>${L('대화','Messages')}</h3><div class="thread">${msgs}</div>
     <div class="form" data-form="${key}">
       ${getName()?`<div class="asme">${L(esc(getName())+' 님으로 남겨요','Posting as '+esc(getName()))}<button type="button" data-rename>${L('이름 바꾸기','Change')}</button></div>`:''}<input type="text" class="nm" maxlength="40" placeholder="${L('이름','Your name')}" value="${esc(getName())}"${getName()?' hidden':''}>
@@ -303,6 +307,10 @@ async function reload(){ const {data,error}=await sb.rpc('public_status',{p_toke
 document.addEventListener('change',e=>{ const fi=e.target.closest('.form .file'); if(!fi) return;
   const out=fi.closest('.row').querySelector('.fnames'); if(out) out.textContent=[...fi.files].map(f=>f.name).join(', '); });
 document.addEventListener('click',async e=>{
+  const fl=e.target.closest('[data-file]'); if(fl){ e.preventDefault(); if(DEMO){ alert(L('예시 화면이라 파일은 열리지 않아요.','Files do not open in the example.')); return; }
+    const w=window.open('about:blank','_blank'); const {data,error}=await sb.storage.from('request-files').createSignedUrl(fl.dataset.file,600,{download:false});
+    if(error||!data){ if(w)w.close(); alert(L('파일을 열지 못했어요. 잠시 후 다시 시도해 주세요.','Could not open the file. Please try again.')); return; }
+    if(w) w.location=data.signedUrl; else location.href=data.signedUrl; return; }
   const ans=e.target.closest('[data-ans]'); if(ans){const f=document.querySelector(`[data-form="i${ans.dataset.ans}"]`);if(f){f.hidden=!f.hidden;if(!f.hidden)f.querySelector('textarea').focus();}return;}
   const rn=e.target.closest('[data-rename]'); if(rn){const f=rn.closest('.form'), n=f.querySelector('.nm'); rn.parentElement.remove(); n.hidden=false; n.focus(); n.select(); return;}
   const bi=e.target.closest('[data-send-item]'), bc=e.target.closest('[data-send-cm]'); const btn=bi||bc; if(!btn)return;

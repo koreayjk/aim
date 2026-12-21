@@ -228,7 +228,15 @@ body{background:#fff;color:var(--ink)}
 .tl{position:relative;display:flex;flex-direction:column;gap:10px}
 .tl::before{content:"";position:absolute;left:37px;top:30px;bottom:30px;width:2px;background:rgba(16,24,40,.08)}
 .tl-it{position:relative;border:1px solid var(--line);border-radius:16px;background:#fff;transition:border-color .25s,box-shadow .25s}
-.tl-it.open{border-color:var(--sky);box-shadow:0 8px 24px -16px rgba(30,60,120,.35)}
+.tl-it.open{border-color:var(--sky);background:#f1f5fc;box-shadow:0 10px 28px -18px rgba(30,60,120,.45)}
+.tl-it.open::after{content:"";position:absolute;left:-1px;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--navy)}
+.tl-it.open>.tl-h:hover{background:transparent}
+.tl-it .tl-in .blk,.tl-it .tl-in .board{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tl-it .tl-in .board{padding-top:14px}
+.tl-it .board-form{background:#f8f9fb}
+.dv.open{background:#f1f5fc;border-color:var(--sky)}
+.dv .dv-b .blk,.dv .dv-b .board{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+@media(hover:none){ .tl-h:hover,.dv-h:hover{background:transparent} }
 .tl-h{width:100%;display:flex;align-items:center;gap:14px;padding:14px 18px;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:16px}
 .tl-h:hover{background:#fafbfd}
 .tl-h:focus-visible{outline:2px solid var(--navy);outline-offset:-2px}

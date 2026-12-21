@@ -34,9 +34,16 @@
 .sum .ds{color:var(--ink2);margin-top:6px;font-size:.95rem}
 .pbar{height:8px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:8px}
 .pbar i{display:block;height:100%;border-radius:8px;background:#9db4e6}
-.pct small{color:var(--muted);font-size:.84rem}
+.pct small{color:var(--muted);font-size:.84rem;font-variant-numeric:tabular-nums}
+.track{display:flex;gap:4px;margin-top:10px}
+.track i{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.1)}
+.track i.on{background:#9db4e6}
+.track i.cur{background:#2C4C8C;box-shadow:inset 0 0 0 1px #9db4e6}
+.track-l{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:.78rem;color:var(--muted)}
+.track-l b{color:var(--ink2);font-weight:500}
 .need{border-color:rgba(157,180,230,.35);background:rgba(44,76,140,.14)}
-.need h2{font-size:1.06rem;color:#fff;font-weight:600;margin-bottom:4px}
+.need h2{font-size:1.06rem;color:#fff;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.need h2 span{font-size:.8rem;font-weight:500;color:#dfe7f7;background:rgba(44,76,140,.5);border-radius:6px;padding:2px 8px;font-variant-numeric:tabular-nums}
 .need p{color:var(--ink2);font-size:.9rem;margin-bottom:12px}
 .hold{padding:14px 18px;border-radius:16px;border:1px dashed rgba(242,179,91,.5);background:rgba(242,179,91,.08);color:#f2c98a}
 .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:8px 4px 0}
@@ -56,7 +63,8 @@
 .stg .nm small{display:block;font-weight:400;color:var(--muted);font-size:.82rem;margin-top:2px}
 .stg .badge{font-size:.76rem;font-weight:500;padding:3px 9px;border-radius:6px;background:rgba(255,255,255,.07);color:var(--ink2);white-space:nowrap}
 .stg .badge.ask{background:rgba(44,76,140,.35);color:#dfe7f7}
-.stg .chev{color:var(--muted);transition:transform .16s cubic-bezier(.22,1,.36,1)}
+.stg .chev{color:var(--muted);display:grid;place-items:center;transition:transform .16s cubic-bezier(.22,1,.36,1)}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .stg[open] .chev{transform:rotate(180deg)}
 .stg-b{padding:0 18px 18px;display:flex;flex-direction:column;gap:16px}
 .blk h3{font-size:.86rem;font-weight:600;color:var(--muted);margin-bottom:8px}
@@ -76,7 +84,14 @@
 .form textarea,.form input[type=text]{width:100%;border:1px solid var(--line2);background:#16171a;color:#fff;border-radius:10px;padding:10px 12px;font:inherit;font-size:16px}
 .form textarea{min-height:84px;resize:vertical}
 .form .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.form .file{font-size:.84rem;color:var(--ink2)}
+.attach{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:10px;padding:8px 12px;font-size:.86rem;color:var(--ink2);cursor:pointer;transition:background-color .16s cubic-bezier(.22,1,.36,1),color .16s}
+.attach:hover{background:rgba(255,255,255,.05);color:#fff}
+.attach:focus-within{outline:2px solid #9db4e6;outline-offset:2px}
+.attach input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.fnames{font-size:.8rem;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46%}
+.asme{font-size:.82rem;color:var(--muted)}
+.asme button{background:none;border:0;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;font:inherit;cursor:pointer;padding:0 0 0 4px}
+.form .send:active,.ansbtn:active{transform:scale(.98)}
 .form .send{border:0;background:#2C4C8C;color:#fff;border-radius:10px;padding:10px 18px;font:inherit;font-weight:600;cursor:pointer;margin-left:auto}
 .form .send:disabled{opacity:.5;cursor:wait}
 .form .err{color:#ff9b8f;font-size:.84rem}
@@ -109,6 +124,16 @@
 @media(max-width:760px){ .card{padding:18px} .sum{grid-template-columns:1fr;gap:14px} .sum .now b{font-size:1.3rem} .stg>summary{padding:14px} .stg-b{padding:0 14px 14px} .stbox{margin-top:24px} }
 </style>
 <link rel="stylesheet" href="assets/im-calm.css?v=2">
+<style>
+/* 진행 페이지 머리: 사진 없이 조용하게 — 주인공은 아래 단계 트랙 */
+.top.sm{min-height:0;background:var(--card);border:1px solid var(--line)}
+.top.sm::before{display:none}
+.top.sm .top-copy{padding:40px 40px 36px}
+.top.sm .top-copy h1{font-size:clamp(1.9rem,4.4vw,3rem);margin:8px 0 12px}
+.top.sm .top-copy .lead{font-size:.95rem;color:var(--muted)}
+.stbox{word-break:keep-all;overflow-wrap:anywhere}
+@media(max-width:760px){ .top.sm .top-copy{padding:28px 20px 24px} }
+</style>
 <link rel="icon" href="/assets/brand/favicon.ico?v=2" sizes="any">
 <link rel="icon" href="/assets/brand/favicon.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png?v=2">
@@ -117,7 +142,6 @@
 <body>
 <div class="page">
 <header class="top sm">
-  <div class="top-bg" style="background-image:url('img/hero.jpg')"></div>
   <nav class="nav">
     <a class="brand" href="./"><img class="mk" src="/assets/brand/imgenesis-mark-white.svg?v=2" alt="" width="47" height="30"><span class="bn">IM Genesis</span></a>
     <div class="links">
@@ -185,18 +209,18 @@ function itemHTML(it){
   const st=it.done?`<span class="st">${L('✓ 확인 완료','✓ Received')}</span>`:it.submitted_at?`<span class="st sent">${L('보냄 · 확인 중','Sent · checking')}</span>`:`<span class="st">${L('필요해요','Needed')}</span>`;
   const sent=(it.answer||(it.files&&it.files.length))?`<small>${it.answer?esc(it.answer):''}${it.files&&it.files.length?`${it.answer?'\n':''}${L('파일','Files')}: ${it.files.map(f=>esc(f.name)).join(', ')}`:''}</small>`:'';
   return `<div class="it ${it.done?'done':''}" data-item="${it.id}"><span class="ck">${it.done?'✓':''}</span><div class="tx"><b>${esc(it.title)}</b>${it.note?`<small>${esc(it.note)}</small>`:''}${sent}
-    ${it.done?'':`<button type="button" class="ansbtn" data-ans="${it.id}">${it.submitted_at?L('더 보내기','Send more'):L('보내기 (글·파일)','Send (text · files)')}</button><div class="form" data-form="i${it.id}" hidden>
+    ${it.done?'':`<button type="button" class="ansbtn" data-ans="${it.id}">${it.submitted_at?L('더 보내기','Send more'):L('보내기','Send')}</button><div class="form" data-form="i${it.id}" hidden>
       <textarea placeholder="${L('내용을 적어 주세요 (선택)','Write here (optional)')}"></textarea>
-      <div class="row"><input type="file" class="file" multiple><button type="button" class="send" data-send-item="${it.id}">${L('보내기','Send')}</button></div><div class="err"></div></div>`}
+      <div class="row"><label class="attach"><svg class="ic" viewBox="0 0 24 24"><path d="M21.4 11.1l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg><span>${L('파일 첨부','Attach files')}</span><input type="file" class="file" multiple></label><span class="fnames"></span><button type="button" class="send" data-send-item="${it.id}">${L('보내기','Send')}</button></div><div class="err"></div></div>`}
     </div>${st}</div>`;
 }
 function threadHTML(list,key,stage,deliv){
   const msgs=list.length?list.map(c=>`<div class="msg ${c.author==='client'?'me':''}"><span class="who">${c.author==='client'?esc(c.name||L('고객','You')):'IM Genesis'+(c.name?' · '+esc(c.name):'')} · ${fmtD(c.created_at,true)}</span>${esc(c.body)}${c.files&&c.files.length?`<span class="fl">${L('첨부','Files')}: ${c.files.map(f=>esc(f.name)).join(', ')}</span>`:''}</div>`).join(''):`<div class="empty">${L('아직 대화가 없어요. 궁금한 점을 남겨 주세요.','No messages yet. Ask us anything here.')}</div>`;
   return `<div class="blk"><h3>${L('대화','Messages')}</h3><div class="thread">${msgs}</div>
     <div class="form" data-form="${key}">
-      <input type="text" class="nm" maxlength="40" placeholder="${L('이름','Your name')}" value="${esc(getName())}">
+      ${getName()?`<div class="asme">${L(esc(getName())+' 님으로 남겨요','Posting as '+esc(getName()))}<button type="button" data-rename>${L('이름 바꾸기','Change')}</button></div>`:''}<input type="text" class="nm" maxlength="40" placeholder="${L('이름','Your name')}" value="${esc(getName())}"${getName()?' hidden':''}>
       <textarea placeholder="${L('메시지를 남겨 주세요','Write a message')}"></textarea>
-      <div class="row"><input type="file" class="file" multiple><button type="button" class="send" data-send-cm="${key}" data-stage="${esc(stage||'')}" data-deliv="${deliv||''}">${L('남기기','Send')}</button></div><div class="err"></div></div></div>`;
+      <div class="row"><label class="attach"><svg class="ic" viewBox="0 0 24 24"><path d="M21.4 11.1l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg><span>${L('파일 첨부','Attach files')}</span><input type="file" class="file" multiple></label><span class="fnames"></span><button type="button" class="send" data-send-cm="${key}" data-stage="${esc(stage||'')}" data-deliv="${deliv||''}">${L('남기기','Send')}</button></div><div class="err"></div></div></div>`;
 }
 function render(){
   const box=document.getElementById('box');
@@ -218,9 +242,9 @@ function render(){
   let h='';
   if(held) h+=`<div class="hold">${d.status==='취소'?L('이 작업은 취소되었어요.','This project has been cancelled.'):L('잠시 보류 중이에요.','This project is on hold.')}${d.hold_reason?' — '+esc(d.hold_reason):''}</div>`;
   h+=`<div class="card sum"><div><div class="now">${L('현재 단계','Current stage')}<b>${esc(held?d.status:SN(d.status))}</b></div>${desc&&LANG!=='en'?`<div class="ds">${esc(desc)}</div>`:''}</div>
-    <div class="pct"><small>${L('전체 진행률','Overall progress')} · ${pct}%</small><div class="pbar"><i style="width:${pct}%"></i></div>
+    <div class="pct"><small>${L('전체 '+pl.length+'단계 중 '+(Math.max(ci,0)+1)+'단계','Stage '+(Math.max(ci,0)+1)+' of '+pl.length)} · ${pct}%</small><div class="track" aria-hidden="true">${pl.map((s,i)=>`<i class="${doneAll||i<ci?'on':i===ci&&!held?'cur':''}" title="${esc(SN(s))}"></i>`).join('')}</div><div class="track-l"><span>${esc(SN(pl[0]))}</span><span>${esc(SN(pl[pl.length-1]))}</span></div>
     ${isBatch&&dv.length?`<small style="display:block;margin-top:12px">${L('납품','Delivered')} ${dvDone} / ${dv.length}</small><div class="pbar"><i style="width:${Math.round(dvDone/dv.length*100)}%"></i></div>`:''}</div></div>`;
-  if(needs.length) h+=`<div class="card need"><h2>${L('고객님께 필요한 것','What we need from you')} · ${needs.length}</h2><p>${L('아래 항목을 보내 주시면 바로 다음 작업을 이어 갈게요.','Send these and we will keep things moving.')}</p>${needs.map(itemHTML).join('')}</div>`;
+  if(needs.length) h+=`<div class="card need"><h2>${L('고객님께 필요한 것','What we need from you')}<span>${needs.length}</span></h2><p>${L('아래 항목을 보내 주시면 바로 다음 작업을 이어 갈게요.','Send these and we will keep things moving.')}</p>${needs.map(itemHTML).join('')}</div>`;
   if(isBatch&&dv.length){
     const us=Array.isArray(d.unit_stages)&&d.unit_stages.length?d.unit_stages:['기획','제작','고객 확인','수정','납품'];
     const groups={}; dv.forEach(x=>{const k=x.batch||L('기타','Other');(groups[k]=groups[k]||[]).push(x);});
@@ -243,7 +267,7 @@ function render(){
     const open=OPEN.has(key)||(!OPEN.size&&cls==='cur');
     return `<details class="stg ${cls}" data-key="${key}" ${open?'open':''}><summary><span class="dot">${cls==='done'?'✓':i+1}</span>
       <span class="nm">${esc(SN(s))}<small>${LANG!=='en'&&d.stage_desc&&d.stage_desc[s]?esc(d.stage_desc[s]):''}${due?` · ${L('목표','target')} ${fmtD(due)}`:''}</small></span>
-      ${ask&&cls!=='done'?`<span class="badge ask">${L('요청 '+ask,ask+' needed')}</span>`:cs.length?`<span class="badge">${L('대화 '+cs.length,cs.length+' msgs')}</span>`:''}<span class="chev">▾</span></summary>
+      ${ask&&cls!=='done'?`<span class="badge ask">${L('요청 '+ask,ask+' needed')}</span>`:cs.length?`<span class="badge">${L('대화 '+cs.length,cs.length+' msgs')}</span>`:''}<span class="chev"><svg class="ic" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></summary>
       <div class="stg-b">
         ${we.length?`<div class="blk"><h3>${L('우리가 할 일','What we do')}</h3>${we.map(itemHTML).join('')}</div>`:''}
         ${cl.length?`<div class="blk"><h3>${L('고객님께 필요한 것','What we need from you')}</h3>${cl.map(itemHTML).join('')}</div>`:''}
@@ -267,8 +291,11 @@ async function uploadFiles(input){
   return out;
 }
 async function reload(){ const {data,error}=await sb.rpc('public_status',{p_token:TOKEN}); DATA=(!error&&data)?data:null; render(); }
+document.addEventListener('change',e=>{ const fi=e.target.closest('.form .file'); if(!fi) return;
+  const out=fi.closest('.row').querySelector('.fnames'); if(out) out.textContent=[...fi.files].map(f=>f.name).join(', '); });
 document.addEventListener('click',async e=>{
   const ans=e.target.closest('[data-ans]'); if(ans){const f=document.querySelector(`[data-form="i${ans.dataset.ans}"]`);if(f){f.hidden=!f.hidden;if(!f.hidden)f.querySelector('textarea').focus();}return;}
+  const rn=e.target.closest('[data-rename]'); if(rn){const f=rn.closest('.form'), n=f.querySelector('.nm'); rn.parentElement.remove(); n.hidden=false; n.focus(); n.select(); return;}
   const bi=e.target.closest('[data-send-item]'), bc=e.target.closest('[data-send-cm]'); const btn=bi||bc; if(!btn)return;
   const form=btn.closest('.form'), err=form.querySelector('.err'), ta=form.querySelector('textarea'), fi=form.querySelector('.file');
   err.textContent=''; btn.disabled=true;

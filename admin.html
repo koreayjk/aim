@@ -712,12 +712,15 @@ a{color:var(--navy)}
 .btn-p,.gate button,.tabs button.on,.btype button.on,.statusbar button.on,.copy,.qbtn{background:var(--acc)!important;color:#fff!important;box-shadow:none!important}
 .btn-p:hover,.qbtn:hover,.copy:hover,.gate button:hover{background:var(--acc-hi)!important}
 .btn-p,.qbtn,.copy{font-weight:600}
-.side-nav{gap:4px}
-.nav-grp{border:0;border-top:0;border-radius:0;background:transparent;padding:4px 0 12px;gap:2px}
-.nav-sec.biz::before{display:none}
-.side-nav .nav-grp .nav-sec.biz{font-size:.78rem;font-weight:600;letter-spacing:0;color:var(--muted);padding:12px 12px 4px}
+.side-nav{gap:10px}
+/* 회사(그룹)별 상자 — 왼쪽 색 줄과 점으로 구분 (IM Genesis 남색 · 캠프 주황 · 매출 초록 · 공통 회색) */
+#itSec{--dot:#2C4C8C} #intoSec{--dot:#c27c0e} #finSec{--dot:#12936a} .nav-grp:not([id]){--dot:#8a93a6}
+.nav-grp{border:1px solid var(--line);border-left:3px solid var(--dot,var(--line2));border-radius:12px;background:#f8f9fb;padding:4px 6px 8px;gap:2px}
+.nav-sec.biz::before{display:block;content:"";width:8px;height:8px;border-radius:50%;background:var(--dot,var(--muted));flex:none}
+.side-nav .nav-grp .nav-sec.biz{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:700;letter-spacing:-.01em;color:var(--ink);padding:9px 8px 5px}
 .side-nav .nav-grp>button{display:flex;align-items:center;gap:10px;font-size:.88rem;font-weight:500;padding:7px 12px;border-radius:8px;min-height:34px;color:var(--ink2);transition:background-color .15s var(--ease),color .15s var(--ease)}
-.side-nav .nav-grp>button:hover{background:rgba(16,32,64,.05)}
+.side-nav .nav-grp>button:hover{background:rgba(16,32,64,.06)}
+.side-nav .nav-grp>button.on{background:#fff!important;box-shadow:0 1px 2px rgba(16,32,64,.08)}
 .side-nav button.on,.side-nav .nav-grp>button.on{background:rgba(44,76,140,.1)!important;color:var(--acc)!important;font-weight:600}
 .side-nav button svg.ic{color:var(--muted)}
 .side-nav button.on svg.ic{color:var(--acc)}

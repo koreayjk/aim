@@ -435,7 +435,7 @@ function stageBody(s,i){
   const wd=we.filter(x=>x.done).length;
   return `<div class="tl-in">
     <div class="tl-cols">
-      <div class="blk"><h3>${L('우리가 하는 일','What we do')}${we.length?`<span class="cnt">${wd}/${we.length}</span>`:''}</h3>${we.length?`<div class="mini"><i style="transform:scaleX(${we.length?wd/we.length:0})"></i></div>`+we.map(itemHTML).join(''):`<div class="empty">${L('이 단계에 정리된 작업이 아직 없어요.','Nothing listed yet.')}</div>`}</div>
+      <div class="blk"><h3>${L('저희가 하는 일','What we do')}${we.length?`<span class="cnt">${wd}/${we.length}</span>`:''}</h3>${we.length?`<div class="mini"><i style="transform:scaleX(${we.length?wd/we.length:0})"></i></div>`+we.map(itemHTML).join(''):`<div class="empty">${L('이 단계에 정리된 작업이 아직 없어요.','Nothing listed yet.')}</div>`}</div>
       <div class="blk"><h3>${L('고객님께서 해 주셔야 할 일','What we need from you')}${cl.length?`<span class="cnt">${cl.filter(x=>x.done||x.submitted_at).length}/${cl.length}</span>`:''}</h3>${cl.length?cl.map(itemHTML).join(''):`<div class="empty">${L('이 단계에서는 따로 해 주실 일이 없어요.','Nothing needed from you here.')}</div>`}</div>
     </div>
     ${boardHTML(cms.filter(c=>!c.deliverable_id&&(c.stage===s||(!c.stage&&i===CTX.ci))),s,null)}
@@ -568,7 +568,7 @@ document.addEventListener('change',e=>{ const fi=e.target.closest('.form .file')
   const out=fi.closest('.row').querySelector('.fnames'); if(out) out.textContent=[...fi.files].map(f=>f.name).join(', ');
   const big=[...fi.files].find(f=>f.size>BIGMAX), err=fi.closest('.form').querySelector('.err'); if(err) err.textContent=big?`${big.name} (${Math.round(big.size/1048576)}MB) — `+bigMsg():''; });
 document.addEventListener('click',async e=>{
-  if(DEMO&&e.target.closest('.bigbtn,.bigf a')){ e.preventDefault(); alert(L('예시 화면이라 실제 폴더는 열리지 않아요. 실제 프로젝트에서는 우리 구글 드라이브 폴더가 열려요.','This is an example; a real project opens our Google Drive folder.')); return; }
+  if(DEMO&&e.target.closest('.bigbtn,.bigf a')){ e.preventDefault(); alert(L('예시 화면이라 실제 폴더는 열리지 않아요. 실제 프로젝트에서는 저희 구글 드라이브 폴더가 열려요.','This is an example; a real project opens our Google Drive folder.')); return; }
   const fl=e.target.closest('[data-file]'); if(fl){ e.preventDefault(); if(DEMO){ alert(L('예시 화면이라 파일은 열리지 않아요.','Files do not open in the example.')); return; }
     const w=window.open('about:blank','_blank'); const {data,error}=await sb.storage.from('request-files').createSignedUrl(fl.dataset.file,600,{download:false});
     if(error||!data){ if(w)w.close(); alert(L('파일을 열지 못했어요. 잠시 후 다시 시도해 주세요.','Could not open the file. Please try again.')); return; }

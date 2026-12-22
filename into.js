@@ -973,7 +973,7 @@ function renderFin(){
   }else if(finMode==='split'){
     // 분배·송금 = 인투유학 담당자 화면과 같은 장부 모듈 (assets/ledger.js): 학생별 분배 + 입금·송금 내역, 미국 송금은 학생을 골라 묶어서
     $('finV').innerHTML=head+'<div id="iv-splitHost"></div>';
-    if(window.LEDGER)LEDGER.mount($('splitHost'),{sb,title:'분배 · 송금',onOpen:id=>{setTab('board');openDrawer(id)},onChange:()=>{loadData().catch(()=>{})}});
+    if(window.LEDGER)LEDGER.mount($('splitHost'),{sb,title:'분배 · 송금',program:F.p||'',fixedProg:true,onOpen:id=>{setTab('board');openDrawer(id)},onChange:()=>{loadData().catch(()=>{})}});
     else $('splitHost').innerHTML='<p class="iv-muted">화면을 불러오지 못했어요. 새로고침해 주세요.</p>';
   }else if(finMode==='exp'){
     $('finV').innerHTML=head+(expErr?'<p class="iv-muted" style="color:#c8412f;margin-bottom:8px">지출 표가 아직 없습니다 (DB 업데이트 42_into_expenses.sql 적용 필요).</p>':'')+

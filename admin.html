@@ -1120,8 +1120,8 @@ details.cp-batch[open]>summary::before{transform:rotate(90deg)}
 </div></div>
 
 <script src="assets/icons.js?v=2"></script>
-<script src="assets/ledger.js?v=7"></script>
-<script src="into.js?v=20261222l"></script>
+<script src="assets/ledger.js?v=8"></script>
+<script src="into.js?v=20261222m"></script>
 <script>
 const SUPABASE_URL = "https://lnrugwschlcesaaertgc.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxucnVnd3NjaGxjZXNhYWVydGdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0ODczNzgsImV4cCI6MjA5NjA2MzM3OH0.JTpEUF2TO2NcuS1ak04hqd2IYfZ2bYn40L3EaLIwVGw";
@@ -1861,7 +1861,10 @@ function computeNotifs(){
   (CLIENT_NEW.items||[]).forEach(i=>{(cByReq[i.request_id]=cByReq[i.request_id]||{c:0,i:0,at:''}).i++;});
   Object.keys(cByReq).forEach(id=>{const r=rows.find(x=>String(x.id)===id); if(!r) return; if(!(mine(r)||isAdmin()||!r.assignee)) return;
     const x=cByReq[id]; out.push({r,kind:'client',dd:null,cnt:x,ackKey:'client:'+id+':'+x.c+':'+x.i}); });
-  const ord={client:-1,over:0,soon:1,renew:2,new:3};
+  // 인투유학이 보낸 미국 송금 중 아직 도착 확인 안 한 것 (재정)
+  if(me && canFinance() && window.INTO && INTO.remits){ INTO.remits().filter(x=>!x.arrived_at).forEach(x=>{
+    out.push({r:{id:'x'+x.id,org_name:'인투유학 미국 송금 '+(x.ref_no||''),assignee:null},kind:'remit',dd:null,sub:Number(x.amount).toLocaleString('ko-KR')+'원 · '+((x.alloc||[]).length)+'명 · '+String(x.date||'').slice(5).replace('-','/')+' 송금 · 도착 확인 필요'}); }); }
+  const ord={client:-1,remit:-0.5,over:0,soon:1,renew:2,new:3};
   out.sort((a,b)=>ord[a.kind]-ord[b.kind]);
   return out;
 }
@@ -1877,11 +1880,12 @@ function toggleBell(){
   const list=computeNotifs();
   p.innerHTML = list.length ? list.map(n=>{
     if(n.kind==='client') return `<div class="nitem" data-id="${n.r.id}"><span class="ntag new">고객</span><div class="nmain"><div class="nt">${esc(n.r.org_name)||'(이름없음)'}</div><div class="nsub">${n.cnt.c?'새 메시지 '+n.cnt.c+'개':''}${n.cnt.c&&n.cnt.i?' · ':''}${n.cnt.i?'받은 자료 '+n.cnt.i+'개':''}</div></div></div>`;
+    if(n.kind==='remit') return `<div class="nitem" data-id="${n.r.id}"><span class="ntag soon">송금</span><div class="nmain"><div class="nt">${esc(n.r.org_name)}</div><div class="nsub">${esc(n.sub||'')}</div></div></div>`;
     const tag=n.kind==='over'?'<span class="ntag over">지남</span>':n.kind==='soon'?'<span class="ntag soon">임박</span>':n.kind==='renew'?'<span class="ntag soon">갱신</span>':'<span class="ntag new">새 의뢰</span>';
     return `<div class="nitem" data-id="${n.r.id}">${tag}<div class="nmain"><div class="nt">${esc(n.r.org_name)||'(이름없음)'}</div><div class="nsub">${n.r.assignee?esc(n.r.assignee)+' · ':''}${n.dd?n.dd.label:''}${n.r.due_date?' · '+n.r.due_date:''}</div></div></div>`;
   }).join('') : '<div class="nempty">새로운 알림이 없어요</div>';
   p.style.display='block';
-  p.querySelectorAll('.nitem[data-id]').forEach(x=>x.addEventListener('click',()=>{p.style.display='none';const v=x.dataset.id;if(String(v).charAt(0)==='c'){setView('contract');}else openDetail(Number(v));}));
+  p.querySelectorAll('.nitem[data-id]').forEach(x=>x.addEventListener('click',()=>{p.style.display='none';const v=x.dataset.id;if(String(v).charAt(0)==='c'){setView('contract');}else if(String(v).charAt(0)==='x'){ if(window.INTO&&INTO.openSplit){ INTO.openSplit('arrive'); setView('into'); } }else openDetail(Number(v));}));
   // 지금 보인 알림을 모두 "확인함"으로 기록 → 배지 사라짐. 새/새로 지난 알림이 생기면 다시 표시.
   const ack={}; list.forEach(n=>ack[notifKey(n)]=1);
   nAckSave(ack); nMark(); renderBell();

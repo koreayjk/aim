@@ -38,6 +38,7 @@ let ctx=null, sb=null, me=null, level=null;
 let students=[], cfg={...DEF}, people=[], names={}, staffAll=[];
 let selId=null, isNew=false, tab='dash', busy=false, built=false, pendingStu=null;
 const navPing=()=>{try{window.dispatchEvent(new Event('into-nav'))}catch(e){}};   // 새로고침해도 같은 화면으로 (admin.html이 주소에 기록)
+let remitRows=[];   // 인투유학 장부의 미국 송금 (송금 번호 · 도착 확인)
 let programs=[], tasks=[], docsList=[], payments=[], comms=[], expenses=[], expErr=false, payouts=[], tmpls=[], nlog=[], paySum={}, noticeErr=false, apps=[], appsErr=false, progSel=null, progKind='camp', workMode='tasks', workRegion='', finMode='pay';
 const F={q:'',p:'',o:'',all:false};
 try{const s=JSON.parse(localStorage.getItem('into-embed')||'{}');F.p=s.p||'';F.o=s.o||'';if(TABS.includes(s.t))tab=s.t}catch(e){}
@@ -496,7 +497,9 @@ async function loadData(){
     sb.from('into_applications').select('*').order('created_at',{ascending:false}).limit(500)
   ]);
   apps=ap.data||[];appsErr=!!ap.error;
-  payouts=po.data||[];tmpls=nt.data||[];nlog=nl.data||[];noticeErr=!!nt.error;
+  payouts=po.data||[];
+  if(fin){const rl=await sb.from('into_ledger').select('id,ref_no,date,amount,alloc,arrived_at,arrived_usd').eq('kind','out');remitRows=(rl&&!rl.error&&rl.data)||[]}else remitRows=[];
+  tmpls=nt.data||[];nlog=nl.data||[];noticeErr=!!nt.error;
   paySum={};for(const r of (psm.data||[]))paySum[r.student_id]=r;
   if(pg.error||tk.error)note('일부 데이터를 불러오지 못했습니다. DB 업데이트(41_into_more.sql)가 적용됐는지 확인해 주세요.');
   if(st.error){note('학생 목록을 불러오지 못했습니다: '+errMsg(st.error));students=[]}else students=st.data||[];
@@ -973,7 +976,7 @@ function renderFin(){
   }else if(finMode==='split'){
     // 분배·송금 = 인투유학 담당자 화면과 같은 장부 모듈 (assets/ledger.js): 학생별 분배 + 입금·송금 내역, 미국 송금은 학생을 골라 묶어서
     $('finV').innerHTML=head+'<div id="iv-splitHost"></div>';
-    if(window.LEDGER)LEDGER.mount($('splitHost'),{sb,title:'분배 · 송금',program:F.p||'',fixedProg:true,onOpen:id=>{setTab('board');openDrawer(id)},onChange:()=>{loadData().catch(()=>{})}});
+    if(window.LEDGER)LEDGER.mount($('splitHost'),{sb,title:'분배 · 송금',program:F.p||'',fixedProg:true,canConfirm:true,fx:()=>fx(),onOpen:id=>{setTab('board');openDrawer(id)},onChange:()=>{loadData().catch(()=>{})}});
     else $('splitHost').innerHTML='<p class="iv-muted">화면을 불러오지 못했어요. 새로고침해 주세요.</p>';
   }else if(finMode==='exp'){
     $('finV').innerHTML=head+(expErr?'<p class="iv-muted" style="color:#c8412f;margin-bottom:8px">지출 표가 아직 없습니다 (DB 업데이트 42_into_expenses.sql 적용 필요).</p>':'')+
@@ -1199,7 +1202,9 @@ function renderPayBox(s){
    '<div class="sec" style="margin-top:12px">분배 · 송금 <small class="iv-muted" style="font-weight:500">받은 캠프비 기준</small></div><div class="iv-split2">'+
    '<div><span>소개 수수료'+(sp.hasRef?' · '+esc(partnerName(s)):'')+'</span>'+(sp.hasRef?'<input class="iv-spin" id="iv-sp-ref" type="number" min="0" step="10000" value="'+(sp.c?Number(sp.c.net_amount):sp.noRef?0:(sp.refCost||''))+'" placeholder="금액" aria-label="소개 수수료 금액">'+(sp.noRef?'<span class="iv-chip c-mute">수수료 없음</span>':sp.c?'<span class="iv-chip '+(sp.c.status==='지급 완료'?'c-ok':'c-amb')+'">'+esc(sp.c.status)+'</span>'+(sp.c.status!=='지급 완료'?'<button type="button" class="iv-ghost" data-pdone="ref">지급 완료</button>':''):'<span class="iv-chip c-mute">미등록</span>'):'<b><span class="iv-muted">소개자 없음</span></b>')+'</div>'+
    '<div><span>인투유학</span><input class="iv-spin" id="iv-sp-mk" type="number" min="0" step="10000" value="'+(sp.mk?Number(sp.mk.amount):isGuardian(s)?0:(sp.mkAmt||''))+'" placeholder="0" aria-label="인투유학 금액">'+(sp.mk&&sp.mk.status==='완료'?'<span class="iv-chip c-ok">완료 '+esc(dshort(sp.mk.paid_at||''))+'</span>':'<button type="button" class="iv-ghost" data-pdone="marketing">지급 완료</button>')+'</div>'+
-   '<div><span>미국 송금 <small class="iv-muted">받은 캠프비 − 소개 수수료 − 인투유학</small></span><b>'+won(sp.remit)+'</b>'+(sp.rm&&sp.rm.status==='완료'?'<span class="iv-chip c-ok">송금 '+esc(dshort(sp.rm.paid_at||''))+(Number(sp.rm.amount)<sp.remit?' · '+won(sp.rm.amount):'')+'</span>':'<span class="iv-chip c-amb">대기</span>')+'</div></div>'+
+   '<div><span>미국 송금 <small class="iv-muted">받은 캠프비 − 소개 수수료 − 인투유학</small></span><b>'+won(sp.remit)+'</b>'+(()=>{const my=remitRows.filter(r=>(r.alloc||[]).some(a=>a.student_id===s.id));if(!my.length)return sp.rm&&sp.rm.status==='완료'?'<span class="iv-chip c-ok">송금 '+esc(dshort(sp.rm.paid_at||''))+'</span>':'<span class="iv-chip c-amb">대기</span>';
+      return my.map(r=>{const a=(r.alloc||[]).filter(x=>x.student_id===s.id).reduce((t,x)=>t+Number(x.amount),0);const usd=r.arrived_usd&&Number(r.amount)?Math.round(Number(r.arrived_usd)*a/Number(r.amount)*100)/100:0;
+        return '<span class="iv-chip '+(r.arrived_at?'c-ok':'c-blu')+'" title="'+esc(won(a))+'">'+esc(r.ref_no||'')+' · '+(r.arrived_at?'미국 도착'+(usd?' $'+usd.toLocaleString('en-US'):''):'송금됨 '+esc(dshort(r.date||'')))+'</span>'}).join(' ')})()+'</div></div>'+
    '<div class="acts" style="margin-top:8px"><button type="button" class="iv-ghost" id="iv-sp-save">분배 금액 저장</button></div>'+
    '<p class="iv-muted" style="font-size:.76rem;margin-top:6px">이 학생만 금액을 바꿀 수 있어요. 미국 송금은 매출·정산 › 분배·송금의 ‘+ 미국 송금’에서 학생을 골라 묶어서 기록하면 자동으로 ‘송금’이 돼요. 차수 전체 기본값은 캠프·세미나 → 수정에서 바꿉니다.</p>';
   el.innerHTML=h;
@@ -1409,5 +1414,5 @@ async function show(){
 function hide(){closeDrawer(true)}
 // 왼쪽 메뉴에서 캠프 화면 고르기 (admin.html)
 function go(t){if(!TABS.includes(t))return;tab=t;saveF();if(built&&document.getElementById('iv-board'))setTab(t)}
-window.INTO={init,show,hide,go,alerts:()=>{try{return alertCounts()}catch(e){return {late:0,today:0}}},current:()=>tab,sel:()=>(isNew?null:selId),openStudent:id=>{if(built&&students.some(x=>x.id===id))openDrawer(id);else pendingStu=id},canFin:()=>level==='finance',canUse:()=>!!level&&level!=='partner'&&level!=='agent',count:()=>students.filter(s=>!['done','hold'].includes(s.stage)).length};
+window.INTO={init,show,hide,go,openSplit:t=>{finMode='split';try{localStorage.setItem('ldg-tab',t||'split')}catch(e){}go('fin')},remits:()=>remitRows,alerts:()=>{try{return alertCounts()}catch(e){return {late:0,today:0}}},current:()=>tab,sel:()=>(isNew?null:selId),openStudent:id=>{if(built&&students.some(x=>x.id===id))openDrawer(id);else pendingStu=id},canFin:()=>level==='finance',canUse:()=>!!level&&level!=='partner'&&level!=='agent',count:()=>students.filter(s=>!['done','hold'].includes(s.stage)).length};
 })();

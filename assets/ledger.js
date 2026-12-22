@@ -54,6 +54,24 @@ const CSS=`
 .ldg-chip.ok{background:var(--ldg-okbg);color:var(--ldg-ok)}.ldg-chip.wait{background:var(--ldg-ambbg);color:var(--ldg-amb)}
 .ldg-open{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--ldg-line);background:#fff;font:inherit;font-size:.8rem;cursor:pointer}
 .ldg-empty{padding:28px;text-align:center;color:var(--ldg-muted)}
+.ldg-chip.sent{background:#e8eef9;color:var(--ldg-navy)}
+.ldg-ref{font-family:ui-monospace,Menlo,monospace;font-size:.78rem;font-weight:700;color:var(--ldg-navy)}
+.ldg-tabs b.cnt{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;margin-left:6px;border-radius:999px;background:#c8412f;color:#fff;font-size:.7rem}
+.ldg-arr{display:flex;flex-direction:column;gap:10px}
+.ldg-ar{background:#fff;border:1px solid var(--ldg-line);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px}
+.ldg-ar.wait{border-color:#f1d9b6;box-shadow:inset 3px 0 0 #e0a64a}
+.ldg-ar.done{box-shadow:inset 3px 0 0 #2a9d63}
+.ldg-ar .t{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ldg-ar .t .ldg-ref{font-size:.95rem}
+.ldg-ar .m{color:var(--ldg-muted);font-size:.82rem}
+.ldg-ar .amt{text-align:right;font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.ldg-ar .amt small{display:block;font-weight:400;color:var(--ldg-muted);font-size:.76rem}
+.ldg-ar ul{grid-column:1/-1;list-style:none;margin:4px 0 0;padding:8px 0 0;border-top:1px dashed var(--ldg-line);display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.84rem}
+.ldg-ar ul li b{font-variant-numeric:tabular-nums}
+.ldg-ar .acts{grid-column:1/-1;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.ldg-done{text-align:center;padding:8px 0}
+.ldg-done .big{display:inline-flex;align-items:center;gap:10px;margin:10px 0 6px;padding:12px 18px;border-radius:12px;background:#f1f5fc;font-family:ui-monospace,Menlo,monospace;font-size:1.5rem;font-weight:800;color:var(--ldg-navy);letter-spacing:.02em}
+.ldg-copy{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--ldg-line);background:#fff;font:inherit;font-size:.8rem;font-weight:600;cursor:pointer}
 .ldg-rsel{display:inline-flex;align-items:center;gap:8px;cursor:pointer;justify-content:flex-end}
 .ldg-rsel input,.ldg-t th input{width:18px;height:18px;margin:0;accent-color:var(--ldg-navy);cursor:pointer}
 .ldg-t tr.sel td{background:#f1f5fc}
@@ -160,8 +178,8 @@ function mount(el,o){
       '<div class="ldg-head"><div><h2>'+esc(o.title||'분배 · 송금')+'</h2><p>캠프비에서 소개 수수료·인투유학을 빼고 미국본부로 보내요. 미국 송금은 아직 안 보낸 학생을 골라 한 번에 기록하면 돼요.</p></div>'+
       '<div class="ldg-acts"><button type="button" class="ldg-btn pri" data-new="in">+ 입금 기록</button><button type="button" class="ldg-btn out" data-new="out">+ 미국 송금</button><button type="button" class="ldg-btn" data-csv>엑셀로 받기</button><button type="button" class="ldg-btn" data-print>인쇄</button></div></div>'+
       '<div class="ldg-sum"><div class="hot"><small>미국 송금 대기'+(S.prog?' · '+esc(S.prog):'')+'</small><b>'+won(remitDue)+'</b></div><div><small>소개 수수료 미지급</small><b>'+won(refDue)+'</b></div><div><small>인투유학 미지급</small><b>'+won(mkDue)+'</b></div><div class="'+(cash<0?'neg':'')+'"><small>통장 미결제 (장부 기준)</small><b>'+wonS(cash)+'</b></div></div>'+
-      '<div class="ldg-tabs" role="tablist"><button type="button" data-tab="split" class="'+(S.tab==='split'?'on':'')+'">학생별 분배</button><button type="button" data-tab="ledger" class="'+(S.tab==='ledger'?'on':'')+'">입금 · 송금 내역</button></div>'+
-      (S.tab==='split'?splitHTML():ledgerHTML(all,L,cash))+
+      '<div class="ldg-tabs" role="tablist"><button type="button" data-tab="split" class="'+(S.tab==='split'?'on':'')+'">학생별 분배</button><button type="button" data-tab="ledger" class="'+(S.tab==='ledger'?'on':'')+'">입금 · 송금 내역</button><button type="button" data-tab="arrive" class="'+(S.tab==='arrive'?'on':'')+'">미국 도착 확인'+(S.rows.filter(r=>r.kind==='out'&&!r.arrived_at).length?'<b class="cnt">'+S.rows.filter(r=>r.kind==='out'&&!r.arrived_at).length+'</b>':'')+'</button></div>'+
+      (S.tab==='split'?splitHTML():S.tab==='arrive'?arriveHTML():ledgerHTML(all,L,cash))+
       '<div class="ldg-modal" data-modal></div>';
   }
   function splitHTML(){
@@ -175,7 +193,9 @@ function mount(el,o){
       return '<span class="ldg-amt"><input type="number" min="0" step="10000" inputmode="numeric" value="'+esc(Number(f)||0)+'" data-amt="'+k+'" data-sid="'+esc(x.id)+'" aria-label="'+(k==='ref'?'소개 수수료':'인투유학')+' 금액">'+
         (none?'<button type="button" class="ldg-st none" disabled>없음</button>':'<button type="button" class="ldg-st '+(ok?'ok':'wait')+'" data-paid="'+k+'" data-sid="'+esc(x.id)+'" data-on="'+(ok?1:0)+'">'+(ok?'지급 완료 '+mds(pd):'지급하기')+'</button>')+'</span>'};
     const ck=x=>left(x)>0?'<label class="ldg-rsel" title="미국 송금할 학생으로 선택"><input type="checkbox" data-rsel="'+esc(x.id)+'"'+(S.sel.has(x.id)?' checked':'')+' aria-label="'+esc(x.name)+' 미국 송금 선택"></label>':'';
-    const rm=x=>{const l=left(x);return l<=0&&Number(x.remit)>0?'<span class="ldg-chip ok">송금 완료 '+mds(x.remit_paid_at)+'</span>':Number(x.remitted)>0?'<span class="ldg-chip wait">남은 '+won(l)+'</span>':Number(x.remit)>0?'<span class="ldg-chip wait">대기</span>':''};
+    const rm=x=>{const l=left(x);const ref=x.remit_refs?'<span class="sub ldg-ref" style="text-align:right">'+esc(x.remit_refs)+'</span>':'';
+      if(l<=0&&Number(x.remit)>0)return (x.remit_arrived?'<span class="ldg-chip ok">미국 도착'+(x.remit_usd?' $'+Number(x.remit_usd).toLocaleString('en-US'):'')+'</span>':'<span class="ldg-chip sent">송금됨 '+mds(x.remit_paid_at)+'</span>')+ref;
+      return (Number(x.remitted)>0?'<span class="ldg-chip wait">남은 '+won(l)+'</span>'+ref:Number(x.remit)>0?'<span class="ldg-chip wait">대기</span>':'')};
     let rows='',cards='';let cur=null;
     for(const x of list){const g=x.program||'(프로그램 없음)';
       if(g!==cur){cur=g;rows+='<tr class="gh"><td colspan="'+(o.onOpen?7:6)+'">'+esc(g)+'</td></tr>'}
@@ -193,6 +213,35 @@ function mount(el,o){
       (S.sel.size?(()=>{const sel=S.split.filter(x=>S.sel.has(x.id));const t=sel.reduce((a,x)=>a+left(x),0);
         return '<div class="ldg-selbar"><span>선택 '+sel.length+'명 · 보낼 금액<b>'+won(t)+'원</b></span><button type="button" class="x" data-rclear>선택 해제</button><button type="button" class="go" data-rsend>미국 송금 기록</button></div>'})():'');
   }
+  // 미국 도착 확인: 인투유학이 보낸 송금 → 우리가 미국 통장에서 번호(INTO-MMDD-n)로 찾아 도착일·받은 달러 기록
+  function arriveHTML(){
+    const outs=S.rows.filter(r=>r.kind==='out').slice().sort((a,b)=>(!!a.arrived_at-!!b.arrived_at)||String(b.date).localeCompare(String(a.date)));
+    if(!outs.length)return '<div class="ldg-tw" style="display:block"><div class="ldg-empty">아직 미국 송금 기록이 없어요.</div></div>';
+    const fx=o.fx?Number(o.fx())||0:0;
+    const days=d=>Math.max(0,Math.round((Date.now()-new Date(d+'T00:00:00'))/864e5));
+    return '<div class="ldg-arr">'+outs.map(r=>{const al=r.alloc||[],arr=!!r.arrived_at,usd=Number(r.arrived_usd)||0;
+      const rate=arr&&usd?Math.round(Number(r.amount)/usd*100)/100:0;
+      return '<div class="ldg-ar '+(arr?'done':'wait')+'"><div><div class="t"><span class="ldg-ref">'+esc(r.ref_no||'')+'</span><button type="button" class="ldg-copy" data-copy="'+esc(r.ref_no||'')+'">번호 복사</button>'+
+        (arr?'<span class="ldg-chip ok">도착 확인 '+mds(r.arrived_at)+'</span>':'<span class="ldg-chip wait">도착 대기 · '+days(r.date)+'일째</span>')+'</div>'+
+        '<div class="m">'+md(r.date)+' 송금 · 해외송금 수수료 '+won(r.fee||0)+'원'+(r.memo?' · '+esc(r.memo):'')+(arr&&r.arrive_memo?' · 도착 메모: '+esc(r.arrive_memo):'')+'</div></div>'+
+        '<div class="amt">'+won(r.amount)+'원'+(arr?'<small>받은 금액 <b style="color:var(--ldg-ok)">$'+usd.toLocaleString('en-US')+'</b>'+(rate?' · 환율 '+rate.toLocaleString('ko-KR'):'')+'</small>':fx?'<small>예상 ≈ $'+Math.round(Number(r.amount)/fx).toLocaleString('en-US')+'</small>':'')+'</div>'+
+        (al.length?'<ul>'+al.map(a=>'<li>'+esc(nameOf(a.student_id))+' <b>'+won(a.amount)+'</b>'+(arr&&usd&&Number(r.amount)?' <span style="color:var(--ldg-ok)">≈ $'+(Math.round(usd*Number(a.amount)/Number(r.amount)*100)/100).toLocaleString('en-US')+'</span>':'')+'</li>').join('')+'</ul>':'<ul><li style="color:var(--ldg-muted)">학생 연결 없음</li></ul>')+
+        (o.canConfirm?'<div class="acts">'+(arr?'<button type="button" class="ldg-btn" data-unarr="'+esc(r.id)+'">확인 취소</button><button type="button" class="ldg-btn" data-arr="'+esc(r.id)+'">고치기</button>':'<button type="button" class="ldg-btn pri" data-arr="'+esc(r.id)+'">도착 확인</button>')+'</div>':'')+'</div>'}).join('')+'</div>'+
+      '<p class="ldg-note">인투유학은 해외송금 메모(받는 분께 메시지)에 송금 번호를 적어 보내요. 미국 통장 입금 내역에서 그 번호를 찾아 '+(o.canConfirm?'‘도착 확인’에 받은 달러를 적으면':'본사가 도착을 확인하면')+' 학생별 몫이 달러로 나뉘어요.</p>';
+  }
+  function arriveForm(r){
+    const m=modal();const fx=o.fx?Number(o.fx())||0:0;const sug=r.arrived_usd!=null?r.arrived_usd:(fx?Math.round(Number(r.amount)/fx):'');
+    m.innerHTML='<form class="ldg-box" data-form="arr"><h3>미국 도착 확인 · <span class="ldg-ref" style="font-size:1rem">'+esc(r.ref_no||'')+'</span></h3><p class="sub">'+md(r.date)+'에 보낸 '+won(r.amount)+'원이 미국 통장에 들어온 날과 받은 달러를 적어 주세요.</p>'+
+      '<div class="ldg-g"><label class="ldg-f">도착일<input type="date" name="at" required value="'+esc(r.arrived_at||new Date().toISOString().slice(0,10))+'"></label>'+
+      '<label class="ldg-f">받은 금액 ($)<input type="number" name="usd" min="0" step="0.01" required inputmode="decimal" value="'+esc(sug)+'"><span class="hint">'+(fx?'오늘 환율로 예상 $'+Math.round(Number(r.amount)/fx).toLocaleString('en-US'):'')+'</span></label>'+
+      '<label class="ldg-f full">메모<input name="memo" maxlength="300" placeholder="예: Wells Fargo 12/24 입금" value="'+esc(r.arrive_memo||'')+'"></label></div>'+
+      '<div class="ldg-err" data-err></div><div class="ldg-foot"><button type="button" class="ldg-btn" data-close>취소</button><button type="submit" class="ldg-btn pri">도착 확인</button></div></form>';
+    m.classList.add('on');const f=m.querySelector('form');setTimeout(()=>f.usd.focus(),40);
+    f.addEventListener('submit',async e=>{e.preventDefault();const usd=Number(f.usd.value);if(!f.at.value||!(usd>0)){f.querySelector('[data-err]').textContent='도착일과 받은 금액을 확인해 주세요.';return}
+      const res=await sb.from('into_ledger').update({arrived_at:f.at.value,arrived_usd:usd,arrive_memo:f.memo.value.trim()||null}).eq('id',r.id);
+      if(res.error){f.querySelector('[data-err]').textContent='저장하지 못했어요: '+res.error.message;return}
+      m.classList.remove('on');await changed()});
+  }
   function ledgerHTML(all,Lsum,cash){
     const months=[...new Set(S.rows.map(r=>String(r.date).slice(0,7)))].sort().reverse();
     const q=S.q.trim().toLowerCase();
@@ -205,7 +254,7 @@ function mount(el,o){
     const rowsH=list.map(x=>{const r=x.r,i=r.kind==='in';
       return '<tr class="'+r.kind+'" data-id="'+esc(r.id)+'">'+
         '<td>'+(i?md(r.date):'')+'</td><td>'+(i?who(x)+(r.item?'<small>'+esc(r.item)+'</small>':''):'')+'</td><td class="r">'+(i?won(r.amount):'')+'</td><td>'+(i?esc(x.refName):'')+'</td><td class="r">'+(i?(x.refFee?won(x.refFee):'-'):'')+'</td>'+
-        '<td class="sep">'+(i?'':md(r.date)+(allocTxt(r)?'<span class="sub">'+esc(allocTxt(r))+'</span>':''))+'</td><td class="r">'+(i?'':won(r.amount))+'</td><td class="r">'+(i?'':(Number(r.fee)?won(r.fee):'-'))+'</td>'+
+        '<td class="sep">'+(i?'':md(r.date)+' <span class="ldg-ref">'+esc(r.ref_no||'')+'</span>'+(r.arrived_at?' <span class="ldg-chip ok">도착 '+mds(r.arrived_at)+'</span>':' <span class="ldg-chip wait">도착 대기</span>')+(allocTxt(r)?'<span class="sub">'+esc(allocTxt(r))+'</span>':''))+'</td><td class="r">'+(i?'':won(r.amount))+'</td><td class="r">'+(i?'':(Number(r.fee)?won(r.fee):'-'))+'</td>'+
         '<td class="r sep'+(x.bal<0?' neg':'')+'">'+wonS(x.bal)+'</td></tr>'}).join('');
     const cardsH=list.map(x=>{const r=x.r,i=r.kind==='in';
       return '<div class="ldg-c click '+r.kind+'" data-id="'+esc(r.id)+'"><span class="k">'+md(r.date)+' · '+(i?'입금':'미국 송금')+'</span><span class="a">'+(i?'+':'−')+won(r.amount)+'</span>'+
@@ -258,7 +307,7 @@ function mount(el,o){
     const cand=S.split.map(x=>({x,amt:left(x)+(mine[x.id]||0)})).filter(c=>c.amt>0||mine[c.x.id]);
     for(const id of Object.keys(mine))if(!cand.some(c=>c.x.id===id))cand.push({x:{id,name:nameOf(id),program:'',remit:mine[id],remitted:0},amt:mine[id]});
     const groups=[...new Set(cand.map(c=>c.x.program||'(프로그램 없음)'))];
-    m.innerHTML='<form class="ldg-box wide" data-form="out"><h3>'+(r?'미국 송금 고치기':'미국 송금')+'</h3><p class="sub">이번에 보내는 학생을 고르면 보낼 금액이 합계로 나와요. 저장하면 그 학생들은 ‘송금 완료’가 돼요.</p>'+
+    m.innerHTML='<form class="ldg-box wide" data-form="out"><h3>'+(r?'미국 송금 고치기 <span class="ldg-ref" style="font-size:.95rem">'+esc(r.ref_no||'')+'</span>':'미국 송금')+'</h3><p class="sub">이번에 보내는 학생을 고르면 보낼 금액이 합계로 나와요. 저장하면 그 학생들은 ‘송금 완료’가 돼요.</p>'+
       (cand.length?'<div class="ldg-pick">'+groups.map(g=>{const cs=cand.filter(c=>(c.x.program||'(프로그램 없음)')===g);
         return '<div class="ph"><span>'+esc(g)+' · '+cs.length+'명</span><button type="button" data-allg="'+esc(g)+'">모두 선택</button></div>'+
           cs.map(c=>{const sug=mine[c.x.id]?mine[c.x.id]:c.amt,on=!!mine[c.x.id]||preOn(c.x.id);return '<label class="'+(on?'on':'')+'"><input type="checkbox" data-pick="'+esc(c.x.id)+'" data-g="'+esc(g)+'"'+(on?' checked':'')+'><span class="nm"><b>'+esc(c.x.name)+'</b><small>받은 캠프비 '+won(c.x.received||0)+(Number(c.x.remitted)&&!mine[c.x.id]?' · 이미 '+won(c.x.remitted)+' 보냄':'')+(Number(left(c.x))>0?' · 남은 '+won(left(c.x)+(mine[c.x.id]||0)):'')+'</small></span><span class="am"><input type="number" min="0" step="1" inputmode="numeric" data-pamt="'+esc(c.x.id)+'" value="'+sug+'" aria-label="'+esc(c.x.name)+' 보낼 금액"><small>이 학생 몫</small></span></label>'}).join('')}).join('')+'</div>'
@@ -290,10 +339,16 @@ function mount(el,o){
       const v={kind:'out',date:g('date'),amount:num('amount')??0,fee:num('fee')??0,memo:g('memo')||null,alloc};
       if(!v.date||!(v.amount>0)){f.querySelector('[data-err]').textContent='송금일과 보낸 금액을 확인해 주세요.';return}
       const bt=f.querySelector('[type=submit]');bt.disabled=true;
-      const res=r?await sb.from('into_ledger').update(v).eq('id',r.id):await sb.from('into_ledger').insert(v);
+      const res=r?await sb.from('into_ledger').update(v).eq('id',r.id):await sb.from('into_ledger').insert(v).select('ref_no').single();
       bt.disabled=false;
       if(res.error){f.querySelector('[data-err]').textContent='저장하지 못했어요: '+res.error.message;return}
-      m.classList.remove('on');S.sel.clear();await changed()});
+      S.sel.clear();
+      if(r){m.classList.remove('on');await changed();return}
+      const no=(res.data&&res.data.ref_no)||'';
+      const doneHTML='<div class="ldg-box"><div class="ldg-done"><h3>송금을 기록했어요</h3><p class="sub" style="margin:6px 0 0">해외송금할 때 <b>받는 분께 메시지(송금 메모)</b>에 이 번호를 꼭 적어 주세요.<br>미국 본사가 통장에서 이 번호로 누구누구 돈인지 찾아요.</p>'+
+        '<div class="big">'+esc(no)+' <button type="button" class="ldg-copy" data-copy="'+esc(no)+'">복사</button></div>'+
+        '<p class="sub">'+alloc.length+'명 · '+won(v.amount)+'원 · '+alloc.map(a=>esc(nameOf(a.student_id))).join(', ')+'</p></div><div class="ldg-foot"><button type="button" class="ldg-btn pri" data-close>확인</button></div></div>';
+      await changed();const m2=modal();m2.innerHTML=doneHTML;m2.classList.add('on')});
   }
   const CSS_esc=s=>String(s).replace(/["\\]/g,'\\$&');
   function csv(){
@@ -322,6 +377,9 @@ function mount(el,o){
     const tb=e.target.closest('[data-tab]');if(tb){S.tab=tb.dataset.tab;S.q='';try{localStorage.setItem('ldg-tab',S.tab)}catch(_){}draw();return}
     const n=e.target.closest('[data-new]');if(n)return n.dataset.new==='in'?inForm(null):outForm(null,S.sel);
     if(e.target.closest('[data-rsend]'))return outForm(null,S.sel);
+    const cp=e.target.closest('[data-copy]');if(cp){const t=cp.dataset.copy;try{await navigator.clipboard.writeText(t)}catch(_){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(__){}ta.remove()}const o2=cp.textContent;cp.textContent='복사됨';setTimeout(()=>{cp.textContent=o2},1200);return}
+    const ar=e.target.closest('[data-arr]');if(ar){const r=S.rows.find(x=>x.id===ar.dataset.arr);if(r)arriveForm(r);return}
+    const ua=e.target.closest('[data-unarr]');if(ua){if(!confirm('도착 확인을 취소할까요?'))return;const res=await sb.from('into_ledger').update({arrived_at:null,arrived_usd:null,arrive_memo:null}).eq('id',ua.dataset.unarr);if(res.error){alert('저장하지 못했어요: '+res.error.message);return}return changed()}
     if(e.target.closest('[data-rclear]')){S.sel.clear();draw();return}
     if(e.target.closest('[data-csv]'))return csv();
     if(e.target.closest('[data-print]'))return printIt();

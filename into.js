@@ -36,7 +36,8 @@ const errMsg=e=>{const m=(e&&e.message)||'';return /permission|policy|42501/i.te
 
 let ctx=null, sb=null, me=null, level=null;
 let students=[], cfg={...DEF}, people=[], names={}, staffAll=[];
-let selId=null, isNew=false, tab='dash', busy=false, built=false;
+let selId=null, isNew=false, tab='dash', busy=false, built=false, pendingStu=null;
+const navPing=()=>{try{window.dispatchEvent(new Event('into-nav'))}catch(e){}};   // 새로고침해도 같은 화면으로 (admin.html이 주소에 기록)
 let programs=[], tasks=[], docsList=[], payments=[], comms=[], expenses=[], expErr=false, payouts=[], tmpls=[], nlog=[], paySum={}, noticeErr=false, apps=[], appsErr=false, progSel=null, progKind='camp', workMode='tasks', workRegion='', finMode='pay';
 const F={q:'',p:'',o:'',all:false};
 try{const s=JSON.parse(localStorage.getItem('into-embed')||'{}');F.p=s.p||'';F.o=s.o||'';if(TABS.includes(s.t))tab=s.t}catch(e){}
@@ -452,6 +453,7 @@ async function reload(){
   await loadData();
   fillSelects();render();
   if(selId&&!isNew){const s=students.find(x=>x.id===selId);if(s)openDrawer(selId,true);else closeDrawer(true)}
+  else if(pendingStu){const id=pendingStu;pendingStu=null;if(students.some(x=>x.id===id))openDrawer(id)}
   pushAlerts();
 }
 async function loadData(){
@@ -507,7 +509,7 @@ function fillSelects(){
 }
 
 /* ---------- 화면 ---------- */
-function setTab(t){if(!TABS.includes(t))t='dash';if(t==='perm'&&!(me&&(me.role==='owner'||me.is_admin)))t='dash';if(t==='fin'&&level!=='finance')t='dash';tab=t;saveF();
+function setTab(t){if(!TABS.includes(t))t='dash';if(t==='perm'&&!(me&&(me.role==='owner'||me.is_admin)))t='dash';if(t==='fin'&&level!=='finance')t='dash';tab=t;saveF();navPing();
   $('title').innerHTML='<svg class="ic"><use href="#i-backpack"/></svg> 캠프 · '+esc(TNAME[t])+'<small>INTO Global Education</small>';
   if(ctx&&ctx.onTab)ctx.onTab(t);
   for(const x of TABS)$(x==='board'?'boardV':x+'V').classList.toggle('iv-hide',t!==x);
@@ -602,10 +604,10 @@ function openDrawer(id,keepForm){
      '<br><span style="font-size:.78rem">'+(P?'계약금 · 소개 수수료 · 인투유학 · 대행료 · 출국 서류는 첫 차수 카드에서 한 번만 관리해요. 이 카드는 이 차수 캠프비(잔금)만 받습니다.':'계약금 · 소개 수수료 · 인투유학 · 대행료 · 출국 서류는 이 카드에서 한 번만 관리해요. 다음 차수 카드는 그 차수 캠프비(잔금)만 받습니다.')+'</span></div>':''}
   $('dTitle').textContent=s?s.name:'새 학생 등록';$('dChip').textContent=SN[d.stage]||'';
   $('del').classList.toggle('iv-hide',!s);$('logWrap').classList.toggle('iv-hide',!s);$('confirm').classList.add('iv-hide');
-  renderLog(s);renderPayBox(s);renderAppBox(s);$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('shade').classList.add('on');render();
+  renderLog(s);renderPayBox(s);renderAppBox(s);navPing();$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('shade').classList.add('on');render();
   if(isNew&&!keepForm)setTimeout(()=>$('f-name').focus(),60);
 }
-function closeDrawer(silent){const d=$('drawer');if(!d)return;d.classList.remove('open');d.setAttribute('aria-hidden','true');$('shade').classList.remove('on');selId=null;isNew=false;if(!silent)render()}
+function closeDrawer(silent){const d=$('drawer');if(!d)return;d.classList.remove('open');d.setAttribute('aria-hidden','true');$('shade').classList.remove('on');selId=null;isNew=false;navPing();if(!silent)render()}
 function renderLog(s){const log=(s&&Array.isArray(s.log))?[...s.log].reverse():[];
   $('log').innerHTML=log.length?log.map(l=>'<li><small>'+esc(whoBy(l.by))+' · '+esc(fmt(l.at))+'</small>'+esc(l.text)+'</li>').join(''):'<li><small>아직 기록이 없습니다</small></li>'}
 function readForm(){const o={};for(const k of FIELDS){const el=$('f-'+k);if(el)o[k]=el.value.trim()||null}o.name=o.name||'';o.stage=o.stage||'consult';o.region=o.region||'KR';
@@ -1352,5 +1354,5 @@ async function show(){
 function hide(){closeDrawer(true)}
 // 왼쪽 메뉴에서 캠프 화면 고르기 (admin.html)
 function go(t){if(!TABS.includes(t))return;tab=t;saveF();if(built&&document.getElementById('iv-board'))setTab(t)}
-window.INTO={init,show,hide,go,alerts:()=>{try{return alertCounts()}catch(e){return {late:0,today:0}}},current:()=>tab,canFin:()=>level==='finance',canUse:()=>!!level&&level!=='partner',count:()=>students.filter(s=>!['done','hold'].includes(s.stage)).length};
+window.INTO={init,show,hide,go,alerts:()=>{try{return alertCounts()}catch(e){return {late:0,today:0}}},current:()=>tab,sel:()=>(isNew?null:selId),openStudent:id=>{if(built&&students.some(x=>x.id===id))openDrawer(id);else pendingStu=id},canFin:()=>level==='finance',canUse:()=>!!level&&level!=='partner',count:()=>students.filter(s=>!['done','hold'].includes(s.stage)).length};
 })();

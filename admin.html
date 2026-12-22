@@ -1120,7 +1120,7 @@ details.cp-batch[open]>summary::before{transform:rotate(90deg)}
 </div></div>
 
 <script src="assets/icons.js?v=2"></script>
-<script src="into.js?v=20261222a"></script>
+<script src="into.js?v=20261222b"></script>
 <script>
 const SUPABASE_URL = "https://lnrugwschlcesaaertgc.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxucnVnd3NjaGxjZXNhYWVydGdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0ODczNzgsImV4cCI6MjA5NjA2MzM3OH0.JTpEUF2TO2NcuS1ak04hqd2IYfZ2bYn40L3EaLIwVGw";
@@ -1211,8 +1211,31 @@ function matchListQ(r){ const q=listQ.trim().toLowerCase(); if(!q)return true;
 const gate=document.getElementById('gate'), app=document.getElementById('app'), gerr=document.getElementById('gerr');
 let me=null, authMode='login';
 function openApp(){gate.style.display='none';app.classList.add('show');if(!nSeen())nMark();
-  if(!inUnit('it') && window.INTO && INTO.canUse()){ INTO.go('dash'); setView('into'); }
+  const restored=restoreNav();
+  if(!restored && !inUnit('it') && window.INTO && INTO.canUse()){ INTO.go('dash'); setView('into'); }
   loadAll();routeDeepLink();}
+// ---- 새로고침해도 같은 화면: 지금 메뉴·캠프 탭·열린 프로젝트/학생을 주소(#)에 기록 ----
+let navReady=false;
+function saveNav(){ if(!navReady) return;
+  const st=new URLSearchParams(); st.set('v',view);
+  if(view==='into'&&window.INTO){ st.set('t',INTO.current()); const s=INTO.sel&&INTO.sel(); if(s) st.set('s',s); }
+  if(view==='train'&&typeof trainSel!=='undefined'&&trainSel) st.set('tr',trainSel);
+  if(selId) st.set('p',selId);
+  const h='#'+st.toString(); if(location.hash!==h) try{ history.replaceState(null,'',location.pathname+location.search+h); }catch(e){}
+}
+function restoreNav(){
+  let ok=false;
+  try{ const h=new URLSearchParams((location.hash||'').slice(1)); const v=h.get('v');
+    if(v){
+      if(v==='into'){ if(window.INTO&&INTO.canUse()){ const t=h.get('t'); if(t) INTO.go(t); setView('into'); const s=h.get('s'); if(s&&INTO.openStudent) INTO.openStudent(s); ok=true; } }
+      else if(v==='train'){ const tr=Number(h.get('tr')); if(tr) trainSel=tr; setView('train'); ok=true; }
+      else { setView(v); ok=true; }
+      const p=Number(h.get('p')); if(p) pendingReq=p;
+    }
+  }catch(e){}
+  navReady=true; saveNav(); return ok;
+}
+window.addEventListener('into-nav',saveNav);
 function routeDeepLink(){
   try{const p=new URLSearchParams(location.search);
     const rq=p.get('req'); if(rq) pendingReq=Number(rq);
@@ -1923,7 +1946,7 @@ function renderFinTabs(v){
 function setView(v){
   if(FIN_VIEWS.includes(v) && !canFinance()) v=inUnit('it')?'list':'into';
   if(FIN_VIEWS.includes(v)) lastFin=v;
-  view=v;
+  view=v; setTimeout(saveNav,0);
   document.getElementById('tabFin').classList.toggle('on',FIN_VIEWS.includes(v));
   renderFinTabs(v);
   document.getElementById('tabList').classList.toggle('on',v==='list');
@@ -2651,7 +2674,7 @@ function renderBoard(){
 }
 
 const modal=document.getElementById('modal'), sheet=document.getElementById('sheet');
-function closeModal(){modal.classList.remove('show');selId=null;}
+function closeModal(){modal.classList.remove('show');selId=null;saveNav();}
 modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
 function assigneeOptions(cur){
   let o='<option value="">— 미지정 —</option>';
@@ -2728,7 +2751,7 @@ function openDetail(id){
         ${isOwner()?'<button class="del" id="delBtn"><svg class="ic"><use href="#i-trash"/></svg> 휴지통으로</button>':''}
       </div>
     </div>`;
-  modal.classList.add('show'); bindDetail(r);
+  modal.classList.add('show'); bindDetail(r); saveNav();
   if(window.CP) CP.mount(r);
 }
 

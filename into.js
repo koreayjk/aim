@@ -116,6 +116,18 @@ function css(){
 #intoView .iv-stat b{display:block;font-size:1.6rem;letter-spacing:-.02em}
 #intoView .iv-stat span{font-size:.8rem;color:var(--muted)}
 #intoView .iv-stat.alert b{color:var(--warnc)}
+#iv-drawer .iv-ac{position:relative;display:block}
+#iv-drawer .iv-ac input{width:100%}
+#iv-drawer .iv-acl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;background:#fff;border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 28px rgba(16,24,40,.14);padding:4px;display:none;max-height:280px;overflow:auto}
+#iv-drawer .iv-acl.on{display:block}
+#iv-drawer .iv-acl button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 10px;border-radius:8px;font:inherit;font-size:.92rem;color:var(--ink);text-align:left;cursor:pointer}
+#iv-drawer .iv-acl button:hover,#iv-drawer .iv-acl button.on{background:#f1f5fc}
+#iv-drawer .iv-acl button b{color:#1f3f73}
+#iv-drawer .iv-acl small{color:var(--muted);font-size:.78rem}
+#iv-drawer .iv-acl em{margin-left:auto;flex:0 0 auto;font-style:normal;font-size:.72rem;color:var(--muted);background:#f2f4f7;border-radius:999px;padding:2px 8px}
+#iv-drawer .iv-acl em.acc{color:#1f7a4d;background:#e6f4ec;font-weight:600}
+#iv-drawer .iv-ach{font-size:.76rem;color:var(--muted);min-height:1em}
+#iv-drawer .iv-ach.acc{color:#1f7a4d}
 #intoView .iv-note{font-size:.88rem;padding:10px 14px;border-radius:10px;background:var(--ambBg);color:var(--ambc);margin-bottom:12px}
 #intoView .iv-note:empty{display:none}
 #intoView .iv-boardwrap{overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}
@@ -360,7 +372,7 @@ function build(){
       <div class="grid"><label class="f">학부모<input id="iv-f-parent" placeholder="예: 김OO (어머니)"></label><label class="f">연락처<input id="iv-f-phone" inputmode="tel"></label>
         <label class="f">연락 채널<select id="iv-f-channel"><option>카카오톡</option><option>전화</option><option>문자</option><option>이메일</option><option>줌 미팅</option><option>방문</option></select></label>
         <label class="f">유입 경로<select id="iv-f-source"></select></label>
-        <label class="f">소개 파트너 (계정)<select id="iv-f-partner_id"></select></label><label class="f">소개자 (계정 없을 때)<input id="iv-f-partner_note" placeholder="예: 박OO 실장"></label></div>
+        <label class="f full">소개자<span class="iv-ac"><input id="iv-f-partner_note" autocomplete="off" placeholder="이름 일부를 입력하면 목록이 나와요 (예: 안)"><span class="iv-acl" id="iv-acl" role="listbox"></span></span><small class="iv-ach" id="iv-ach"></small></label></div>
       <div class="sec">진행</div>
       <div class="grid"><label class="f">담당자<select id="iv-f-owner"></select></label><label class="f">지역<select id="iv-f-region"><option value="KR">한국 본사</option><option value="US">미국 현지</option></select></label>
         <label class="f">납부<select id="iv-f-pay"><option>미납</option><option>계약금 입금</option><option>완납</option><option>환불</option></select></label><label class="f">다음 연락일<input id="iv-f-next_date" type="date"></label>
@@ -432,7 +444,7 @@ function wireDrawer(){
   $('f-stage').innerHTML=STAGES.map(s=>'<option value="'+s[0]+'">'+esc(s[1])+'</option>').join('');
   $('dClose').onclick=()=>closeDrawer();$('shade').onclick=()=>closeDrawer();
   $('stPrev').onclick=()=>step(-1);$('stNext').onclick=()=>step(1);$('f-stage').onchange=()=>{$('dChip').textContent=SN[$('f-stage').value]};
-  $('form').addEventListener('submit',onSave);
+  $('form').addEventListener('submit',onSave);acBind();
   $('payWrap').addEventListener('click',e=>{if(e.target.closest('button'))e.preventDefault();onPayBoxClick(e)});
   $('appWrap').addEventListener('click',e=>{if(e.target.closest('button'))e.preventDefault();onAppClick(e)});
   $('logAdd').onclick=onLogAdd;
@@ -501,10 +513,8 @@ function opts(sel,list,first){sel.innerHTML=(first!==undefined?'<option value=""
 function fillSelects(){
   const PO=progOptions();opts($('fp'),PO,'전체 프로그램');$('fp').value=PO.includes(F.p)?F.p:'';F.p=$('fp').value;
   opts($('fo'),cfg.owners,'전체 담당자');$('fo').value=cfg.owners.includes(F.o)?F.o:'';F.o=$('fo').value;
-  const KEEP=['f-program','f-owner','f-source','f-partner_id'].map(id=>[id,$(id)?$(id).value:'']);   // 다시 그려도 열려 있는 학생 창의 선택값 유지
+  const KEEP=['f-program','f-owner','f-source'].map(id=>[id,$(id)?$(id).value:'']);   // 다시 그려도 열려 있는 학생 창의 선택값 유지
   opts($('f-program'),progOptions());opts($('f-owner'),cfg.owners);opts($('f-source'),cfg.sources);
-  const parts=people.filter(p=>p.role==='partner');
-  $('f-partner_id').innerHTML='<option value="">없음</option>'+parts.map(p=>'<option value="'+esc(p.id)+'">'+esc((p.name||'')+(p.partner_kind?' · '+p.partner_kind:''))+'</option>').join('');
   for(const [id,v] of KEEP)setSel($(id),v);
 }
 
@@ -597,7 +607,8 @@ function openDrawer(id,keepForm){
   isNew=!id;selId=id||null;
   const s=id?students.find(x=>x.id===id):null;if(id&&!s)return;
   const d=s||{stage:'consult',region:'KR',pay:'미납',channel:'카카오톡',program:F.p||cfg.programs[0],owner:F.o||cfg.owners[0],source:cfg.sources[0]};
-  if(!keepForm){for(const k of FIELDS){const el=$('f-'+k);if(el)setSel(el,d[k]??'')}for(const [k] of DOCS)$('d-'+k).value=docOf(d,k);for(const [k] of AG)$('ag-'+k).checked=!!(d.agency&&d.agency[k]);showAgFee();
+  if(!keepForm){for(const k of FIELDS){const el=$('f-'+k);if(el)setSel(el,d[k]??'')}{const ri=$('f-partner_note');ri.dataset.pid=d.partner_id||'';if(d.partner_id)ri.value=names[d.partner_id]||ri.value;refHint()}
+    for(const [k] of DOCS)$('d-'+k).value=docOf(d,k);for(const [k] of AG)$('ag-'+k).checked=!!(d.agency&&d.agency[k]);showAgFee();
     const pf=d.profile||{};for(const [k] of PROF)$('p-'+k).value=pf[k]??'';showAge()}
   {const P=s&&primOf(s),C=s&&contOf(s);for(const [k] of DOCS)$('d-'+k).disabled=!!P;for(const [k] of AG)$('ag-'+k).disabled=!!P;
    $('contNote').innerHTML=C?'<div class="iv-note" style="display:block;margin:0 0 10px"><svg class="ic"><use href="#i-repeat"/></svg> <b>연속 참가 '+C.seq+'/'+C.n+'</b> · '+C.g.map(x=>x.id===s.id?'<b>'+esc(x.program)+'</b>':'<button type="button" class="iv-linkb" data-cont="'+esc(x.id)+'">'+esc(x.program)+' 카드 열기</button>').join(' → ')+
@@ -610,7 +621,35 @@ function openDrawer(id,keepForm){
 function closeDrawer(silent){const d=$('drawer');if(!d)return;d.classList.remove('open');d.setAttribute('aria-hidden','true');$('shade').classList.remove('on');selId=null;isNew=false;navPing();if(!silent)render()}
 function renderLog(s){const log=(s&&Array.isArray(s.log))?[...s.log].reverse():[];
   $('log').innerHTML=log.length?log.map(l=>'<li><small>'+esc(whoBy(l.by))+' · '+esc(fmt(l.at))+'</small>'+esc(l.text)+'</li>').join(''):'<li><small>아직 기록이 없습니다</small></li>'}
-function readForm(){const o={};for(const k of FIELDS){const el=$('f-'+k);if(el)o[k]=el.value.trim()||null}o.name=o.name||'';o.stage=o.stage||'consult';o.region=o.region||'KR';
+/* ---------- 소개자: 한 칸 + 자동 완성 (가입한 파트너 계정 · 다른 학생에 적었던 이름) ---------- */
+const partnersOf=()=>people.filter(p=>p.role==='partner');
+function refSuggest(){const out=[],seen=new Set();
+  for(const p of partnersOf()){const n=(p.name||'').trim();if(!n)continue;seen.add(n);out.push({label:n,sub:[p.partner_kind,p.partner_org].filter(Boolean).join(' · '),pid:p.id,tag:'파트너 계정'})}
+  const cnt={};for(const s of students){const n=(s.partner_note||'').trim();if(n)cnt[n]=(cnt[n]||0)+1}
+  for(const [n,c] of Object.entries(cnt).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])))if(!seen.has(n))out.push({label:n,sub:'',pid:null,tag:'학생 '+c+'명'});
+  return out}
+function refResolve(){const el=$('f-partner_note');const t=((el&&el.value)||'').trim();if(!t)return {partner_id:null,partner_note:null};
+  const P=partnersOf();let pid=(el.dataset.pid)||'';if(pid&&!P.some(p=>p.id===pid&&(p.name||'').trim()===t))pid='';
+  if(!pid){const m=P.filter(p=>(p.name||'').trim()===t);if(m.length===1)pid=m[0].id}
+  return pid?{partner_id:pid,partner_note:null}:{partner_id:null,partner_note:t}}
+function refHint(){const h=$('ach');if(!h)return;const r=refResolve();h.textContent=r.partner_id?'파트너 계정 — 이 분 화면에서도 이 학생이 보여요':r.partner_note?'계정 없는 소개자 (기록·커미션용)':'';h.classList.toggle('acc',!!r.partner_id)}
+function acBind(){const inp=$('f-partner_note'),box=$('acl');if(!inp||!box||inp.dataset.ac)return;inp.dataset.ac='1';let items=[],ix=-1;
+  const mark=(t,q)=>{if(!q)return esc(t);const i=t.toLowerCase().indexOf(q);return i<0?esc(t):esc(t.slice(0,i))+'<b>'+esc(t.slice(i,i+q.length))+'</b>'+esc(t.slice(i+q.length))};
+  const close=()=>{box.classList.remove('on');ix=-1};
+  const draw=()=>{const q=inp.value.trim().toLowerCase();items=refSuggest().filter(x=>!q||x.label.toLowerCase().includes(q)||x.sub.toLowerCase().includes(q));
+    if(q&&items.length===1&&items[0].label.toLowerCase()===q)items=[];items=items.slice(0,8);
+    if(!items.length||document.activeElement!==inp)return close();
+    box.innerHTML=items.map((x,i)=>'<button type="button" role="option" data-i="'+i+'" class="'+(i===ix?'on':'')+'"><span>'+mark(x.label,q)+(x.sub?' <small>'+esc(x.sub)+'</small>':'')+'</span><em'+(x.pid?' class="acc"':'')+'>'+esc(x.tag)+'</em></button>').join('');box.classList.add('on')};
+  const pick=i=>{const x=items[i];if(!x)return;inp.value=x.label;inp.dataset.pid=x.pid||'';close();refHint()};
+  inp.addEventListener('input',()=>{inp.dataset.pid='';ix=-1;draw();refHint()});
+  inp.addEventListener('focus',()=>{ix=-1;draw()});
+  inp.addEventListener('blur',()=>setTimeout(close,120));
+  inp.addEventListener('keydown',e=>{if(e.isComposing||!box.classList.contains('on'))return;
+    if(e.key==='ArrowDown'){e.preventDefault();ix=Math.min(items.length-1,ix+1);draw()}else if(e.key==='ArrowUp'){e.preventDefault();ix=Math.max(0,ix-1);draw()}
+    else if(e.key==='Enter'&&ix>=0){e.preventDefault();pick(ix)}else if(e.key==='Escape'){e.preventDefault();close()}});
+  box.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-i]');if(b){e.preventDefault();pick(+b.dataset.i)}});
+}
+function readForm(){const o={};for(const k of FIELDS){const el=$('f-'+k);if(el)o[k]=el.value.trim()||null}Object.assign(o,refResolve());o.name=o.name||'';o.stage=o.stage||'consult';o.region=o.region||'KR';
   const cur=selId&&!isNew?students.find(x=>x.id===selId):null;o.profile={...((cur&&cur.profile)||{})};
   for(const [k] of PROF){const v=$('p-'+k).value.trim();if(v)o.profile[k]=k==='name_en'||k==='guardian_name_en'?v.toUpperCase():v;else delete o.profile[k]}
   o.docs={};for(const [k] of DOCS)o.docs[k]=$('d-'+k).value;o.agency={};for(const [k] of AG)o.agency[k]=$('ag-'+k).checked;if(cur&&primOf(cur)){delete o.docs;delete o.agency}return o}

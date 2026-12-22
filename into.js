@@ -397,7 +397,7 @@ function build(){
   </div></div>
   <div class="iv-modal" id="iv-setM" role="dialog" aria-modal="true" aria-labelledby="iv-setH"><div class="box">
     <h2 id="iv-setH">목록 설정</h2><p>한 줄에 하나씩 적어 주세요. 캠프 팀 전체에 적용됩니다.</p>
-    <div class="grid" style="grid-template-columns:minmax(0,1fr)"><label class="f">프로그램<textarea id="iv-s-programs" rows="6"></textarea></label><label class="f">담당자<textarea id="iv-s-owners" rows="5"></textarea></label><label class="f">유입 경로<textarea id="iv-s-sources" rows="6"></textarea></label></div>
+    <div class="grid" style="grid-template-columns:minmax(0,1fr)"><p class="iv-muted" style="font-size:.84rem;margin:0">프로그램(차수)은 왼쪽 <b>캠프·세미나</b> 메뉴에서 추가·수정해요.</p><label class="f">담당자<textarea id="iv-s-owners" rows="5"></textarea></label><label class="f">유입 경로<textarea id="iv-s-sources" rows="6"></textarea></label></div>
     <div class="acts"><button class="iv-btn" type="button" id="iv-setSave">저장</button><button class="iv-ghost" type="button" id="iv-setClose">닫기</button></div>
   </div></div>`;
     document.body.appendChild(wrap);
@@ -414,7 +414,7 @@ function wireView(){
   $('fnote').addEventListener('click',e=>{if(!e.target.closest('#iv-fclear'))return;F.p='';F.o='';F.q='';$('fp').value='';$('fo').value='';$('q').value='';saveF();render()});
   $('all').onchange=e=>{F.all=e.target.checked;render()};
   $('new').onclick=()=>{if(tab!=='board')setTab('board');openDrawer(null)};
-  $('set').onclick=()=>{$('s-programs').value=cfg.programs.join('\n');$('s-owners').value=cfg.owners.join('\n');$('s-sources').value=cfg.sources.join('\n');$('setM').classList.add('on')};
+  $('set').onclick=()=>{$('s-owners').value=cfg.owners.join('\n');$('s-sources').value=cfg.sources.join('\n');$('setM').classList.add('on')};
   $('board').addEventListener('click',e=>{const c=e.target.closest('.iv-card');if(c)openDrawer(c.dataset.id)});
   $('board').addEventListener('keydown',e=>{const c=e.target.closest('.iv-card[data-id]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openDrawer(c.dataset.id)}});
   // 카드를 끌어 다른 단계로
@@ -609,7 +609,7 @@ async function onPermSave(e){
 function openDrawer(id,keepForm){
   isNew=!id;selId=id||null;
   const s=id?students.find(x=>x.id===id):null;if(id&&!s)return;
-  const d=s||{stage:'consult',region:'KR',pay:'미납',channel:'카카오톡',program:F.p||cfg.programs[0],owner:F.o||cfg.owners[0],source:cfg.sources[0]};
+  const d=s||{stage:'consult',region:'KR',pay:'미납',channel:'카카오톡',program:F.p||((programs.find(p=>p.kind==='camp'&&p.status==='모집 중')||{}).title)||progOptions()[0]||'',owner:F.o||cfg.owners[0],source:cfg.sources[0]};
   if(!keepForm){for(const k of FIELDS){const el=$('f-'+k);if(el)setSel(el,d[k]??'')}{const ri=$('f-partner_note');ri.dataset.pid=d.partner_id||'';if(d.partner_id)ri.value=names[d.partner_id]||ri.value;refHint()}
     for(const [k] of DOCS)$('d-'+k).value=docOf(d,k);for(const [k] of AG)$('ag-'+k).checked=!!(d.agency&&d.agency[k]);showAgFee();
     const pf=d.profile||{};for(const [k] of PROF)$('p-'+k).value=pf[k]??'';showAge()}
@@ -680,12 +680,13 @@ async function onSave(e){
 async function onLogAdd(){const t=$('logText').value.trim();const s=students.find(x=>x.id===selId);if(!t||!s)return;
   if(await run(()=>sb.from('into_students').update({log:[...(s.log||[]),{at:new Date().toISOString(),by:me.id,text:t.slice(0,2000)}]}).eq('id',selId),'기록을 추가했습니다')){$('logText').value='';reload()}}
 async function onSetSave(){const L=id=>[...new Set($(id).value.split('\n').map(x=>x.trim()).filter(Boolean))].slice(0,60);
-  const c={programs:L('s-programs'),owners:L('s-owners'),sources:L('s-sources')};
-  if(!c.programs.length||!c.owners.length||!c.sources.length){toast('각 목록에 한 줄 이상 적어 주세요');return}
+  const c={programs:cfg.programs||[],owners:L('s-owners'),sources:L('s-sources')};
+  if(!c.owners.length||!c.sources.length){toast('각 목록에 한 줄 이상 적어 주세요');return}
   if(await run(()=>sb.from('into_config').upsert({key:'options',value:c,updated_at:new Date().toISOString()}),'설정을 저장했습니다')){$('setM').classList.remove('on');reload()}}
 
 /* ---------- 공용: 프로그램 목록·편집창 ---------- */
-function progOptions(){const t=programs.filter(p=>p.status!=='종료').map(p=>p.title);return [...new Set([...t,...cfg.programs])]}
+// 프로그램 목록은 '캠프·세미나'에 등록한 차수만 (종료 제외) + 학생에게 이미 적힌 이름 — 옛 설정 목록(cfg.programs)은 더 이상 쓰지 않음
+function progOptions(){const t=programs.filter(p=>p.status!=='종료').map(p=>p.title);return [...new Set([...t,...students.map(s=>s.program).filter(Boolean)])]}
 let edCtx=null;
 function editModal(o){ // {title,sub,fields:[{k,label,type,opts,full,ph}],values,onSave,onDelete,extra}
   edCtx=o;$('edH').textContent=o.title;$('edP').textContent=o.sub||'';

@@ -264,6 +264,18 @@ body{background:#fff;color:var(--ink)}
 .dv-h{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left;border-radius:14px}
 .dv-h:hover{background:#fafbfd}
 .dv .ps i.cur{background:var(--navy)}
+.dv:not(.done) .sn{color:var(--navy);font-weight:600}
+.dv.done{background:#f7faf8;border-color:#e2ece6;box-shadow:none}
+.dv.done .tt{color:var(--muted);font-weight:400}
+.dv.done .sn{color:#1f7a4d;background:#e6f4ec;border-radius:999px;padding:3px 10px;font-weight:600}
+.dv .ok{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:#2a9d63;display:grid;place-items:center}
+.dv .ok svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.dv.done .no{min-width:28px}
+.dv.done.open{background:#f1f7f3}
+.dtog{width:100%;display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:10px 14px;border:1px solid #e2ece6;background:#f7faf8;border-radius:14px;font:inherit;font-size:.88rem;font-weight:600;color:#1f7a4d;cursor:pointer;text-align:left}
+.dtog em{margin-left:auto;font-style:normal;font-weight:500;color:var(--muted);font-size:.82rem}
+.dtog .ok{width:20px;height:20px;border-radius:50%;background:#2a9d63;display:grid;place-items:center}
+.dtog .ok svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:560px){ .dv .ps{display:none} .batch{padding:0 6px} .batch .dv-h{padding:12px 10px;gap:8px} .dv .no{min-width:30px} }
 @media(max-width:760px){
   .map{padding:18px 16px 14px}
@@ -524,13 +536,13 @@ function render(){
     if(bp) h+=`<div class="plan"><span>${L('총 '+(bp.total||dv.length)+'편 중 <b>'+dvDone+'편</b> 납품','<b>'+dvDone+'</b> of '+(bp.total||dv.length)+' delivered')}</span>${bp.per_week?`<span>${L('매주 '+WDL(bp.weekday??1)+' '+bp.per_week+'편','Every '+WDL(bp.weekday??1)+' · '+bp.per_week+' per week')}</span>`:''}${!bp.paused&&nextDue?`<span>${L('다음 납품','Next')} <b>${fmtD(nextDue)}</b></span>`:''}</div>`
       +(bp.paused?`<div class="plan-pause"><b>${L('잠시 멈춤','Paused')}</b> ${esc(bp.pause_note||L('고객님 정보를 받으면 다시 시작해요.','We will resume once we hear from you.'))}</div>`:'');
     h+=Object.keys(groups).map(g=>{const gl=groups[g], gd=gl.filter(x=>x.done_at).length, allDone=gd===gl.length, key='g:'+g, LIM=9;
-      const isOpen=OPEN.has(key)?true:OPEN.has('x'+key)?false:!allDone, shown=OPEN.has('all'+key)?gl:gl.slice(0,LIM);
-      return `<article class="batch acc${isOpen?' open':''}" data-key="${esc(key)}"><button type="button" class="bh" data-acc><span>${esc(g)}</span><span class="bn">${gd}/${gl.length}${allDone?L(' · 납품 완료',' · delivered'):''}</span><span class="chev">${CHEV}</span></button><div class="acc-b"><div>${shown.map(x=>{
+      const isOpen=OPEN.has(key)?true:OPEN.has('x'+key)?false:!allDone, pend=gl.filter(x=>!x.done_at), showDone=!pend.length||OPEN.has('done'+key), list=showDone?gl:pend, shown=OPEN.has('all'+key)?list:list.slice(0,LIM);
+      return `<article class="batch acc${isOpen?' open':''}" data-key="${esc(key)}"><button type="button" class="bh" data-acc><span>${esc(g)}</span><span class="bn">${gd}/${gl.length}${allDone?L(' · 납품 완료',' · delivered'):''}</span><span class="chev">${CHEV}</span></button><div class="acc-b"><div>${gd&&pend.length?`<button type="button" class="dtog" data-done="${esc(key)}"><span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${L('납품 완료 '+gd+'편','Delivered · '+gd)} <em>${showDone?L('접기','Hide'):L('보기','Show')}</em></button>`:''}${shown.map(x=>{
       const si=x.done_at?us.length:Math.max(0,us.indexOf(x.stage)); const key='d'+x.id;
       const its=items.filter(i=>i.deliverable_id===x.id), dnew=newFor('d'+x.id,cms.filter(c=>c.deliverable_id===x.id));
       const ask=its.filter(i=>i.side==='client'&&!i.done&&!i.submitted_at).length;
-      return `<article class="dv acc${OPEN.has(key)?' open':''}" data-key="${key}"><button type="button" class="dv-h" data-acc><span class="no">${x.no!=null?'#'+esc(x.no):''}</span><span class="tt">${esc(x.title)}</span>
-        <span class="ps">${us.map((s,i)=>`<i class="${i<si||(i===si&&x.done_at)?'on':i===si?'cur':''}" title="${esc(SN(s))}"></i>`).join('')}</span><span class="sn">${x.done_at?L('납품 완료','Delivered'):esc(SN(x.stage||us[0]))}${ask?' · '+L('요청 '+ask,ask+' needed'):''}</span>${dnew?`<span class="newc">${L('새 답변','New reply')}</span>`:''}<span class="chev">${CHEV}</span></button>
+      return `<article class="dv acc${x.done_at?' done':''}${OPEN.has(key)?' open':''}" data-key="${key}"><button type="button" class="dv-h" data-acc>${x.done_at?`<span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`:''}<span class="no">${x.no!=null?'#'+esc(x.no):''}</span><span class="tt">${esc(x.title)}</span>
+        ${x.done_at?'':`<span class="ps">`}${x.done_at?'':us.map((s,i)=>`<i class="${i<si||(i===si&&x.done_at)?'on':i===si?'cur':''}" title="${esc(SN(s))}"></i>`).join('')}${x.done_at?'':'</span>'}<span class="sn">${x.done_at?L('납품 완료','Delivered')+(String(x.done_at).length>=10?' · '+fmtD(String(x.done_at).slice(0,10)):''):esc(SN(x.stage||us[0]))}${ask?' · '+L('요청 '+ask,ask+' needed'):''}</span>${dnew?`<span class="newc">${L('새 답변','New reply')}</span>`:''}<span class="chev">${CHEV}</span></button>
         <div class="acc-b"><div><div class="dv-b">${x.due?`<div class="empty">${L('목표일','Target')} ${fmtD(x.due)}</div>`:''}${x.url?`<a class="lk" href="${esc(/^https?:/i.test(x.url)?x.url:'https://'+x.url)}" target="_blank" rel="noopener">${L('결과물 보기 ↗','Open ↗')}</a>`:''}${x.note?`<div class="empty" style="white-space:pre-wrap">${esc(x.note)}</div>`:''}
         ${its.length?`<div class="blk">${its.map(itemHTML).join('')}</div>`:''}${boardHTML(cms.filter(c=>c.deliverable_id===x.id),'',x.id)}</div></div></div></article>`;}).join('')}${gl.length>shown.length?`<button type="button" class="more" data-more="${esc(key)}">${L('나머지 '+(gl.length-shown.length)+'편 더 보기','Show '+(gl.length-shown.length)+' more')}</button>`:''}</div></div></article>`;}).join('');
   }
@@ -617,6 +629,7 @@ document.addEventListener('click',async e=>{
   const acc=e.target.closest('[data-acc]'); if(acc){ const it=acc.closest('.acc');
     if(it.classList.contains('tl-it')) openStage(Number(it.dataset.i),'toggle');
     else { it.classList.toggle('open'); const k=it.dataset.key; if(it.classList.contains('open')){OPEN.add(k); OPEN.delete('x'+k); markSeen(k);} else { OPEN.delete(k); if(k.startsWith('g:')) OPEN.add('x'+k); } } return; }
+  const dt=e.target.closest('[data-done]'); if(dt){ const k='done'+dt.dataset.done; OPEN.has(k)?OPEN.delete(k):OPEN.add(k); render(); return; }
   const mo=e.target.closest('[data-more]'); if(mo){ OPEN.add('all'+mo.dataset.more); render(); return; }
   const gd=e.target.closest('[data-godv]'); if(gd){ const it=document.querySelector(`.dv[data-key="d${gd.dataset.godv}"]`); if(it){ it.classList.add('open'); OPEN.add(it.dataset.key); markSeen(it.dataset.key); it.scrollIntoView({behavior:'smooth',block:'start'}); } return; }
   const rn=e.target.closest('[data-rename]'); if(rn){const f=rn.closest('.form'), n=f.querySelector('.nm'); rn.parentElement.remove(); n.hidden=false; n.focus(); n.select(); return;}

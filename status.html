@@ -272,6 +272,10 @@ body{background:#fff;color:var(--ink)}
   .tl::before{left:33px}
   .tl-h{padding:12px 14px;gap:12px}
   .tl-meta .mc{display:none}
+  .tl-h{flex-wrap:wrap;row-gap:6px}
+  .tl-h .tl-t{flex:1 1 0;min-width:0}
+  .tl-h .chev{order:2}
+  .tl-meta{order:3;flex-basis:100%;justify-content:flex-start;padding-left:50px}
   .tl-in{padding:0 14px 16px}
   .tl-cols{grid-template-columns:1fr}
 }
@@ -301,6 +305,15 @@ body{background:#fff;color:var(--ink)}
 .bigbtn{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:#fff;border-radius:10px;padding:10px 16px;font-weight:600;font-size:.9rem;text-decoration:none;transition:background-color .16s}
 .bigbtn:hover{background:var(--navy2)}
 @media(max-width:760px){ .bigcard{flex-direction:column;align-items:stretch} .bigbtn{justify-content:center} }
+.map-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:.84rem;color:var(--ink2)}
+.map-meta .lead b{color:var(--ink);font-weight:600}
+.due{color:var(--ink2)} .due.soon{color:#a1490d;font-weight:600} .due.late{color:#c0392b;font-weight:600}
+.nd-due{font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-top:-4px}
+.nd-due.soon{color:#a1490d;font-weight:600} .nd-due.late{color:#c0392b;font-weight:600}
+.due-chip{font-size:.74rem;font-weight:500;border-radius:6px;padding:3px 8px;background:rgba(16,32,64,.05);color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.due-chip.soon{background:#fdeedd;color:#9a4f0c} .due-chip.late{background:#fde4e1;color:#b2321f}
+.imeta{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:3px;font-size:.78rem;color:var(--muted)}
+.imeta .who{color:var(--ink2)}
 .newc{font-size:.72rem;font-weight:600;border-radius:6px;padding:3px 8px;background:#e9f6ef;color:#1f7a4d}
 /* 최근 소식 */
 .news{padding:18px 20px}
@@ -385,11 +398,20 @@ const getName=()=>{try{return localStorage.getItem('imClientName')||''}catch(e){
 const setName=n=>{try{localStorage.setItem('imClientName',n)}catch(e){}};
 
 function stagesOf(d){ const s=Array.isArray(d.stages)&&d.stages.length?d.stages:(OLD[d.request_type]||OLD['홈페이지']); return s; }
+// 마감일 · D-day (오늘 기준)
+function dleft(d){ if(!d) return null; const t=new Date(String(d).slice(0,10)+'T00:00:00'), n=new Date(); n.setHours(0,0,0,0); return Math.round((t-n)/864e5); }
+function dueTxt(d,done){ if(!d) return ''; const k=dleft(d), lab=fmtD(d); if(done||k===null) return lab;
+  return lab+' '+(k<0?L('· '+(-k)+'일 지남','· '+(-k)+'d late'):k===0?L('· 오늘','· today'):'· D-'+k); }
+function dueCls(d,done){ const k=dleft(d); return done||k===null?'':k<0?'late':k<=2?'soon':''; }
+function itemMeta(it){ const who=it.side==='we'?(it.owner||(DATA&&DATA.assignee)||''):''; const p=[];
+  if(who) p.push(`<span class="who">${L('담당','Owner')} ${esc(who)}</span>`);
+  if(it.due) p.push(`<span class="due ${dueCls(it.due,it.done)}">${L('마감','Due')} ${dueTxt(it.due,it.done)}</span>`);
+  return p.length?`<span class="imeta">${p.join('')}</span>`:''; }
 function itemHTML(it){
-  if(it.side==='we') return `<div class="it ${it.done?'done':''}"><span class="ck">${it.done?'✓':''}</span><div class="tx"><b>${esc(it.title)}</b>${it.note?`<small>${esc(it.note)}</small>`:''}</div><span class="st">${it.done?L('완료','Done'):L('진행 예정','Planned')}</span></div>`;
+  if(it.side==='we') return `<div class="it ${it.done?'done':''}"><span class="ck">${it.done?'✓':''}</span><div class="tx"><b>${esc(it.title)}</b>${it.note?`<small>${esc(it.note)}</small>`:''}${itemMeta(it)}</div><span class="st">${it.done?L('완료','Done'):L('진행 예정','Planned')}</span></div>`;
   const st=it.done?`<span class="st">${L('✓ 확인 완료','✓ Received')}</span>`:it.submitted_at?`<span class="st sent">${L('보냄 · 확인 중','Sent · checking')}</span>`:`<span class="st">${L('필요해요','Needed')}</span>`;
   const sent=(it.answer||(it.files&&it.files.length))?`<small>${it.answer?linkify(esc(it.answer)):''}${it.files&&it.files.length?`${it.answer?'\n':''}${L('파일','Files')}: ${fileLinks(it.files)}`:''}</small>`:'';
-  return `<div class="it ${it.done?'done':''}" data-item="${it.id}"><span class="ck">${it.done?'✓':''}</span><div class="tx"><b>${esc(it.title)}</b>${it.note?`<small>${esc(it.note)}</small>`:''}${sent}
+  return `<div class="it ${it.done?'done':''}" data-item="${it.id}"><span class="ck">${it.done?'✓':''}</span><div class="tx"><b>${esc(it.title)}</b>${it.note?`<small>${esc(it.note)}</small>`:''}${itemMeta(it)}${sent}
     ${it.done?'':`<button type="button" class="ansbtn" data-ans="${it.id}">${it.submitted_at?L('더 보내기','Send more'):L('보내기','Send')}</button><div class="form" data-form="i${it.id}" hidden>
       <textarea placeholder="${L('내용을 적어 주세요 (선택)','Write here (optional)')}"></textarea>
       <div class="row"><label class="attach"><svg class="ic" viewBox="0 0 24 24"><path d="M21.4 11.1l-8.5 8.5a5.5 5.5 0 0 1-7.8-7.8l8.5-8.5a3.7 3.7 0 0 1 5.2 5.2l-8.5 8.5a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></svg><span>${L('파일 첨부','Attach files')}</span><input type="file" class="file" multiple></label><span class="fnames"></span><button type="button" class="send" data-send-item="${it.id}">${L('보내기','Send')}</button></div>${bigLine()}<div class="err"></div></div>`}
@@ -451,7 +473,7 @@ function render(){
   const items=d.items||[], dv=d.deliverables||[], cms=d.comments||[];
   CTX={pl,ci,cur:pl[Math.max(ci,0)]};
   document.getElementById('hOrg').textContent=d.org_name||L('의뢰하신 작업','Your project');
-  document.getElementById('hSub').textContent=(d.request_type||'')+' · '+L('접수 ','received ')+fmtD(d.created_at);
+  document.getElementById('hSub').textContent=(d.request_type||'')+' · '+L('접수 ','received ')+fmtD(d.created_at)+(d.assignee?' · '+L('총 담당 ','Lead ')+d.assignee:'');
   const pct=doneAll?100:Math.round(Math.max(0,ci)/Math.max(1,pl.length-1)*100);
   const desc=(d.stage_desc&&d.stage_desc[d.status])||'';
   const idxOf=s=>{const i=pl.indexOf(s);return i<0?0:i;};
@@ -465,12 +487,13 @@ function render(){
   h+=`<div class="pv"><div class="pv-main">`;
   // ① 전체 지도 — 몇 단계 중 어디인지
   h+=`<section class="card map">
-    <div class="map-h"><div><span class="lbl">${L('지금 단계','Now')}</span><b class="now-n">${esc(held?d.status:SN(d.status))}</b>${desc&&LANG!=='en'?`<p>${esc(desc)}</p>`:''}</div>
+    <div class="map-h"><div><span class="lbl">${L('지금 단계','Now')}</span><b class="now-n">${esc(held?d.status:SN(d.status))}</b>${desc&&LANG!=='en'?`<p>${esc(desc)}</p>`:''}
+      <div class="map-meta">${d.assignee?`<span class="lead">${L('총 담당','Project lead')} <b>${esc(d.assignee)}</b></span>`:''}${!doneAll&&d.stage_due&&d.stage_due[d.status]?`<span class="due ${dueCls(d.stage_due[d.status])}">${L('이 단계 마감','Stage due')} ${dueTxt(d.stage_due[d.status])}</span>`:''}</div></div>
       <div class="map-pct"><b>${pct}<small>%</small></b><span>${L('전체 '+pl.length+'단계 중 '+(Math.max(ci,0)+1)+'단계','Stage '+(Math.max(ci,0)+1)+' of '+pl.length)}</span></div></div>
     <div class="rail-wrap" id="railWrap"><div class="rail" style="--n:${pl.length}">
       <div class="rail-line"><i style="--p:${doneAll?1:Math.max(ci,0)/Math.max(1,pl.length-1)}"></i></div>
       ${pl.map((s,i)=>{const c=clsOf(i); const ask=items.some(x=>x.stage===s&&!x.deliverable_id&&x.side==='client'&&!x.done&&!x.submitted_at)&&c!=='done'&&i<=Math.max(ci,0);
-        return `<button type="button" class="nd ${c}${i===SEL?' sel':''}" data-go="${i}" style="--d:${i*60}ms">${c==='cur'?`<span class="here">${L('지금 여기','You are here')}</span>`:''}<span class="nd-dot">${c==='done'?CHECK:i+1}</span><span class="nd-l">${esc(SN(s))}</span>${ask?`<span class="nd-ask" title="${L('보내 주실 자료가 있어요','Something needed')}"></span>`:''}</button>`;}).join('')}
+        return `<button type="button" class="nd ${c}${i===SEL?' sel':''}" data-go="${i}" style="--d:${i*60}ms">${c==='cur'?`<span class="here">${L('지금 여기','You are here')}</span>`:''}<span class="nd-dot">${c==='done'?CHECK:i+1}</span><span class="nd-l">${esc(SN(s))}</span>${d.stage_due&&d.stage_due[s]?`<span class="nd-due ${c==='done'?'':dueCls(d.stage_due[s])}">${fmtD(d.stage_due[s])}</span>`:''}${ask?`<span class="nd-ask" title="${L('보내 주실 자료가 있어요','Something needed')}"></span>`:''}</button>`;}).join('')}
     </div></div>
     ${isBatch&&dv.length?`<div class="dvbar"><span>${L('납품','Delivered')} <b>${dvDone}</b> / ${dv.length}</span><div class="mini"><i style="transform:scaleX(${dvDone/dv.length})"></i></div></div>`:''}
   </section>`;
@@ -503,8 +526,8 @@ function render(){
     const st=c==='done'?L('완료','Done'):c==='cur'?L('진행 중','In progress'):L('예정','Upcoming');
     return `<article class="tl-it acc ${c}${i===SEL?' open':''}" data-i="${i}" id="stg${i}"><button type="button" class="tl-h" data-acc aria-expanded="${i===SEL}">
       <span class="tl-dot">${c==='done'?CHECK:i+1}</span>
-      <span class="tl-t"><b>${esc(SN(s))}</b><small>${LANG!=='en'&&d.stage_desc&&d.stage_desc[s]?esc(d.stage_desc[s]):''}${due?` · ${L('목표','target')} ${fmtD(due)}`:''}</small></span>
-      <span class="tl-meta"><span class="st-chip ${c}">${st}</span>${we.length?`<span class="mc">${we.filter(x=>x.done).length}/${we.length}</span>`:''}${ask&&c!=='done'?`<span class="badge ask">${L('요청 '+ask,ask+' needed')}</span>`:''}${cn?`<span class="mc">${CHAT_IC}${cn}</span>`:''}${nn?`<span class="newc">${L('새 답변 '+nn,nn+' new')}</span>`:''}</span>
+      <span class="tl-t"><b>${esc(SN(s))}</b><small>${LANG!=='en'&&d.stage_desc&&d.stage_desc[s]?esc(d.stage_desc[s]):''}</small></span>
+      <span class="tl-meta">${due?`<span class="due-chip ${c==='done'?'':dueCls(due)}">${L('마감','Due')} ${c==='done'?fmtD(due):dueTxt(due)}</span>`:''}<span class="st-chip ${c}">${st}</span>${we.length?`<span class="mc">${we.filter(x=>x.done).length}/${we.length}</span>`:''}${ask&&c!=='done'?`<span class="badge ask">${L('요청 '+ask,ask+' needed')}</span>`:''}${cn?`<span class="mc">${CHAT_IC}${cn}</span>`:''}${nn?`<span class="newc">${L('새 답변 '+nn,nn+' new')}</span>`:''}</span>
       <span class="chev">${CHEV}</span></button>
       <div class="acc-b"><div>${stageBody(s,i)}</div></div></article>`;}).join('');
   h+=`</section>`;
@@ -611,7 +634,7 @@ document.querySelectorAll('#lang button').forEach(b=>b.addEventListener('click',
   if(DEMO) l='ko';   // 예시 내용은 한국어
   const u=new URLSearchParams(location.search).get('lang'); if(u)l=u; if(l!=='ko'&&l!=='en')l='ko';
   setLang(l);
-  if(DEMO){ await new Promise(ok=>{const sc=document.createElement('script');sc.src='assets/status-demo.js?v=2';sc.onload=ok;sc.onerror=ok;document.head.appendChild(sc);});
+  if(DEMO){ await new Promise(ok=>{const sc=document.createElement('script');sc.src='assets/status-demo.js?v=3';sc.onload=ok;sc.onerror=ok;document.head.appendChild(sc);});
     DATA=window.STATUS_DEMO?JSON.parse(JSON.stringify(window.STATUS_DEMO[DEMO])):null; render(); return; }
   TOKEN=new URLSearchParams(location.search).get('t')||'';
   if(!/^[0-9a-f-]{36}$/i.test(TOKEN)){ DATA=null; render(); return; }

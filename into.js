@@ -1057,7 +1057,7 @@ const ddays=d=>Math.round((new Date(d+'T00:00:00')-new Date(today()+'T00:00:00')
 // 학생 한 명의 납부 상태 (운영 담당도 볼 수 있는 요약 기준)
 function money(s){
   const p=progOf(s), ps=paySum[s.id]||{}, pay=s.pay||'미납';
-  const campFee=Number(ps.camp_charged)||Number(p&&p.price_student)||0;
+  const campFee=Number(ps.camp_charged)||Number(p&&(isGuardian(s)?(p.price_guardian||p.price_student):p.price_student))||0;
   const campPaid=Math.max(0,(Number(ps.camp_paid)||0)-(Number(ps.refunded)||0)), dep=Number(ps.deposit_paid)||0;
   const airC=Number(ps.airfare_charged)||0, airP=Number(ps.airfare_paid)||0, P=primOf(s), pm=P?money(P):null;
   return {p,campFee,campPaid,dep,airC,airP,balanceLeft:Math.max(0,campFee-campPaid),airLeft:Math.max(0,airC-airP),
@@ -1165,12 +1165,14 @@ const studentPays=id=>payments.filter(p=>p.student_id===id);
 function chargeOf(id,item){return payments.find(p=>p.student_id===id&&p.kind==='charge'&&(p.item||'캠프비')===item)}
 const payoutOf=(id,k)=>payouts.find(p=>p.student_id===id&&p.kind===k);
 const commOf=id=>comms.find(c=>c.student_id===id&&c.status!=='제외');
+const commNone=id=>comms.find(c=>c.student_id===id&&c.status==='제외');   // '소개 수수료 없음'으로 정한 기록
+const isGuardian=s=>/학부모|보호자|부모/.test((s&&s.grade)||'');   // 학부모(보호자) 참가 카드 — 기본 소개 수수료 없음
 function splitOf(s){const m=money(s),p=m.p||{},c=commOf(s.id),mk=payoutOf(s.id,'marketing'),rm=payoutOf(s.id,'remit');
-  const hasRef=!!(s.partner_id||s.partner_note), sec=!!primOf(s);
-  const refCost=c?gross(c.net_amount):(!sec&&hasRef&&p.referral_fee?gross(p.referral_fee):0);
+  const hasRef=!!(s.partner_id||s.partner_note), sec=!!primOf(s), x=c?null:commNone(s.id), noRef=!!x||(!c&&isGuardian(s));
+  const refCost=c?gross(c.net_amount):(!noRef&&!sec&&hasRef&&p.referral_fee?gross(p.referral_fee):0);
   const mkAmt=mk?Number(mk.amount):(sec?0:(Number(p.marketing_fee)||0));
   const remit=Math.max(0,m.campPaid-refCost-mkAmt);
-  return {m,c,mk,rm,hasRef,refCost,mkAmt,remit,remitAmt:rm?Number(rm.amount):remit};}
+  return {m,c,x,noRef,mk,rm,hasRef,refCost,mkAmt,remit,remitAmt:rm?Number(rm.amount):remit};}
 function renderPayBox(s){
   const el=$('payWrap'); if(!el) return;
   if(!s){el.innerHTML='';return}
@@ -1189,7 +1191,7 @@ function renderPayBox(s){
    '<input id="iv-pa-amt" type="number" min="0" placeholder="금액" value="'+(sugg||'')+'"><input id="iv-pa-date" type="date" value="'+today()+'"><button type="button" class="iv-btn" id="iv-pa-add">입금 기록</button></div>'+
    (ps.length?'<div class="iv-hist">'+ps.map(p=>'<div class="iv-hrow"><span>'+esc(dshort(p.paid_at||''))+'</span><span class="iv-chip '+({charge:'c-blu',receipt:'c-ok',refund:'c-warn'}[p.kind])+'">'+({charge:'청구',receipt:'입금',refund:'환불'}[p.kind])+'</span><span>'+esc(p.item||p.label||'')+'</span><b>'+mf(p.amount,p.currency)+'</b><button type="button" class="iv-x" data-ppdel="'+esc(p.id)+'" aria-label="이 기록 삭제">×</button></div>').join('')+'</div>':'')+
    '<div class="sec" style="margin-top:12px">분배 · 송금 <small class="iv-muted" style="font-weight:500">받은 캠프비 기준</small></div><div class="iv-split2">'+
-   '<div><span>소개 수수료'+(sp.hasRef?' · '+esc(partnerName(s)):'')+'</span>'+(sp.hasRef?'<input class="iv-spin" id="iv-sp-ref" type="number" min="0" step="10000" value="'+(sp.c?Number(sp.c.net_amount):(sp.refCost||''))+'" placeholder="금액" aria-label="소개 수수료 금액">'+(sp.c?'<span class="iv-chip '+(sp.c.status==='지급 완료'?'c-ok':'c-amb')+'">'+esc(sp.c.status)+'</span>'+(sp.c.status!=='지급 완료'?'<button type="button" class="iv-ghost" data-pdone="ref">지급 완료</button>':''):'<span class="iv-chip c-mute">미등록</span>'):'<b><span class="iv-muted">소개자 없음</span></b>')+'</div>'+
+   '<div><span>소개 수수료'+(sp.hasRef?' · '+esc(partnerName(s)):'')+'</span>'+(sp.hasRef?'<input class="iv-spin" id="iv-sp-ref" type="number" min="0" step="10000" value="'+(sp.c?Number(sp.c.net_amount):sp.noRef?0:(sp.refCost||''))+'" placeholder="금액" aria-label="소개 수수료 금액">'+(sp.noRef?'<span class="iv-chip c-mute">수수료 없음</span>':sp.c?'<span class="iv-chip '+(sp.c.status==='지급 완료'?'c-ok':'c-amb')+'">'+esc(sp.c.status)+'</span>'+(sp.c.status!=='지급 완료'?'<button type="button" class="iv-ghost" data-pdone="ref">지급 완료</button>':''):'<span class="iv-chip c-mute">미등록</span>'):'<b><span class="iv-muted">소개자 없음</span></b>')+'</div>'+
    '<div><span>인투유학</span><input class="iv-spin" id="iv-sp-mk" type="number" min="0" step="10000" value="'+(sp.mkAmt||'')+'" placeholder="0" aria-label="인투유학 금액">'+(sp.mk&&sp.mk.status==='완료'?'<span class="iv-chip c-ok">완료 '+esc(dshort(sp.mk.paid_at||''))+'</span>':'<button type="button" class="iv-ghost" data-pdone="marketing">지급 완료</button>')+'</div>'+
    '<div><span>미국 송금 <small class="iv-muted">'+(sp.rm&&sp.rm.status!=='완료'&&Number(sp.rm.amount)!==sp.remit?'직접 입력':'자동 '+won(sp.remit))+'</small></span><input class="iv-spin" id="iv-sp-rm" type="number" min="0" step="10000" value="'+(sp.rm?Number(sp.rm.amount):'')+'" placeholder="'+sp.remit+'" aria-label="미국 송금 금액">'+(sp.rm&&sp.rm.status==='완료'?'<span class="iv-chip c-ok">송금 '+esc(dshort(sp.rm.paid_at||''))+'</span>':'<button type="button" class="iv-ghost" data-pdone="remit">송금 완료</button>')+'</div></div>'+
    '<div class="acts" style="margin-top:8px"><button type="button" class="iv-ghost" id="iv-sp-save">분배 금액 저장</button></div>'+
@@ -1199,9 +1201,10 @@ function renderPayBox(s){
 // 입금이 들어오면 납부 상태·단계·분배 항목을 자동으로 맞춤
 async function autoAfterPay(s){
   const m=money(s), p=m.p||{}, rows=[];
-  if(!chargeOf(s.id,'캠프비')&&p.price_student) rows.push(sb.from('into_payments').insert({student_id:s.id,kind:'charge',item:'캠프비',label:'캠프비',amount:Number(p.price_student),paid_at:today()}));
+  {const fee=isGuardian(s)?(p.price_guardian||p.price_student):p.price_student;   // 학부모 카드는 보호자 요금
+  if(!chargeOf(s.id,'캠프비')&&fee) rows.push(sb.from('into_payments').insert({student_id:s.id,kind:'charge',item:'캠프비',label:'캠프비',amount:Number(fee),paid_at:today()}));}
   if((m.campPaid>0||m.dep>0)&&!primOf(s)){   // 연속 참가 2차 카드는 수수료·인투유학을 다시 만들지 않음
-    if((s.partner_id||s.partner_note)&&p.referral_fee&&!commOf(s.id)) rows.push(sb.from('into_commissions').insert({student_id:s.id,partner_id:s.partner_id||null,payee_name:s.partner_id?null:(s.partner_note||null),net_amount:Number(p.referral_fee),status:'대기',memo:'자동 생성 · '+(s.program||'')}));
+    if((s.partner_id||s.partner_note)&&p.referral_fee&&!commOf(s.id)&&!commNone(s.id)&&!isGuardian(s)) rows.push(sb.from('into_commissions').insert({student_id:s.id,partner_id:s.partner_id||null,payee_name:s.partner_id?null:(s.partner_note||null),net_amount:Number(p.referral_fee),status:'대기',memo:'자동 생성 · '+(s.program||'')}));
     if(p.marketing_fee&&!payoutOf(s.id,'marketing')) rows.push(sb.from('into_payouts').insert({student_id:s.id,kind:'marketing',amount:Number(p.marketing_fee)}));
   }
   for(const r of rows){const x=await r;if(x.error){toast(errMsg(x.error));break}}
@@ -1237,7 +1240,9 @@ async function onPayBoxClick(e){
     const ref=num('sp-ref'), mkv=num('sp-mk'), rmv=num('sp-rm');
     const ok=await run(async()=>{let r;
       if(sp.hasRef){
-        if(sp.c){if(ref!=null&&ref!==Number(sp.c.net_amount)){r=await sb.from('into_commissions').update({net_amount:ref}).eq('id',sp.c.id);if(r.error)return r}}
+        if(sp.c){if(ref!=null&&ref!==Number(sp.c.net_amount)){r=await sb.from('into_commissions').update(ref===0&&sp.c.status!=='지급 완료'?{net_amount:0,status:'제외'}:{net_amount:ref}).eq('id',sp.c.id);if(r.error)return r}}
+        else if(ref===0){if(!sp.x){r=await sb.from('into_commissions').insert({student_id:s.id,partner_id:s.partner_id||null,payee_name:s.partner_id?null:(s.partner_note||null),net_amount:0,status:'제외',memo:'소개 수수료 없음 · '+(s.program||'')});if(r.error)return r}}
+        else if(ref&&sp.x){r=await sb.from('into_commissions').update({net_amount:ref,status:'대기'}).eq('id',sp.x.id);if(r.error)return r}
         else if(ref){r=await sb.from('into_commissions').insert({student_id:s.id,partner_id:s.partner_id||null,payee_name:s.partner_id?null:(s.partner_note||null),net_amount:ref,status:'대기',memo:'학생 창에서 입력 · '+(s.program||'')});if(r.error)return r}}
       for(const [k,v,cur] of [['marketing',mkv,sp.mk],['remit',rmv,sp.rm]]){
         if(cur&&cur.status==='완료'){if(v!=null&&v!==Number(cur.amount)){r=await sb.from('into_payouts').update({amount:v}).eq('id',cur.id);if(r.error)return r}continue}

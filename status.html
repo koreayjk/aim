@@ -107,8 +107,6 @@
 .empty{color:var(--muted);font-size:.88rem}
 
 /* 납품물 */
-.batch{margin-top:4px}
-.batch>b{display:block;font-size:.86rem;color:var(--muted);font-weight:600;margin:12px 4px 6px}
 .dv{border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:8px;overflow:hidden}
 .dv>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
 .dv>summary::-webkit-details-marker{display:none}
@@ -224,6 +222,7 @@ body{background:#fff;color:var(--ink)}
 .acc.open .acc-b>div>*{opacity:1;transform:none;transition-delay:.08s}
 .chev{color:var(--muted);display:grid;place-items:center;transition:transform .3s var(--ease)}
 .acc.open .chev{transform:rotate(180deg)}
+.batch.open .acc:not(.open) .chev{transform:none}
 /* 타임라인 */
 .tl{position:relative;display:flex;flex-direction:column;gap:10px}
 .tl::before{content:"";position:absolute;left:37px;top:30px;bottom:30px;width:2px;background:rgba(16,24,40,.08)}
@@ -265,6 +264,7 @@ body{background:#fff;color:var(--ink)}
 .dv-h{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;background:none;border:0;font:inherit;color:inherit;cursor:pointer;text-align:left;border-radius:14px}
 .dv-h:hover{background:#fafbfd}
 .dv .ps i.cur{background:var(--navy)}
+@media(max-width:560px){ .dv .ps{display:none} .batch{padding:0 6px} .batch .dv-h{padding:12px 10px;gap:8px} .dv .no{min-width:30px} }
 @media(max-width:760px){
   .map{padding:18px 16px 14px}
   .map .now-n{font-size:1.4rem} .map-pct b{font-size:1.9rem}
@@ -314,6 +314,16 @@ body{background:#fff;color:var(--ink)}
 .due-chip.soon{background:#fdeedd;color:#9a4f0c} .due-chip.late{background:#fde4e1;color:#b2321f}
 .imeta{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:3px;font-size:.78rem;color:var(--muted)}
 .imeta .who{color:var(--ink2)}
+.plan{display:flex;flex-wrap:wrap;gap:4px 16px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:.9rem;color:var(--ink2);margin-bottom:8px}
+.plan b{color:var(--ink)}
+.plan-pause{padding:12px 16px;border-radius:14px;background:#fff7ec;border:1px solid #f3dcc0;color:#7a4a12;font-size:.9rem;margin-bottom:10px}
+.plan-pause b{margin-right:6px}
+.batch{border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:10px;padding:0 10px}
+.batch>.bh{width:100%;display:flex;align-items:center;gap:10px;padding:12px 4px;background:none;border:0;font:inherit;font-weight:600;color:var(--ink);cursor:pointer;text-align:left}
+.batch>.bh .bn{margin-left:auto;font-size:.8rem;font-weight:500;color:var(--muted);font-variant-numeric:tabular-nums}
+.batch.open{background:#f8fafd}
+.batch .acc-b>div{padding-bottom:6px}
+.more{width:100%;margin:4px 0 8px;border:1px dashed var(--line2);background:#fff;border-radius:10px;padding:9px;font:inherit;font-size:.86rem;color:var(--navy);cursor:pointer}
 .newc{font-size:.72rem;font-weight:600;border-radius:6px;padding:3px 8px;background:#e9f6ef;color:#1f7a4d}
 /* 최근 소식 */
 .news{padding:18px 20px}
@@ -508,15 +518,21 @@ function render(){
   if(isBatch&&dv.length){
     const us=Array.isArray(d.unit_stages)&&d.unit_stages.length?d.unit_stages:['기획','제작','고객 확인','수정','납품'];
     const groups={}; dv.forEach(x=>{const k=x.batch||L('기타','Other');(groups[k]=groups[k]||[]).push(x);});
+    const bp=d.batch_plan||null, WDL=i=>LANG==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][i]:'일월화수목금토'[i]+'요일';
+    const nextDue=dv.filter(x=>!x.done_at&&x.due).map(x=>x.due).sort()[0];
     h+=`<div class="sec-h"><h2>${L('납품물','Deliverables')}</h2><span>${dvDone} / ${dv.length}</span></div>`;
-    h+=Object.keys(groups).map(g=>`<div class="batch"><b>${esc(g)}</b>${groups[g].map(x=>{
+    if(bp) h+=`<div class="plan"><span>${L('총 '+(bp.total||dv.length)+'편 중 <b>'+dvDone+'편</b> 납품','<b>'+dvDone+'</b> of '+(bp.total||dv.length)+' delivered')}</span>${bp.per_week?`<span>${L('매주 '+WDL(bp.weekday??1)+' '+bp.per_week+'편','Every '+WDL(bp.weekday??1)+' · '+bp.per_week+' per week')}</span>`:''}${!bp.paused&&nextDue?`<span>${L('다음 납품','Next')} <b>${fmtD(nextDue)}</b></span>`:''}</div>`
+      +(bp.paused?`<div class="plan-pause"><b>${L('잠시 멈춤','Paused')}</b> ${esc(bp.pause_note||L('고객님 정보를 받으면 다시 시작해요.','We will resume once we hear from you.'))}</div>`:'');
+    h+=Object.keys(groups).map(g=>{const gl=groups[g], gd=gl.filter(x=>x.done_at).length, allDone=gd===gl.length, key='g:'+g, LIM=9;
+      const isOpen=OPEN.has(key)?true:OPEN.has('x'+key)?false:!allDone, shown=OPEN.has('all'+key)?gl:gl.slice(0,LIM);
+      return `<article class="batch acc${isOpen?' open':''}" data-key="${esc(key)}"><button type="button" class="bh" data-acc><span>${esc(g)}</span><span class="bn">${gd}/${gl.length}${allDone?L(' · 납품 완료',' · delivered'):''}</span><span class="chev">${CHEV}</span></button><div class="acc-b"><div>${shown.map(x=>{
       const si=x.done_at?us.length:Math.max(0,us.indexOf(x.stage)); const key='d'+x.id;
       const its=items.filter(i=>i.deliverable_id===x.id), dnew=newFor('d'+x.id,cms.filter(c=>c.deliverable_id===x.id));
       const ask=its.filter(i=>i.side==='client'&&!i.done&&!i.submitted_at).length;
       return `<article class="dv acc${OPEN.has(key)?' open':''}" data-key="${key}"><button type="button" class="dv-h" data-acc><span class="no">${x.no!=null?'#'+esc(x.no):''}</span><span class="tt">${esc(x.title)}</span>
         <span class="ps">${us.map((s,i)=>`<i class="${i<si||(i===si&&x.done_at)?'on':i===si?'cur':''}" title="${esc(SN(s))}"></i>`).join('')}</span><span class="sn">${x.done_at?L('납품 완료','Delivered'):esc(SN(x.stage||us[0]))}${ask?' · '+L('요청 '+ask,ask+' needed'):''}</span>${dnew?`<span class="newc">${L('새 답변','New reply')}</span>`:''}<span class="chev">${CHEV}</span></button>
         <div class="acc-b"><div><div class="dv-b">${x.due?`<div class="empty">${L('목표일','Target')} ${fmtD(x.due)}</div>`:''}${x.url?`<a class="lk" href="${esc(/^https?:/i.test(x.url)?x.url:'https://'+x.url)}" target="_blank" rel="noopener">${L('결과물 보기 ↗','Open ↗')}</a>`:''}${x.note?`<div class="empty" style="white-space:pre-wrap">${esc(x.note)}</div>`:''}
-        ${its.length?`<div class="blk">${its.map(itemHTML).join('')}</div>`:''}${boardHTML(cms.filter(c=>c.deliverable_id===x.id),'',x.id)}</div></div></div></article>`;}).join('')}</div>`).join('');
+        ${its.length?`<div class="blk">${its.map(itemHTML).join('')}</div>`:''}${boardHTML(cms.filter(c=>c.deliverable_id===x.id),'',x.id)}</div></div></div></article>`;}).join('')}${gl.length>shown.length?`<button type="button" class="more" data-more="${esc(key)}">${L('나머지 '+(gl.length-shown.length)+'편 더 보기','Show '+(gl.length-shown.length)+' more')}</button>`:''}</div></div></article>`;}).join('');
   }
   // ④ 단계 타임라인 — 지금 단계만 펼쳐 두고, 누르면 열리고 닫힘
   h+=`<div class="sec-h"><h2>${L('단계별 진행','Stages')}</h2><span>${Math.max(ci,0)+1} / ${pl.length}</span></div><section class="tl">`;
@@ -600,7 +616,8 @@ document.addEventListener('click',async e=>{
   const go=e.target.closest('[data-go]'); if(go){ openStage(Number(go.dataset.go),'go'); return; }
   const acc=e.target.closest('[data-acc]'); if(acc){ const it=acc.closest('.acc');
     if(it.classList.contains('tl-it')) openStage(Number(it.dataset.i),'toggle');
-    else { it.classList.toggle('open'); const k=it.dataset.key; if(it.classList.contains('open')){OPEN.add(k); markSeen(k);} else OPEN.delete(k); } return; }
+    else { it.classList.toggle('open'); const k=it.dataset.key; if(it.classList.contains('open')){OPEN.add(k); OPEN.delete('x'+k); markSeen(k);} else { OPEN.delete(k); if(k.startsWith('g:')) OPEN.add('x'+k); } } return; }
+  const mo=e.target.closest('[data-more]'); if(mo){ OPEN.add('all'+mo.dataset.more); render(); return; }
   const gd=e.target.closest('[data-godv]'); if(gd){ const it=document.querySelector(`.dv[data-key="d${gd.dataset.godv}"]`); if(it){ it.classList.add('open'); OPEN.add(it.dataset.key); markSeen(it.dataset.key); it.scrollIntoView({behavior:'smooth',block:'start'}); } return; }
   const rn=e.target.closest('[data-rename]'); if(rn){const f=rn.closest('.form'), n=f.querySelector('.nm'); rn.parentElement.remove(); n.hidden=false; n.focus(); n.select(); return;}
   const bi=e.target.closest('[data-send-item]'), bc=e.target.closest('[data-send-cm]'); const btn=bi||bc; if(!btn)return;

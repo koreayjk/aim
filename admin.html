@@ -774,7 +774,7 @@ a{color:var(--navy)}
 .cp-box{background:var(--panel);border-radius:14px;padding:16px;width:min(620px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 50px -20px rgba(0,0,0,.4)}
 .cp-boxh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .cp-box textarea{border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:.9rem}
-@media(max-width:820px){ .cp-dv{grid-template-columns:30px 1fr 1fr auto} .cp-stg-b{grid-template-columns:1fr} .cp-dvadd,.cp-reply{grid-template-columns:1fr} .cp-tools{margin-left:0} }
+@media(max-width:820px){ .cp-dv{grid-template-columns:30px 1fr 1fr auto auto;row-gap:5px;padding:8px 0} .cp-dv .cp-dt{grid-column:2/-1} .cp-dv .cp-ds{grid-column:2} .cp-dv .cp-dd{grid-column:3/-1} .cp-dv .cp-du{grid-column:2/4} .cp-dv .cp-dc{grid-column:2/-1} .cp-stg-b{grid-template-columns:1fr} .cp-dvadd,.cp-reply{grid-template-columns:1fr} .cp-tools{margin-left:0} }
 
 /* ===== 고객 진행 패널 — 고객 화면과 같은 단계 지도·펼침 (v2) ===== */
 .cp-map{margin:2px 0 12px;overflow-x:auto;scrollbar-width:none}
@@ -808,6 +808,27 @@ a{color:var(--navy)}
 .cpanel .cp-stg-b{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .cpanel .cp-col{min-width:0}
 @media(max-width:820px){ .cpanel .cp-stg-b{grid-template-columns:minmax(0,1fr)} }
+.cp-plan{border:1px solid var(--line);border-left:3px solid #12936a;border-radius:12px;background:#fff;padding:10px 12px;margin:0 0 10px;font-size:.84rem}
+.cp-plan-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.cp-plan-h b{display:inline-flex;align-items:center;gap:6px}
+.cp-pause{background:#fdeedd;color:#9a4f0c;border-radius:6px;padding:2px 8px;font-size:.76rem;font-weight:600}
+.cp-next{background:#e9f6ef;color:#1f7a4d;border-radius:6px;padding:2px 8px;font-size:.76rem;font-weight:600}
+.cp-plan-s{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;color:var(--ink2)}
+.cp-plan-s b{color:var(--ink)}
+.cp-plan-e{margin-top:8px}.cp-plan-e summary{cursor:pointer;color:var(--acc,#2C4C8C);font-weight:600;font-size:.8rem}
+.cp-plan-f{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:8px}
+.cp-plan-f label{display:flex;flex-direction:column;gap:3px;font-size:.74rem;color:var(--muted)}
+.cp-plan-f label.wide{flex:1 1 100%}
+.cp-plan-f label.wide span{display:flex;align-items:center;gap:6px;color:var(--ink2)}
+.cp-plan-f input,.cp-plan-f select{border:1px solid var(--line2);border-radius:8px;padding:5px 8px;font:inherit;font-size:.82rem;background:#fff;width:120px}
+.cp-plan-f label.wide input:not([type=checkbox]){width:100%}
+.cp-plan-f button{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:.8rem;cursor:pointer}
+.cp-plan-f .pp-save,.cp-plan-f .pp-sched{background:var(--acc,#2C4C8C);color:#fff;border-color:transparent}
+details.cp-batch>summary{cursor:pointer;list-style:none}
+details.cp-batch>summary::-webkit-details-marker{display:none}
+details.cp-batch>summary::before{content:'▸';display:inline-block;margin-right:6px;color:var(--muted);transition:transform .2s}
+details.cp-batch[open]>summary::before{transform:rotate(90deg)}
+.cp-more{margin:6px 0 2px;border:1px dashed var(--line2);background:#fff;border-radius:8px;padding:6px 10px;font:inherit;font-size:.8rem;color:var(--acc,#2C4C8C);cursor:pointer;width:100%}
 .cp-sdue{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:.82rem;font-weight:600;color:var(--ink2)}
 .cp-sdue input{border:1px solid var(--line2);border-radius:8px;padding:4px 8px;font:inherit;font-size:.82rem;background:#fff}
 .cp-sdue .soon{color:#a1490d}.cp-sdue .late{color:#c0392b}
@@ -3142,6 +3163,7 @@ window.CP=(function(){
   const D={};            // request_id → {items, dv, cms}
   let R=null;            // 지금 열린 프로젝트
   const open=new Set();  // 펼친 단계 (다시 그려도 유지)
+  const dvOpen=new Map(), dvAll=new Set();   // 납품물 묶음 펼침 · '더 보기'
   const $=id=>document.getElementById(id);
   const ic=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
   const tmpl=r=>TEMPLATES[r.request_type]||null;
@@ -3224,9 +3246,34 @@ window.CP=(function(){
     if(isBatch(r)){
       const us=unitStages(r), groups={}; d.dv.forEach(x=>{const k=x.batch||'기타';(groups[k]=groups[k]||[]).push(x);});
       const done=d.dv.filter(x=>x.done_at).length;
-      dvHTML=`<div class="cp-sec"><div class="cp-sech"><b>납품물</b><span class="dim">${done} / ${d.dv.length} 납품</span></div>
-        ${Object.keys(groups).map(g=>`<div class="cp-batch"><div class="cp-bh">${esc(g)} <span class="dim">${groups[g].filter(x=>x.done_at).length}/${groups[g].length}</span></div>
-          ${groups[g].map(x=>{const cms=d.cms.filter(c=>c.deliverable_id===x.id);const newc=cms.filter(c=>c.author==='client'&&!c.seen_at).length;
+      const bp=r.batch_plan||null, WD=['일','월','화','수','목','금','토'], won=n=>Number(n||0).toLocaleString('ko-KR')+'원';
+      const tot=d.dv.reduce((a,x)=>a+Number(x.price||0),0), got=d.dv.filter(x=>x.done_at).reduce((a,x)=>a+Number(x.price||0),0);
+      const nextDue=d.dv.filter(x=>!x.done_at&&x.due).map(x=>x.due).sort()[0];
+      const planHTML=`<div class="cp-plan">
+        <div class="cp-plan-h"><b>${ic('repeat')} 정기 제작</b>${bp?`<span>총 ${bp.total||d.dv.length}편 · 주 ${bp.per_week||'-'}편 · 매주 ${WD[bp.weekday??1]}요일</span>`:'<span class="dim">아직 설정 전</span>'}
+          ${bp&&bp.paused?`<span class="cp-pause">일정 멈춤${bp.pause_note?' · '+esc(bp.pause_note):''}</span>`:nextDue?`<span class="cp-next">다음 납품 ${esc(nextDue.slice(5).replace('-','.'))}</span>`:''}</div>
+        <div class="cp-plan-s"><span>납품 <b>${done}</b> / ${d.dv.length}편</span>${canFinance()&&tot?`<span>납품 금액 <b>${won(got)}</b> / 합계 ${won(tot)}</span>`:''}</div>
+        ${canMng?`<details class="cp-plan-e"${bp?'':' open'}><summary>설정 · 일정 넣기</summary>
+          <div class="cp-plan-f">
+            <label>총 편수<input type="number" min="1" class="pp-total" value="${(bp&&bp.total)||d.dv.length||''}"></label>
+            <label>주당 편수<input type="number" min="1" class="pp-week" value="${(bp&&bp.per_week)||3}"></label>
+            <label>납품 요일<select class="pp-wd">${WD.map((w,i)=>`<option value="${i}" ${((bp&&bp.weekday)??1)===i?'selected':''}>${w}요일</option>`).join('')}</select></label>
+            ${canFinance()?`<label>단가 (새 편)<input type="number" min="0" class="pp-price" value="${(bp&&bp.unit_price)||''}"></label>`:''}
+            <label class="wide"><span><input type="checkbox" class="pp-paused" ${bp&&bp.paused?'checked':''}> 일정 멈춤 (고객 화면에 안내)</span><input class="pp-note" value="${esc((bp&&bp.pause_note)||'')}" placeholder="예: 고객님 정보를 받으면 매주 월요일 3편씩 다시 제작해요"></label>
+            <button type="button" class="pp-save">설정 저장</button>
+          </div>
+          <div class="cp-plan-f">
+            <label>일정 시작 주<input type="date" class="pp-start" value="${(bp&&bp.start)||''}"></label>
+            <button type="button" class="pp-sched">남은 ${d.dv.filter(x=>!x.done_at).length}편에 주간 마감일 넣기</button>
+            ${canFinance()&&tot?`<button type="button" class="pp-amt">합계 ${won(tot)}를 금액·정산에 반영</button>`:''}
+          </div></details>`:''}
+      </div>`;
+      dvHTML=`<div class="cp-sec"><div class="cp-sech"><b>납품물</b><span class="dim">${done} / ${d.dv.length} 납품</span></div>${planHTML}
+        ${Object.keys(groups).map(g=>{const gl=groups[g], gd=gl.filter(x=>x.done_at).length, allDone=gd===gl.length, key='g:'+g;
+          const openG=dvOpen.has(key)?dvOpen.get(key):!allDone, showAll=dvAll.has(key), LIM=12;
+          const shown=showAll?gl:gl.slice(0,LIM);
+          return `<details class="cp-batch" data-g="${esc(key)}" ${openG?'open':''}><summary class="cp-bh">${esc(g)} <span class="dim">${gd}/${gl.length}${allDone?' · 납품 완료':''}</span></summary>
+          ${shown.map(x=>{const cms=d.cms.filter(c=>c.deliverable_id===x.id);const newc=cms.filter(c=>c.author==='client'&&!c.seen_at).length;
             return `<div class="cp-dv ${x.done_at?'done':''}" data-dv="${x.id}"><span class="no">${x.no!=null?'#'+esc(x.no):''}</span>
             <input class="cp-dt" value="${esc(x.title)}" ${canMng?'':'disabled'} title="제목">
             <select class="cp-ds" ${canMng?'':'disabled'}>${us.map(s=>`<option ${x.stage===s?'selected':''}>${esc(s)}</option>`).join('')}</select>
@@ -3234,7 +3281,7 @@ window.CP=(function(){
             <input class="cp-du" value="${esc(x.url||'')}" placeholder="결과물 링크" ${canMng?'':'disabled'}>
             <label class="cp-dn"><input type="checkbox" class="cp-ddone" ${x.done_at?'checked':''} ${canMng?'':'disabled'}> 납품</label>
             ${cms.length?`<span class="cp-dc" title="이 편의 대화">${ic('message')} ${cms.length}${newc?' · 새 '+newc:''}</span>`:''}
-            ${canMng?`<button type="button" class="cp-x" data-dv-del="${x.id}" title="삭제">&times;</button>`:''}</div>`;}).join('')}</div>`).join('')||'<div class="dim cp-empty">아직 납품물이 없어요.</div>'}
+            ${canMng?`<button type="button" class="cp-x" data-dv-del="${x.id}" title="삭제">&times;</button>`:''}</div>`;}).join('')}${gl.length>LIM&&!showAll?`<button type="button" class="cp-more" data-more="${esc(key)}">나머지 ${gl.length-LIM}편 더 보기</button>`:''}</details>`;}).join('')||'<div class="dim cp-empty">아직 납품물이 없어요.</div>'}
         ${canMng?`<form class="cp-dvadd"><input class="b" placeholder="묶음 (예: ${new Date().toISOString().slice(0,7)})" value="${new Date().toISOString().slice(0,7)}"><input class="n" type="number" min="1" placeholder="시작 번호" value="${(d.dv.reduce((m,x)=>Math.max(m,x.no||0),0))+1}"><textarea placeholder="편 제목을 한 줄에 하나씩 (여러 편 한 번에 추가)"></textarea><button type="submit">납품물 추가</button></form>`:''}</div>`;
     }
     // 납품물 문의·메모 (편별)
@@ -3309,10 +3356,32 @@ window.CP=(function(){
       const del=row.querySelector('[data-dv-del]'); if(del) del.addEventListener('click',async()=>{if(!confirm('이 납품물을 지울까요? (이 편의 대화도 함께 지워져요)'))return;
         const {error}=await sb.from('deliverables').delete().eq('id',id); if(error)return fail(error); d.dv=d.dv.filter(v=>v.id!==id); render();});
     });
+    el.querySelectorAll('details.cp-batch').forEach(x=>x.addEventListener('toggle',()=>dvOpen.set(x.dataset.g,x.open)));
+    el.querySelectorAll('[data-more]').forEach(b=>b.addEventListener('click',()=>{dvAll.add(b.dataset.more);render();}));
+    const pl0=el.querySelector('.cp-plan');
+    if(pl0){ const q=c=>pl0.querySelector(c);
+      const savePlan=async extra=>{ const bp=Object.assign({},r.batch_plan||{},{total:Number(q('.pp-total').value)||null,per_week:Number(q('.pp-week').value)||null,weekday:Number(q('.pp-wd').value),paused:q('.pp-paused').checked,pause_note:q('.pp-note').value.trim()||null},extra||{});
+        if(q('.pp-price')) bp.unit_price=Number(q('.pp-price').value)||null;
+        const {error}=await sb.from('requests').update({batch_plan:bp}).eq('id',r.id); if(error) return fail(error)||false; r.batch_plan=bp; return true; };
+      if(q('.pp-save')) q('.pp-save').onclick=async()=>{ if(await savePlan()) render(); };
+      if(q('.pp-sched')) q('.pp-sched').onclick=async()=>{ const st=q('.pp-start').value; if(!st) return alert('일정을 시작할 주의 날짜를 골라 주세요.');
+        const per=Number(q('.pp-week').value)||3, wd=Number(q('.pp-wd').value);
+        const first=new Date(st+'T00:00:00'); first.setDate(first.getDate()+((wd-first.getDay()+7)%7));   // 그 주의 납품 요일
+        const left=d.dv.filter(x=>!x.done_at).sort((a,b)=>(a.no||0)-(b.no||0));
+        if(!confirm(`남은 ${left.length}편에 ${first.toLocaleDateString('ko-KR')}부터 매주 ${per}편씩 마감일을 넣을까요?\n(이미 있는 마감일은 바뀌어요)`)) return;
+        const ymd=dt=>dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+        const ups=left.map((x,i)=>{const dt=new Date(first); dt.setDate(dt.getDate()+Math.floor(i/per)*7); return {x,due:ymd(dt)};});
+        for(let i=0;i<ups.length;i+=20){ const res=await Promise.all(ups.slice(i,i+20).map(u=>sb.from('deliverables').update({due:u.due}).eq('id',u.x.id))); const er=res.find(z=>z.error); if(er) return fail(er.error); }
+        ups.forEach(u=>u.x.due=u.due);
+        await savePlan({start:st,paused:false}); render(); };
+      if(q('.pp-amt')) q('.pp-amt').onclick=async()=>{ const tot=d.dv.reduce((a,x)=>a+Number(x.price||0),0); if(!confirm(`금액·정산의 총 계약금액을 ${tot.toLocaleString('ko-KR')}원으로 바꿀까요?`)) return;
+        await saveField(r.id,{amount:tot}); r.amount=tot; render(); };
+    }
     const dva=el.querySelector('form.cp-dvadd'); if(dva) dva.addEventListener('submit',async e=>{e.preventDefault();
       const titles=dva.querySelector('textarea').value.split('\n').map(s=>s.trim()).filter(Boolean); if(!titles.length)return alert('편 제목을 한 줄에 하나씩 적어 주세요.');
       const batch=dva.querySelector('.b').value.trim()||null; let no=Number(dva.querySelector('.n').value)||1; const us=unitStages(r);
-      const rowsIns=titles.map((t,i)=>({request_id:r.id,batch,no:no+i,title:t.slice(0,200),stage:us[0],sort:no+i}));
+      const up=r.batch_plan&&r.batch_plan.unit_price?Number(r.batch_plan.unit_price):null;
+      const rowsIns=titles.map((t,i)=>({request_id:r.id,batch,no:no+i,title:t.slice(0,200),stage:us[0],sort:no+i,price:up}));
       const {data,error}=await sb.from('deliverables').insert(rowsIns).select(); if(error)return fail(error); d.dv=[...d.dv,...(data||[])]; render();});
     // 문의·메모 답글 (단계별 / 납품물)
     el.querySelectorAll('form.cp-reply').forEach(rp=>{ const fi=rp.querySelector('input[type=file]'), fn=rp.querySelector('.cp-fn');

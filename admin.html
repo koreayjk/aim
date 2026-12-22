@@ -116,6 +116,17 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;pa
 .lrow.done{background:rgba(16,32,64,0.045);opacity:.62}
 .lrow.done:hover{opacity:1;background:rgba(16,32,64,0.045)}
 .lrow.done .org-n{text-decoration:line-through;text-decoration-color:#6b7487}
+.lrow.plan{box-shadow:inset 3px 0 0 #2a9d63;background:#f8fcfa}
+.lrow.plan:hover{background:#f1f8f4}
+.planchip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 6px;border-radius:999px;background:#e6f4ec;color:#1f7a4d;font-size:.74rem;font-weight:600;white-space:nowrap}
+.planchip .ic{width:12px;height:12px}
+.planchip b{font-variant-numeric:tabular-nums}
+.planchip i{display:inline-block;width:38px;height:4px;border-radius:2px;background:rgba(31,122,77,.18);overflow:hidden}
+.planchip i em{display:block;height:100%;background:#2a9d63}
+.pausechip{display:inline-block;padding:2px 8px;border-radius:999px;background:#fff3e2;color:#a8641a;font-size:.76rem;font-weight:600;white-space:nowrap}
+.st-제작{background:rgba(42,157,99,.14);color:#1f7a4d}
+.lrow .pz{display:none}
+@media(max-width:720px){ .lrow .pz{display:inline-block} }
 .donedivider{padding:10px 18px;background:rgba(16,32,64,0.045);border-bottom:1px solid var(--line);font-size:.78rem;font-weight:800;color:var(--muted);letter-spacing:.3px}
 .donedivider span{font-weight:700;color:#8a93a3}
 .lrow .dday{font-weight:800;font-size:.73rem;white-space:nowrap}
@@ -1106,6 +1117,7 @@ const PIPELINES={
 const HOLD_STATES=['보류','취소'];
 const CLOSED=['완료','보류','취소'];            // 진행 목록·마감 알림에서 빠지는 상태
 function isClosed(r){return CLOSED.includes((r&&r.status)||'');}
+let DVSUM={};   // 정기 제작 프로젝트 목록 표시용: request_id → {done,total,next}
 let WE=[];   // 모든 프로젝트의 '우리가 할 일'(client_items side=we) — 내 작업·직원 일정·업무량·진행률의 기준 (옛 작업 진행 체크리스트 대체)
 // 옛 체크리스트와 같은 모양으로: t=제목 · s=끝/해야함 · a=담당(비우면 프로젝트 담당자) · due · doneAt
 function tasksOf(r){ return WE.filter(x=>x.request_id===r.id).map(x=>({id:'ci'+x.id,ci:x.id,t:x.title,stage:x.stage,s:x.done?'끝':'해야함',a:x.owner||r.assignee||'',due:x.due||'',doneAt:x.done_at?String(x.done_at).slice(0,10):''})); }
@@ -1689,7 +1701,7 @@ async function renameAssignee(oldName,newName){
 
 async function loadAll(){
   refreshFx();   // 환율 시세 (6시간마다)
-  const [r,a,q,ct,mn,xr,cy,pt,ccn,cit,wei]=await Promise.all([
+  const [r,a,q,ct,mn,xr,cy,pt,ccn,cit,wei,dvs]=await Promise.all([
     sb.from('requests').select('*').order('created_at',{ascending:true}),
     sb.from('staff').select('name,status').eq('status','approved').neq('role','partner').order('name'),
     sb.from('quotes').select('*').order('quoted_at',{ascending:false}),
@@ -1700,13 +1712,15 @@ async function loadAll(){
     sb.from('pipeline_templates').select('*').eq('active',true).order('sort'),
     sb.from('client_comments').select('id,request_id,created_at,name,body').eq('author','client').is('seen_at',null),
     sb.from('client_items').select('id,request_id,title,submitted_at').eq('side','client').eq('done',false).not('submitted_at','is',null),
-    sb.from('client_items').select('id,request_id,stage,title,owner,due,done,done_at').eq('side','we')
+    sb.from('client_items').select('id,request_id,stage,title,owner,due,done,done_at').eq('side','we'),
+    sb.from('deliverables').select('request_id,done_at,due').limit(5000)
   ]);
   if(r.error){alert('불러오기 실패: '+r.error.message);return;}
   if(cy && !cy.error && (cy.data||[]).length){ countries=cy.data; buildRegions(); }
   if(pt && !pt.error && (pt.data||[]).length){ TEMPLATES={}; pt.data.forEach(t=>TEMPLATES[t.name]=t); }
   CLIENT_NEW={comments:(ccn&&!ccn.error)?(ccn.data||[]):[], items:(cit&&!cit.error)?(cit.data||[]):[]};
   if(wei&&!wei.error) WE=wei.data||[];
+  DVSUM={}; if(dvs&&!dvs.error) (dvs.data||[]).forEach(x=>{const o=DVSUM[x.request_id]||(DVSUM[x.request_id]={done:0,total:0,next:null}); o.total++; if(x.done_at)o.done++; else if(x.due&&(!o.next||x.due<o.next))o.next=x.due;});
   { const all=r.data||[];
     // 금액·정산은 별도 테이블(request_money) — DB 권한상 대표·PM에게만 내려옴
     const money={}; ((mn&&!mn.error)?(mn.data||[]):[]).forEach(m=>money[m.request_id]=m);
@@ -2193,12 +2207,12 @@ function renderList(){
   const doneCount=rows.filter(isDone).length, activeCount=rows.length-doneCount;
   el.innerHTML='<div class="listwrap">'+
     '<div class="lrow head"><div>#</div><div>단체명</div><div class="hide-m">방식</div><div class="hide-m">담당자</div><div class="hide-m">마감</div><div>상태</div></div>'+
-    rows.map((r,i)=>`${(doneCount&&i===activeCount)?`<div class="donedivider"><svg class="ic"><use href="#i-check"/></svg> 완료 · <svg class="ic"><use href="#i-pause"/></svg> 보류 · ✕ 취소 <span>${doneCount}건</span></div>`:''}<div class="lrow${isDone(r)?' done':''}" data-id="${r.id}">
+    rows.map((r,i)=>`${(doneCount&&i===activeCount)?`<div class="donedivider"><svg class="ic"><use href="#i-check"/></svg> 완료 · <svg class="ic"><use href="#i-pause"/></svg> 보류 · ✕ 취소 <span>${doneCount}건</span></div>`:''}<div class="lrow${isDone(r)?' done':''}${r.batch_plan?' plan':''}" data-id="${r.id}">
       <div class="idx">${i+1}</div>
-      <div class="org"><span class="org-n">${esc(r.org_name)||'(이름없음)'}</span>${srcBadge(r)}${r.region?`<span class="rbadge" style="background:${REGION_COLOR[r.region]||'#4f6386'}1a;color:${REGION_COLOR[r.region]||'#4f6386'}">${flagOf(r.region)} ${esc(REGION_LABEL[r.region]||r.region)}</span>`:''}<span class="dim org-meta">${r.request_type?esc(r.request_type)+' · ':''}${fmtDate(r.created_at)}</span>${isOwner()?`<select class="rowregion" data-id="${r.id}"><option value="" ${!r.region?'selected':''}>지역-</option>${REGIONS.map(([v,l])=>`<option value="${v}" ${r.region===v?'selected':''}>${l}</option>`).join('')}</select>`:''}</div>
-      <div class="hide-m dim">${MODE_LABEL[r.mode]||r.mode||esc(r.request_type)||'-'}</div>
+      <div class="org"><span class="org-n">${esc(r.org_name)||'(이름없음)'}</span>${srcBadge(r)}${r.region?`<span class="rbadge" style="background:${REGION_COLOR[r.region]||'#4f6386'}1a;color:${REGION_COLOR[r.region]||'#4f6386'}">${flagOf(r.region)} ${esc(REGION_LABEL[r.region]||r.region)}</span>`:''}${r.batch_plan?(()=>{const bp=r.batch_plan,sm=DVSUM[r.id]||{done:0,total:0},tot=bp.total||sm.total||0,pc=tot?Math.round(sm.done/tot*100):0;return `<span class="planchip" title="정기 제작 · 주 ${bp.per_week||'-'}편"><svg class="ic"><use href="#i-repeat"/></svg> 정기 <b>${sm.done}/${tot}</b><i><em style="width:${pc}%"></em></i></span>${bp.paused&&!isDone(r)?'<span class="pausechip pz">멈춤</span>':''}`;})():''}<span class="dim org-meta">${r.request_type?esc(r.request_type)+' · ':''}${fmtDate(r.created_at)}</span>${isOwner()?`<select class="rowregion" data-id="${r.id}"><option value="" ${!r.region?'selected':''}>지역-</option>${REGIONS.map(([v,l])=>`<option value="${v}" ${r.region===v?'selected':''}>${l}</option>`).join('')}</select>`:''}</div>
+      <div class="hide-m dim">${r.batch_plan?`매주 ${'일월화수목금토'[r.batch_plan.weekday??1]} ${r.batch_plan.per_week||''}편`:(MODE_LABEL[r.mode]||r.mode||esc(r.request_type)||'-')}</div>
       <div class="hide-m">${r.assignee?esc(r.assignee):'<span class="dim">미지정</span>'}</div>
-      <div class="hide-m dim">${(()=>{const due=dueOf(r);const dd=(!isDone(r)&&due)?ddayInfo(due):null;return due?`${due}${dd?` <span class="dday ${dd.tone}">${dd.label}</span>`:''}`:'-';})()}</div>
+      <div class="hide-m dim">${r.batch_plan&&!isDone(r)?(r.batch_plan.paused?'<span class="pausechip">멈춤 · 고객 자료 대기</span>':(()=>{const nx=(DVSUM[r.id]||{}).next, dd=nx?ddayInfo(nx):null; return nx?`다음 ${nx.slice(5)}${dd?` <span class="dday ${dd.tone}">${dd.label}</span>`:''}`:'-';})()):(()=>{const due=dueOf(r);const dd=(!isDone(r)&&due)?ddayInfo(due):null;return due?`${due}${dd?` <span class="dday ${dd.tone}">${dd.label}</span>`:''}`:'-';})()}</div>
       <div><span class="badge st-${esc(r.status||'접수·견적')}">${esc(r.status||'접수·견적')}</span></div>
     </div>`).join('')+'</div>';
   el.querySelectorAll('.lrow[data-id]').forEach(it=>it.addEventListener('click',()=>openDetail(Number(it.dataset.id))));

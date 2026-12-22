@@ -54,6 +54,13 @@ const CSS=`
 .ldg-chip.ok{background:var(--ldg-okbg);color:var(--ldg-ok)}.ldg-chip.wait{background:var(--ldg-ambbg);color:var(--ldg-amb)}
 .ldg-open{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--ldg-line);background:#fff;font:inherit;font-size:.8rem;cursor:pointer}
 .ldg-empty{padding:28px;text-align:center;color:var(--ldg-muted)}
+.ldg-rsel{display:inline-flex;align-items:center;gap:8px;cursor:pointer;justify-content:flex-end}
+.ldg-rsel input,.ldg-t th input{width:18px;height:18px;margin:0;accent-color:var(--ldg-navy);cursor:pointer}
+.ldg-t tr.sel td{background:#f1f5fc}
+.ldg-selbar{position:sticky;bottom:12px;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--ldg-ink);color:#fff;box-shadow:0 12px 30px rgba(16,24,40,.25)}
+.ldg-selbar span{font-size:.88rem}.ldg-selbar b{font-size:1.1rem;font-variant-numeric:tabular-nums;margin-left:4px}
+.ldg-selbar .go{margin-left:auto;height:38px;padding:0 16px;border-radius:10px;border:0;background:#fff;color:var(--ldg-ink);font:inherit;font-weight:700;cursor:pointer}
+.ldg-selbar .x{height:38px;padding:0 12px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:none;color:#fff;font:inherit;font-size:.84rem;cursor:pointer}
 .ldg-note{color:var(--ldg-muted);font-size:.8rem;margin-top:8px}
 .ldg-cards{display:none}
 .ldg-modal{position:fixed;inset:0;background:rgba(16,24,40,.42);display:none;align-items:flex-start;justify-content:center;z-index:200;padding:40px 16px;overflow:auto}
@@ -113,7 +120,7 @@ const ITEMS=['계약금','잔금','캠프비','항공비','기타'];
 function mount(el,o){
   if(!el)return; const sb=o.sb;
   if(!document.getElementById('ldg-css')){const st=document.createElement('style');st.id='ldg-css';st.textContent=CSS;document.head.appendChild(st)}
-  const S={rows:[],stu:[],split:[],tab:(()=>{try{return localStorage.getItem('ldg-tab')||'split'}catch(e){return 'split'}})(),month:'',q:'',prog:''};
+  const S={sel:new Set(),rows:[],stu:[],split:[],tab:(()=>{try{return localStorage.getItem('ldg-tab')||'split'}catch(e){return 'split'}})(),month:'',q:'',prog:''};
   el.innerHTML='<div class="ldg"><div class="ldg-empty">불러오는 중…</div></div>';
   const root=()=>el.querySelector('.ldg');
 
@@ -166,21 +173,24 @@ function mount(el,o){
       const ok=st==='지급 완료'||st==='완료',none=st==='없음'||st==='제외';
       return '<span class="ldg-amt"><input type="number" min="0" step="10000" inputmode="numeric" value="'+esc(Number(f)||0)+'" data-amt="'+k+'" data-sid="'+esc(x.id)+'" aria-label="'+(k==='ref'?'소개 수수료':'인투유학')+' 금액">'+
         (none?'<button type="button" class="ldg-st none" disabled>없음</button>':'<button type="button" class="ldg-st '+(ok?'ok':'wait')+'" data-paid="'+k+'" data-sid="'+esc(x.id)+'" data-on="'+(ok?1:0)+'">'+(ok?'지급 완료 '+mds(pd):'지급하기')+'</button>')+'</span>'};
+    const ck=x=>left(x)>0?'<label class="ldg-rsel" title="미국 송금할 학생으로 선택"><input type="checkbox" data-rsel="'+esc(x.id)+'"'+(S.sel.has(x.id)?' checked':'')+' aria-label="'+esc(x.name)+' 미국 송금 선택"></label>':'';
     const rm=x=>{const l=left(x);return l<=0&&Number(x.remit)>0?'<span class="ldg-chip ok">송금 완료 '+mds(x.remit_paid_at)+'</span>':Number(x.remitted)>0?'<span class="ldg-chip wait">남은 '+won(l)+'</span>':Number(x.remit)>0?'<span class="ldg-chip wait">대기</span>':''};
     let rows='',cards='';let cur=null;
     for(const x of list){const g=x.program||'(프로그램 없음)';
       if(g!==cur){cur=g;rows+='<tr class="gh"><td colspan="'+(o.onOpen?7:6)+'">'+esc(g)+'</td></tr>'}
-      rows+='<tr><td><b>'+esc(x.name)+'</b>'+(x.parent?'<span class="sub">학부모 '+esc(x.parent)+'</span>':'')+'</td><td class="r">'+won(x.received)+'</td>'+
+      rows+='<tr class="'+(S.sel.has(x.id)?'sel':'')+'"><td><b>'+esc(x.name)+'</b>'+(x.parent?'<span class="sub">학부모 '+esc(x.parent)+'</span>':'')+'</td><td class="r">'+won(x.received)+'</td>'+
         '<td class="r">'+amt(x,'ref')+(x.has_ref&&x.ref_name?'<span class="sub" style="text-align:right">'+esc(x.ref_name)+'</span>':'')+'</td><td class="r">'+amt(x,'mk')+'</td>'+
-        '<td class="r sep"><b>'+won(x.remit)+'</b></td><td>'+rm(x)+'</td>'+(o.onOpen?'<td><button type="button" class="ldg-open" data-open="'+esc(x.id)+'">열기</button></td>':'')+'</tr>';
+        '<td class="r sep"><span class="ldg-rsel">'+ck(x)+'<b>'+won(x.remit)+'</b></span></td><td>'+rm(x)+'</td>'+(o.onOpen?'<td><button type="button" class="ldg-open" data-open="'+esc(x.id)+'">열기</button></td>':'')+'</tr>';
       cards+='<div class="ldg-c"><span class="n">'+esc(x.name)+'</span><span class="a">'+won(x.received)+'</span><span class="s">'+esc(g)+'</span><span class="bal">받은 캠프비</span>'+
         '<div class="row"><span>소개 수수료'+(x.has_ref&&x.ref_name?' · '+esc(x.ref_name):'')+'</span>'+amt(x,'ref')+'</div>'+
         '<div class="row"><span>인투유학</span>'+amt(x,'mk')+'</div>'+
-        '<div class="row"><span>미국 송금 <b style="color:var(--ldg-ink)">'+won(x.remit)+'</b></span>'+rm(x)+'</div>'+(o.onOpen?'<div class="row"><span></span><button type="button" class="ldg-open" data-open="'+esc(x.id)+'">열기</button></div>':'')+'</div>'}
+        '<div class="row"><span>'+ck(x)+' 미국 송금 <b style="color:var(--ldg-ink)">'+won(x.remit)+'</b></span>'+rm(x)+'</div>'+(o.onOpen?'<div class="row"><span></span><button type="button" class="ldg-open" data-open="'+esc(x.id)+'">열기</button></div>':'')+'</div>'}
     return '<div class="ldg-filt"><select data-prog aria-label="프로그램"><option value="">전체 프로그램</option>'+progs.map(p=>'<option'+(p===S.prog?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select><input data-q placeholder="학생·학부모·소개처 검색" value="'+esc(S.q)+'"></div>'+
-      '<div class="ldg-tw"><table class="ldg-t" data-print-t><thead><tr><th>학생</th><th class="r">받은 캠프비</th><th class="r">소개 수수료</th><th class="r">인투유학</th><th class="r sep">미국 송금</th><th></th>'+(o.onOpen?'<th></th>':'')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<div class="ldg-tw"><table class="ldg-t" data-print-t><thead><tr><th>학생</th><th class="r">받은 캠프비</th><th class="r">소개 수수료</th><th class="r">인투유학</th><th class="r sep">'+(list.some(x=>left(x)>0)?'<label class="ldg-rsel" title="대기 중인 학생 모두 선택"><input type="checkbox" data-rselall'+(list.filter(x=>left(x)>0).every(x=>S.sel.has(x.id))?' checked':'')+' aria-label="송금 대기 모두 선택"> 미국 송금</label>':'미국 송금')+'</th><th></th>'+(o.onOpen?'<th></th>':'')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+
       '<div class="ldg-cards">'+cards+'</div>'+
-      '<p class="ldg-note">미국 송금 = 받은 캠프비 − 소개 수수료 − 인투유학. 금액을 바꾸면 바로 저장돼요. 송금은 위의 “+ 미국 송금”에서 학생을 골라 기록하면 여기 ‘송금 완료’로 바뀌어요.</p>';
+      '<p class="ldg-note">미국 송금 = 받은 캠프비 − 소개 수수료 − 인투유학. 금액을 바꾸면 바로 저장돼요. 보낼 학생을 체크하고 아래 ‘미국 송금 기록’을 누르면 ‘송금 완료’로 바뀌어요.</p>'+
+      (S.sel.size?(()=>{const sel=S.split.filter(x=>S.sel.has(x.id));const t=sel.reduce((a,x)=>a+left(x),0);
+        return '<div class="ldg-selbar"><span>선택 '+sel.length+'명 · 보낼 금액<b>'+won(t)+'원</b></span><button type="button" class="x" data-rclear>선택 해제</button><button type="button" class="go" data-rsend>미국 송금 기록</button></div>'})():'');
   }
   function ledgerHTML(all,Lsum,cash){
     const months=[...new Set(S.rows.map(r=>String(r.date).slice(0,7)))].sort().reverse();
@@ -241,15 +251,16 @@ function mount(el,o){
       m.classList.remove('on');await changed()});
   }
   // 미국 송금: 아직 안 보낸 학생을 골라 → 합계가 보내야 할 금액
-  function outForm(r){
+  function outForm(r,pre){
     const m=modal();const mine={};for(const a of ((r&&r.alloc)||[]))mine[a.student_id]=(mine[a.student_id]||0)+Number(a.amount);
+    const preOn=id=>!!(pre&&pre.has(id));
     const cand=S.split.map(x=>({x,amt:left(x)+(mine[x.id]||0)})).filter(c=>c.amt>0||mine[c.x.id]);
     for(const id of Object.keys(mine))if(!cand.some(c=>c.x.id===id))cand.push({x:{id,name:nameOf(id),program:'',remit:mine[id],remitted:0},amt:mine[id]});
     const groups=[...new Set(cand.map(c=>c.x.program||'(프로그램 없음)'))];
     m.innerHTML='<form class="ldg-box wide" data-form="out"><h3>'+(r?'미국 송금 고치기':'미국 송금')+'</h3><p class="sub">이번에 보내는 학생을 고르면 보낼 금액이 합계로 나와요. 저장하면 그 학생들은 ‘송금 완료’가 돼요.</p>'+
       (cand.length?'<div class="ldg-pick">'+groups.map(g=>{const cs=cand.filter(c=>(c.x.program||'(프로그램 없음)')===g);
         return '<div class="ph"><span>'+esc(g)+' · '+cs.length+'명</span><button type="button" data-allg="'+esc(g)+'">모두 선택</button></div>'+
-          cs.map(c=>{const sug=mine[c.x.id]?mine[c.x.id]:c.amt;return '<label class="'+(mine[c.x.id]?'on':'')+'"><input type="checkbox" data-pick="'+esc(c.x.id)+'" data-g="'+esc(g)+'"'+(mine[c.x.id]?' checked':'')+'><span class="nm"><b>'+esc(c.x.name)+'</b><small>받은 캠프비 '+won(c.x.received||0)+(Number(c.x.remitted)&&!mine[c.x.id]?' · 이미 '+won(c.x.remitted)+' 보냄':'')+(Number(left(c.x))>0?' · 남은 '+won(left(c.x)+(mine[c.x.id]||0)):'')+'</small></span><span class="am"><input type="number" min="0" step="1" inputmode="numeric" data-pamt="'+esc(c.x.id)+'" value="'+sug+'" aria-label="'+esc(c.x.name)+' 보낼 금액"><small>이 학생 몫</small></span></label>'}).join('')}).join('')+'</div>'
+          cs.map(c=>{const sug=mine[c.x.id]?mine[c.x.id]:c.amt,on=!!mine[c.x.id]||preOn(c.x.id);return '<label class="'+(on?'on':'')+'"><input type="checkbox" data-pick="'+esc(c.x.id)+'" data-g="'+esc(g)+'"'+(on?' checked':'')+'><span class="nm"><b>'+esc(c.x.name)+'</b><small>받은 캠프비 '+won(c.x.received||0)+(Number(c.x.remitted)&&!mine[c.x.id]?' · 이미 '+won(c.x.remitted)+' 보냄':'')+(Number(left(c.x))>0?' · 남은 '+won(left(c.x)+(mine[c.x.id]||0)):'')+'</small></span><span class="am"><input type="number" min="0" step="1" inputmode="numeric" data-pamt="'+esc(c.x.id)+'" value="'+sug+'" aria-label="'+esc(c.x.name)+' 보낼 금액"><small>이 학생 몫</small></span></label>'}).join('')}).join('')+'</div>'
        :'<div class="ldg-empty" style="padding:16px">지금 미국으로 보낼 학생이 없어요. (학생 연결 없이 금액만 적어도 돼요)</div>')+
       '<div class="ldg-total"><span data-cnt>선택 0명</span><b data-tot>0원</b></div><p class="ldg-note" style="margin:-6px 0 12px">학생 몫 금액은 고칠 수 있어요. 일부만 보냈거나 여러 학생 돈을 섞어 보냈을 때 나눠서 적으면 돼요.</p>'+
       '<div class="ldg-g">'+
@@ -281,7 +292,7 @@ function mount(el,o){
       const res=r?await sb.from('into_ledger').update(v).eq('id',r.id):await sb.from('into_ledger').insert(v);
       bt.disabled=false;
       if(res.error){f.querySelector('[data-err]').textContent='저장하지 못했어요: '+res.error.message;return}
-      m.classList.remove('on');await changed()});
+      m.classList.remove('on');S.sel.clear();await changed()});
   }
   const CSS_esc=s=>String(s).replace(/["\\]/g,'\\$&');
   function csv(){
@@ -308,7 +319,9 @@ function mount(el,o){
 
   el.onclick=async e=>{
     const tb=e.target.closest('[data-tab]');if(tb){S.tab=tb.dataset.tab;S.q='';try{localStorage.setItem('ldg-tab',S.tab)}catch(_){}draw();return}
-    const n=e.target.closest('[data-new]');if(n)return n.dataset.new==='in'?inForm(null):outForm(null);
+    const n=e.target.closest('[data-new]');if(n)return n.dataset.new==='in'?inForm(null):outForm(null,S.sel);
+    if(e.target.closest('[data-rsend]'))return outForm(null,S.sel);
+    if(e.target.closest('[data-rclear]')){S.sel.clear();draw();return}
     if(e.target.closest('[data-csv]'))return csv();
     if(e.target.closest('[data-print]'))return printIt();
     const op=e.target.closest('[data-open]');if(op){if(o.onOpen)o.onOpen(op.dataset.open);return}
@@ -326,6 +339,9 @@ function mount(el,o){
   el.onchange=e=>{
     if(e.target.matches('[data-month]')){S.month=e.target.value;draw();return}
     if(e.target.matches('[data-prog]')){S.prog=e.target.value;draw();return}
+    if(e.target.matches('[data-rsel]')){const id=e.target.dataset.rsel;e.target.checked?S.sel.add(id):S.sel.delete(id);draw();return}
+    if(e.target.matches('[data-rselall]')){const q=S.q.trim().toLowerCase();const vis=S.split.filter(x=>left(x)>0&&(!S.prog||(x.program||'(프로그램 없음)')===S.prog)&&(!q||[x.name,x.parent,x.ref_name].join(' ').toLowerCase().includes(q)));
+      vis.forEach(x=>e.target.checked?S.sel.add(x.id):S.sel.delete(x.id));draw();return}
     const a=e.target.closest('[data-amt][data-sid]');if(a){const x=S.split.find(s=>s.id===a.dataset.sid);if(!x)return;
       const k=a.dataset.amt,v=Math.max(0,Number(a.value)||0),st=k==='ref'?x.ref_status:x.mk_status;
       if(v===Number(k==='ref'?x.ref_fee:x.mk_fee))return;

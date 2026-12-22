@@ -673,8 +673,18 @@ async function onSave(e){
     if(ok){isNew=false;selId=newId;await reload();if(newId)openDrawer(newId)}
   }else{
     const s=students.find(x=>x.id===selId);if(!s)return;
-    const patch={...v};const lg=[];if(s.stage!==v.stage)lg.push({at:now,by:me.id,text:'단계 변경: '+SN[s.stage]+' → '+SN[v.stage]});if((s.program||'')!==(v.program||''))lg.push({at:now,by:me.id,text:'프로그램 변경: '+(s.program||'없음')+' → '+(v.program||'없음')});if(lg.length)patch.log=[...(s.log||[]),...lg];
-    if(await run(()=>sb.from('into_students').update(patch).eq('id',selId),'저장했습니다'))reload();
+    const patch={...v};const lg=[];if(s.stage!==v.stage)lg.push({at:now,by:me.id,text:'단계 변경: '+SN[s.stage]+' → '+SN[v.stage]});if((s.program||'')!==(v.program||''))lg.push({at:now,by:me.id,text:'프로그램 변경: '+(s.program||'없음')+' → '+(v.program||'없음')});
+    const refChanged=(s.partner_id||'')!==(v.partner_id||'')||(s.partner_note||'')!==(v.partner_note||'');
+    const oldRef=s.partner_id?(names[s.partner_id]||'파트너'):(s.partner_note||'없음'), newRef=v.partner_id?(names[v.partner_id]||'파트너'):(v.partner_note||'없음');
+    if(refChanged)lg.push({at:now,by:me.id,text:'소개자 변경: '+oldRef+' → '+newRef});
+    if(lg.length)patch.log=[...(s.log||[]),...lg];
+    const sid=selId;
+    if(await run(async()=>{const r=await sb.from('into_students').update(patch).eq('id',sid);if(r.error)return r;
+        // 소개자가 바뀌면 아직 지급 안 한 커미션의 받는 사람도 같이 바꿈 (지급 완료는 그대로 · 소개자를 지우면 '제외')
+        if(refChanged&&level==='finance'){const cs=comms.filter(c=>c.student_id===sid&&c.status!=='지급 완료');
+          for(const c of cs){const up=(v.partner_id||v.partner_note)?{partner_id:v.partner_id||null,payee_name:v.partner_id?null:v.partner_note}:{status:'제외'};
+            if(!(v.partner_id||v.partner_note)&&c.status==='제외')continue;const r2=await sb.from('into_commissions').update(up).eq('id',c.id);if(r2.error)return r2}}
+        return r},'저장했습니다'))reload();
   }
 }
 async function onLogAdd(){const t=$('logText').value.trim();const s=students.find(x=>x.id===selId);if(!t||!s)return;

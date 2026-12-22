@@ -493,13 +493,17 @@ function note(m){const n=$('note');if(n)n.textContent=m||''}
 async function run(fn,ok){if(busy)return false;busy=true;
   try{const r=await fn();if(r&&r.error)throw r.error;if(ok)toast(ok);return true}catch(e){toast(errMsg(e));return false}finally{busy=false}}
 
+// 선택 상자에 값 넣기 — 목록에 없는 값(종료된 차수 등)이면 옵션을 추가해서 다른 값으로 바뀌어 저장되지 않게
+function setSel(el,v){if(!el)return;v=v??'';if(el.tagName==='SELECT'&&v!==''&&![...el.options].some(o=>o.value===v)){const o=document.createElement('option');o.value=v;o.textContent=v;el.appendChild(o)}el.value=v}
 function opts(sel,list,first){sel.innerHTML=(first!==undefined?'<option value="">'+esc(first)+'</option>':'')+list.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('')}
 function fillSelects(){
   const PO=progOptions();opts($('fp'),PO,'전체 프로그램');$('fp').value=PO.includes(F.p)?F.p:'';F.p=$('fp').value;
   opts($('fo'),cfg.owners,'전체 담당자');$('fo').value=cfg.owners.includes(F.o)?F.o:'';F.o=$('fo').value;
+  const KEEP=['f-program','f-owner','f-source','f-partner_id'].map(id=>[id,$(id)?$(id).value:'']);   // 다시 그려도 열려 있는 학생 창의 선택값 유지
   opts($('f-program'),progOptions());opts($('f-owner'),cfg.owners);opts($('f-source'),cfg.sources);
   const parts=people.filter(p=>p.role==='partner');
   $('f-partner_id').innerHTML='<option value="">없음</option>'+parts.map(p=>'<option value="'+esc(p.id)+'">'+esc((p.name||'')+(p.partner_kind?' · '+p.partner_kind:''))+'</option>').join('');
+  for(const [id,v] of KEEP)setSel($(id),v);
 }
 
 /* ---------- 화면 ---------- */
@@ -591,7 +595,7 @@ function openDrawer(id,keepForm){
   isNew=!id;selId=id||null;
   const s=id?students.find(x=>x.id===id):null;if(id&&!s)return;
   const d=s||{stage:'consult',region:'KR',pay:'미납',channel:'카카오톡',program:F.p||cfg.programs[0],owner:F.o||cfg.owners[0],source:cfg.sources[0]};
-  if(!keepForm){for(const k of FIELDS){const el=$('f-'+k);if(el)el.value=d[k]??''}for(const [k] of DOCS)$('d-'+k).value=docOf(d,k);for(const [k] of AG)$('ag-'+k).checked=!!(d.agency&&d.agency[k]);showAgFee();
+  if(!keepForm){for(const k of FIELDS){const el=$('f-'+k);if(el)setSel(el,d[k]??'')}for(const [k] of DOCS)$('d-'+k).value=docOf(d,k);for(const [k] of AG)$('ag-'+k).checked=!!(d.agency&&d.agency[k]);showAgFee();
     const pf=d.profile||{};for(const [k] of PROF)$('p-'+k).value=pf[k]??'';showAge()}
   {const P=s&&primOf(s),C=s&&contOf(s);for(const [k] of DOCS)$('d-'+k).disabled=!!P;for(const [k] of AG)$('ag-'+k).disabled=!!P;
    $('contNote').innerHTML=C?'<div class="iv-note" style="display:block;margin:0 0 10px"><svg class="ic"><use href="#i-repeat"/></svg> <b>연속 참가 '+C.seq+'/'+C.n+'</b> · '+C.g.map(x=>x.id===s.id?'<b>'+esc(x.program)+'</b>':'<button type="button" class="iv-linkb" data-cont="'+esc(x.id)+'">'+esc(x.program)+' 카드 열기</button>').join(' → ')+
@@ -620,7 +624,7 @@ async function onSave(e){
     if(ok){isNew=false;selId=newId;await reload();if(newId)openDrawer(newId)}
   }else{
     const s=students.find(x=>x.id===selId);if(!s)return;
-    const patch={...v};if(s.stage!==v.stage)patch.log=[...(s.log||[]),{at:now,by:me.id,text:'단계 변경: '+SN[s.stage]+' → '+SN[v.stage]}];
+    const patch={...v};const lg=[];if(s.stage!==v.stage)lg.push({at:now,by:me.id,text:'단계 변경: '+SN[s.stage]+' → '+SN[v.stage]});if((s.program||'')!==(v.program||''))lg.push({at:now,by:me.id,text:'프로그램 변경: '+(s.program||'없음')+' → '+(v.program||'없음')});if(lg.length)patch.log=[...(s.log||[]),...lg];
     if(await run(()=>sb.from('into_students').update(patch).eq('id',selId),'저장했습니다'))reload();
   }
 }

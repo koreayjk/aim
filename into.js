@@ -15,8 +15,8 @@ const DS={todo:['미착수','c-amb'],prog:['진행 중','c-blu'],done:['완료',
 const DORDER=['todo','prog','done','need','na'];
 const DOC_STAGES=['deposit','paid','prep','onsite'];
 const DEF={programs:['2026 가을 스쿨링','2027 겨울 스쿨링 1차','2027 겨울 스쿨링 2차'],owners:['본사 상담팀'],sources:['지인 소개','상담실장 소개 (B2C)','학원 연계 (B2B)','기타']};
-const TABS=['dash','board','docs','notice','prog','work','fin','ledger','perm'];
-const TNAME={notice:'안내 일정',dash:'대시보드',board:'캠프생 진행',docs:'출국 서류',prog:'캠프·세미나',work:'업무·매뉴얼',fin:'매출·정산',ledger:'인투유학 장부',perm:'권한 관리'};
+const TABS=['dash','board','docs','notice','prog','work','fin','perm'];
+const TNAME={notice:'안내 일정',dash:'대시보드',board:'캠프생 진행',docs:'출국 서류',prog:'캠프·세미나',work:'업무·매뉴얼',fin:'매출·정산',perm:'권한 관리'};
 const AG=[['flight','항공권'],['esta','ESTA'],['ins','여행자보험']];
 const agFee=n=>n>=3?60000:n===2?50000:n===1?30000:0;
 const won=n=>Number(n||0).toLocaleString('ko-KR')+'원';
@@ -351,7 +351,6 @@ function build(){
   <div id="iv-progV" class="iv-hide"></div>
   <div id="iv-workV" class="iv-hide"></div>
   <div id="iv-finV" class="iv-hide"></div>
-  <div id="iv-ledgerV" class="iv-hide"></div>
   <div id="iv-permV" class="iv-hide">
     <div class="iv-help"><span>캠프 권한 — 캠프 직원: 학생·서류 전체 관리 (직원 관리의 ‘소속 회사 · INTO 캠프·유학’과 같음) / 파트너: 본인이 소개한 학생만 (im.imamericagroup.com/into.html 에서 로그인). 매출·정산은 총관리자만 볼 수 있고, 총관리자는 이 목록에 나오지 않습니다.</span></div>
     <div class="iv-tbox"><table class="iv-dt" id="iv-pTable"></table></div>
@@ -448,8 +447,8 @@ function wireDrawer(){
   $('form').addEventListener('submit',onSave);acBind();
   $('payWrap').addEventListener('click',e=>{if(e.target.closest('button'))e.preventDefault();onPayBoxClick(e)});
   // 분배 금액(소개 수수료·인투유학·미국 송금)은 바꾸면 바로 저장 — Enter나 아래 '저장'을 눌러도 학생 정보만 저장되던 문제
-  $('payWrap').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('#iv-sp-ref,#iv-sp-mk,#iv-sp-rm')){e.preventDefault();e.target.blur()}});
-  $('payWrap').addEventListener('change',e=>{if(e.target.closest('#iv-sp-ref,#iv-sp-mk,#iv-sp-rm')){const b=$('sp-save');if(b)b.click()}});
+  $('payWrap').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('#iv-sp-ref,#iv-sp-mk')){e.preventDefault();e.target.blur()}});
+  $('payWrap').addEventListener('change',e=>{if(e.target.closest('#iv-sp-ref,#iv-sp-mk')){const b=$('sp-save');if(b)b.click()}});
   $('appWrap').addEventListener('click',e=>{if(e.target.closest('button'))e.preventDefault();onAppClick(e)});
   $('logAdd').onclick=onLogAdd;
   $('del').onclick=()=>$('confirm').classList.remove('iv-hide');$('delNo').onclick=()=>$('confirm').classList.add('iv-hide');
@@ -523,7 +522,7 @@ function fillSelects(){
 }
 
 /* ---------- 화면 ---------- */
-function setTab(t){if(!TABS.includes(t))t='dash';if(t==='perm'&&!(me&&(me.role==='owner'||me.is_admin)))t='dash';if((t==='fin'||t==='ledger')&&level!=='finance')t='dash';tab=t;saveF();navPing();
+function setTab(t){if(!TABS.includes(t))t='dash';if(t==='perm'&&!(me&&(me.role==='owner'||me.is_admin)))t='dash';if(t==='fin'&&level!=='finance')t='dash';tab=t;saveF();navPing();
   $('title').innerHTML='<svg class="ic"><use href="#i-backpack"/></svg> 캠프 · '+esc(TNAME[t])+'<small>INTO Global Education</small>';
   if(ctx&&ctx.onTab)ctx.onTab(t);
   for(const x of TABS)$(x==='board'?'boardV':x+'V').classList.toggle('iv-hide',t!==x);
@@ -551,7 +550,6 @@ function render(){
   if(tab==='prog')return renderProg();
   if(tab==='work')return renderWork();
   if(tab==='fin')return renderFin();
-  if(tab==='ledger')return renderLedger();
   if(tab==='notice')return renderNotice();
   if(!students.length){$('board').innerHTML='<div class="iv-hero"><b>아직 등록된 학생이 없습니다</b>오른쪽 위 ‘+ 학생 등록’으로 첫 학생을 추가해 보세요.</div>';return}
   const stOf=s=>s.stage==='inquiry'?'consult':s.stage==='onsite'?'prep':s.stage;
@@ -583,12 +581,6 @@ async function onDocCell(e){
   s.docs=docs;render();
   if(!await run(()=>sb.from('into_students').update({docs}).eq('id',s.id)))reload();
 }
-// 인투유학 입금·송금 장부 (assets/ledger.js — 인투유학 담당자 화면과 같은 장부)
-let ledgerM=null;
-function renderLedger(){const el=$('ledgerV');if(!el)return;
-  if(level!=='finance'){el.innerHTML='<div class="iv-hero"><b>재정 권한이 필요합니다</b></div>';ledgerM=null;return}
-  if(!window.LEDGER){el.innerHTML='<div class="iv-hero"><b>장부 화면을 불러오지 못했어요</b>새로고침해 주세요.</div>';return}
-  if(!ledgerM||!el.querySelector('.ldg'))ledgerM=LEDGER.mount(el,{sb,onChange:()=>reload()})}
 function renderPerm(){
   const rows=staffAll.filter(s=>s.role!=='owner'&&!s.is_admin);
   const lvl=s=>s.role==='partner'?'partner':s.role==='agent'?'agent':(s.into_role||'');
@@ -979,19 +971,10 @@ function renderFin(){
       (L.length?L.sort((a,b)=>mw(b.due)-mw(a.due)).map(x=>{const last=x.ps[x.ps.length-1];return '<tr><td class="nm"><b>'+esc(x.s.name)+'</b><span>'+esc(SN[x.s.stage])+'</span></td><td>'+esc(x.s.program||'')+'</td><td class="nw" style="text-align:right">'+ms(x.c)+'</td><td class="nw" style="text-align:right">'+ms(x.r)+'</td><td class="nw" style="text-align:right;'+(mpos(x.due)?'color:#c8412f;font-weight:700':'')+'">'+ms(x.due)+'</td><td><span class="iv-muted">'+(last?esc(dshort(last.paid_at||'')+' '+({charge:'청구',receipt:'입금',refund:'환불'}[last.kind])+' '+mf(last.amount,last.currency)+(last.label?' · '+last.label:'')):'-')+'</span></td><td class="nw"><button type="button" class="iv-ghost" data-pay="'+esc(x.s.id)+'" style="height:32px">+ 기록</button></td></tr>'}).join('')
         :'<tr><td colspan="7"><span class="iv-muted">계약금 입금 이후 단계의 학생이 여기에 나옵니다.</span></td></tr>')+'</tbody></table></div>'+curNote;
   }else if(finMode==='split'){
-    const reg=SF.filter(s=>REG_ST.includes(s.stage)||s.stage==='done').map(s=>({s,...splitOf(s)}));
-    const left=(f)=>reg.reduce((a,x)=>a+f(x),0);
-    const refDue=left(x=>x.hasRef&&!(x.c&&x.c.status==='지급 완료')?x.refCost:0), mkDue=left(x=>!(x.mk&&x.mk.status==='완료')?x.mkAmt:0), rmDue=left(x=>!(x.rm&&x.rm.status==='완료')?x.remitAmt:0);
-    const st=(done,lab)=>done?'<span class="iv-chip c-ok">'+lab+'</span>':'<span class="iv-chip c-amb">대기</span>';
-    $('finV').innerHTML=head+'<section class="iv-stats"><div class="iv-stat alert"><b>'+won(rmDue)+'</b><span>미국 송금 대기</span></div><div class="iv-stat"><b>'+won(refDue)+'</b><span>소개 수수료 미지급</span></div><div class="iv-stat"><b>'+won(mkDue)+'</b><span>인투유학 미지급</span></div></section>'+
-      '<div class="iv-tbox"><table class="iv-dt"><thead><tr><th>학생</th><th>프로그램</th><th style="text-align:right">받은 캠프비</th><th style="text-align:right">소개 수수료</th><th style="text-align:right">인투유학</th><th style="text-align:right">미국 송금</th><th></th></tr></thead><tbody>'+
-      (reg.length?reg.map(x=>'<tr><td class="nm"><b>'+esc(x.s.name)+'</b><span>'+esc(SN[x.s.stage])+' · '+esc(x.s.pay||'미납')+'</span></td><td>'+esc(x.s.program||'')+'</td><td class="nw" style="text-align:right">'+won(x.m.campPaid)+'<span class="iv-muted" style="display:block;font-size:.74rem">/ '+won(x.m.campFee)+'</span></td>'+
-        '<td class="nw" style="text-align:right">'+(x.hasRef?won(x.refCost)+' '+st(x.c&&x.c.status==='지급 완료','완료'):'<span class="iv-muted">-</span>')+'</td>'+
-        '<td class="nw" style="text-align:right">'+won(x.mkAmt)+' '+st(x.mk&&x.mk.status==='완료','완료')+'</td>'+
-        '<td class="nw" style="text-align:right"><b>'+won(x.remitAmt)+'</b> '+st(x.rm&&x.rm.status==='완료','송금')+'</td>'+
-        '<td class="nw"><button type="button" class="iv-ghost" data-sopen="'+esc(x.s.id)+'" style="height:32px">열기</button></td></tr>').join('')
-       :'<tr><td colspan="7"><span class="iv-muted">계약금 입금 이후 단계의 학생이 여기에 나옵니다.</span></td></tr>')+'</tbody></table></div>'+
-      '<p class="iv-muted" style="margin-top:8px">미국 송금 = 받은 캠프비 − 소개 수수료 − 인투유학. 각 학생의 ‘열기’에서 입금 기록과 지급·송금 완료를 체크합니다. 차수의 소개 수수료·인투유학 금액은 캠프·세미나 → 수정에서 정합니다.</p>';
+    // 분배·송금 = 인투유학 담당자 화면과 같은 장부 모듈 (assets/ledger.js): 학생별 분배 + 입금·송금 내역, 미국 송금은 학생을 골라 묶어서
+    $('finV').innerHTML=head+'<div id="iv-splitHost"></div>';
+    if(window.LEDGER)LEDGER.mount($('splitHost'),{sb,title:'분배 · 송금',onOpen:id=>{setTab('board');openDrawer(id)},onChange:()=>{loadData().catch(()=>{})}});
+    else $('splitHost').innerHTML='<p class="iv-muted">화면을 불러오지 못했어요. 새로고침해 주세요.</p>';
   }else if(finMode==='exp'){
     $('finV').innerHTML=head+(expErr?'<p class="iv-muted" style="color:#c8412f;margin-bottom:8px">지출 표가 아직 없습니다 (DB 업데이트 42_into_expenses.sql 적용 필요).</p>':'')+
       '<div class="iv-tbox"><table class="iv-dt"><thead><tr><th>날짜</th><th>분류</th><th>프로그램</th><th>거래처 · 학생</th><th style="text-align:right">금액</th><th>메모</th></tr></thead><tbody>'+
@@ -1216,9 +1199,9 @@ function renderPayBox(s){
    '<div class="sec" style="margin-top:12px">분배 · 송금 <small class="iv-muted" style="font-weight:500">받은 캠프비 기준</small></div><div class="iv-split2">'+
    '<div><span>소개 수수료'+(sp.hasRef?' · '+esc(partnerName(s)):'')+'</span>'+(sp.hasRef?'<input class="iv-spin" id="iv-sp-ref" type="number" min="0" step="10000" value="'+(sp.c?Number(sp.c.net_amount):sp.noRef?0:(sp.refCost||''))+'" placeholder="금액" aria-label="소개 수수료 금액">'+(sp.noRef?'<span class="iv-chip c-mute">수수료 없음</span>':sp.c?'<span class="iv-chip '+(sp.c.status==='지급 완료'?'c-ok':'c-amb')+'">'+esc(sp.c.status)+'</span>'+(sp.c.status!=='지급 완료'?'<button type="button" class="iv-ghost" data-pdone="ref">지급 완료</button>':''):'<span class="iv-chip c-mute">미등록</span>'):'<b><span class="iv-muted">소개자 없음</span></b>')+'</div>'+
    '<div><span>인투유학</span><input class="iv-spin" id="iv-sp-mk" type="number" min="0" step="10000" value="'+(sp.mk?Number(sp.mk.amount):isGuardian(s)?0:(sp.mkAmt||''))+'" placeholder="0" aria-label="인투유학 금액">'+(sp.mk&&sp.mk.status==='완료'?'<span class="iv-chip c-ok">완료 '+esc(dshort(sp.mk.paid_at||''))+'</span>':'<button type="button" class="iv-ghost" data-pdone="marketing">지급 완료</button>')+'</div>'+
-   '<div><span>미국 송금 <small class="iv-muted">'+(sp.rm&&sp.rm.status!=='완료'&&Number(sp.rm.amount)!==sp.remit?'직접 입력':'자동 '+won(sp.remit))+'</small></span><input class="iv-spin" id="iv-sp-rm" type="number" min="0" step="10000" value="'+(sp.rm?Number(sp.rm.amount):'')+'" placeholder="'+sp.remit+'" aria-label="미국 송금 금액">'+(sp.rm&&sp.rm.status==='완료'?'<span class="iv-chip c-ok">송금 '+esc(dshort(sp.rm.paid_at||''))+'</span>':'<button type="button" class="iv-ghost" data-pdone="remit">송금 완료</button>')+'</div></div>'+
+   '<div><span>미국 송금 <small class="iv-muted">받은 캠프비 − 소개 수수료 − 인투유학</small></span><b>'+won(sp.remit)+'</b>'+(sp.rm&&sp.rm.status==='완료'?'<span class="iv-chip c-ok">송금 '+esc(dshort(sp.rm.paid_at||''))+(Number(sp.rm.amount)<sp.remit?' · '+won(sp.rm.amount):'')+'</span>':'<span class="iv-chip c-amb">대기</span>')+'</div></div>'+
    '<div class="acts" style="margin-top:8px"><button type="button" class="iv-ghost" id="iv-sp-save">분배 금액 저장</button></div>'+
-   '<p class="iv-muted" style="font-size:.76rem;margin-top:6px">이 학생만 금액을 바꿀 수 있어요. 미국 송금은 비워 두면 자동(받은 캠프비 − 소개 수수료 − 인투유학, 항공비 제외)으로 계산됩니다. 차수 전체 기본값은 캠프·세미나 → 수정에서 바꿉니다.</p>';
+   '<p class="iv-muted" style="font-size:.76rem;margin-top:6px">이 학생만 금액을 바꿀 수 있어요. 미국 송금은 매출·정산 › 분배·송금의 ‘+ 미국 송금’에서 학생을 골라 묶어서 기록하면 자동으로 ‘송금’이 돼요. 차수 전체 기본값은 캠프·세미나 → 수정에서 바꿉니다.</p>';
   el.innerHTML=h;
 }
 // 입금이 들어오면 납부 상태·단계·분배 항목을 자동으로 맞춤
@@ -1267,7 +1250,7 @@ async function onPayBoxClick(e){
         else if(ref===0){if(!sp.x){r=await sb.from('into_commissions').insert({student_id:s.id,partner_id:s.partner_id||null,payee_name:s.partner_id?null:(s.partner_note||null),net_amount:0,status:'제외',memo:'소개 수수료 없음 · '+(s.program||'')});if(r.error)return r}}
         else if(ref&&sp.x){r=await sb.from('into_commissions').update({net_amount:ref,status:'대기'}).eq('id',sp.x.id);if(r.error)return r}
         else if(ref){r=await sb.from('into_commissions').insert({student_id:s.id,partner_id:s.partner_id||null,payee_name:s.partner_id?null:(s.partner_note||null),net_amount:ref,status:'대기',memo:'학생 창에서 입력 · '+(s.program||'')});if(r.error)return r}}
-      for(const [k,v,cur] of [['marketing',mkv,sp.mk],['remit',rmv,sp.rm]]){
+      for(const [k,v,cur] of [['marketing',mkv,sp.mk]]){
         if(cur&&cur.status==='완료'){if(v!=null&&v!==Number(cur.amount)){r=await sb.from('into_payouts').update({amount:v}).eq('id',cur.id);if(r.error)return r}continue}
         if(v==null){if(cur){r=await sb.from('into_payouts').delete().eq('id',cur.id);if(r.error)return r}continue}
         r=cur?await sb.from('into_payouts').update({amount:v}).eq('id',cur.id):await sb.from('into_payouts').insert({student_id:s.id,kind:k,amount:v});if(r.error)return r}

@@ -1,11 +1,11 @@
-/* 인투유학 입금·송금 장부 — 인투유학 담당자(into.html)와 우리 재정(admin 캠프 매출·정산)이 같은 화면을 씀
-   LEDGER.mount(el, {sb, title?})
-   · 입금: 날짜 · 입금자명 · 금액 · 학생 연결(→ 학생 결제에 자동 반영) · 소개처 · 소개 수수료
-   · 미국 송금: 날짜 · 미국본부로 보낸 금액 · 해외송금 수수료
-   · 미결제 = 입금 − 소개 수수료 − 미국 송금 − 송금 수수료 (누적) */
+/* 분배·송금 — 인투유학 담당자(into.html)와 우리 재정(admin 캠프 매출·정산 › 분배·송금)이 같은 화면을 씀
+   LEDGER.mount(el, {sb, title?, onOpen?(studentId), onChange?()})
+   · 학생별 분배: 받은 캠프비 · 소개 수수료 · 인투유학(금액·지급 완료) · 미국 송금 상태
+   · 입금·송금 내역: 입금(학생 연결 → 학생 결제 자동 반영) / 미국 송금(아직 안 보낸 학생을 골라 묶어서 → 학생별 송금 완료 자동)
+   · 통장 미결제 = 입금 − 소개 수수료 − 미국 송금 − 송금 수수료 */
 (function(){
 const CSS=`
-.ldg{--ldg-line:#e4e8ef;--ldg-ink:#141c2b;--ldg-muted:#6b7487;--ldg-navy:#2C4C8C;--ldg-soft:#f6f8fb;color:var(--ldg-ink);font-size:.92rem}
+.ldg{--ldg-line:#e4e8ef;--ldg-ink:#141c2b;--ldg-muted:#6b7487;--ldg-navy:#2C4C8C;--ldg-soft:#f6f8fb;--ldg-ok:#1f7a4d;--ldg-okbg:#e6f4ec;--ldg-amb:#8a5410;--ldg-ambbg:#fff4e3;color:var(--ldg-ink);font-size:.92rem}
 .ldg *{box-sizing:border-box}
 .ldg-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .ldg-head h2{margin:0;font-size:1.15rem}
@@ -13,180 +13,319 @@ const CSS=`
 .ldg-acts{display:flex;gap:8px;flex-wrap:wrap}
 .ldg-btn{height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--ldg-line);background:#fff;font:inherit;font-size:.86rem;font-weight:600;color:var(--ldg-ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .ldg-btn.pri{background:var(--ldg-navy);border-color:var(--ldg-navy);color:#fff}
-.ldg-btn.out{background:#fff7ec;border-color:#f1d9b6;color:#8a5410}
+.ldg-btn.out{background:#fff7ec;border-color:#f1d9b6;color:var(--ldg-amb)}
 .ldg-btn:disabled{opacity:.5;cursor:default}
-.ldg-sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.ldg-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .ldg-sum div{background:#fff;border:1px solid var(--ldg-line);border-radius:14px;padding:12px 14px;min-width:0}
 .ldg-sum small{display:block;color:var(--ldg-muted);font-size:.76rem;margin-bottom:4px}
-.ldg-sum b{font-size:1.08rem;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ldg-sum .due{background:#fff7ec;border-color:#f1d9b6}.ldg-sum .due b{color:#8a5410}
+.ldg-sum b{font-size:1.1rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ldg-sum .hot{background:#fff7ec;border-color:#f1d9b6}.ldg-sum .hot b{color:var(--ldg-amb)}
 .ldg-sum .neg b{color:#c8412f}
+.ldg-tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--ldg-line);border-radius:12px;background:#fff;margin-bottom:10px}
+.ldg-tabs button{height:34px;padding:0 14px;border:0;border-radius:9px;background:none;font:inherit;font-size:.86rem;font-weight:600;color:var(--ldg-muted);cursor:pointer}
+.ldg-tabs button.on{background:var(--ldg-ink);color:#fff}
 .ldg-filt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .ldg-filt select,.ldg-filt input{height:36px;border:1px solid var(--ldg-line);border-radius:9px;padding:0 10px;font:inherit;font-size:.86rem;background:#fff;color:var(--ldg-ink)}
 .ldg-filt input{min-width:180px;flex:1 1 180px;max-width:280px}
 .ldg-tw{background:#fff;border:1px solid var(--ldg-line);border-radius:14px;overflow:auto}
 .ldg-t{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:920px}
-.ldg-t th,.ldg-t td{padding:9px 10px;border-bottom:1px solid var(--ldg-line);text-align:left;white-space:nowrap;font-size:.86rem}
+.ldg-t th,.ldg-t td{padding:9px 10px;border-bottom:1px solid var(--ldg-line);text-align:left;white-space:nowrap;font-size:.86rem;vertical-align:middle}
 .ldg-t thead th{background:var(--ldg-soft);color:var(--ldg-muted);font-weight:600;font-size:.78rem}
-.ldg-t thead tr:first-child th{text-align:center;color:var(--ldg-ink);font-size:.82rem}
+.ldg-t thead tr.grp th{text-align:center;color:var(--ldg-ink);font-size:.82rem}
 .ldg-t .r{text-align:right}
 .ldg-t .sep{border-left:2px solid var(--ldg-line)}
-.ldg-t tbody tr{cursor:pointer}
-.ldg-t tbody tr:hover{background:#fafbfd}
+.ldg-t.click tbody tr{cursor:pointer}
+.ldg-t.click tbody tr:hover{background:#fafbfd}
 .ldg-t tr.out td.sep,.ldg-t tr.out td.sep~td{background:#fffaf2}
 .ldg-t td small{color:var(--ldg-muted);font-size:.76rem;margin-left:6px}
+.ldg-t td .sub{display:block;color:var(--ldg-muted);font-size:.76rem;margin-top:2px}
 .ldg-t tfoot td{font-weight:700;background:var(--ldg-soft);border-bottom:0}
 .ldg-t .neg{color:#c8412f}
-.ldg-t .tag{display:inline-block;font-size:.7rem;font-weight:600;border-radius:999px;padding:1px 7px;margin-left:6px;background:#e8eef9;color:var(--ldg-navy)}
-.ldg-t .tag.no{background:#f2f4f7;color:var(--ldg-muted)}
+.ldg-t tr.gh td{background:var(--ldg-soft);font-weight:700;font-size:.8rem;color:var(--ldg-muted)}
+.ldg-tag{display:inline-block;font-size:.7rem;font-weight:600;border-radius:999px;padding:1px 7px;margin-left:6px;background:#e8eef9;color:var(--ldg-navy)}
+.ldg-tag.no{background:#f2f4f7;color:var(--ldg-muted)}
+.ldg-amt{display:inline-flex;align-items:center;gap:6px;justify-content:flex-end}
+.ldg-amt input{width:110px;height:32px;border:1px solid #d6dce6;border-radius:8px;padding:0 8px;font:inherit;font-size:.86rem;text-align:right;font-variant-numeric:tabular-nums;background:#fff}
+.ldg-st{height:28px;padding:0 10px;border-radius:999px;border:1px solid transparent;font:inherit;font-size:.74rem;font-weight:700;cursor:pointer;white-space:nowrap}
+.ldg-st.ok{background:var(--ldg-okbg);color:var(--ldg-ok)}
+.ldg-st.wait{background:#fff;border-color:#e5c89c;color:var(--ldg-amb)}
+.ldg-st.none{background:#f2f4f7;color:var(--ldg-muted);cursor:default}
+.ldg-chip{display:inline-block;height:24px;line-height:24px;padding:0 9px;border-radius:999px;font-size:.74rem;font-weight:700;white-space:nowrap}
+.ldg-chip.ok{background:var(--ldg-okbg);color:var(--ldg-ok)}.ldg-chip.wait{background:var(--ldg-ambbg);color:var(--ldg-amb)}
+.ldg-open{height:30px;padding:0 10px;border-radius:8px;border:1px solid var(--ldg-line);background:#fff;font:inherit;font-size:.8rem;cursor:pointer}
 .ldg-empty{padding:28px;text-align:center;color:var(--ldg-muted)}
+.ldg-note{color:var(--ldg-muted);font-size:.8rem;margin-top:8px}
 .ldg-cards{display:none}
 .ldg-modal{position:fixed;inset:0;background:rgba(16,24,40,.42);display:none;align-items:flex-start;justify-content:center;z-index:200;padding:40px 16px;overflow:auto}
 .ldg-modal.on{display:flex}
-.ldg-box{background:#fff;border-radius:18px;width:min(560px,100%);padding:20px 20px 18px;box-shadow:0 24px 60px rgba(16,24,40,.25)}
+.ldg-box{background:#fff;border-radius:18px;width:min(560px,100%);padding:20px 20px 18px;box-shadow:0 24px 60px rgba(16,24,40,.25);color:var(--ldg-ink)}
+.ldg-box.wide{width:min(680px,100%)}
 .ldg-box h3{margin:0 0 4px;font-size:1.05rem}
 .ldg-box .sub{color:var(--ldg-muted);font-size:.82rem;margin:0 0 14px}
 .ldg-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ldg-f{display:flex;flex-direction:column;gap:5px;font-size:.8rem;color:var(--ldg-muted);min-width:0}
 .ldg-f.full{grid-column:1/-1}
 .ldg-f input,.ldg-f select,.ldg-f textarea{height:40px;border:1px solid #d6dce6;border-radius:9px;padding:0 10px;font:inherit;font-size:16px;color:var(--ldg-ink);background:#fff;width:100%}
-.ldg-f textarea{height:64px;padding:8px 10px;resize:vertical}
+.ldg-f textarea{height:60px;padding:8px 10px;resize:vertical}
 .ldg-f .hint{font-size:.76rem;color:var(--ldg-muted)}
-.ldg-f .hint.ok{color:#1f7a4d}
+.ldg-f .hint.ok{color:var(--ldg-ok)}
+.ldg-pick{border:1px solid var(--ldg-line);border-radius:12px;max-height:330px;overflow:auto;margin-bottom:12px}
+.ldg-pick .ph{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:var(--ldg-soft);font-size:.78rem;font-weight:700;color:var(--ldg-muted);position:sticky;top:0}
+.ldg-pick .ph button{border:0;background:none;color:var(--ldg-navy);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+.ldg-pick label{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--ldg-line);cursor:pointer}
+.ldg-pick label:hover{background:#fafbfd}
+.ldg-pick label.on{background:#f1f5fc}
+.ldg-pick input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--ldg-navy)}
+.ldg-pick .nm b{font-weight:600}.ldg-pick .nm small{display:block;color:var(--ldg-muted);font-size:.76rem}
+.ldg-pick .am{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.ldg-pick .am small{display:block;font-weight:400;color:var(--ldg-muted);font-size:.72rem}
+.ldg-total{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:#f1f5fc;margin-bottom:12px}
+.ldg-total span{color:var(--ldg-muted);font-size:.84rem}.ldg-total b{font-size:1.3rem;color:var(--ldg-navy);font-variant-numeric:tabular-nums}
 .ldg-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 .ldg-foot .del{margin-right:auto;color:#c8412f}
 .ldg-err{color:#c8412f;font-size:.84rem;margin-top:8px;min-height:1em}
-@media(max-width:860px){ .ldg-sum{grid-template-columns:repeat(2,minmax(0,1fr))} .ldg-sum .due{grid-column:1/-1} }
+@media(max-width:860px){ .ldg-sum{grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media(max-width:640px){
   .ldg-tw{display:none} .ldg-cards{display:flex;flex-direction:column;gap:8px}
-  .ldg-c{background:#fff;border:1px solid var(--ldg-line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;cursor:pointer}
+  .ldg-c{background:#fff;border:1px solid var(--ldg-line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 10px}
+  .ldg-c.click{cursor:pointer}
   .ldg-c.out{background:#fffaf2;border-color:#f1d9b6}
   .ldg-c .k{font-size:.74rem;color:var(--ldg-muted)} .ldg-c .a{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
   .ldg-c .n{font-weight:600} .ldg-c .s{font-size:.78rem;color:var(--ldg-muted)} .ldg-c .bal{font-size:.76rem;color:var(--ldg-muted);text-align:right}
+  .ldg-c .row{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px dashed var(--ldg-line);padding-top:8px;margin-top:4px;font-size:.84rem}
+  .ldg-c .row>span{color:var(--ldg-muted)}
+  .ldg-c .row{flex-wrap:wrap} .ldg-c .row>span:first-child{flex:1 1 140px;min-width:0} .ldg-c .ldg-amt{margin-left:auto} .ldg-c .ldg-amt input{width:100px}
   .ldg-g{grid-template-columns:1fr} .ldg-filt input{max-width:none}
   .ldg-head .ldg-acts{width:100%} .ldg-head .ldg-acts .ldg-btn{flex:1 1 auto;justify-content:center}
+  .ldg-tabs{display:flex} .ldg-tabs button{flex:1}
 }`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const won=n=>(Number(n)||0).toLocaleString('ko-KR');
 const wonS=n=>{const v=Number(n)||0;return v<0?'('+won(-v)+')':won(v)};
-const md=d=>{if(!d)return '';const [y,m,dd]=String(d).split('-');return Number(m)+'월 '+Number(dd)+'일'};
+const md=d=>{if(!d)return '';const [,m,dd]=String(d).split('-');return Number(m)+'월 '+Number(dd)+'일'};
+const mds=d=>{if(!d)return '';const [,m,dd]=String(d).split('-');return Number(m)+'.'+String(Number(dd)).padStart(2,'0')};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const ITEMS=['계약금','잔금','캠프비','항공비','기타'];
 
 function mount(el,o){
   if(!el)return; const sb=o.sb;
   if(!document.getElementById('ldg-css')){const st=document.createElement('style');st.id='ldg-css';st.textContent=CSS;document.head.appendChild(st)}
-  const S={rows:[],stu:[],month:'',q:'',err:''};
-  el.innerHTML='<div class="ldg"><div class="ldg-empty">장부를 불러오는 중…</div></div>';
+  const S={rows:[],stu:[],split:[],tab:(()=>{try{return localStorage.getItem('ldg-tab')||'split'}catch(e){return 'split'}})(),month:'',q:'',prog:''};
+  el.innerHTML='<div class="ldg"><div class="ldg-empty">불러오는 중…</div></div>';
   const root=()=>el.querySelector('.ldg');
 
   async function load(){
-    const [a,b]=await Promise.all([
+    const [a,b,c]=await Promise.all([
       sb.from('into_ledger').select('*').order('date',{ascending:true}).order('created_at',{ascending:true}),
-      sb.rpc('into_ledger_students')]);
-    if(a.error){root().innerHTML='<div class="ldg-empty">장부를 불러오지 못했어요: '+esc(a.error.message)+'</div>';return}
-    S.rows=a.data||[];S.stu=(b&&!b.error&&b.data)||[];draw();
+      sb.rpc('into_ledger_students'),sb.rpc('into_split')]);
+    if(a.error){root().innerHTML='<div class="ldg-empty">불러오지 못했어요: '+esc(a.error.message)+'</div>';return}
+    S.rows=a.data||[];S.stu=(b&&!b.error&&b.data)||[];S.split=(c&&!c.error&&c.data)||[];draw();
   }
-  const stuOf=id=>S.stu.find(s=>s.id===id)||null;
-  // 행마다 소개처·소개 수수료 (직접 적은 값 > 학생 기준: 그 학생의 첫 입금 줄에만)
+  const changed=async()=>{if(o.onChange)o.onChange();await load()};
+  const stuOf=id=>S.stu.find(s=>s.id===id)||S.split.find(s=>s.id===id)||null;
+  const nameOf=id=>{const s=stuOf(id);return s?s.name:'(학생)'};
+  const left=x=>Math.max(0,Number(x.remit)-Number(x.remitted));   // 아직 미국에 안 보낸 돈
+
+  // 장부 행마다 소개처·소개 수수료 (직접 적은 값 > 학생 기준: 그 학생의 첫 입금 줄에만) + 누적 미결제
   function calc(){
     const firstIn={};
     for(const r of S.rows)if(r.kind==='in'&&r.student_id&&!firstIn[r.student_id])firstIn[r.student_id]=r.id;
     let bal=0;
-    return S.rows.map(r=>{const s=r.student_id?stuOf(r.student_id):null;let refName='',refFee=0,auto=false;
+    return S.rows.map(r=>{const s=r.student_id?S.stu.find(x=>x.id===r.student_id):null;let refName='',refFee=0;
       if(r.kind==='in'){refName=r.ref_name||(s&&s.referrer)||'';
-        if(r.ref_fee!=null)refFee=Number(r.ref_fee);else if(s&&firstIn[s.id]===r.id){refFee=Number(s.ref_fee)||0;auto=true}
+        if(r.ref_fee!=null)refFee=Number(r.ref_fee);else if(s&&firstIn[s.id]===r.id)refFee=Number(s.ref_fee)||0;
         bal+=Number(r.amount)-refFee}
       else bal-=Number(r.amount)+Number(r.fee||0);
-      return {r,s,refName,refFee,auto,bal}});
+      return {r,s,refName,refFee,bal}});
   }
   function draw(){
     const all=calc();
+    const L=all.reduce((a,x)=>{if(x.r.kind==='in'){a.in+=Number(x.r.amount);a.ref+=x.refFee}else{a.out+=Number(x.r.amount);a.fee+=Number(x.r.fee||0)}return a},{in:0,ref:0,out:0,fee:0});
+    const cash=L.in-L.ref-L.out-L.fee;
+    const remitDue=S.split.reduce((a,x)=>a+left(x),0);
+    const refDue=S.split.reduce((a,x)=>a+(x.ref_status==='대기'?Number(x.ref_fee):0),0);
+    const mkDue=S.split.reduce((a,x)=>a+(x.mk_status==='예정'?Number(x.mk_fee):0),0);
+    root().innerHTML=
+      '<div class="ldg-head"><div><h2>'+esc(o.title||'분배 · 송금')+'</h2><p>캠프비에서 소개 수수료·인투유학을 빼고 미국본부로 보내요. 미국 송금은 아직 안 보낸 학생을 골라 한 번에 기록하면 돼요.</p></div>'+
+      '<div class="ldg-acts"><button type="button" class="ldg-btn pri" data-new="in">+ 입금 기록</button><button type="button" class="ldg-btn out" data-new="out">+ 미국 송금</button><button type="button" class="ldg-btn" data-csv>엑셀로 받기</button><button type="button" class="ldg-btn" data-print>인쇄</button></div></div>'+
+      '<div class="ldg-sum"><div class="hot"><small>미국 송금 대기</small><b>'+won(remitDue)+'</b></div><div><small>소개 수수료 미지급</small><b>'+won(refDue)+'</b></div><div><small>인투유학 미지급</small><b>'+won(mkDue)+'</b></div><div class="'+(cash<0?'neg':'')+'"><small>통장 미결제 (장부 기준)</small><b>'+wonS(cash)+'</b></div></div>'+
+      '<div class="ldg-tabs" role="tablist"><button type="button" data-tab="split" class="'+(S.tab==='split'?'on':'')+'">학생별 분배</button><button type="button" data-tab="ledger" class="'+(S.tab==='ledger'?'on':'')+'">입금 · 송금 내역</button></div>'+
+      (S.tab==='split'?splitHTML():ledgerHTML(all,L,cash))+
+      '<div class="ldg-modal" data-modal></div>';
+  }
+  function splitHTML(){
+    const progs=[...new Set(S.split.map(x=>x.program||'(프로그램 없음)'))];
+    const q=S.q.trim().toLowerCase();
+    const list=S.split.filter(x=>(!S.prog||(x.program||'(프로그램 없음)')===S.prog)&&(!q||[x.name,x.parent,x.ref_name].join(' ').toLowerCase().includes(q)));
+    if(!S.split.length)return '<div class="ldg-tw" style="display:block"><div class="ldg-empty">계약금이 들어온 학생이 여기에 나와요.</div></div>';
+    const amt=(x,k)=>{const f=k==='ref'?x.ref_fee:x.mk_fee,st=k==='ref'?x.ref_status:x.mk_status,pd=k==='ref'?x.ref_paid_at:x.mk_paid_at;
+      if(k==='ref'&&!x.has_ref)return '<span class="ldg-tag no" style="margin:0">소개자 없음</span>';
+      const ok=st==='지급 완료'||st==='완료',none=st==='없음'||st==='제외';
+      return '<span class="ldg-amt"><input type="number" min="0" step="10000" inputmode="numeric" value="'+esc(Number(f)||0)+'" data-amt="'+k+'" data-sid="'+esc(x.id)+'" aria-label="'+(k==='ref'?'소개 수수료':'인투유학')+' 금액">'+
+        (none?'<button type="button" class="ldg-st none" disabled>없음</button>':'<button type="button" class="ldg-st '+(ok?'ok':'wait')+'" data-paid="'+k+'" data-sid="'+esc(x.id)+'" data-on="'+(ok?1:0)+'">'+(ok?'지급 완료 '+mds(pd):'지급하기')+'</button>')+'</span>'};
+    const rm=x=>{const l=left(x);return l<=0&&Number(x.remit)>0?'<span class="ldg-chip ok">송금 완료 '+mds(x.remit_paid_at)+'</span>':Number(x.remitted)>0?'<span class="ldg-chip wait">남은 '+won(l)+'</span>':Number(x.remit)>0?'<span class="ldg-chip wait">대기</span>':''};
+    let rows='',cards='';let cur=null;
+    for(const x of list){const g=x.program||'(프로그램 없음)';
+      if(g!==cur){cur=g;rows+='<tr class="gh"><td colspan="'+(o.onOpen?7:6)+'">'+esc(g)+'</td></tr>'}
+      rows+='<tr><td><b>'+esc(x.name)+'</b>'+(x.parent?'<span class="sub">학부모 '+esc(x.parent)+'</span>':'')+'</td><td class="r">'+won(x.received)+'</td>'+
+        '<td class="r">'+amt(x,'ref')+(x.has_ref&&x.ref_name?'<span class="sub" style="text-align:right">'+esc(x.ref_name)+'</span>':'')+'</td><td class="r">'+amt(x,'mk')+'</td>'+
+        '<td class="r sep"><b>'+won(x.remit)+'</b></td><td>'+rm(x)+'</td>'+(o.onOpen?'<td><button type="button" class="ldg-open" data-open="'+esc(x.id)+'">열기</button></td>':'')+'</tr>';
+      cards+='<div class="ldg-c"><span class="n">'+esc(x.name)+'</span><span class="a">'+won(x.received)+'</span><span class="s">'+esc(g)+'</span><span class="bal">받은 캠프비</span>'+
+        '<div class="row"><span>소개 수수료'+(x.has_ref&&x.ref_name?' · '+esc(x.ref_name):'')+'</span>'+amt(x,'ref')+'</div>'+
+        '<div class="row"><span>인투유학</span>'+amt(x,'mk')+'</div>'+
+        '<div class="row"><span>미국 송금 <b style="color:var(--ldg-ink)">'+won(x.remit)+'</b></span>'+rm(x)+'</div>'+(o.onOpen?'<div class="row"><span></span><button type="button" class="ldg-open" data-open="'+esc(x.id)+'">열기</button></div>':'')+'</div>'}
+    return '<div class="ldg-filt"><select data-prog aria-label="프로그램"><option value="">전체 프로그램</option>'+progs.map(p=>'<option'+(p===S.prog?' selected':'')+'>'+esc(p)+'</option>').join('')+'</select><input data-q placeholder="학생·학부모·소개처 검색" value="'+esc(S.q)+'"></div>'+
+      '<div class="ldg-tw"><table class="ldg-t" data-print-t><thead><tr><th>학생</th><th class="r">받은 캠프비</th><th class="r">소개 수수료</th><th class="r">인투유학</th><th class="r sep">미국 송금</th><th></th>'+(o.onOpen?'<th></th>':'')+'</tr></thead><tbody>'+rows+'</tbody></table></div>'+
+      '<div class="ldg-cards">'+cards+'</div>'+
+      '<p class="ldg-note">미국 송금 = 받은 캠프비 − 소개 수수료 − 인투유학. 금액을 바꾸면 바로 저장돼요. 송금은 위의 “+ 미국 송금”에서 학생을 골라 기록하면 여기 ‘송금 완료’로 바뀌어요.</p>';
+  }
+  function ledgerHTML(all,Lsum,cash){
     const months=[...new Set(S.rows.map(r=>String(r.date).slice(0,7)))].sort().reverse();
     const q=S.q.trim().toLowerCase();
-    const list=all.filter(x=>(!S.month||String(x.r.date).slice(0,7)===S.month)&&(!q||[x.r.payer,x.s&&x.s.name,x.s&&x.s.parent,x.refName,x.r.memo].join(' ').toLowerCase().includes(q)));
+    const list=all.filter(x=>(!S.month||String(x.r.date).slice(0,7)===S.month)&&(!q||[x.r.payer,x.s&&x.s.name,x.s&&x.s.parent,x.refName,x.r.memo,...(x.r.alloc||[]).map(a=>nameOf(a.student_id))].join(' ').toLowerCase().includes(q)));
     const sum=k=>list.reduce((a,x)=>a+k(x),0);
     const tin=sum(x=>x.r.kind==='in'?Number(x.r.amount):0),tref=sum(x=>x.refFee),tout=sum(x=>x.r.kind==='out'?Number(x.r.amount):0),tfee=sum(x=>x.r.kind==='out'?Number(x.r.fee||0):0);
     const due=tin-tref-tout-tfee;
-    const who=x=>x.r.kind==='in'?esc(x.r.payer||(x.s&&x.s.parent)||'')+(x.s?'<span class="tag">'+esc(x.s.name)+'</span>':(x.r.payer?'<span class="tag no">학생 미연결</span>':'')):'';
+    const who=x=>esc(x.r.payer||(x.s&&x.s.parent)||'')+(x.s?'<span class="ldg-tag">'+esc(x.s.name)+'</span>':'<span class="ldg-tag no">학생 미연결</span>');
+    const allocTxt=r=>(r.alloc||[]).length?(r.alloc.length+'명 · '+r.alloc.map(a=>nameOf(a.student_id)).join(', ')):'';
     const rowsH=list.map(x=>{const r=x.r,i=r.kind==='in';
       return '<tr class="'+r.kind+'" data-id="'+esc(r.id)+'">'+
-        '<td>'+(i?md(r.date):'')+'</td><td>'+who(x)+(i&&r.item?'<small>'+esc(r.item)+'</small>':'')+'</td><td class="r">'+(i?won(r.amount):'')+'</td><td>'+(i?esc(x.refName):'')+'</td><td class="r">'+(i?(x.refFee?won(x.refFee):'-'):'')+'</td>'+
-        '<td class="sep">'+(i?'':md(r.date))+'</td><td class="r">'+(i?'':won(r.amount))+'</td><td class="r">'+(i?'':(Number(r.fee)?won(r.fee):'-'))+'</td>'+
+        '<td>'+(i?md(r.date):'')+'</td><td>'+(i?who(x)+(r.item?'<small>'+esc(r.item)+'</small>':''):'')+'</td><td class="r">'+(i?won(r.amount):'')+'</td><td>'+(i?esc(x.refName):'')+'</td><td class="r">'+(i?(x.refFee?won(x.refFee):'-'):'')+'</td>'+
+        '<td class="sep">'+(i?'':md(r.date)+(allocTxt(r)?'<span class="sub">'+esc(allocTxt(r))+'</span>':''))+'</td><td class="r">'+(i?'':won(r.amount))+'</td><td class="r">'+(i?'':(Number(r.fee)?won(r.fee):'-'))+'</td>'+
         '<td class="r sep'+(x.bal<0?' neg':'')+'">'+wonS(x.bal)+'</td></tr>'}).join('');
     const cardsH=list.map(x=>{const r=x.r,i=r.kind==='in';
-      return '<div class="ldg-c '+r.kind+'" data-id="'+esc(r.id)+'"><span class="k">'+md(r.date)+' · '+(i?'입금':'미국 송금')+'</span><span class="a">'+(i?'+':'−')+won(r.amount)+'</span>'+
+      return '<div class="ldg-c click '+r.kind+'" data-id="'+esc(r.id)+'"><span class="k">'+md(r.date)+' · '+(i?'입금':'미국 송금')+'</span><span class="a">'+(i?'+':'−')+won(r.amount)+'</span>'+
         '<span class="n">'+(i?(esc(r.payer||'')+(x.s?' · '+esc(x.s.name):'')):'미국본부')+'</span><span class="bal">미결제 '+wonS(x.bal)+'</span>'+
-        '<span class="s">'+(i?[r.item,x.refName&&('소개 '+x.refName+(x.refFee?' '+won(x.refFee):''))].filter(Boolean).map(esc).join(' · '):(Number(r.fee)?'송금 수수료 '+won(r.fee):''))+'</span><span></span></div>'}).join('');
-    root().innerHTML=
-      '<div class="ldg-head"><div><h2>'+esc(o.title||'인투유학 입금·송금 장부')+'</h2><p>입금을 학생에 연결하면 학생 결제에도 바로 반영돼요. 미결제 = 입금 − 소개 수수료 − 미국 송금 − 송금 수수료</p></div>'+
-      '<div class="ldg-acts"><button type="button" class="ldg-btn pri" data-new="in">+ 입금 기록</button><button type="button" class="ldg-btn out" data-new="out">+ 미국 송금 기록</button><button type="button" class="ldg-btn" data-csv>엑셀로 받기</button><button type="button" class="ldg-btn" data-print>인쇄</button></div></div>'+
-      '<div class="ldg-sum"><div><small>입금 합계</small><b>'+won(tin)+'</b></div><div><small>소개 수수료</small><b>'+won(tref)+'</b></div><div><small>미국본부 송금</small><b>'+won(tout)+'</b></div><div><small>해외송금 수수료</small><b>'+won(tfee)+'</b></div><div class="due'+(due<0?' neg':'')+'"><small>미결제 (아직 안 보낸 돈)</small><b>'+wonS(due)+'</b></div></div>'+
-      '<div class="ldg-filt"><select data-month aria-label="기간"><option value="">전체 기간</option>'+months.map(m=>'<option value="'+m+'"'+(m===S.month?' selected':'')+'>'+m.replace('-','년 ')+'월</option>').join('')+'</select><input data-q placeholder="입금자·학생·소개처 검색" value="'+esc(S.q)+'"></div>'+
-      (list.length?'<div class="ldg-tw"><table class="ldg-t"><thead><tr><th colspan="5">입금</th><th colspan="3" class="sep">출금</th><th class="sep"></th></tr>'+
+        '<span class="s">'+(i?[r.item,x.refName&&('소개 '+x.refName+(x.refFee?' '+won(x.refFee):''))].filter(Boolean).map(esc).join(' · '):esc([allocTxt(r),Number(r.fee)?'송금 수수료 '+won(r.fee):''].filter(Boolean).join(' · ')))+'</span><span></span></div>'}).join('');
+    return '<div class="ldg-filt"><select data-month aria-label="기간"><option value="">전체 기간</option>'+months.map(m=>'<option value="'+m+'"'+(m===S.month?' selected':'')+'>'+m.replace('-','년 ')+'월</option>').join('')+'</select><input data-q placeholder="입금자·학생·소개처 검색" value="'+esc(S.q)+'"></div>'+
+      (list.length?'<div class="ldg-tw"><table class="ldg-t click" data-print-t><thead><tr class="grp"><th colspan="5">입금</th><th colspan="3" class="sep">출금</th><th class="sep"></th></tr>'+
         '<tr><th>입금일자</th><th>입금자명</th><th class="r">입금액</th><th>소개처</th><th class="r">소개수수료</th><th class="sep">출금일자</th><th class="r">미국본부</th><th class="r">해외송금수수료</th><th class="r sep">미결제</th></tr></thead><tbody>'+rowsH+'</tbody>'+
         '<tfoot><tr><td colspan="2">합계</td><td class="r">'+won(tin)+'</td><td></td><td class="r">'+won(tref)+'</td><td class="sep"></td><td class="r">'+won(tout)+'</td><td class="r">'+won(tfee)+'</td><td class="r sep'+(due<0?' neg':'')+'">'+wonS(due)+'</td></tr></tfoot></table></div>'+
         '<div class="ldg-cards">'+cardsH+'</div>'
-      :'<div class="ldg-tw" style="display:block"><div class="ldg-empty">'+(S.rows.length?'조건에 맞는 기록이 없어요.':'아직 기록이 없어요. 위의 “+ 입금 기록”으로 시작해 주세요.')+'</div></div>')+
-      '<div class="ldg-modal" data-modal></div>';
-    S.view={list,tin,tref,tout,tfee,due};
+      :'<div class="ldg-tw" style="display:block"><div class="ldg-empty">'+(S.rows.length?'조건에 맞는 기록이 없어요.':'아직 기록이 없어요. “+ 입금 기록”, “+ 미국 송금”으로 시작해 주세요.')+'</div></div>')+
+      '<p class="ldg-note">입금을 학생에 연결하면 학생 결제에도 바로 반영돼요. 미결제 = 입금 − 소개 수수료 − 미국 송금 − 송금 수수료. 줄을 누르면 고칠 수 있어요.</p>';
   }
-  function form(r,kind){
-    kind=r?r.kind:kind;const i=kind==='in';const m=root().querySelector('[data-modal]');
+  const modal=()=>root().querySelector('[data-modal]');
+  function inForm(r){
+    const m=modal();
     const stuOpts='<option value="">연결 안 함</option>'+S.stu.map(s=>'<option value="'+esc(s.id)+'"'+(r&&r.student_id===s.id?' selected':'')+'>'+esc(s.name+(s.parent?' (학부모 '+s.parent+')':'')+(s.program?' · '+s.program:''))+'</option>').join('');
-    m.innerHTML='<form class="ldg-box" data-form="'+kind+'"><h3>'+(r?'기록 고치기':i?'입금 기록':'미국 송금 기록')+'</h3><p class="sub">'+(i?'통장에 들어온 캠프비를 적어 주세요. 학생을 고르면 그 학생 결제에도 반영돼요.':'미국본부로 보낸 금액과 해외송금 수수료를 적어 주세요.')+'</p>'+
+    m.innerHTML='<form class="ldg-box" data-form="in"><h3>'+(r?'입금 고치기':'입금 기록')+'</h3><p class="sub">통장에 들어온 캠프비를 적어 주세요. 학생을 고르면 그 학생 결제에도 반영돼요.</p>'+
       '<div class="ldg-g">'+
-      '<label class="ldg-f">'+(i?'입금일':'송금일')+'<input type="date" name="date" required value="'+esc((r&&r.date)||today())+'"></label>'+
-      '<label class="ldg-f">'+(i?'입금액 (원)':'미국본부로 보낸 금액 (원)')+'<input type="number" name="amount" min="0" step="1" required inputmode="numeric" value="'+esc(r?r.amount:'')+'"></label>'+
-      (i?'<label class="ldg-f">입금자명<input name="payer" maxlength="80" placeholder="통장에 찍힌 이름" value="'+esc((r&&r.payer)||'')+'"></label>'+
-        '<label class="ldg-f">항목<select name="item">'+ITEMS.map(t=>'<option'+(((r&&r.item)||'캠프비')===t?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
-        '<label class="ldg-f full">학생 연결<select name="student_id">'+stuOpts+'</select><span class="hint" data-shint></span></label>'+
-        '<label class="ldg-f">소개처<input name="ref_name" maxlength="80" placeholder="학생 기준 자동" value="'+esc((r&&r.ref_name)||'')+'"></label>'+
-        '<label class="ldg-f">소개 수수료 (원)<input type="number" name="ref_fee" min="0" step="1" inputmode="numeric" placeholder="학생 기준 자동" value="'+esc(r&&r.ref_fee!=null?r.ref_fee:'')+'"></label>'
-       :'<label class="ldg-f">해외송금 수수료 (원)<input type="number" name="fee" min="0" step="1" inputmode="numeric" value="'+esc(r?r.fee:'')+'"></label><span></span>')+
+      '<label class="ldg-f">입금일<input type="date" name="date" required value="'+esc((r&&r.date)||today())+'"></label>'+
+      '<label class="ldg-f">입금액 (원)<input type="number" name="amount" min="0" step="1" required inputmode="numeric" value="'+esc(r?r.amount:'')+'"></label>'+
+      '<label class="ldg-f">입금자명<input name="payer" maxlength="80" placeholder="통장에 찍힌 이름" value="'+esc((r&&r.payer)||'')+'"></label>'+
+      '<label class="ldg-f">항목<select name="item">'+ITEMS.map(t=>'<option'+(((r&&r.item)||'캠프비')===t?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
+      '<label class="ldg-f full">학생 연결<select name="student_id">'+stuOpts+'</select><span class="hint" data-shint></span></label>'+
+      '<label class="ldg-f">소개처<input name="ref_name" maxlength="80" placeholder="학생 기준 자동" value="'+esc((r&&r.ref_name)||'')+'"></label>'+
+      '<label class="ldg-f">소개 수수료 (원)<input type="number" name="ref_fee" min="0" step="1" inputmode="numeric" placeholder="학생 기준 자동" value="'+esc(r&&r.ref_fee!=null?r.ref_fee:'')+'"></label>'+
       '<label class="ldg-f full">메모<textarea name="memo" maxlength="500">'+esc((r&&r.memo)||'')+'</textarea></label></div>'+
       '<div class="ldg-err" data-err></div>'+
       '<div class="ldg-foot">'+(r?'<button type="button" class="ldg-btn del" data-del="'+esc(r.id)+'">삭제</button>':'')+'<button type="button" class="ldg-btn" data-close>취소</button><button type="submit" class="ldg-btn pri">저장</button></div></form>';
     m.classList.add('on');
     const f=m.querySelector('form');
-    const hint=()=>{const h=f.querySelector('[data-shint]');if(!h)return;const s=stuOf(f.student_id.value);h.className='hint'+(s?' ok':'');
+    const hint=()=>{const h=f.querySelector('[data-shint]');const s=S.stu.find(x=>x.id===f.student_id.value);h.className='hint'+(s?' ok':'');
       h.textContent=s?('저장하면 '+s.name+' 학생 결제에 '+(f.item.value||'')+' 입금으로 반영돼요'+(s.referrer?' · 소개 '+s.referrer+(Number(s.ref_fee)?' '+won(s.ref_fee)+'원 (첫 입금에만)':' · 수수료 없음'):'')):'학생을 고르지 않으면 장부에만 남아요'};
-    if(f.student_id){f.student_id.addEventListener('change',hint);f.item.addEventListener('change',hint);hint()}
+    f.student_id.addEventListener('change',hint);f.item.addEventListener('change',hint);hint();
     setTimeout(()=>{const a=f.querySelector(r?'[name=amount]':'[name=date]');a&&a.focus()},40);
-    f.addEventListener('submit',async e=>{e.preventDefault();const g=n=>f[n]?String(f[n].value).trim():'';const num=n=>g(n)===''?null:Math.max(0,Number(g(n))||0);
-      const v={kind,date:g('date'),amount:num('amount')??0,memo:g('memo')||null};
-      if(i){Object.assign(v,{payer:g('payer')||null,item:g('item')||null,student_id:g('student_id')||null,ref_name:g('ref_name')||null,ref_fee:num('ref_fee')})}
-      else v.fee=num('fee')??0;
+    f.addEventListener('submit',async e=>{e.preventDefault();const g=n=>String(f[n].value).trim();const num=n=>g(n)===''?null:Math.max(0,Number(g(n))||0);
+      const v={kind:'in',date:g('date'),amount:num('amount')??0,memo:g('memo')||null,payer:g('payer')||null,item:g('item')||null,student_id:g('student_id')||null,ref_name:g('ref_name')||null,ref_fee:num('ref_fee')};
       if(!v.date||!(v.amount>0)){f.querySelector('[data-err]').textContent='날짜와 금액을 확인해 주세요.';return}
       const bt=f.querySelector('[type=submit]');bt.disabled=true;
       const res=r?await sb.from('into_ledger').update(v).eq('id',r.id):await sb.from('into_ledger').insert(v);
       bt.disabled=false;
       if(res.error){f.querySelector('[data-err]').textContent='저장하지 못했어요: '+res.error.message;return}
-      m.classList.remove('on');if(o.onChange)o.onChange();await load();});
+      m.classList.remove('on');await changed()});
   }
-  function csv(){const v=S.view;if(!v)return;
-    const head=['입금일자','입금자명','학생','항목','입금액','소개처','소개수수료','출금일자','미국본부','해외송금수수료','미결제','메모'];
-    const lines=v.list.map(x=>{const r=x.r,i=r.kind==='in';return [i?r.date:'',i?(r.payer||''):'',i&&x.s?x.s.name:'',i?(r.item||''):'',i?r.amount:'',i?x.refName:'',i?x.refFee:'',i?'':r.date,i?'':r.amount,i?'':(r.fee||0),x.bal,r.memo||'']});
-    lines.push(['합계','','','',v.tin,'',v.tref,'',v.tout,v.tfee,v.due,'']);
-    const q=c=>{const s=String(c??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+  // 미국 송금: 아직 안 보낸 학생을 골라 → 합계가 보내야 할 금액
+  function outForm(r){
+    const m=modal();const mine={};for(const a of ((r&&r.alloc)||[]))mine[a.student_id]=(mine[a.student_id]||0)+Number(a.amount);
+    const cand=S.split.map(x=>({x,amt:left(x)+(mine[x.id]||0)})).filter(c=>c.amt>0||mine[c.x.id]);
+    for(const id of Object.keys(mine))if(!cand.some(c=>c.x.id===id))cand.push({x:{id,name:nameOf(id),program:'',remit:mine[id],remitted:0},amt:mine[id]});
+    const groups=[...new Set(cand.map(c=>c.x.program||'(프로그램 없음)'))];
+    m.innerHTML='<form class="ldg-box wide" data-form="out"><h3>'+(r?'미국 송금 고치기':'미국 송금')+'</h3><p class="sub">이번에 보내는 학생을 고르면 보낼 금액이 합계로 나와요. 저장하면 그 학생들은 ‘송금 완료’가 돼요.</p>'+
+      (cand.length?'<div class="ldg-pick">'+groups.map(g=>{const cs=cand.filter(c=>(c.x.program||'(프로그램 없음)')===g);
+        return '<div class="ph"><span>'+esc(g)+' · '+cs.length+'명</span><button type="button" data-allg="'+esc(g)+'">모두 선택</button></div>'+
+          cs.map(c=>'<label class="'+(mine[c.x.id]?'on':'')+'"><input type="checkbox" data-pick="'+esc(c.x.id)+'" data-g="'+esc(g)+'" data-amt="'+c.amt+'"'+(mine[c.x.id]?' checked':'')+'><span class="nm"><b>'+esc(c.x.name)+'</b><small>받은 캠프비 '+won(c.x.received||0)+(Number(c.x.remitted)&&!mine[c.x.id]?' · 이미 '+won(c.x.remitted)+' 보냄':'')+'</small></span><span class="am">'+won(c.amt)+'<small>보낼 금액</small></span></label>').join('')}).join('')+'</div>'
+       :'<div class="ldg-empty" style="padding:16px">지금 미국으로 보낼 학생이 없어요. (학생 연결 없이 금액만 적어도 돼요)</div>')+
+      '<div class="ldg-total"><span data-cnt>선택 0명</span><b data-tot>0원</b></div>'+
+      '<div class="ldg-g">'+
+      '<label class="ldg-f">송금일<input type="date" name="date" required value="'+esc((r&&r.date)||today())+'"></label>'+
+      '<label class="ldg-f">미국본부로 보낸 금액 (원)<input type="number" name="amount" min="0" step="1" required inputmode="numeric" value="'+esc(r?r.amount:'')+'"><span class="hint" data-ahint>고른 학생 합계가 자동으로 들어가요</span></label>'+
+      '<label class="ldg-f">해외송금 수수료 (원)<input type="number" name="fee" min="0" step="1" inputmode="numeric" value="'+esc(r?r.fee:'')+'"></label>'+
+      '<label class="ldg-f">메모<input name="memo" maxlength="300" value="'+esc((r&&r.memo)||'')+'"></label></div>'+
+      '<div class="ldg-err" data-err></div>'+
+      '<div class="ldg-foot">'+(r?'<button type="button" class="ldg-btn del" data-del="'+esc(r.id)+'">삭제</button>':'')+'<button type="button" class="ldg-btn" data-close>취소</button><button type="submit" class="ldg-btn pri">저장</button></div></form>';
+    m.classList.add('on');
+    const f=m.querySelector('form');let touched=!!r;
+    const picks=()=>[...f.querySelectorAll('[data-pick]:checked')];
+    const sync=()=>{const p=picks(),t=p.reduce((a,c)=>a+Number(c.dataset.amt),0);
+      f.querySelector('[data-cnt]').textContent='선택 '+p.length+'명';f.querySelector('[data-tot]').textContent=won(t)+'원';
+      f.querySelectorAll('[data-pick]').forEach(c=>c.closest('label').classList.toggle('on',c.checked));
+      if(!touched)f.amount.value=t||'';
+      const a=Number(f.amount.value)||0,h=f.querySelector('[data-ahint]');h.textContent=p.length&&a!==t?'고른 학생 합계 '+won(t)+'원과 '+won(Math.abs(a-t))+'원 달라요':'고른 학생 합계가 자동으로 들어가요';h.className='hint'+(p.length&&a===t?' ok':'')};
+    f.addEventListener('change',e=>{if(e.target.matches('[data-pick]'))sync()});
+    f.addEventListener('click',e=>{const b=e.target.closest('[data-allg]');if(!b)return;const cs=[...f.querySelectorAll('[data-pick][data-g="'+CSS_esc(b.dataset.allg)+'"]')];const on=!cs.every(c=>c.checked);cs.forEach(c=>c.checked=on);sync()});
+    f.amount.addEventListener('input',()=>{touched=f.amount.value!=='';sync()});
+    sync();
+    f.addEventListener('submit',async e=>{e.preventDefault();const g=n=>String(f[n].value).trim();const num=n=>g(n)===''?null:Math.max(0,Number(g(n))||0);
+      const alloc=picks().map(c=>({student_id:c.dataset.pick,amount:Number(c.dataset.amt)}));
+      const v={kind:'out',date:g('date'),amount:num('amount')??0,fee:num('fee')??0,memo:g('memo')||null,alloc};
+      if(!v.date||!(v.amount>0)){f.querySelector('[data-err]').textContent='송금일과 보낸 금액을 확인해 주세요.';return}
+      const bt=f.querySelector('[type=submit]');bt.disabled=true;
+      const res=r?await sb.from('into_ledger').update(v).eq('id',r.id):await sb.from('into_ledger').insert(v);
+      bt.disabled=false;
+      if(res.error){f.querySelector('[data-err]').textContent='저장하지 못했어요: '+res.error.message;return}
+      m.classList.remove('on');await changed()});
+  }
+  const CSS_esc=s=>String(s).replace(/["\\]/g,'\\$&');
+  function csv(){
+    const q=c=>{const s=String(c??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};let head,lines,name;
+    if(S.tab==='split'){head=['프로그램','학생','학부모','받은 캠프비','소개처','소개 수수료','소개 수수료 상태','인투유학','인투유학 상태','미국 송금','송금한 금액','송금일'];
+      lines=S.split.map(x=>[x.program||'',x.name,x.parent||'',x.received,x.ref_name||'',x.ref_fee,x.ref_status||'',x.mk_fee,x.mk_status||'',x.remit,x.remitted,x.remit_paid_at||'']);name='분배_송금_'+today()}
+    else{const all=calc().filter(x=>!S.month||String(x.r.date).slice(0,7)===S.month);
+      head=['입금일자','입금자명','학생','항목','입금액','소개처','소개수수료','출금일자','미국본부','해외송금수수료','송금 학생','미결제','메모'];
+      lines=all.map(x=>{const r=x.r,i=r.kind==='in';return [i?r.date:'',i?(r.payer||''):'',i&&x.s?x.s.name:'',i?(r.item||''):'',i?r.amount:'',i?x.refName:'',i?x.refFee:'',i?'':r.date,i?'':r.amount,i?'':(r.fee||0),i?'':(r.alloc||[]).map(a=>nameOf(a.student_id)).join(' · '),x.bal,r.memo||'']});
+      name='인투유학_거래내역_'+(S.month||today())}
     const blob=new Blob(['\ufeff'+[head,...lines].map(l=>l.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='인투유학_거래내역_'+(S.month||today())+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);}
-  function printIt(){const t=root().querySelector('.ldg-t');if(!t)return;const w=window.open('','_blank');if(!w)return;
-    w.document.write('<!doctype html><meta charset="utf-8"><title>인투유학 한국본부 / 미국본부간 거래 내역서</title><style>body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;margin:24px;color:#111}h1{text-align:center;font-size:20px;margin:0 0 4px}p{text-align:right;margin:0 0 10px;font-size:12px}table{width:100%;border-collapse:collapse;font-size:11.5px}th,td{border:1px solid #333;padding:5px 6px;white-space:nowrap}th{background:#f1f3f6}.r{text-align:right}.tag{margin-left:4px;font-size:10px;color:#555}.tag:before{content:"("}.tag:after{content:")"}small{margin-left:4px;color:#555}tfoot td{font-weight:700}.neg{color:#c00}</style>'+
-      '<h1>인투유학 한국본부 / 미국본부간 거래 내역서</h1><p>'+(S.month?S.month.replace('-','년 ')+'월 · ':'')+today().replace(/-/g,'.')+'</p>'+t.outerHTML);
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);}
+  function printIt(){const t=root().querySelector('[data-print-t]');if(!t)return;const w=window.open('','_blank');if(!w)return;
+    const c=t.cloneNode(true);c.querySelectorAll('input').forEach(i=>{i.replaceWith(document.createTextNode(won(i.value)))});c.querySelectorAll('button').forEach(b=>{if(b.matches('.ldg-open'))b.remove();else b.replaceWith(document.createTextNode(' '+b.textContent))});
+    const title=S.tab==='split'?'학생별 분배 · 송금 현황':'인투유학 한국본부 / 미국본부간 거래 내역서';
+    w.document.write('<!doctype html><meta charset="utf-8"><title>'+title+'</title><style>body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;margin:24px;color:#111}h1{text-align:center;font-size:20px;margin:0 0 4px}p{text-align:right;margin:0 0 10px;font-size:12px}table{width:100%;border-collapse:collapse;font-size:11.5px}th,td{border:1px solid #333;padding:5px 6px;white-space:nowrap}th{background:#f1f3f6}.r{text-align:right}.ldg-tag{margin-left:4px;font-size:10px;color:#555}.sub{display:block;font-size:10px;color:#555}small{margin-left:4px;color:#555}tfoot td,.gh td{font-weight:700}.gh td{background:#f6f7f9}.neg{color:#c00}</style>'+
+      '<h1>'+title+'</h1><p>'+(S.tab!=='split'&&S.month?S.month.replace('-','년 ')+'월 · ':'')+today().replace(/-/g,'.')+'</p>'+c.outerHTML);
     w.document.close();setTimeout(()=>{w.focus();w.print()},300);}
+  async function setSplit(sid,k,amount,paid){
+    const res=await sb.rpc('into_split_set',{p_student:sid,p_kind:k,p_amount:amount,p_paid:paid});
+    if(res.error){alert('저장하지 못했어요: '+res.error.message);return}
+    await changed();
+  }
 
   el.onclick=async e=>{
-    const n=e.target.closest('[data-new]');if(n)return form(null,n.dataset.new);
+    const tb=e.target.closest('[data-tab]');if(tb){S.tab=tb.dataset.tab;S.q='';try{localStorage.setItem('ldg-tab',S.tab)}catch(_){}draw();return}
+    const n=e.target.closest('[data-new]');if(n)return n.dataset.new==='in'?inForm(null):outForm(null);
     if(e.target.closest('[data-csv]'))return csv();
     if(e.target.closest('[data-print]'))return printIt();
-    if(e.target.closest('[data-close]')||e.target.matches('[data-modal]')){root().querySelector('[data-modal]').classList.remove('on');return}
-    const d=e.target.closest('[data-del]');if(d){if(!confirm('이 기록을 삭제할까요?\n(학생에 연결된 입금이면 장부가 만든 학생 결제 기록도 함께 지워져요)'))return;
+    const op=e.target.closest('[data-open]');if(op){if(o.onOpen)o.onOpen(op.dataset.open);return}
+    const pd=e.target.closest('[data-paid]');if(pd){const on=pd.dataset.on==='1';
+      if(on&&!confirm('지급 완료를 취소하고 ‘대기’로 돌릴까요?'))return;
+      pd.disabled=true;return setSplit(pd.dataset.sid,pd.dataset.paid,null,!on)}
+    if(e.target.closest('[data-close]')||e.target.matches('[data-modal]')){modal().classList.remove('on');return}
+    const d=e.target.closest('[data-del]');if(d){const r=S.rows.find(x=>x.id===d.dataset.del);
+      if(!confirm(r&&r.kind==='out'?'이 송금 기록을 삭제할까요?\n(포함된 학생들은 다시 ‘송금 대기’가 돼요)':'이 입금 기록을 삭제할까요?\n(장부가 만든 학생 결제 기록도 함께 지워져요)'))return;
       const res=await sb.from('into_ledger').delete().eq('id',d.dataset.del);if(res.error){alert('삭제하지 못했어요: '+res.error.message);return}
-      root().querySelector('[data-modal]').classList.remove('on');if(o.onChange)o.onChange();return load()}
-    const row=e.target.closest('tr[data-id],.ldg-c[data-id]');if(row&&!e.target.closest('.ldg-box')){const r=S.rows.find(x=>x.id===row.dataset.id);if(r)form(r)}
+      modal().classList.remove('on');return changed()}
+    if(e.target.closest('.ldg-box'))return;
+    const row=e.target.closest('tr[data-id],.ldg-c[data-id]');if(row){const r=S.rows.find(x=>x.id===row.dataset.id);if(r)(r.kind==='in'?inForm:outForm)(r)}
   };
-  el.onchange=e=>{if(e.target.matches('[data-month]')){S.month=e.target.value;draw()}};
+  el.onchange=e=>{
+    if(e.target.matches('[data-month]')){S.month=e.target.value;draw();return}
+    if(e.target.matches('[data-prog]')){S.prog=e.target.value;draw();return}
+    const a=e.target.closest('[data-amt][data-sid]');if(a){const x=S.split.find(s=>s.id===a.dataset.sid);if(!x)return;
+      const k=a.dataset.amt,v=Math.max(0,Number(a.value)||0),st=k==='ref'?x.ref_status:x.mk_status;
+      if(v===Number(k==='ref'?x.ref_fee:x.mk_fee))return;
+      setSplit(x.id,k,v,st==='지급 완료'||st==='완료')}
+  };
+  el.onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('[data-amt][data-sid]')){e.preventDefault();e.target.blur()}};
   el.oninput=e=>{if(e.target.matches('[data-q]')){S.q=e.target.value;const pos=e.target.selectionStart;draw();const i=root().querySelector('[data-q]');if(i){i.focus();try{i.setSelectionRange(pos,pos)}catch(_){}}}};
   load();
   return {reload:load};

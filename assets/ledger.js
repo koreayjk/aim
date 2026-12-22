@@ -79,6 +79,9 @@ const CSS=`
 .ldg-pick .nm b{font-weight:600}.ldg-pick .nm small{display:block;color:var(--ldg-muted);font-size:.76rem}
 .ldg-pick .am{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
 .ldg-pick .am small{display:block;font-weight:400;color:var(--ldg-muted);font-size:.72rem}
+.ldg-pick .am input{width:118px;height:34px;border:1px solid #d6dce6;border-radius:8px;padding:0 8px;font:inherit;font-size:.9rem;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;background:#fff}
+.ldg-pick label:not(.on) .am input{color:var(--ldg-muted);font-weight:400}
+.ldg-chk{display:flex;align-items:flex-start;gap:8px;font-size:.84rem;color:var(--ldg-ink);cursor:pointer;margin-top:2px}.ldg-chk input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--ldg-navy)}
 .ldg-total{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:#f1f5fc;margin-bottom:12px}
 .ldg-total span{color:var(--ldg-muted);font-size:.84rem}.ldg-total b{font-size:1.3rem;color:var(--ldg-navy);font-variant-numeric:tabular-nums}
 .ldg-foot{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
@@ -216,6 +219,7 @@ function mount(el,o){
       '<label class="ldg-f">입금자명<input name="payer" maxlength="80" placeholder="통장에 찍힌 이름" value="'+esc((r&&r.payer)||'')+'"></label>'+
       '<label class="ldg-f">항목<select name="item">'+ITEMS.map(t=>'<option'+(((r&&r.item)||'캠프비')===t?' selected':'')+'>'+t+'</option>').join('')+'</select></label>'+
       '<label class="ldg-f full">학생 연결<select name="student_id">'+stuOpts+'</select><span class="hint" data-shint></span></label>'+
+      '<label class="ldg-chk full" style="grid-column:1/-1"><input type="checkbox" name="pay_sync"'+((r?r.pay_sync!==false:true)?' checked':'')+'><span>학생 결제에도 기록 <small style="color:var(--ldg-muted)">(끄면 이름만 연결 — 지난 내역이나 금액이 다를 때)</small></span></label>'+
       '<label class="ldg-f">소개처<input name="ref_name" maxlength="80" placeholder="학생 기준 자동" value="'+esc((r&&r.ref_name)||'')+'"></label>'+
       '<label class="ldg-f">소개 수수료 (원)<input type="number" name="ref_fee" min="0" step="1" inputmode="numeric" placeholder="학생 기준 자동" value="'+esc(r&&r.ref_fee!=null?r.ref_fee:'')+'"></label>'+
       '<label class="ldg-f full">메모<textarea name="memo" maxlength="500">'+esc((r&&r.memo)||'')+'</textarea></label></div>'+
@@ -223,12 +227,12 @@ function mount(el,o){
       '<div class="ldg-foot">'+(r?'<button type="button" class="ldg-btn del" data-del="'+esc(r.id)+'">삭제</button>':'')+'<button type="button" class="ldg-btn" data-close>취소</button><button type="submit" class="ldg-btn pri">저장</button></div></form>';
     m.classList.add('on');
     const f=m.querySelector('form');
-    const hint=()=>{const h=f.querySelector('[data-shint]');const s=S.stu.find(x=>x.id===f.student_id.value);h.className='hint'+(s?' ok':'');
-      h.textContent=s?('저장하면 '+s.name+' 학생 결제에 '+(f.item.value||'')+' 입금으로 반영돼요'+(s.referrer?' · 소개 '+s.referrer+(Number(s.ref_fee)?' '+won(s.ref_fee)+'원 (첫 입금에만)':' · 수수료 없음'):'')):'학생을 고르지 않으면 장부에만 남아요'};
-    f.student_id.addEventListener('change',hint);f.item.addEventListener('change',hint);hint();
+    const hint=()=>{const h=f.querySelector('[data-shint]');const s=S.stu.find(x=>x.id===f.student_id.value);h.className='hint'+(s?' ok':'');f.pay_sync.closest('label').style.display=s?'':'none';
+      h.textContent=s?((f.pay_sync.checked?'저장하면 '+s.name+' 학생 결제에 '+(f.item.value||'')+' 입금으로 반영돼요':s.name+' 학생에 이름만 연결돼요 (학생 결제는 그대로)')+(s.referrer?' · 소개 '+s.referrer+(Number(s.ref_fee)?' '+won(s.ref_fee)+'원 (첫 입금에만)':' · 수수료 없음'):'')):'학생을 고르지 않으면 장부에만 남아요'};
+    f.student_id.addEventListener('change',hint);f.item.addEventListener('change',hint);f.pay_sync.addEventListener('change',hint);hint();
     setTimeout(()=>{const a=f.querySelector(r?'[name=amount]':'[name=date]');a&&a.focus()},40);
     f.addEventListener('submit',async e=>{e.preventDefault();const g=n=>String(f[n].value).trim();const num=n=>g(n)===''?null:Math.max(0,Number(g(n))||0);
-      const v={kind:'in',date:g('date'),amount:num('amount')??0,memo:g('memo')||null,payer:g('payer')||null,item:g('item')||null,student_id:g('student_id')||null,ref_name:g('ref_name')||null,ref_fee:num('ref_fee')};
+      const v={kind:'in',date:g('date'),amount:num('amount')??0,memo:g('memo')||null,payer:g('payer')||null,item:g('item')||null,student_id:g('student_id')||null,ref_name:g('ref_name')||null,ref_fee:num('ref_fee'),pay_sync:!!f.pay_sync.checked};
       if(!v.date||!(v.amount>0)){f.querySelector('[data-err]').textContent='날짜와 금액을 확인해 주세요.';return}
       const bt=f.querySelector('[type=submit]');bt.disabled=true;
       const res=r?await sb.from('into_ledger').update(v).eq('id',r.id):await sb.from('into_ledger').insert(v);
@@ -245,9 +249,9 @@ function mount(el,o){
     m.innerHTML='<form class="ldg-box wide" data-form="out"><h3>'+(r?'미국 송금 고치기':'미국 송금')+'</h3><p class="sub">이번에 보내는 학생을 고르면 보낼 금액이 합계로 나와요. 저장하면 그 학생들은 ‘송금 완료’가 돼요.</p>'+
       (cand.length?'<div class="ldg-pick">'+groups.map(g=>{const cs=cand.filter(c=>(c.x.program||'(프로그램 없음)')===g);
         return '<div class="ph"><span>'+esc(g)+' · '+cs.length+'명</span><button type="button" data-allg="'+esc(g)+'">모두 선택</button></div>'+
-          cs.map(c=>'<label class="'+(mine[c.x.id]?'on':'')+'"><input type="checkbox" data-pick="'+esc(c.x.id)+'" data-g="'+esc(g)+'" data-amt="'+c.amt+'"'+(mine[c.x.id]?' checked':'')+'><span class="nm"><b>'+esc(c.x.name)+'</b><small>받은 캠프비 '+won(c.x.received||0)+(Number(c.x.remitted)&&!mine[c.x.id]?' · 이미 '+won(c.x.remitted)+' 보냄':'')+'</small></span><span class="am">'+won(c.amt)+'<small>보낼 금액</small></span></label>').join('')}).join('')+'</div>'
+          cs.map(c=>{const sug=mine[c.x.id]?mine[c.x.id]:c.amt;return '<label class="'+(mine[c.x.id]?'on':'')+'"><input type="checkbox" data-pick="'+esc(c.x.id)+'" data-g="'+esc(g)+'"'+(mine[c.x.id]?' checked':'')+'><span class="nm"><b>'+esc(c.x.name)+'</b><small>받은 캠프비 '+won(c.x.received||0)+(Number(c.x.remitted)&&!mine[c.x.id]?' · 이미 '+won(c.x.remitted)+' 보냄':'')+(Number(left(c.x))>0?' · 남은 '+won(left(c.x)+(mine[c.x.id]||0)):'')+'</small></span><span class="am"><input type="number" min="0" step="1" inputmode="numeric" data-pamt="'+esc(c.x.id)+'" value="'+sug+'" aria-label="'+esc(c.x.name)+' 보낼 금액"><small>이 학생 몫</small></span></label>'}).join('')}).join('')+'</div>'
        :'<div class="ldg-empty" style="padding:16px">지금 미국으로 보낼 학생이 없어요. (학생 연결 없이 금액만 적어도 돼요)</div>')+
-      '<div class="ldg-total"><span data-cnt>선택 0명</span><b data-tot>0원</b></div>'+
+      '<div class="ldg-total"><span data-cnt>선택 0명</span><b data-tot>0원</b></div><p class="ldg-note" style="margin:-6px 0 12px">학생 몫 금액은 고칠 수 있어요. 일부만 보냈거나 여러 학생 돈을 섞어 보냈을 때 나눠서 적으면 돼요.</p>'+
       '<div class="ldg-g">'+
       '<label class="ldg-f">송금일<input type="date" name="date" required value="'+esc((r&&r.date)||today())+'"></label>'+
       '<label class="ldg-f">미국본부로 보낸 금액 (원)<input type="number" name="amount" min="0" step="1" required inputmode="numeric" value="'+esc(r?r.amount:'')+'"><span class="hint" data-ahint>고른 학생 합계가 자동으로 들어가요</span></label>'+
@@ -258,17 +262,19 @@ function mount(el,o){
     m.classList.add('on');
     const f=m.querySelector('form');let touched=!!r;
     const picks=()=>[...f.querySelectorAll('[data-pick]:checked')];
-    const sync=()=>{const p=picks(),t=p.reduce((a,c)=>a+Number(c.dataset.amt),0);
+    const amtOf=c=>Math.max(0,Number((f.querySelector('[data-pamt="'+CSS_esc(c.dataset.pick)+'"]')||{}).value)||0);
+    const sync=()=>{const p=picks(),t=p.reduce((a,c)=>a+amtOf(c),0);
       f.querySelector('[data-cnt]').textContent='선택 '+p.length+'명';f.querySelector('[data-tot]').textContent=won(t)+'원';
       f.querySelectorAll('[data-pick]').forEach(c=>c.closest('label').classList.toggle('on',c.checked));
       if(!touched)f.amount.value=t||'';
       const a=Number(f.amount.value)||0,h=f.querySelector('[data-ahint]');h.textContent=p.length&&a!==t?'고른 학생 합계 '+won(t)+'원과 '+won(Math.abs(a-t))+'원 달라요':'고른 학생 합계가 자동으로 들어가요';h.className='hint'+(p.length&&a===t?' ok':'')};
     f.addEventListener('change',e=>{if(e.target.matches('[data-pick]'))sync()});
+    f.addEventListener('input',e=>{const a=e.target.closest('[data-pamt]');if(!a)return;const cb=f.querySelector('[data-pick="'+CSS_esc(a.dataset.pamt)+'"]');if(cb&&!cb.checked)cb.checked=true;sync()});
     f.addEventListener('click',e=>{const b=e.target.closest('[data-allg]');if(!b)return;const cs=[...f.querySelectorAll('[data-pick][data-g="'+CSS_esc(b.dataset.allg)+'"]')];const on=!cs.every(c=>c.checked);cs.forEach(c=>c.checked=on);sync()});
     f.amount.addEventListener('input',()=>{touched=f.amount.value!=='';sync()});
     sync();
     f.addEventListener('submit',async e=>{e.preventDefault();const g=n=>String(f[n].value).trim();const num=n=>g(n)===''?null:Math.max(0,Number(g(n))||0);
-      const alloc=picks().map(c=>({student_id:c.dataset.pick,amount:Number(c.dataset.amt)}));
+      const alloc=picks().map(c=>({student_id:c.dataset.pick,amount:amtOf(c)})).filter(a=>a.amount>0);
       const v={kind:'out',date:g('date'),amount:num('amount')??0,fee:num('fee')??0,memo:g('memo')||null,alloc};
       if(!v.date||!(v.amount>0)){f.querySelector('[data-err]').textContent='송금일과 보낸 금액을 확인해 주세요.';return}
       const bt=f.querySelector('[type=submit]');bt.disabled=true;

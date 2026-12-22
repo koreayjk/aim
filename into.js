@@ -112,6 +112,33 @@ function css(){
 #intoView .iv-bar .sp{flex:1}
 #intoView .iv-btn{height:38px;padding:0 15px;border-radius:9px;border:0;background:var(--camp);color:#ffffff;font-weight:600;white-space:nowrap}
 #intoView .iv-ghost,#iv-drawer .iv-ghost,.iv-modal .iv-ghost{height:38px;padding:0 13px;border-radius:9px;border:1px solid var(--line2);background:transparent;color:var(--ink);font-weight:600;white-space:nowrap}
+#intoView .iv-money{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:12px}
+#intoView .iv-mh{margin:0 0 10px;font-size:.82rem;font-weight:700;color:var(--muted)}#intoView .iv-mh span{font-weight:600;font-size:.74rem;background:var(--soft,#f2f4f7);border-radius:6px;padding:2px 8px;margin-left:6px}
+#intoView .iv-mh2{margin:16px 0 8px;font-size:.82rem;font-weight:700;color:var(--muted)}
+#intoView .iv-flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px}
+#intoView .iv-flow .fb{border-radius:14px;padding:12px 16px;min-width:0}
+#intoView .iv-flow .fb small{display:block;font-size:.8rem;color:var(--muted);margin-bottom:3px}
+#intoView .iv-flow .fb b{display:block;font-size:1.45rem;font-variant-numeric:tabular-nums;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#intoView .iv-flow .fb span{display:block;font-size:.76rem;color:var(--muted);margin-top:3px}
+#intoView .iv-flow .in{background:#f1f5fc}#intoView .iv-flow .in b{color:#2C4C8C}
+#intoView .iv-flow .out{background:#fbf3ea}#intoView .iv-flow .out b{color:#a8641a}
+#intoView .iv-flow .keep{background:#eaf6ef}#intoView .iv-flow .keep b{color:#1f7a4d}
+#intoView .iv-flow .keep.neg{background:#fdeceb}#intoView .iv-flow .keep.neg b{color:#c8412f}
+#intoView .iv-flow .op{font-style:normal;font-size:1.3rem;color:var(--muted);font-weight:300}
+#intoView .iv-mbar{display:flex;height:30px;border-radius:9px;overflow:hidden;background:#eef1f5}
+#intoView .iv-mbar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.72rem;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;min-width:0}
+#intoView .iv-mleg{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px}
+#intoView .iv-mleg div{font-size:.78rem;color:var(--muted);min-width:0}#intoView .iv-mleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#intoView .iv-mleg b{display:block;color:var(--ink);font-size:.95rem;font-variant-numeric:tabular-nums;margin-top:2px}
+#intoView .iv-mleg em{display:block;font-style:normal;font-size:.72rem;color:var(--muted);margin-top:1px}
+#intoView .iv-todo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+#intoView .iv-todo button{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 14px;font:inherit;color:var(--ink);cursor:pointer;min-width:0}
+#intoView .iv-todo small{display:block;font-size:.78rem;color:var(--muted)}#intoView .iv-todo b{font-variant-numeric:tabular-nums;font-size:1.02rem}
+#intoView .iv-todo em{font-style:normal;font-size:.74rem;font-weight:700;color:#2C4C8C;white-space:nowrap}
+#intoView .iv-todo .ok b{color:#1f7a4d}#intoView .iv-todo .ok em{color:#1f7a4d}
+#intoView .iv-todo .warn{background:#fffaf2;border-color:#f1d9b6}#intoView .iv-todo .warn b{color:#a8641a}
+#intoView .iv-mwarn{margin:0 0 12px;font-size:.84rem;color:#a8641a;background:#fff7ec;border:1px solid #f1d9b6;border-radius:12px;padding:10px 14px}
+@media(max-width:860px){#intoView .iv-flow{grid-template-columns:1fr}#intoView .iv-flow .op{display:none}#intoView .iv-todo{grid-template-columns:1fr 1fr}#intoView .iv-todo button{flex-direction:column;align-items:flex-start}#intoView .iv-mleg{grid-template-columns:1fr 1fr}#intoView .iv-mbar i{font-size:0}#intoView .iv-money{padding:14px}}
 #intoView .iv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 #intoView .iv-stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
 #intoView .iv-stat b{display:block;font-size:1.6rem;letter-spacing:-.02em}
@@ -963,8 +990,35 @@ function renderFin(){
   const spent=EF.reduce((a,x)=>madd(a,x.currency,x.amount),M());madd(spent,'KRW',comCost(CF));const profit=mminus(allR,spent);
   const hasUSD=payments.some(p=>sids.has(p.student_id)&&cu(p.currency)==='USD')||EF.some(x=>cu(x.currency)==='USD');
   const due=CF.filter(c=>c.status==='지급 예정'||c.status==='대기');const dueNet=due.reduce((a,c)=>a+Number(c.net_amount||0),0);
-  const head=pbar+'<div class="iv-stats"><div class="iv-stat"><b>'+mx(tc)+'</b><span>청구액</span></div><div class="iv-stat"><b>'+mx(tr)+'</b><span>입금 (환불 차감)</span></div><div class="iv-stat alert"><b>'+mx(td)+'</b><span>미수금</span></div><div class="iv-stat"><b>'+won(dueNet)+'</b><span>소개 수수료 지급 예정·대기</span></div>'+
-    '<div class="iv-stat"><b>'+mx(spent)+'</b><span>지출 + 커미션 비용</span></div><div class="iv-stat"><b style="color:'+((hasUSD?conv(profit)<0:mneg(profit))?'#c8412f':'#12936a')+'">'+mx(profit)+'</b><span>순이익 (입금 − 지출 − 커미션)</span></div></div>'+
+  // ── 돈 흐름 요약: 받은 돈 − 나간 돈 = 남는 돈 (모두 원화 환산) ──
+  const REGS=SF.filter(s=>REG_ST.includes(s.stage)||s.stage==='done'), SPL=REGS.map(s=>({s,...splitOf(s)}));
+  const recvK=conv(allR), sumBy=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+  const usdX=EF.filter(x=>cu(x.currency)==='USD'), usdTot=sumBy(usdX,x=>Number(x.amount||0)), usdCat={};usdX.forEach(x=>{const k=x.category||'기타';usdCat[k]=(usdCat[k]||0)+Number(x.amount||0)});
+  const krwCat={};EF.filter(x=>cu(x.currency)==='KRW').forEach(x=>{const k=x.category||'기타';krwCat[k]=(krwCat[k]||0)+Number(x.amount||0)});
+  const refT=sumBy(SPL,x=>x.hasRef?x.refCost:0), refPaid=sumBy(SPL,x=>x.hasRef&&x.c&&x.c.status==='지급 완료'?x.refCost:0), refLeftN=SPL.filter(x=>x.hasRef&&x.refCost>0&&!(x.c&&x.c.status==='지급 완료')).length;
+  const mkT=sumBy(SPL,x=>x.mkAmt), mkPaid=sumBy(SPL,x=>x.mk&&x.mk.status==='완료'?x.mkAmt:0), mkLeftN=SPL.filter(x=>x.mkAmt>0&&!(x.mk&&x.mk.status==='완료')).length;
+  const sentOf=id=>remitRows.reduce((t,r)=>t+(r.alloc||[]).filter(a=>a.student_id===id).reduce((u,a)=>u+Number(a.amount||0),0),0);
+  const rmLeftL=SPL.map(x=>Math.max(0,x.remit-sentOf(x.s.id))), rmLeft=rmLeftL.reduce((a,b)=>a+b,0), rmLeftN=rmLeftL.filter(v=>v>0).length;
+  const arrWait=remitRows.filter(r=>!r.arrived_at&&(!fp||(r.alloc||[]).some(a=>sids.has(a.student_id)))).length;
+  const segs=[];if(usdTot)segs.push({k:'미국 현지 비용',v:Math.round(usdTot*fx()),c:'#5b7bb8',d:usd(usdTot)+' · '+Object.entries(usdCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>esc(k)+' '+usd(v)).join(' · ')});
+  if(refT)segs.push({k:'소개 수수료',v:refT,c:'#d08a3c',d:'지급 '+won(refPaid)+' · 남음 '+won(refT-refPaid)});
+  if(mkT)segs.push({k:'인투유학 수수료',v:mkT,c:'#b78ad6',d:'지급 '+won(mkPaid)+' · 남음 '+won(mkT-mkPaid)});
+  const kc=['#8b98ad','#7aa6a0','#a3a07a','#a08aa8'];Object.entries(krwCat).sort((a,b)=>b[1]-a[1]).forEach(([k,v],i)=>segs.push({k:k,v,c:kc[i%kc.length],d:'원화 지출'}));
+  const costK=sumBy(segs,x=>x.v), keep=recvK-costK, base=Math.max(recvK,costK)||1, pct=v=>Math.round(v/base*1000)/10;
+  const noCharge=SF.filter(s=>payments.some(p=>p.student_id===s.id&&p.kind==='receipt'&&['캠프비','계약금','잔금',''].includes(p.item||''))&&!payments.some(p=>p.student_id===s.id&&p.kind==='charge'&&(p.item||'캠프비')==='캠프비'));
+  const payers=SF.filter(s=>payments.some(p=>p.student_id===s.id&&p.kind==='receipt')).length, dueK=conv(td);
+  const head=pbar+'<section class="iv-money"><p class="iv-mh">'+(fp?esc(fp)+' ':'전체 ')+'돈 흐름'+(usdTot||hasUSD?' <span>모두 원화로 환산 · $1 = ₩'+Number(fx()).toLocaleString('ko-KR')+'</span>':'')+'</p>'+
+    '<div class="iv-flow"><div class="fb in"><small>① 받은 돈</small><b>'+won(recvK)+'</b><span>'+(payers?'학부모 '+payers+'명 · ':'')+(dueK>0?'못 받은 돈 '+won(dueK):'받을 돈 다 받음')+'</span></div><i class="op">−</i>'+
+    '<div class="fb out"><small>② 나간 돈 (비용)</small><b>'+won(costK)+'</b><span>'+(segs.length?segs.map(x=>esc(x.k)).join(' · '):'아직 기록된 비용이 없어요')+'</span></div><i class="op">=</i>'+
+    '<div class="fb keep'+(keep<0?' neg':'')+'"><small>③ 남는 돈 (순이익)</small><b>'+won(keep)+'</b><span>'+(recvK>0?'받은 돈의 '+Math.round(keep/recvK*100)+'%':'')+'</span></div></div>'+
+    (recvK||costK?'<p class="iv-mh2">받은 돈 '+won(recvK)+'은 이렇게 나뉘어요</p><div class="iv-mbar">'+segs.map(x=>'<i style="width:'+pct(x.v)+'%;background:'+x.c+'" title="'+esc(x.k)+' '+won(x.v)+'">'+(pct(x.v)>=7?esc(x.k.replace(' 수수료',''))+' '+Math.round(pct(x.v))+'%':pct(x.v)>=4?Math.round(pct(x.v))+'%':'')+'</i>').join('')+(keep>0?'<i style="width:'+pct(keep)+'%;background:#2a9d63">'+(pct(keep)>=7?'순이익 '+Math.round(pct(keep))+'%':'')+'</i>':'')+'</div>'+
+      '<div class="iv-mleg">'+segs.map(x=>'<div><i style="background:'+x.c+'"></i>'+esc(x.k)+'<b>'+won(x.v)+'</b><em>'+x.d+'</em></div>').join('')+'<div><i style="background:'+(keep<0?'#c8412f':'#2a9d63')+'"></i>남는 돈<b style="color:'+(keep<0?'#c8412f':'#1f7a4d')+'">'+won(keep)+'</b><em>'+(recvK>0?'순이익 '+Math.round(keep/recvK*100)+'%':'')+'</em></div></div>':'')+
+    '</section>'+
+    '<div class="iv-todo"><button type="button" class="'+(dueK>0?'warn':'ok')+'" data-fm="pay"><span><small>못 받은 돈</small><b>'+won(dueK)+'</b></span><em>'+(dueK>0?'입금 · 미수 →':'✓ 다 받음')+'</em></button>'+
+    '<button type="button" class="'+(refT-refPaid>0?'warn':'ok')+'" data-fm="split"><span><small>줘야 할 소개 수수료</small><b>'+won(refT-refPaid)+'</b></span><em>'+(refLeftN?refLeftN+'명 →':'✓ 다 줌')+'</em></button>'+
+    '<button type="button" class="'+(mkT-mkPaid>0?'warn':'ok')+'" data-fm="split"><span><small>줘야 할 인투유학 수수료</small><b>'+won(mkT-mkPaid)+'</b></span><em>'+(mkLeftN?mkLeftN+'명 →':'✓ 다 줌')+'</em></button>'+
+    '<button type="button" class="'+(rmLeft>0||arrWait?'warn':'ok')+'" data-fm="split"><span><small>미국으로 아직 안 보낸 돈</small><b>'+won(rmLeft)+'</b></span><em>'+(rmLeftN?rmLeftN+'명':'')+(arrWait?(rmLeftN?' · ':'')+'도착 확인 '+arrWait+'건':'')+(rmLeftN||arrWait?' →':'✓ 다 보냄')+'</em></button></div>'+
+    (noCharge.length?'<div class="iv-mwarn">⚠ '+noCharge.map(s=>esc(s.name)).join('·')+'은 입금은 있는데 청구(캠프비) 기록이 없어요. ‘받을 돈’ 계산이 맞도록 입금 · 미수에서 청구를 넣어 주세요.</div>':'')+
     (hasUSD?'<div class="iv-prow" style="margin:-4px 0 12px"><label class="iv-muted" style="display:inline-flex;align-items:center;gap:6px">환율 $1 = ₩<input type="number" id="iv-fx" min="1" step="any" value="'+fx()+'" style="width:96px;height:32px;padding:0 8px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink)"></label>'+(window.AIM_FX?AIM_FX.note():'')+'<span class="iv-muted" style="font-size:.8rem">≈ 표시는 이 환율로 달러를 원화로 바꿔 더한 값입니다. IM Genesis 매출 현황의 환율과 같은 값을 씁니다.</span></div>':'')+
     '<div class="iv-prow" style="margin-bottom:12px"><div class="iv-seg2"><button type="button" data-fm="pay" class="'+(finMode==='pay'?'on':'')+'">입금 · 미수</button><button type="button" data-fm="com" class="'+(finMode==='com'?'on':'')+'">파트너 커미션</button><button type="button" data-fm="exp" class="'+(finMode==='exp'?'on':'')+'">지출</button><button type="button" data-fm="prog" class="'+(finMode==='prog'?'on':'')+'">프로그램별 순이익</button><button type="button" data-fm="split" class="'+(finMode==='split'?'on':'')+'">분배 · 송금</button></div>'+
     (finMode==='com'?'<button type="button" class="iv-btn" id="iv-cNew" style="margin-left:auto">+ 커미션 추가</button>':finMode==='exp'?'<button type="button" class="iv-btn" id="iv-xNew" style="margin-left:auto">+ 지출 기록</button>':finMode==='prog'?'<span class="iv-muted" style="margin-left:auto">학생의 ‘프로그램’과 지출의 ‘프로그램’ 이름으로 묶어 계산합니다.</span>':'<span class="iv-muted" style="margin-left:auto">학생 행의 ‘+ 기록’으로 청구·입금·환불을 남기세요.</span>')+'</div>';
@@ -976,7 +1030,7 @@ function renderFin(){
   }else if(finMode==='split'){
     // 분배·송금 = 인투유학 담당자 화면과 같은 장부 모듈 (assets/ledger.js): 학생별 분배 + 입금·송금 내역, 미국 송금은 학생을 골라 묶어서
     $('finV').innerHTML=head+'<div id="iv-splitHost"></div>';
-    if(window.LEDGER)LEDGER.mount($('splitHost'),{sb,title:'분배 · 송금',program:F.p||'',fixedProg:true,canConfirm:true,fx:()=>fx(),onOpen:id=>{setTab('board');openDrawer(id)},onChange:()=>{loadData().catch(()=>{})}});
+    if(window.LEDGER)LEDGER.mount($('splitHost'),{sb,title:'분배 · 송금',program:F.p||'',fixedProg:true,hideSum:true,canConfirm:true,fx:()=>fx(),onOpen:id=>{setTab('board');openDrawer(id)},onChange:()=>{loadData().catch(()=>{})}});
     else $('splitHost').innerHTML='<p class="iv-muted">화면을 불러오지 못했어요. 새로고침해 주세요.</p>';
   }else if(finMode==='exp'){
     $('finV').innerHTML=head+(expErr?'<p class="iv-muted" style="color:#c8412f;margin-bottom:8px">지출 표가 아직 없습니다 (DB 업데이트 42_into_expenses.sql 적용 필요).</p>':'')+
@@ -989,6 +1043,7 @@ function renderFin(){
     for(const s of SF){const lg=ledger(s.id);if(!lg.ps.length&&![...DOC_STAGES,'done'].includes(s.stage))continue;const o=g(s.program||'(프로그램 없음)');o.n++;o.c=mplus(o.c,lg.c);o.r=mplus(o.r,lg.r);o.due=mplus(o.due,lg.dueP)}
     for(const x of EF)madd(g(x.program||'공통 비용').x,x.currency,x.amount);
     for(const c of CF){if(c.status==='제외')continue;const s=SF.find(k=>k.id===c.student_id);madd(g(s?(s.program||'(프로그램 없음)'):'공통 비용').cm,'KRW',gross(c.net_amount))}
+    for(const s of SF){if(!(REG_ST.includes(s.stage)||s.stage==='done'))continue;const sp=splitOf(s);if(sp.mkAmt)madd(g(s.program||'(프로그램 없음)').cm,'KRW',sp.mkAmt)}   // 인투유학 수수료도 비용
     const keys=Object.keys(P).sort((a,b)=>(a==='공통 비용')-(b==='공통 비용')||a.localeCompare(b));
     const tot={n:0,c:M(),r:M(),due:M(),x:M(),cm:M()};for(const k of keys){const o=P[k];tot.n+=o.n;for(const f of ['c','r','due','x','cm'])tot[f]=mplus(tot[f],o[f])}
     const pctOf=(net,r)=>{ if(conv(r)<=0) return '-';   // 달러가 섞이면 환율로 합쳐서 한 번에 계산
@@ -998,7 +1053,7 @@ function renderFin(){
       return '<tr class="'+(b?'tot':'')+'"'+(b?' style="font-weight:700"':'')+'><td class="nm"><b>'+esc(k)+'</b>'+(k!=='공통 비용'&&o.n?'<span>학생 '+o.n+'명</span>':'')+'</td><td class="nw" data-l="청구" style="text-align:right">'+ms(o.c)+'</td><td class="nw" data-l="입금" style="text-align:right">'+ms(o.r)+'</td><td class="nw" data-l="미수" style="text-align:right">'+ms(o.due)+'</td><td class="nw" data-l="지출" style="text-align:right">'+ms(o.x)+'</td><td class="nw" data-l="커미션 비용" style="text-align:right">'+ms(o.cm)+'</td>'+
         '<td class="nw net" data-l="순이익" style="text-align:right;'+col(net)+'"><b>'+mx(net)+'</b></td><td class="nw" data-l="이익률" style="text-align:right">'+pctOf(net,o.r)+'</td><td class="nw" data-l="예상 순이익" style="text-align:right;'+col(exp)+'">'+mx(exp)+'</td></tr>'};
     $('finV').innerHTML=head+(expErr?'<p class="iv-muted" style="color:#c8412f;margin-bottom:8px">지출 표가 아직 없어 지출 0원으로 계산했습니다 (42_into_expenses.sql 적용 필요).</p>':'')+
-      '<div class="iv-tbox iv-progbox"><table class="iv-dt iv-progt"><thead><tr><th>프로그램</th><th style="text-align:right">청구</th><th style="text-align:right">입금</th><th style="text-align:right">미수</th><th style="text-align:right">지출</th><th style="text-align:right">커미션 비용</th><th style="text-align:right">순이익</th><th style="text-align:right">이익률</th><th style="text-align:right">예상 순이익</th></tr></thead><tbody>'+
+      '<div class="iv-tbox iv-progbox"><table class="iv-dt iv-progt"><thead><tr><th>프로그램</th><th style="text-align:right">청구</th><th style="text-align:right">입금</th><th style="text-align:right">미수</th><th style="text-align:right">지출</th><th style="text-align:right">수수료 (소개·인투유학)</th><th style="text-align:right">순이익</th><th style="text-align:right">이익률</th><th style="text-align:right">예상 순이익</th></tr></thead><tbody>'+
       (keys.length?keys.map(k=>row(k,P[k])).join('')+(keys.length>1?row('합계',tot,true):''):'<tr><td colspan="9"><span class="iv-muted">아직 정산 데이터가 없습니다.</span></td></tr>')+'</tbody></table></div>'+
       '<p class="iv-muted" style="margin-top:8px">순이익 = 입금(환불 차감) − 지출 − 소개 수수료(‘제외’ 빼고). 예상 순이익은 입금 대신 청구액으로 계산한 값으로, 미수금이 다 들어왔을 때의 순이익입니다. 이익률은 입금 대비 순이익입니다. 원화와 달러는 따로 계산하고, 달러가 있으면 ‘≈ 환산’ 줄에 위 환율로 합친 값을 보여 줍니다.</p>';
   }else{

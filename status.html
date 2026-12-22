@@ -496,7 +496,8 @@ function render(){
   CTX={pl,ci,cur:pl[Math.max(ci,0)]};
   document.getElementById('hOrg').textContent=d.org_name||L('의뢰하신 작업','Your project');
   document.getElementById('hSub').textContent=(d.request_type||'')+' · '+L('접수 ','received ')+fmtD(d.created_at)+(d.assignee?' · '+L('총 담당 ','Lead ')+d.assignee:'');
-  const pct=doneAll?100:Math.round(Math.max(0,ci)/Math.max(1,pl.length-1)*100);
+  const dvAll=d.deliverables||[], dvTot=(d.batch_plan&&d.batch_plan.total)||dvAll.length, dvN=dvAll.filter(x=>x.done_at).length, byDv=(d.kind==='batch'||dvAll.length>0)&&dvTot>0;
+  const pct=doneAll?100:byDv?Math.min(100,Math.round(dvN/dvTot*100)):Math.round(Math.max(0,ci)/Math.max(1,pl.length-1)*100);
   const desc=(d.stage_desc&&d.stage_desc[d.status])||'';
   const idxOf=s=>{const i=pl.indexOf(s);return i<0?0:i;};
   const needs=items.filter(i=>i.side==='client'&&!i.done&&!i.submitted_at&&(i.deliverable_id||!i.stage||idxOf(i.stage)<=Math.max(ci,0)));
@@ -511,7 +512,7 @@ function render(){
   h+=`<section class="card map">
     <div class="map-h"><div><span class="lbl">${L('지금 단계','Now')}</span><b class="now-n">${esc(held?d.status:SN(d.status))}</b>${desc&&LANG!=='en'?`<p>${esc(desc)}</p>`:''}
       <div class="map-meta">${d.assignee?`<span class="lead">${L('총 담당','Project lead')} <b>${esc(d.assignee)}</b></span>`:''}${!doneAll&&d.stage_due&&d.stage_due[d.status]?`<span class="due ${dueCls(d.stage_due[d.status])}">${L('이 단계 마감','Stage due')} ${dueTxt(d.stage_due[d.status])}</span>`:''}</div></div>
-      <div class="map-pct"><b>${pct}<small>%</small></b><span>${L('전체 '+pl.length+'단계 중 '+(Math.max(ci,0)+1)+'단계','Stage '+(Math.max(ci,0)+1)+' of '+pl.length)}</span></div></div>
+      <div class="map-pct"><b>${pct}<small>%</small></b><span>${byDv?L('전체 '+dvTot+'편 중 '+dvN+'편 납품',dvN+' of '+dvTot+' delivered'):L('전체 '+pl.length+'단계 중 '+(Math.max(ci,0)+1)+'단계','Stage '+(Math.max(ci,0)+1)+' of '+pl.length)}</span></div></div>
     <div class="rail-wrap" id="railWrap"><div class="rail" style="--n:${pl.length}">
       <div class="rail-line"><i style="--p:${doneAll?1:Math.max(ci,0)/Math.max(1,pl.length-1)}"></i></div>
       ${pl.map((s,i)=>{const c=clsOf(i); const ask=items.some(x=>x.stage===s&&!x.deliverable_id&&x.side==='client'&&!x.done&&!x.submitted_at)&&c!=='done'&&i<=Math.max(ci,0);
@@ -535,9 +536,10 @@ function render(){
     h+=`<div class="sec-h"><h2>${L('납품물','Deliverables')}</h2><span>${dvDone} / ${dv.length}</span></div>`;
     if(bp) h+=`<div class="plan"><span>${L('총 '+(bp.total||dv.length)+'편 중 <b>'+dvDone+'편</b> 납품','<b>'+dvDone+'</b> of '+(bp.total||dv.length)+' delivered')}</span>${bp.per_week?`<span>${L('매주 '+WDL(bp.weekday??1)+' '+bp.per_week+'편','Every '+WDL(bp.weekday??1)+' · '+bp.per_week+' per week')}</span>`:''}${!bp.paused&&nextDue?`<span>${L('다음 납품','Next')} <b>${fmtD(nextDue)}</b></span>`:''}</div>`
       +(bp.paused?`<div class="plan-pause"><b>${L('잠시 멈춤','Paused')}</b> ${esc(bp.pause_note||L('고객님 정보를 받으면 다시 시작해요.','We will resume once we hear from you.'))}</div>`:'');
-    const gMin=g=>Math.min(...groups[g].map(x=>x.no??1e9));
+    const gMin=g=>Math.min(...groups[g].map(x=>x.no??1e9)), gLast=g=>groups[g].reduce((m,x)=>x.done_at&&String(x.done_at)>m?String(x.done_at):m,'');
+    const live=Object.keys(groups).filter(g=>groups[g].some(x=>!x.done_at)), curG=live.slice().sort((a,b)=>gLast(b).localeCompare(gLast(a))||(gMin(a)-gMin(b)))[0];
     h+=Object.keys(groups).sort((a,b)=>gMin(a)-gMin(b)).map(g=>{const gl=groups[g], gd=gl.filter(x=>x.done_at).length, allDone=gd===gl.length, key='g:'+g, LIM=9;
-      const isOpen=OPEN.has(key)?true:OPEN.has('x'+key)?false:!allDone, pend=gl.filter(x=>!x.done_at), showDone=!pend.length||OPEN.has('done'+key), list=showDone?gl:pend, shown=OPEN.has('all'+key)?list:list.slice(0,LIM);
+      const isOpen=OPEN.has(key)?true:OPEN.has('x'+key)?false:(g===curG||(!curG&&Object.keys(groups).length===1)), pend=gl.filter(x=>!x.done_at), showDone=!pend.length||!OPEN.has('hidedone'+key), list=showDone?gl:pend, shown=OPEN.has('all'+key)?list:list.slice(0,LIM);
       return `<article class="batch acc${isOpen?' open':''}" data-key="${esc(key)}"><button type="button" class="bh" data-acc><span>${esc(g)}</span><span class="bn">${gd}/${gl.length}${allDone?L(' · 납품 완료',' · delivered'):''}</span><span class="chev">${CHEV}</span></button><div class="acc-b"><div>${gd&&pend.length?`<button type="button" class="dtog" data-done="${esc(key)}"><span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>${L('납품 완료 '+gd+'편','Delivered · '+gd)} <em>${showDone?L('접기','Hide'):L('보기','Show')}</em></button>`:''}${shown.map(x=>{
       const si=x.done_at?us.length:Math.max(0,us.indexOf(x.stage)); const key='d'+x.id;
       const its=items.filter(i=>i.deliverable_id===x.id), dnew=newFor('d'+x.id,cms.filter(c=>c.deliverable_id===x.id));
@@ -630,7 +632,7 @@ document.addEventListener('click',async e=>{
   const acc=e.target.closest('[data-acc]'); if(acc){ const it=acc.closest('.acc');
     if(it.classList.contains('tl-it')) openStage(Number(it.dataset.i),'toggle');
     else { it.classList.toggle('open'); const k=it.dataset.key; if(it.classList.contains('open')){OPEN.add(k); OPEN.delete('x'+k); markSeen(k);} else { OPEN.delete(k); if(k.startsWith('g:')) OPEN.add('x'+k); } } return; }
-  const dt=e.target.closest('[data-done]'); if(dt){ const k='done'+dt.dataset.done; OPEN.has(k)?OPEN.delete(k):OPEN.add(k); render(); return; }
+  const dt=e.target.closest('[data-done]'); if(dt){ const k='hidedone'+dt.dataset.done; OPEN.has(k)?OPEN.delete(k):OPEN.add(k); render(); return; }
   const mo=e.target.closest('[data-more]'); if(mo){ OPEN.add('all'+mo.dataset.more); render(); return; }
   const gd=e.target.closest('[data-godv]'); if(gd){ const it=document.querySelector(`.dv[data-key="d${gd.dataset.godv}"]`); if(it){ it.classList.add('open'); OPEN.add(it.dataset.key); markSeen(it.dataset.key); it.scrollIntoView({behavior:'smooth',block:'start'}); } return; }
   const rn=e.target.closest('[data-rename]'); if(rn){const f=rn.closest('.form'), n=f.querySelector('.nm'); rn.parentElement.remove(); n.hidden=false; n.focus(); n.select(); return;}

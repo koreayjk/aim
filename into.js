@@ -625,19 +625,24 @@ function renderLog(s){const log=(s&&Array.isArray(s.log))?[...s.log].reverse():[
 const partnersOf=()=>people.filter(p=>p.role==='partner');
 function refSuggest(){const out=[],seen=new Set();
   for(const p of partnersOf()){const n=(p.name||'').trim();if(!n)continue;seen.add(n);out.push({label:n,sub:[p.partner_kind,p.partner_org].filter(Boolean).join(' · '),pid:p.id,tag:'파트너 계정'})}
-  const cnt={};for(const s of students){const n=(s.partner_note||'').trim();if(n)cnt[n]=(cnt[n]||0)+1}
-  for(const [n,c] of Object.entries(cnt).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])))if(!seen.has(n))out.push({label:n,sub:'',pid:null,tag:'학생 '+c+'명'});
+  // 띄어쓰기·대소문자만 다른 이름은 한 사람으로 — 가장 많이 쓴 표기로 보여 줌
+  const G={};for(const s of students){const n=(s.partner_note||'').trim();if(!n)continue;const k=refKey(n),g=G[k]||(G[k]={n:0,v:{}});g.n++;g.v[n]=(g.v[n]||0)+1}
+  const pk=new Set([...seen].map(refKey));
+  for(const [k,g] of Object.entries(G).sort((a,b)=>b[1].n-a[1].n||a[0].localeCompare(b[0]))){if(pk.has(k))continue;const label=Object.entries(g.v).sort((a,b)=>b[1]-a[1]||a[0].length-b[0].length)[0][0];out.push({label,sub:'',pid:null,tag:'학생 '+g.n+'명'})}
   return out}
+const refKey=t=>String(t||'').replace(/\s+/g,'').toLowerCase();
 function refResolve(){const el=$('f-partner_note');const t=((el&&el.value)||'').trim();if(!t)return {partner_id:null,partner_note:null};
   const P=partnersOf();let pid=(el.dataset.pid)||'';if(pid&&!P.some(p=>p.id===pid&&(p.name||'').trim()===t))pid='';
-  if(!pid){const m=P.filter(p=>(p.name||'').trim()===t);if(m.length===1)pid=m[0].id}
-  return pid?{partner_id:pid,partner_note:null}:{partner_id:null,partner_note:t}}
+  if(!pid){const m=P.filter(p=>refKey(p.name)===refKey(t));if(m.length===1)pid=m[0].id}
+  if(pid)return {partner_id:pid,partner_note:null};
+  const same=refSuggest().find(x=>!x.pid&&refKey(x.label)===refKey(t));   // 이미 있는 이름과 띄어쓰기만 다르면 그 표기로 저장
+  return {partner_id:null,partner_note:same?same.label:t}}
 function refHint(){const h=$('ach');if(!h)return;const r=refResolve();h.textContent=r.partner_id?'파트너 계정 — 이 분 화면에서도 이 학생이 보여요':r.partner_note?'계정 없는 소개자 (기록·커미션용)':'';h.classList.toggle('acc',!!r.partner_id)}
 function acBind(){const inp=$('f-partner_note'),box=$('acl');if(!inp||!box||inp.dataset.ac)return;inp.dataset.ac='1';let items=[],ix=-1;
   const mark=(t,q)=>{if(!q)return esc(t);const i=t.toLowerCase().indexOf(q);return i<0?esc(t):esc(t.slice(0,i))+'<b>'+esc(t.slice(i,i+q.length))+'</b>'+esc(t.slice(i+q.length))};
   const close=()=>{box.classList.remove('on');ix=-1};
-  const draw=()=>{const q=inp.value.trim().toLowerCase();items=refSuggest().filter(x=>!q||x.label.toLowerCase().includes(q)||x.sub.toLowerCase().includes(q));
-    if(q&&items.length===1&&items[0].label.toLowerCase()===q)items=[];items=items.slice(0,8);
+  const draw=()=>{const q=inp.value.trim().toLowerCase();const qk=refKey(q);items=refSuggest().filter(x=>!q||x.label.toLowerCase().includes(q)||refKey(x.label).includes(qk)||x.sub.toLowerCase().includes(q));
+    if(q&&items.length===1&&refKey(items[0].label)===qk)items=[];items=items.slice(0,8);
     if(!items.length||document.activeElement!==inp)return close();
     box.innerHTML=items.map((x,i)=>'<button type="button" role="option" data-i="'+i+'" class="'+(i===ix?'on':'')+'"><span>'+mark(x.label,q)+(x.sub?' <small>'+esc(x.sub)+'</small>':'')+'</span><em'+(x.pid?' class="acc"':'')+'>'+esc(x.tag)+'</em></button>').join('');box.classList.add('on')};
   const pick=i=>{const x=items[i];if(!x)return;inp.value=x.label;inp.dataset.pid=x.pid||'';close();refHint()};

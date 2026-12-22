@@ -549,6 +549,24 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;pa
 .drow:last-child{border-bottom:none}
 .drow .k{flex:0 0 120px;color:var(--muted);font-weight:600}
 .drow .v{flex:1;white-space:pre-wrap}.drow .v a{color:var(--navy);font-weight:600}
+.flow{display:flex;flex-direction:column;gap:14px;margin:4px 0 6px}
+.fs{border:1px solid var(--line);border-radius:16px;padding:14px 16px 16px;background:#fff;min-width:0}
+.fs.now{border-color:#c6d3ec;box-shadow:inset 3px 0 0 #2C4C8C;background:#fbfcfe}
+.fs-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.fs-h b{font-size:1rem;color:var(--ink)}
+.fs-n{flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:.78rem;font-weight:700;background:#eef1f6;color:#5b6675}
+.fs-n .ic{width:13px;height:13px}
+.fs.now .fs-n{background:#2C4C8C;color:#fff}
+.fs.done .fs-n{background:#e6f4ec;color:#1f7a4d}
+.fs-d{font-size:.8rem;color:var(--muted)}
+.fs-now{margin-left:auto;font-size:.72rem;font-weight:700;color:#2C4C8C;background:#e8eef9;padding:2px 9px;border-radius:999px}
+.fs-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.fs-empty{font-size:.86rem;padding:2px 2px}
+.fs .detail-data{margin-top:0;border-top:0;padding-top:0}
+.fs .money{margin:0}
+.fs .qsec{margin-top:12px}
+.fs .cpanel{margin:12px 0 0}
+.fs>.fld{margin-bottom:0!important}
 .mfoot{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
 .copy{background:var(--navy);color:#fff;border:none;border-radius:10px;padding:11px 18px;font-weight:700;font-size:.9rem}.copy.ok{background:#1e8a4c}
 .qbtn{background:#1f3f73;color:#fff;border:none;border-radius:10px;padding:11px 18px;font-weight:700;font-size:.9rem}.qbtn:hover{background:#15294d}
@@ -2644,6 +2662,13 @@ function assigneeOptions(cur){
 function field(k,v){if(!v)return'';const val=/^https?:\/\//.test(v)?`<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>`:esc(v);return `<div class="drow"><div class="k">${k}</div><div class="v">${val}</div></div>`;}
 
 function canManage(r){ if(isOwner())return true; if(!me)return false; const rk=me.rank||''; if(isPMrank(rk)||DIRECTORS.includes(rk))return true; return !!(r&&r.assignee&&r.assignee===me.name); }
+// 의뢰 상세 — 작업 흐름(접수·견적 → 계약 → 작업 진행 → 완료) 순서의 칸
+function flowOpen(r,n){
+  const pl=pipelineOf(r), st=r.status||pl[0], held=HOLD_STATES.includes(st);
+  const cur=held?0:st===pl[0]?1:st==='계약'?2:st==='완료'?4:3, mid=pl.filter(x=>x!==pl[0]&&x!=='계약'&&x!=='완료');
+  const T={1:[pl[0]||'접수·견적','의뢰 내용을 확인하고 견적서를 보내요'],2:['계약 · 입금','계약금액과 계약금 입금을 기록해요'],3:['작업 진행',mid.length?mid.map(esc).join(' → '):'고객과 함께 진행해요'],4:['완료 · 정산','잔금을 받고 마무리해요']}[n];
+  return `<section class="fs${n===cur?' now':n<cur?' done':''}"><div class="fs-h"><span class="fs-n">${n<cur?'<svg class="ic"><use href="#i-check"/></svg>':n}</span><b>${esc(T[0])}</b><span class="fs-d">${T[1]}</span>${n===cur?'<span class="fs-now">지금</span>':''}</div>`;
+}
 function openDetail(id){
   const r=rows.find(x=>x.id===id); if(!r)return; selId=id;
   const canMng=canManage(r);
@@ -2662,9 +2687,9 @@ function openDetail(id){
         <div class="fld"><label>사업부</label><select id="f_dba">${DBAS.map(d=>`<option value="${d.k}" ${((r.dba||'@IM')===d.k)?'selected':''}>${d.label}</option>`).join('')}</select></div>
         <div class="fld"><label>지역 (PM)</label><select id="f_region"><option value="" ${!r.region?'selected':''}>미설정</option>${REGIONS.map(([v,l])=>`<option value="${v}" ${(r.region===v)?'selected':''}>${l}</option>`).join('')}</select></div>
       </div>
-      ${canFinance()?moneyHTML(r):''}
-      <div class="fld" style="margin-bottom:16px"><label>제작 사이트 주소 ${r.site_url?`<a class="sitelink" href="${esc(/^https?:\/\//i.test(r.site_url)?r.site_url:'https://'+r.site_url)}" target="_blank" rel="noopener">↗ 사이트 열기</a>`:''}</label><input id="f_site" value="${esc(r.site_url||'')}" placeholder="https://koreayjk.github.io/aim/business/..."></div>
       <span class="saved" id="savedMsg">✓ 저장됨</span>
+      <div class="flow">
+      ${flowOpen(r,1)}
       <div class="detail-data">
         <div class="dgrp"><div class="gk">의뢰처 정보</div>${field('유형',r.request_type)}${field('대표자',r.contact_name)}${field('전화',r.phone)}${field('이메일',r.email)}${field('분야',r.field)}</div>
         ${(r.details)?`<div class="dgrp"><div class="gk">${esc(r.request_type||'')} 상세</div><div class="drow"><div class="v" style="white-space:pre-line">${esc(r.details)}</div></div></div>`:''}
@@ -2678,18 +2703,28 @@ function openDetail(id){
         ${(r.timeline||r.budget)?`<div class="dgrp"><div class="gk">일정·예산</div>${field('완료 시기',r.timeline)}${field('예산',r.budget)}</div>`:''}
         ${(r.etc)?`<div class="dgrp"><div class="gk">기타 요청</div>${field('내용',r.etc)}</div>`:''}
       </div>
+      ${detailQuotesHTML(r)}
+      <div class="fs-acts"><button class="qbtn" id="quoteNew"><svg class="ic"><use href="#i-receipt"/></svg> 새 견적서 만들기</button></div>
+      </section>
+      ${flowOpen(r,2)}
+      ${canFinance()?moneyHTML(r,'contract'):'<div class="dim fs-empty">금액·계약금은 대표·PM만 볼 수 있어요.</div>'}
+      </section>
+      ${flowOpen(r,3)}
+      <div class="fld" style="margin-bottom:16px"><label>제작 사이트 주소 ${r.site_url?`<a class="sitelink" href="${esc(/^https?:\/\//i.test(r.site_url)?r.site_url:'https://'+r.site_url)}" target="_blank" rel="noopener">↗ 사이트 열기</a>`:''}</label><input id="f_site" value="${esc(r.site_url||'')}" placeholder="https://koreayjk.github.io/aim/business/..."></div>
       <div class="cpanel" id="cpanel"><div class="dim" style="padding:8px 2px">고객 진행 페이지 불러오는 중…</div></div>
+      </section>
+      ${flowOpen(r,4)}
+      ${canFinance()?moneyHTML(r,'settle'):'<div class="dim fs-empty">잔금·정산은 대표·PM만 볼 수 있어요. 작업이 끝나면 위 단계에서 ‘완료’를 눌러 주세요.</div>'}
+      ${canFinance()?'<div class="fs-acts"><button class="lnk" id="contractNewBtn"><svg class="ic"><use href="#i-repeat"/></svg> 유지보수 계약 추가</button></div>':''}
+      </section></div>
       <div class="comments">
         <label style="font-size:.76rem;font-weight:700;color:var(--navy);letter-spacing:.3px">진행 히스토리 · 코멘트 <span class="dim" style="font-weight:400">(직원끼리만 보여요)</span></label>
         <div class="cmlist">${(Array.isArray(r.comments)?r.comments:[]).map(c=>`<div class="cmitem ${c.sys?'sys':''}${c.memo?' memo':''}"><div class="cmhead"><b>${esc(c.who||'')}</b><span>${fmtDate(c.at)}</span></div><div class="cmtext">${esc(c.text)}</div></div>`).join('')||'<p class="dim" style="font-size:.84rem;padding:6px 0">아직 코멘트가 없습니다.</p>'}</div>
         <div class="cl-add"><input id="cmInput" placeholder="코멘트 입력 후 Enter"><button class="btn-s" id="cmAdd">등록</button></div>
       </div>
       ${filesHTML(r)}
-      ${detailQuotesHTML(r)}
       <div class="mfoot">
-        <button class="qbtn" id="quoteNew"><svg class="ic"><use href="#i-receipt"/></svg> 새 견적서 만들기</button>
         <button class="copy" id="copyBtn"><svg class="ic"><use href="#i-list"/></svg> 내용 복사 (Claude에게 붙여넣기)</button>
-        ${canFinance()?'<button class="lnk" id="contractNewBtn"><svg class="ic"><use href="#i-repeat"/></svg> 유지보수 계약 추가</button>':''}
         ${isOwner()?'<button class="del" id="delBtn"><svg class="ic"><use href="#i-trash"/></svg> 휴지통으로</button>':''}
       </div>
     </div>`;
@@ -2783,20 +2818,20 @@ function incomeEvents(r){
 }
 function msumHTML(r){ const m=moneyOf(r), cur=m.cur;
   return `받음 <b>${fmtMoney(m.received,cur)}</b> · 미수 <b class="${m.outstanding?'warn':''}">${fmtMoney(m.outstanding,cur)}</b>${m.cost?` · 외주 ${fmtMoney(m.cost,cur)} · 마진 <b>${fmtMoney(m.margin,cur)}</b>`:''}`; }
-function moneyHTML(r){
-  const m=moneyOf(r), cur=m.cur;
+function moneyHTML(r,part){
+  const m=moneyOf(r), cur=m.cur, A=part!=='settle', B=part!=='contract';
   return `<div class="money">
-    <div class="money-h"><label><svg class="ic"><use href="#i-wallet"/></svg> 금액 · 정산</label>
-      <span class="msum" id="mSum">${msumHTML(r)}</span></div>
+    <div class="money-h"><label><svg class="ic"><use href="#i-wallet"/></svg> ${A&&!B?'계약 금액':!A&&B?'잔금 · 정산':'금액 · 정산'}</label>
+      <span class="msum"${A?' id="mSum"':''}>${msumHTML(r)}</span></div>
     <div class="mgrid">
-      <div class="fld"><label>통화</label><select id="f_cur"><option value="KRW" ${cur!=='USD'?'selected':''}>₩ 원화 (KRW)</option><option value="USD" ${cur==='USD'?'selected':''}>$ 달러 (USD)</option></select></div>
+      ${A?`<div class="fld"><label>통화</label><select id="f_cur"><option value="KRW" ${cur!=='USD'?'selected':''}>₩ 원화 (KRW)</option><option value="USD" ${cur==='USD'?'selected':''}>$ 달러 (USD)</option></select></div>
       <div class="fld"><label>총 계약금액</label><input type="number" id="f_amount" value="${r.amount??''}" placeholder="예: 1500000"></div>
       <div class="fld"><label>인보이스 번호</label><input id="f_invoice" value="${esc(r.invoice_no||'')}" placeholder="예: INV-2026-001"></div>
       <div class="fld"><label>계약금</label><input type="number" id="f_deposit" value="${r.deposit??''}" placeholder="없으면 비움"></div>
-      <div class="fld"><label>계약금 입금일</label><input type="date" id="f_deposit_at" value="${r.deposit_paid_at||''}"></div>
-      <div class="fld"><label>잔금 · 완납</label><div class="paidrow"><label class="ck"><input type="checkbox" id="f_paid" ${r.paid?'checked':''}> 완납</label><input type="date" id="f_paid_at" value="${r.paid_at||''}"></div></div>
+      <div class="fld"><label>계약금 입금일</label><input type="date" id="f_deposit_at" value="${r.deposit_paid_at||''}"></div>`:''}
+      ${B?`<div class="fld"><label>잔금 · 완납</label><div class="paidrow"><label class="ck"><input type="checkbox" id="f_paid" ${r.paid?'checked':''}> 완납</label><input type="date" id="f_paid_at" value="${r.paid_at||''}"></div></div>
       <div class="fld"><label>외주비 (원가)</label><input type="number" id="f_cost" value="${r.cost??''}" placeholder="하청·외주 비용"></div>
-      <div class="fld" style="grid-column:span 2"><label>외주처</label><input id="f_partner" value="${esc(r.partner||'')}" placeholder="예: 인투마케팅 (정산 인보이스 기준)"></div>
+      <div class="fld" style="grid-column:span 2"><label>외주처</label><input id="f_partner" value="${esc(r.partner||'')}" placeholder="예: 인투마케팅 (정산 인보이스 기준)"></div>`:''}
     </div></div>`;
 }
 // ================= 첨부파일 =================
@@ -2839,7 +2874,7 @@ async function copyText(t,btn){
 function bindExtras(r){
   const num=v=>{v=String(v).trim();return v===''?null:Number(v);};
   // 저장 후 상세창 전체를 다시 그리지 않음 → 바로 다음 클릭(완납 체크 등)이 사라지지 않게
-  const save=async(patch)=>{ await saveField(r.id,patch); const ms=document.getElementById('mSum'); if(ms) ms.innerHTML=msumHTML(r); };
+  const save=async(patch)=>{ await saveField(r.id,patch); document.querySelectorAll('.msum').forEach(ms=>ms.innerHTML=msumHTML(r)); };
   ['f_amount','f_deposit','f_cost','f_partner','f_invoice'].forEach(id=>{const e=document.getElementById(id); if(e) e.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();e.blur();}});});
   const on=(id,ev,fn)=>{const e=document.getElementById(id); if(e) e.addEventListener(ev,fn);};
   on('f_cur','change',async e=>{ await save({currency:e.target.value}); });

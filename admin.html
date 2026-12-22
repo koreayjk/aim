@@ -521,32 +521,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;pa
 .fld textarea{resize:vertical;min-height:70px}
 .assignwrap{display:flex;gap:8px}.assignwrap select{flex:1}
 .saved{font-size:.74rem;color:#1e8a5a;font-weight:600;opacity:0;transition:.3s}.saved.show{opacity:1}
-.checklist .cl-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
-.checklist .cl-item input[type=checkbox]{width:17px;height:17px;accent-color:var(--navy)}
-.checklist .cl-item .t{flex:1;font-size:.92rem}
-.checklist .cl-item.done .t{text-decoration:line-through;color:var(--muted)}
-.checklist .cl-item .rm{background:none;border:none;color:var(--muted);font-size:1rem}
 .cl-add{display:flex;gap:8px;margin-top:10px}
 .cl-add input{flex:1;padding:8px 11px;border:1px solid var(--line);border-radius:9px;font-size:.9rem}
-.cl-bar{height:6px;background:rgba(16,32,64,0.045);border-radius:6px;overflow:hidden;margin:6px 0 12px}
-.cl-bar > i{display:block;height:100%;background:var(--navy)}
 /* imflow 단계형 작업 보드 */
-.tasklist{margin-top:6px;margin-bottom:8px}
-.trow{display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:6px 8px;margin-bottom:6px}
-.trow .tt{flex:1;min-width:0;font-size:.9rem;line-height:1.3;overflow-wrap:anywhere}
-.trow.done .tt{text-decoration:line-through;color:var(--muted)}
-.trow .tstage{flex:0 0 auto;width:80px;font-size:.76rem;padding:5px 4px;border:1px solid var(--line);border-radius:6px;background:rgba(16,32,64,0.045);color:var(--ink2);font-weight:600}
-.trow .tstage-ro{flex:0 0 auto;font-size:.76rem;font-weight:700}
-.trow .tro-meta{flex:0 0 auto;font-size:.72rem}
-.trow .ta{flex:0 0 auto;width:104px;font-size:.76rem;padding:5px 4px;border:1px solid var(--line);border-radius:6px;background:rgba(16,32,64,0.045);color:var(--ink2)}
-.trow .tdue{flex:0 0 auto;width:120px;font-size:.72rem;padding:4px;border:1px solid var(--line);border-radius:6px;background:rgba(16,32,64,0.045);color:var(--ink2)}
-.trow .rm{background:none;border:none;color:#6b7487;cursor:pointer;font-size:1rem;padding:1px 5px;border-radius:6px;line-height:1}
-.trow .rm:hover{background:rgba(235,65,65,.17);color:var(--err)}
-.tadd{display:flex;gap:6px;margin-top:2px}
-.tadd input{flex:1;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:.86rem;background:var(--panel)}
-.tadd input:focus{outline:none;border-color:var(--navy)}
-.tadd button{flex:0 0 auto;padding:0 14px;border:1px solid var(--line);background:var(--panel);border-radius:8px;color:var(--navy);font-weight:700;font-size:.82rem;cursor:pointer}
-.tadd button:hover{border-color:var(--navy);background:var(--soft)}
 .comments{margin-top:20px}
 .cmlist{margin:8px 0 10px;max-height:230px;overflow:auto}
 .cmitem{padding:8px 0;border-bottom:1px dashed var(--line)}
@@ -555,7 +532,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:14px;pa
 .cmhead b{color:var(--ink2);font-weight:700}
 .cmtext{font-size:.9rem;white-space:pre-wrap;line-height:1.4}
 .cmitem.sys .cmtext{color:var(--muted);font-size:.82rem;font-style:italic}
-@media(max-width:560px){.trow{flex-wrap:wrap}.trow .tt{flex:1 0 100%}.trow .tstage,.trow .ta,.trow .tdue{flex:1}}
 .sitelink{margin-left:8px;font-weight:700;font-size:.78rem;color:var(--navy);text-decoration:none;background:var(--soft);padding:2px 9px;border-radius:8px}
 .sitelink:hover{background:rgba(65,121,199,.17);text-decoration:underline}
 .detail-data{margin-top:8px;border-top:1px solid var(--line);padding-top:16px}
@@ -835,6 +811,7 @@ a{color:var(--navy)}
 .cpanel .cp-stg-b{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .cpanel .cp-col{min-width:0}
 @media(max-width:820px){ .cpanel .cp-stg-b{grid-template-columns:minmax(0,1fr)} }
+.mydone{display:inline-flex;align-items:center;padding:2px}.mydone input{width:18px;height:18px;accent-color:var(--acc,#2C4C8C)}
 .cp-imeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:4px;font-size:.76rem;color:var(--muted)}
 .cp-imeta label{display:inline-flex;align-items:center;gap:4px}
 .cp-imeta select,.cp-imeta input{border:1px solid var(--line);border-radius:6px;padding:2px 6px;font:inherit;font-size:.76rem;background:#fff;color:var(--ink);max-width:150px;min-width:0}
@@ -1106,6 +1083,15 @@ const PIPELINES={
 const HOLD_STATES=['보류','취소'];
 const CLOSED=['완료','보류','취소'];            // 진행 목록·마감 알림에서 빠지는 상태
 function isClosed(r){return CLOSED.includes((r&&r.status)||'');}
+let WE=[];   // 모든 프로젝트의 '우리가 할 일'(client_items side=we) — 내 작업·직원 일정·업무량·진행률의 기준 (옛 작업 진행 체크리스트 대체)
+// 옛 체크리스트와 같은 모양으로: t=제목 · s=끝/해야함 · a=담당(비우면 프로젝트 담당자) · due · doneAt
+function tasksOf(r){ return WE.filter(x=>x.request_id===r.id).map(x=>({id:'ci'+x.id,ci:x.id,t:x.title,stage:x.stage,s:x.done?'끝':'해야함',a:x.owner||r.assignee||'',due:x.due||'',doneAt:x.done_at?String(x.done_at).slice(0,10):''})); }
+function setWE(rid,items){ WE=WE.filter(x=>x.request_id!==rid).concat((items||[]).filter(x=>x.side==='we').map(x=>({id:x.id,request_id:rid,stage:x.stage,title:x.title,owner:x.owner||null,due:x.due||null,done:!!x.done,done_at:x.done_at||null}))); }
+async function setTaskDone(ci,done){
+  const {error}=await sb.from('client_items').update({done,done_at:done?new Date().toISOString():null}).eq('id',ci);
+  if(error){alert('저장 실패: '+error.message);return;}
+  const x=WE.find(v=>v.id===ci); if(x){x.done=done;x.done_at=done?new Date().toISOString():null;} render();
+}
 let TEMPLATES={}, CLIENT_NEW={comments:[],items:[]};   // CLIENT_NEW: 고객이 올린 확인 안 한 댓글·자료 (알림 종)   // 단계 템플릿 (aim.pipeline_templates · 58) — 작업 유형 이름 → {kind, stages:[{name,desc,we,client}], unit_stages}
 const TYPE_NAMES=()=>{const k=Object.keys(TEMPLATES).sort((a,b)=>(TEMPLATES[a].sort||0)-(TEMPLATES[b].sort||0));return k.length?k:Object.keys(PIPELINES);};
 const BOARD_TYPES_FN=()=>['전체',...TYPE_NAMES()];
@@ -1366,7 +1352,7 @@ async function toggleAdmin(id){
 }
 function staffDetail(s){
   const myProjects=rows.filter(r=>r.assignee===s.name && !isClosed(r));
-  const myTasks=[]; rows.forEach(r=>{(Array.isArray(r.checklist)?r.checklist:[]).forEach(t=>{if((t.a||'')===s.name && effStage(t)!=='끝') myTasks.push({r,t});});});
+  const myTasks=[]; rows.forEach(r=>{tasksOf(r).forEach(t=>{if((t.a||'')===s.name && effStage(t)!=='끝') myTasks.push({r,t});});});
   const active=myProjects.length;
   const owner=s.role==='owner', adm=adminOf(s), us=unitsOf(s), isIT=us.includes('it'), partner=s.role==='partner';
   const projList=myProjects.length?myProjects.map(r=>{const dd=ddayInfo(dueOf(r));return `<div class="workrow" data-id="${r.id}"><span class="badge st-${esc(r.status||'접수·견적')}">${esc(r.status||'접수·견적')}</span><span class="t">${esc(r.org_name)||'(이름없음)'} <span class="dim" style="font-weight:400;font-size:.76rem">· ${esc(r.request_type||'')}</span></span>${dd?`<span class="dday ${dd.tone}">${dd.label}</span>`:''}</div>`;}).join(''):'<div class="dim" style="padding:8px 2px">담당 프로젝트가 없어요.</div>';
@@ -1655,13 +1641,14 @@ async function setStaff(id,patch){
   }
   if(patch.status!==undefined) loadAll();
 }
-// 직원 이름 변경 시, 모든 프로젝트의 담당자(assignee) + 할일 담당(checklist.a)을 새 이름으로 일괄 변경
+// 직원 이름 변경 시, 모든 프로젝트의 담당자(assignee) + 할 일 담당(client_items.owner, 옛 checklist.a)을 새 이름으로 일괄 변경
 async function renameAssignee(oldName,newName){
   if(!oldName||oldName===newName)return;
   let n=0;
   // 1)+2) 프로젝트 담당자 + 할일 담당자 — 서버에서 한 번에 (aim.rename_person)
   const up=await sb.rpc('rename_person',{p_old:oldName,p_new:newName});
   if(up.error){alert('담당자 이름 반영 실패: '+up.error.message);} else n+=Number(up.data||0);
+  const ow=await sb.from('client_items').update({owner:newName}).eq('owner',oldName); if(ow.error) console.warn('할 일 담당 이름 변경 실패',ow.error);
   const affected=[];
   // 3) 교육 기록(완료자 done_by / 느낀점 notes)에 박힌 이름도 갱신
   const tr=await sb.from('trainings').select('id,done_by,notes');
@@ -1679,7 +1666,7 @@ async function renameAssignee(oldName,newName){
 
 async function loadAll(){
   refreshFx();   // 환율 시세 (6시간마다)
-  const [r,a,q,ct,mn,xr,cy,pt,ccn,cit]=await Promise.all([
+  const [r,a,q,ct,mn,xr,cy,pt,ccn,cit,wei]=await Promise.all([
     sb.from('requests').select('*').order('created_at',{ascending:true}),
     sb.from('staff').select('name,status').eq('status','approved').neq('role','partner').order('name'),
     sb.from('quotes').select('*').order('quoted_at',{ascending:false}),
@@ -1689,12 +1676,14 @@ async function loadAll(){
     sb.from('countries').select('*').order('sort',{ascending:true}).order('code',{ascending:true}),
     sb.from('pipeline_templates').select('*').eq('active',true).order('sort'),
     sb.from('client_comments').select('id,request_id,created_at,name,body').eq('author','client').is('seen_at',null),
-    sb.from('client_items').select('id,request_id,title,submitted_at').eq('side','client').eq('done',false).not('submitted_at','is',null)
+    sb.from('client_items').select('id,request_id,title,submitted_at').eq('side','client').eq('done',false).not('submitted_at','is',null),
+    sb.from('client_items').select('id,request_id,stage,title,owner,due,done,done_at').eq('side','we')
   ]);
   if(r.error){alert('불러오기 실패: '+r.error.message);return;}
   if(cy && !cy.error && (cy.data||[]).length){ countries=cy.data; buildRegions(); }
   if(pt && !pt.error && (pt.data||[]).length){ TEMPLATES={}; pt.data.forEach(t=>TEMPLATES[t.name]=t); }
   CLIENT_NEW={comments:(ccn&&!ccn.error)?(ccn.data||[]):[], items:(cit&&!cit.error)?(cit.data||[]):[]};
+  if(wei&&!wei.error) WE=wei.data||[];
   { const all=r.data||[];
     // 금액·정산은 별도 테이블(request_money) — DB 권한상 대표·PM에게만 내려옴
     const money={}; ((mn&&!mn.error)?(mn.data||[]):[]).forEach(m=>money[m.request_id]=m);
@@ -2107,7 +2096,7 @@ function renderInsights(){
   // 직원별 업무 부하 (구 팀 현황 통합)
   const names=assignees.slice();
   all.forEach(r=>{ if(r.assignee && !names.includes(r.assignee)) names.push(r.assignee); });
-  const openTasksOf=n=>{let c=0;all.forEach(r=>{(Array.isArray(r.checklist)?r.checklist:[]).forEach(t=>{if((t.a||'')===n && effStage(t)!=='끝')c++;});});return c;};
+  const openTasksOf=n=>{let c=0;all.forEach(r=>{tasksOf(r).forEach(t=>{if((t.a||'')===n && effStage(t)!=='끝')c++;});});return c;};
   const stat=names.map(n=>{
     const act=all.filter(r=>r.assignee===n && !isClosed(r));
     const byS={}; MACRO_ACTIVE.forEach(m=>byS[m]=act.filter(r=>macroStatus(r)===m).length);
@@ -2157,14 +2146,8 @@ function ddayInfo(due){
   if(diff>0)return{label:'D-'+diff,tone:diff<=3?'soon':'normal'};
   return{label:'D+'+Math.abs(diff),tone:'over'};
 }
-function clProg(r){const cl=Array.isArray(r.checklist)?r.checklist:[];const total=cl.length;const done=cl.filter(c=>effStage(c)==='끝').length;return{done,total,pct:total?Math.round(done/total*100):0};}
+function clProg(r){const cl=tasksOf(r);const total=cl.length;const done=cl.filter(c=>effStage(c)==='끝').length;return{done,total,pct:total?Math.round(done/total*100):0};}
 function srcBadge(r){return r.source==='manual'?'<span class="src src-manual">직접</span>':'<span class="src src-web">폼</span>';}
-function taskAssigneeOpts(cur){
-  let o='<option value="">담당 미지정</option>';
-  const list=assignees.slice(); if(cur&&!list.includes(cur))list.push(cur);
-  list.forEach(n=>{o+=`<option value="${esc(n)}" ${n===cur?'selected':''}>${esc(n)}</option>`;});
-  return o;
-}
 async function addComment(id,text,opt){
   opt=opt||{};
   const r=rows.find(x=>x.id===id); if(!r)return;
@@ -2230,7 +2213,7 @@ function shiftDate(dstr,delta){const d=new Date(dstr+'T00:00:00');d.setDate(d.ge
 function dayActivity(name,date){
   const done=[],todo=[];
   rows.forEach(r=>{
-    (Array.isArray(r.checklist)?r.checklist:[]).forEach(t=>{
+    tasksOf(r).forEach(t=>{
       if((t.a||'')!==name)return;
       if(t.doneAt===date) done.push({r,label:t.t,kind:'task'});
       else if(t.due===date && effStage(t)!=='끝') todo.push({r,label:t.t,kind:'task'});
@@ -2246,7 +2229,7 @@ function dayActivity(name,date){
 function monthActivity(name,ym){
   const set=new Set(); const mk=d=>{if(d&&String(d).slice(0,7)===ym)set.add(d);};
   rows.forEach(r=>{
-    (Array.isArray(r.checklist)?r.checklist:[]).forEach(t=>{if((t.a||'')!==name)return;mk(t.doneAt);if(effStage(t)!=='끝')mk(t.due);});
+    tasksOf(r).forEach(t=>{if((t.a||'')!==name)return;mk(t.doneAt);if(effStage(t)!=='끝')mk(t.due);});
     if(r.assignee===name){mk(r.done_at);if(!isClosed(r))mk(dueOf(r));}
   });
   return set;
@@ -2296,17 +2279,17 @@ function renderMyTodos(el){
   const today=todayStr();
   const bucket=due=>{if(!due)return 3;if(due<=today)return 0;const dd=ddayInfo(due);return (dd&&dd.tone==='soon')?1:2;};
   const byUrgency=(a,b)=>a.b!==b.b?a.b-b.b:(!a.due?1:!b.due?-1:(a.due<b.due?-1:1));
-  // 1) 내 할 일 (체크리스트 작업)
+  // 1) 내 할 일 (고객 진행 패널의 '우리가 할 일' 중 내가 담당 · 담당을 비워 두면 프로젝트 담당자)
   const tasks=[];
-  rows.forEach(r=>{(Array.isArray(r.checklist)?r.checklist:[]).forEach((t,ti)=>{if((t.a||'')===meName&&effStage(t)!=='끝')tasks.push({r,ti,tid:t.id||'',label:t.t,stage:effStage(t),due:t.due||''});});});
+  rows.forEach(r=>{tasksOf(r).forEach(t=>{if((t.a||'')===meName&&effStage(t)!=='끝')tasks.push({r,ci:t.ci,label:t.t,stage:t.stage||'',due:t.due||''});});});
   tasks.forEach(it=>it.b=bucket(it.due)); tasks.sort(byUrgency);
   const secs=[{k:0,t:'<i class="icdot over"></i>지남 · 오늘 마감',c:'over'},{k:1,t:'<i class="icdot soon"></i>임박 (3일 이내)',c:'soon'},{k:2,t:'<svg class="ic"><use href="#i-pin"/></svg> 예정',c:''},{k:3,t:'<svg class="ic"><use href="#i-calendar"/></svg> 기한 없음',c:'muted'}];
   let taskBody='';
   secs.forEach(sec=>{const list=tasks.filter(it=>it.b===sec.k);if(!list.length)return;
     taskBody+=`<div class="todo-sec"><div class="todo-h ${sec.c}">${sec.t}<span>${list.length}</span></div>`+
       list.map(it=>{const dd=it.due?ddayInfo(it.due):null;return `<div class="todo-item" data-id="${it.r.id}">
-        <select class="mystage" data-id="${it.r.id}" data-tid="${esc(it.tid)}" style="border-left:3px solid ${STAGE_COLOR[it.stage]||'#ccc'}">${TASK_STAGES.map(s=>`<option ${it.stage===s?'selected':''}>${s}</option>`).join('')}</select>
-        <span class="ti-t">${esc(it.label)} <span class="dim" style="font-weight:400;font-size:.78rem">· ${esc(it.r.org_name)||''}</span></span>
+        <label class="mydone" title="완료로 표시"><input type="checkbox" data-ci="${it.ci}"></label>
+        <span class="ti-t">${esc(it.label)} <span class="dim" style="font-weight:400;font-size:.78rem">· ${esc(it.r.org_name)||''}${it.stage?' · '+esc(it.stage):''}</span></span>
         ${dd?`<span class="dday ${dd.tone}">${dd.label}${it.due?' · '+it.due:''}</span>`:'<span class="dim" style="font-size:.76rem">기한 없음</span>'}
       </div>`;}).join('')+'</div>';
   });
@@ -2326,20 +2309,8 @@ function renderMyTodos(el){
     +`<div class="todo" style="margin-top:22px"><div class="todo-top" style="font-size:.95rem;margin-bottom:10px"><b><svg class="ic"><use href="#i-folder"/></svg> 담당 프로젝트</b><span class="dim"> · ${myRegion()?((REGION_LABEL[myRegion()]||myRegion())+' 프로젝트 전체(PM) · '):''}마감 급한 순</span></div>${projBody}</div>`;
   wireDayLog(el,meName,()=>renderMyTodos(el));
   el.querySelectorAll('.todo-item[data-id]').forEach(x=>x.addEventListener('click',()=>openDetail(Number(x.dataset.id))));
-  el.querySelectorAll('.mystage').forEach(sel=>{
-    sel.addEventListener('click',e=>e.stopPropagation());
-    sel.addEventListener('change',e=>{e.stopPropagation();setTaskStage(Number(sel.dataset.id),sel.dataset.tid,sel.value);});
-  });
-}
-// 목록에서 바로 작업 단계 변경 (팝업 없이)
-async function setTaskStage(rid,tid,stage){
-  const r=rows.find(x=>x.id===rid); if(!r||!tid)return;
-  const cur=(r.checklist||[]).find(x=>x.id===tid)||{};
-  const set={s:stage}; const unset=['d'];
-  if(stage==='끝'){ set.doneAt=cur.doneAt||todayStr(); } else { unset.push('doneAt'); }
-  const {data,error}=await sb.rpc('req_task_patch',{p_id:rid,p_tid:tid,p_set:set,p_unset:unset});
-  if(error){alert('상태 변경 실패: '+error.message);return;}
-  r.checklist=Array.isArray(data)?data:r.checklist; render();
+  el.querySelectorAll('.mydone').forEach(lb=>{ lb.addEventListener('click',e=>e.stopPropagation());
+    const cb=lb.querySelector('input'); cb.addEventListener('change',e=>{e.stopPropagation();setTaskDone(Number(cb.dataset.ci),cb.checked);}); });
 }
 // ===== 직원 교육 (트레이닝) =====
 const TRAIN_CATS=['디자인','테크','마케팅','철학·인문','크리에이티브','리더십·마인드셋','공통'];
@@ -2638,9 +2609,7 @@ function field(k,v){if(!v)return'';const val=/^https?:\/\//.test(v)?`<a href="${
 function canManage(r){ if(isOwner())return true; if(!me)return false; const rk=me.rank||''; if(isPMrank(rk)||DIRECTORS.includes(rk))return true; return !!(r&&r.assignee&&r.assignee===me.name); }
 function openDetail(id){
   const r=rows.find(x=>x.id===id); if(!r)return; selId=id;
-  const cl=Array.isArray(r.checklist)?r.checklist:[];
   const canMng=canManage(r);
-  const done=cl.filter(c=>effStage(c)==='끝').length; const pct=cl.length?Math.round(done/cl.length*100):0;
   sheet.innerHTML=`
     <div class="mhead">
       <div style="min-width:0;flex:1"><h2 id="f_orgname" ${canMng?'contenteditable="true" spellcheck="false" data-ph="(이름없음)"':''} title="${canMng?'클릭해서 이름 수정':''}">${esc(r.org_name||'')}</h2>
@@ -2663,25 +2632,6 @@ function openDetail(id){
       <div class="fld" style="margin-bottom:16px"><label>제작 사이트 주소 ${r.site_url?`<a class="sitelink" href="${esc(/^https?:\/\//i.test(r.site_url)?r.site_url:'https://'+r.site_url)}" target="_blank" rel="noopener">↗ 사이트 열기</a>`:''}</label><input id="f_site" value="${esc(r.site_url||'')}" placeholder="https://koreayjk.github.io/aim/business/..."></div>
       <div class="fld" style="margin-bottom:6px"><label>진행 메모</label><textarea id="f_notes" placeholder="작업 진행 상황, 통화 내용 등">${esc(r.notes||'')}</textarea></div>
       <span class="saved" id="savedMsg">✓ 저장됨</span>
-      <div class="checklist" style="margin-top:18px">
-        <label style="font-size:.76rem;font-weight:700;color:var(--navy);letter-spacing:.3px">작업 진행 ${cl.length?`(${done}/${cl.length} · ${pct}%)`:''}</label>
-        <div class="cl-bar"><i style="width:${pct}%"></i></div>
-        <div class="tasklist">${cl.length?cl.map((c,idx)=>{const es=effStage(c);return canMng?`
-          <div class="trow ${es==='끝'?'done':''}">
-            <span class="tt">${esc(c.t)}</span>
-            <select class="tstage" data-tid="${esc(c.id||'')}" style="border-left:3px solid ${STAGE_COLOR[es]}">${TASK_STAGES.map(s=>`<option ${es===s?'selected':''}>${s}</option>`).join('')}</select>
-            <input type="date" class="tdue" data-tid="${esc(c.id||'')}" value="${c.due||''}" title="할일 마감일">
-            <select class="ta" data-tid="${esc(c.id||'')}">${taskAssigneeOpts(c.a||'')}</select>
-            <button class="rm" data-tid="${esc(c.id||'')}" title="삭제">&times;</button>
-          </div>`:`
-          <div class="trow ${es==='끝'?'done':''}">
-            <span class="tt">${esc(c.t)}</span>
-            <span class="tstage-ro" style="color:${STAGE_COLOR[es]||'#888'}">${es}</span>
-            ${c.due?`<span class="dim tro-meta">${c.due}</span>`:''}
-            ${c.a?`<span class="dim tro-meta">${esc(c.a)}</span>`:''}
-          </div>`;}).join(''):'<div class="dim" style="padding:6px 2px;font-size:.86rem">등록된 작업이 없어요.</div>'}</div>
-        ${canMng?'<form class="tadd"><input placeholder="할 일 입력 후 Enter" maxlength="200"><button type="submit">추가</button></form>':'<div class="dim" style="font-size:.74rem;margin-top:8px">작업 추가·수정은 담당자·PM·디렉터·관리자만 가능해요. 내 할일 상태는 <b>내 작업</b>에서 바꿀 수 있어요.</div>'}
-      </div>
       <div class="detail-data">
         <div class="dgrp"><div class="gk">의뢰처 정보</div>${field('유형',r.request_type)}${field('대표자',r.contact_name)}${field('전화',r.phone)}${field('이메일',r.email)}${field('분야',r.field)}</div>
         ${(r.details)?`<div class="dgrp"><div class="gk">${esc(r.request_type||'')} 상세</div><div class="drow"><div class="v" style="white-space:pre-line">${esc(r.details)}</div></div></div>`:''}
@@ -2706,8 +2656,6 @@ function openDetail(id){
       <div class="mfoot">
         <button class="qbtn" id="quoteNew"><svg class="ic"><use href="#i-receipt"/></svg> 새 견적서 만들기</button>
         <button class="copy" id="copyBtn"><svg class="ic"><use href="#i-list"/></svg> 내용 복사 (Claude에게 붙여넣기)</button>
-        <button class="lnk" id="statusLinkBtn"><svg class="ic"><use href="#i-link"/></svg> 고객 진행 링크 복사</button>
-        <button class="lnk" id="kakaoMsgBtn"><svg class="ic"><use href="#i-message"/></svg> 카톡 안내 문구</button>
         ${canFinance()?'<button class="lnk" id="contractNewBtn"><svg class="ic"><use href="#i-repeat"/></svg> 유지보수 계약 추가</button>':''}
         ${isOwner()?'<button class="del" id="delBtn"><svg class="ic"><use href="#i-trash"/></svg> 휴지통으로</button>':''}
       </div>
@@ -2742,16 +2690,6 @@ function bindDetail(r){
   }));
   document.getElementById('f_site').addEventListener('blur',e=>{const v=e.target.value.trim();const changed=v!==(r.site_url||'');saveField(r.id,{site_url:v});if(changed){r.site_url=v;openDetail(r.id);}});
   document.getElementById('f_notes').addEventListener('blur',e=>saveField(r.id,{notes:e.target.value}));
-  // imflow 단계형 작업 보드 — 할일 하나만 서버에서 수정 (다른 사람 변경을 덮어쓰지 않음)
-  const tidOf=el=>el.dataset.tid;
-  const taskDone=(data,msg)=>{ if(msg){alert(msg);return;} r.checklist=Array.isArray(data)?data:[]; flashSaved(); openDetail(r.id); render(); };
-  const patchTask=async(tid,set,unset)=>{ const {data,error}=await sb.rpc('req_task_patch',{p_id:r.id,p_tid:tid,p_set:set,p_unset:unset||[]}); taskDone(data,error&&('저장 실패: '+error.message)); };
-  sheet.querySelectorAll('.tasklist .tstage').forEach(sl=>sl.addEventListener('change',()=>{const cur=(r.checklist||[]).find(x=>x.id===tidOf(sl))||{};const set={s:sl.value};const unset=['d'];if(sl.value==='끝'){set.doneAt=cur.doneAt||todayStr();}else{unset.push('doneAt');}patchTask(tidOf(sl),set,unset);}));
-  sheet.querySelectorAll('.tasklist .tdue').forEach(d=>d.addEventListener('change',()=>{ if(d.value) patchTask(tidOf(d),{due:d.value}); else patchTask(tidOf(d),{},['due']); }));
-  sheet.querySelectorAll('.tasklist .ta').forEach(sl=>sl.addEventListener('change',()=>patchTask(tidOf(sl),{a:sl.value})));
-  sheet.querySelectorAll('.tasklist .rm').forEach(b=>b.addEventListener('click',async()=>{ const {data,error}=await sb.rpc('req_task_remove',{p_id:r.id,p_tid:tidOf(b)}); taskDone(data,error&&('삭제 실패: '+error.message)); }));
-  const tf=sheet.querySelector('.tadd'); if(tf)tf.addEventListener('submit',async e=>{e.preventDefault();const inp=tf.querySelector('input');const t=inp.value.trim();if(!t)return;
-    const {data,error}=await sb.rpc('req_task_add',{p_id:r.id,p_task:{t,s:'해야함',a:r.assignee||''}}); taskDone(data,error&&('추가 실패: '+error.message)); });
   bindExtras(r);
   const cmAdd=()=>{const inp=document.getElementById('cmInput');const t=inp.value.trim();if(!t)return;addComment(r.id,t);};
   const cmBtn=document.getElementById('cmAdd'); if(cmBtn)cmBtn.addEventListener('click',cmAdd);
@@ -2888,7 +2826,6 @@ function bindExtras(r){
   on('f_paid_at','change',e=>save({paid_at:e.target.value||null}));
   on('f_upload','change',e=>{const fs=[...(e.target.files||[])]; if(fs.length) uploadFiles(r,fs);});
   sheet.querySelectorAll('.fitem[data-path]').forEach(b=>b.addEventListener('click',()=>openFile(b.dataset.path)));
-  on('statusLinkBtn','click',e=>{ if(!r.public_token){alert('링크 토큰이 없어요. 새로고침 후 다시 시도하세요.');return;} copyText(statusLink(r),e.currentTarget); });
   on('contractNewBtn','click',()=>openContractForm({request_id:r.id,org_name:r.org_name,dba:r.dba||'@IM',currency:r.currency||'KRW',domain:(r.domain_want||'')}));
 }
 
@@ -3086,11 +3023,6 @@ async function saveField(id,patch){
   const r=rows.find(x=>x.id===id); if(r)Object.assign(r,patch);
   flashSaved(); renderSummary(); if(view==='list')renderList();else renderBoard();
 }
-async function saveChecklist(id,cl){
-  const {error}=await sb.from('requests').update({checklist:cl}).eq('id',id);
-  if(error){alert('저장 실패: '+error.message);return;}
-  const r=rows.find(x=>x.id===id); if(r)r.checklist=cl; openDetail(id);
-}
 async function changeStatus(id,s,keepOpen){
   const r0=rows.find(x=>x.id===id); if(!r0)return;
   if((r0.status||'접수·견적')===s)return;
@@ -3242,7 +3174,6 @@ window.CP=(function(){
     const unseen=(D[r.id].cms||[]).filter(c=>c.author==='client'&&!c.seen_at).map(c=>c.id);
     if(unseen.length){ await sb.from('client_comments').update({seen_at:new Date().toISOString()}).in('id',unseen);
       CLIENT_NEW.comments=(CLIENT_NEW.comments||[]).filter(c=>!unseen.includes(c.id)); renderBell(); }
-    const kb=$('kakaoMsgBtn'); if(kb) kb.onclick=()=>kakao(r);
   }
   // 항목 담당자·마감일 — 저희가 할 일은 비우면 프로젝트 담당자를 따라감
   const dLeft=d=>{if(!d)return null;const t=new Date(String(d).slice(0,10)+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);return Math.round((t-n)/864e5);};
@@ -3266,6 +3197,7 @@ window.CP=(function(){
   function render(){
     const r=R, el=$('cpanel'); if(!r||!el) return;
     const d=D[r.id]||{items:[],dv:[],cms:[]}, canMng=canManage(r), pl=pipelineOf(r), cur=r.status||pl[0];
+    if(!d.err) setWE(r.id,d.items);   // 내 작업·직원 일정과 같은 기준으로
     if(d.err){ el.innerHTML=`<div class="cp-head"><b>고객 진행 페이지</b></div><div class="dim">불러오지 못했어요: ${esc(d.err.message)}</div>`; return; }
     const tp=tmpl(r);
     const ci=Math.max(0,pl.indexOf(cur));
@@ -3319,6 +3251,7 @@ window.CP=(function(){
     el.innerHTML=`<div class="cp-head"><b>고객 진행 페이지</b><span class="dim">고객이 링크로 보는 내용이에요 · 로그인 없이 열림</span>
         <span class="cp-tools">
           <button type="button" class="btn-s" id="cpKakao">${ic('message')} 카톡 안내 문구</button>
+          <button type="button" class="btn-s" id="cpCopy">${ic('copy')} 링크 복사</button>
           <a class="btn-s" href="${esc(statusLink(r))}" target="_blank" rel="noopener">${ic('link')} 고객 화면 보기</a>
           ${canMng?`<button type="button" class="btn-s" id="cpStages">단계 편집</button>`:''}
           ${isAdmin()?`<button type="button" class="btn-s" id="cpTmpl">단계 템플릿</button><button type="button" class="btn-s" id="cpReset" title="링크가 다른 사람에게 퍼졌을 때">링크 새로 만들기</button>`:''}
@@ -3340,6 +3273,7 @@ window.CP=(function(){
     el.querySelectorAll('.cp-nd[data-go]').forEach(b=>b.addEventListener('click',()=>{const x=setOpen(b.dataset.go,true); if(x) setTimeout(()=>x.scrollIntoView({behavior:'smooth',block:'nearest'}),60);}));
     el.querySelectorAll('.cp-file').forEach(b=>b.addEventListener('click',()=>openFile(b.dataset.path)));
     $('cpKakao').onclick=()=>kakao(r);
+    $('cpCopy').onclick=e=>{ if(!r.public_token) return alert('링크가 없어요. 새로고침 후 다시 시도하세요.'); copyText(statusLink(r),e.currentTarget); };
     if($('cpStages')) $('cpStages').onclick=()=>editStages(r);
     if($('cpTmpl')) $('cpTmpl').onclick=()=>editTemplates(r);
     if($('cpReset')) $('cpReset').onclick=async()=>{ if(!confirm('고객 링크를 새로 만들까요?\n\n지금까지 보낸 링크는 더 이상 열리지 않아요. 새 링크를 카톡으로 다시 보내 주세요.'))return;

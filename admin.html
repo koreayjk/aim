@@ -1013,6 +1013,7 @@ details.cp-batch[open]>summary::before{transform:rotate(90deg)}
         <div class="nav-sec biz">매출·정산 <span class="nav-lock" title="총관리자만 볼 수 있어요"><svg class="ic"><use href="#i-lock"/></svg></span></div>
         <button id="tabFin"><svg class="ic"><use href="#i-wallet"/></svg> IM Genesis 매출·정산</button>
         <button class="into-nav" data-into="fin" style="display:none"><svg class="ic"><use href="#i-backpack"/></svg> 캠프 매출·정산</button>
+        <button class="into-nav" data-into="ledger" style="display:none"><svg class="ic"><use href="#i-receipt"/></svg> 인투유학 장부</button>
       </div>
       <div class="nav-grp">
         <div class="nav-sec biz">회사 공통</div>
@@ -1120,7 +1121,8 @@ details.cp-batch[open]>summary::before{transform:rotate(90deg)}
 </div></div>
 
 <script src="assets/icons.js?v=2"></script>
-<script src="into.js?v=20261222i"></script>
+<script src="assets/ledger.js?v=2"></script>
+<script src="into.js?v=20261222j"></script>
 <script>
 const SUPABASE_URL = "https://lnrugwschlcesaaertgc.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxucnVnd3NjaGxjZXNhYWVydGdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0ODczNzgsImV4cCI6MjA5NjA2MzM3OH0.JTpEUF2TO2NcuS1ak04hqd2IYfZ2bYn40L3EaLIwVGw";
@@ -1268,7 +1270,7 @@ async function loadMe(){
 async function afterAuth(){
   await loadMe();
   // 캠프 파트너(상담실장·학원장)는 회사 관리자 화면 대신 INTO 상담관리로
-  if(me && me.status==='approved' && me.role==='partner'){ location.replace('into.html'); return; }
+  if(me && me.status==='approved' && (me.role==='partner'||me.role==='agent')){ location.replace('into.html'); return; }
   if(me && me.status==='approved'){
     if(window.INTO && inUnit('camp')) await INTO.init({sb, me, setView:(x)=>setView(x), onTab:()=>markInto(), onAlerts:(a)=>setNoticeBadge(a)});
     syncIntoNav(); syncUnitNav();
@@ -1903,7 +1905,7 @@ document.getElementById('tabTrain').addEventListener('click',()=>setView('train'
 function syncIntoNav(){
   const ok=!!(me&&inUnit('camp')&&window.INTO&&INTO.canUse());
   document.querySelectorAll('.into-nav').forEach(el=>{const k=el.dataset.into;
-    const show=ok&&(k==='fin'?(isAdmin()&&INTO.canFin()):k==='perm'?isAdmin():true);el.style.display=show?'':'none';});
+    const show=ok&&(k==='fin'||k==='ledger'?(isAdmin()&&INTO.canFin()):k==='perm'?isAdmin():true);el.style.display=show?'':'none';});
 }
 // 소속 회사별 메뉴: IT 직원 → IM Genesis 묶음 · 매출·정산 묶음은 총관리자만
 function syncUnitNav(){

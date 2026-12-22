@@ -15,8 +15,8 @@ const DS={todo:['미착수','c-amb'],prog:['진행 중','c-blu'],done:['완료',
 const DORDER=['todo','prog','done','need','na'];
 const DOC_STAGES=['deposit','paid','prep','onsite'];
 const DEF={programs:['2026 가을 스쿨링','2027 겨울 스쿨링 1차','2027 겨울 스쿨링 2차'],owners:['본사 상담팀'],sources:['지인 소개','상담실장 소개 (B2C)','학원 연계 (B2B)','기타']};
-const TABS=['dash','board','docs','notice','prog','work','fin','perm'];
-const TNAME={notice:'안내 일정',dash:'대시보드',board:'캠프생 진행',docs:'출국 서류',prog:'캠프·세미나',work:'업무·매뉴얼',fin:'매출·정산',perm:'권한 관리'};
+const TABS=['dash','board','docs','notice','prog','work','fin','ledger','perm'];
+const TNAME={notice:'안내 일정',dash:'대시보드',board:'캠프생 진행',docs:'출국 서류',prog:'캠프·세미나',work:'업무·매뉴얼',fin:'매출·정산',ledger:'인투유학 장부',perm:'권한 관리'};
 const AG=[['flight','항공권'],['esta','ESTA'],['ins','여행자보험']];
 const agFee=n=>n>=3?60000:n===2?50000:n===1?30000:0;
 const won=n=>Number(n||0).toLocaleString('ko-KR')+'원';
@@ -351,6 +351,7 @@ function build(){
   <div id="iv-progV" class="iv-hide"></div>
   <div id="iv-workV" class="iv-hide"></div>
   <div id="iv-finV" class="iv-hide"></div>
+  <div id="iv-ledgerV" class="iv-hide"></div>
   <div id="iv-permV" class="iv-hide">
     <div class="iv-help"><span>캠프 권한 — 캠프 직원: 학생·서류 전체 관리 (직원 관리의 ‘소속 회사 · INTO 캠프·유학’과 같음) / 파트너: 본인이 소개한 학생만 (im.imamericagroup.com/into.html 에서 로그인). 매출·정산은 총관리자만 볼 수 있고, 총관리자는 이 목록에 나오지 않습니다.</span></div>
     <div class="iv-tbox"><table class="iv-dt" id="iv-pTable"></table></div>
@@ -522,7 +523,7 @@ function fillSelects(){
 }
 
 /* ---------- 화면 ---------- */
-function setTab(t){if(!TABS.includes(t))t='dash';if(t==='perm'&&!(me&&(me.role==='owner'||me.is_admin)))t='dash';if(t==='fin'&&level!=='finance')t='dash';tab=t;saveF();navPing();
+function setTab(t){if(!TABS.includes(t))t='dash';if(t==='perm'&&!(me&&(me.role==='owner'||me.is_admin)))t='dash';if((t==='fin'||t==='ledger')&&level!=='finance')t='dash';tab=t;saveF();navPing();
   $('title').innerHTML='<svg class="ic"><use href="#i-backpack"/></svg> 캠프 · '+esc(TNAME[t])+'<small>INTO Global Education</small>';
   if(ctx&&ctx.onTab)ctx.onTab(t);
   for(const x of TABS)$(x==='board'?'boardV':x+'V').classList.toggle('iv-hide',t!==x);
@@ -550,6 +551,7 @@ function render(){
   if(tab==='prog')return renderProg();
   if(tab==='work')return renderWork();
   if(tab==='fin')return renderFin();
+  if(tab==='ledger')return renderLedger();
   if(tab==='notice')return renderNotice();
   if(!students.length){$('board').innerHTML='<div class="iv-hero"><b>아직 등록된 학생이 없습니다</b>오른쪽 위 ‘+ 학생 등록’으로 첫 학생을 추가해 보세요.</div>';return}
   const stOf=s=>s.stage==='inquiry'?'consult':s.stage==='onsite'?'prep':s.stage;
@@ -581,14 +583,20 @@ async function onDocCell(e){
   s.docs=docs;render();
   if(!await run(()=>sb.from('into_students').update({docs}).eq('id',s.id)))reload();
 }
+// 인투유학 입금·송금 장부 (assets/ledger.js — 인투유학 담당자 화면과 같은 장부)
+let ledgerM=null;
+function renderLedger(){const el=$('ledgerV');if(!el)return;
+  if(level!=='finance'){el.innerHTML='<div class="iv-hero"><b>재정 권한이 필요합니다</b></div>';ledgerM=null;return}
+  if(!window.LEDGER){el.innerHTML='<div class="iv-hero"><b>장부 화면을 불러오지 못했어요</b>새로고침해 주세요.</div>';return}
+  if(!ledgerM||!el.querySelector('.ldg'))ledgerM=LEDGER.mount(el,{sb,onChange:()=>reload()})}
 function renderPerm(){
   const rows=staffAll.filter(s=>s.role!=='owner'&&!s.is_admin);
-  const lvl=s=>s.role==='partner'?'partner':(s.into_role||'');
+  const lvl=s=>s.role==='partner'?'partner':s.role==='agent'?'agent':(s.into_role||'');
   $('pTable').innerHTML='<thead><tr><th>이름</th><th>이메일</th><th>계정</th><th>캠프 권한</th><th>파트너 구분</th><th>학원명</th><th></th></tr></thead><tbody>'+
    (rows.length?rows.map(s=>{const L=lvl(s);
     return '<tr data-id="'+esc(s.id)+'"><td class="nm"><b>'+esc(s.name||'(이름 없음)')+'</b></td><td><span style="color:var(--muted);font-size:.8rem">'+esc(s.email||'')+'</span></td>'+
     '<td><span class="iv-chip '+(s.status==='approved'?'c-ok':s.status==='pending'?'c-amb':'c-warn')+'">'+esc({approved:'승인',pending:'승인 대기',rejected:'정지'}[s.status]||s.status)+'</span></td>'+
-    '<td><select data-f="lvl" aria-label="캠프 권한"><option value=""'+(L===''?' selected':'')+'>권한 없음</option><option value="ops"'+(L==='ops'||L==='finance'?' selected':'')+'>캠프 직원</option><option value="partner"'+(L==='partner'?' selected':'')+'>파트너</option></select></td>'+
+    '<td><select data-f="lvl" aria-label="캠프 권한"><option value=""'+(L===''?' selected':'')+'>권한 없음</option><option value="ops"'+(L==='ops'||L==='finance'?' selected':'')+'>캠프 직원</option><option value="partner"'+(L==='partner'?' selected':'')+'>파트너</option><option value="agent"'+(L==='agent'?' selected':'')+'>인투유학 (송금 장부)</option></select></td>'+
     '<td><select data-f="kind" aria-label="파트너 구분"'+(L==='partner'?'':' disabled')+'><option value="B2C"'+(s.partner_kind!=='B2B'?' selected':'')+'>개인 상담실장 (B2C)</option><option value="B2B"'+(s.partner_kind==='B2B'?' selected':'')+'>학원 (B2B)</option></select></td>'+
     '<td><input data-f="org" aria-label="학원명" value="'+esc(s.partner_org||'')+'"'+(L==='partner'?'':' disabled')+' placeholder="학원명"></td>'+
     '<td class="nw"><button type="button" class="iv-btn" data-save style="height:34px">저장</button></td></tr>'}).join(''):'<tr><td colspan="7"><span style="color:var(--muted)">계정이 없습니다.</span></td></tr>')+'</tbody>';
@@ -597,11 +605,12 @@ async function onPermSave(e){
   const b=e.target.closest('[data-save]');if(!b)return;const tr=b.closest('tr');const s=staffAll.find(x=>x.id===tr.dataset.id);if(!s)return;
   const L=tr.querySelector('[data-f=lvl]').value;
   const patch=L==='partner'?{role:'partner',into_role:null,partner_kind:tr.querySelector('[data-f=kind]').value,partner_org:tr.querySelector('[data-f=org]').value.trim()||null}
+    :L==='agent'?{role:'agent',into_role:null,partner_kind:null,partner_org:null}   // 인투유학 담당자: 입금·송금 장부만 (회사 데이터 차단)
     :{role:'staff',into_role:L||null,partner_kind:null,partner_org:null};
   // 소속 회사(units)도 함께 맞춤: 캠프 직원이면 'camp' 추가, 권한 없음·파트너면 'camp' 제거
   {const u=(Array.isArray(s.units)?s.units:[]).filter(x=>x!=='camp');patch.units=L==='ops'?[...u,'camp']:u;}
-  if(L==='partner'&&s.status!=='approved')patch.status='approved';
-  if(s.role!=='partner'&&L==='partner'&&s.status==='approved'&&!b.dataset.sure){b.dataset.sure='1';b.textContent='회사 화면 차단됨 · 다시 눌러 확정';return}
+  if((L==='partner'||L==='agent')&&s.status!=='approved')patch.status='approved';
+  if(s.role!==L&&(L==='partner'||L==='agent')&&s.status==='approved'&&!b.dataset.sure){b.dataset.sure='1';b.textContent='회사 화면 차단됨 · 다시 눌러 확정';return}
   if(await run(()=>sb.from('staff').update(patch).eq('id',s.id),'권한을 저장했습니다'))reload();
 }
 
@@ -1417,5 +1426,5 @@ async function show(){
 function hide(){closeDrawer(true)}
 // 왼쪽 메뉴에서 캠프 화면 고르기 (admin.html)
 function go(t){if(!TABS.includes(t))return;tab=t;saveF();if(built&&document.getElementById('iv-board'))setTab(t)}
-window.INTO={init,show,hide,go,alerts:()=>{try{return alertCounts()}catch(e){return {late:0,today:0}}},current:()=>tab,sel:()=>(isNew?null:selId),openStudent:id=>{if(built&&students.some(x=>x.id===id))openDrawer(id);else pendingStu=id},canFin:()=>level==='finance',canUse:()=>!!level&&level!=='partner',count:()=>students.filter(s=>!['done','hold'].includes(s.stage)).length};
+window.INTO={init,show,hide,go,alerts:()=>{try{return alertCounts()}catch(e){return {late:0,today:0}}},current:()=>tab,sel:()=>(isNew?null:selId),openStudent:id=>{if(built&&students.some(x=>x.id===id))openDrawer(id);else pendingStu=id},canFin:()=>level==='finance',canUse:()=>!!level&&level!=='partner'&&level!=='agent',count:()=>students.filter(s=>!['done','hold'].includes(s.stage)).length};
 })();

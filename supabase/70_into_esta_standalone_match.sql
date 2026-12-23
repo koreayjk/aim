@@ -1,0 +1,3 @@
+-- 70: ESTA 신청서를 개인 링크 없이(ESTA만 신청) 받을 때, 이름만 같은 학생에 잘못 붙지 않게
+--     into_apply 의 ESTA 자동 연결 조건: 이름 + 생년월일(profile.birth)이 같을 때만. 아니면 '학생 미지정'으로 남겨 관리자가 연결.
+--     (적용은 pg_get_functiondef 로 원본을 읽어 해당 두 줄만 바꾸는 방식 — DB에 적용된 into_apply 참고)

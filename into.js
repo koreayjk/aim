@@ -1350,7 +1350,7 @@ function appBody(a){const d=a.data||{};const rows=(AF[a.kind]||[]).filter(([k])=
 function appCard(a,withStu){const s=a.student_id&&students.find(x=>x.id===a.student_id);
   const nm=s?s.name:(((a.data&&(a.data.name||a.data.student_name))||'이름 없음')+' (학생 미연결)');
   return '<details class="iv-app'+(a.reviewed?'':' new')+'"><summary><span>'+esc(AKIND[a.kind]||a.kind)+'</span>'+(withStu?'<b>'+esc(nm)+'</b>':'')+
-    '<small class="iv-muted">'+esc(fmt(a.created_at))+'</small>'+pcChip(a)+(a.reviewed?'<span class="iv-chip c-ok" style="margin-left:auto">확인함</span>':'<span class="iv-chip c-amb" style="margin-left:auto">새 신청</span>')+'</summary>'+appBody(a)+
+    '<small class="iv-muted">'+esc(fmt(a.created_at))+'</small>'+(a.kind==='esta'&&a.data&&a.data.standalone?'<span class="iv-chip c-blu" title="캠프 신청서 없이 ESTA만 신청">ESTA만</span>':'')+pcChip(a)+(a.reviewed?'<span class="iv-chip c-ok" style="margin-left:auto">확인함</span>':'<span class="iv-chip c-amb" style="margin-left:auto">새 신청</span>')+'</summary>'+appBody(a)+
     '<div class="iv-prow" style="flex-wrap:wrap;margin-top:8px">'+(!a.student_id?'<select class="iv-asel" data-alink="'+esc(a.id)+'" aria-label="학생에 연결"><option value="">학생에 연결…</option>'+students.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name+(x.program?' · '+x.program:''))+'</option>').join('')+'</select>':'')+
     (s&&withStu?'<button type="button" class="iv-ghost sm" data-act="s:'+esc(s.id)+'">학생 열기</button>':'')+
     '<button type="button" class="iv-ghost sm" data-act="ap:'+esc(a.id)+'">'+(a.reviewed?'새 신청으로 되돌리기':'✓ 확인 완료')+'</button><button type="button" class="iv-ghost sm danger" data-act="ad:'+esc(a.id)+'" style="margin-left:auto">신청서 삭제</button></div></details>'}
@@ -1362,7 +1362,7 @@ function appDashHtml(){if(appsErr)return '';
   const fresh=apps.filter(a=>!a.reviewed||pcState(a)==='mismatch');
   const mis=apps.filter(a=>pcState(a)==='mismatch').length;
   return '<div class="iv-panel"><div class="iv-prow" style="flex-wrap:wrap"><h3 style="margin:0">온라인 신청서'+(fresh.length?' <span class="iv-chip c-amb">새 신청 '+apps.filter(a=>!a.reviewed).length+'건</span>':'')+(mis?' <span class="iv-chip c-warn"><svg class="ic"><use href="#i-alert"/></svg> 여권 불일치 '+mis+'건</span>':'')+'</h3>'+
-    '<button type="button" class="iv-ghost sm" data-act="lk:apply" style="margin-left:auto"><svg class="ic"><use href="#i-pen"/></svg> 캠프 신청서 링크 복사</button></div>'+
+    '<button type="button" class="iv-ghost sm" data-act="lk:esta0" style="margin-left:auto" title="캠프 없이 ESTA만 신청하는 분께 보내는 링크"><svg class="ic"><use href="#i-idcard"/></svg> ESTA 신청서 링크 복사</button><button type="button" class="iv-ghost sm" data-act="lk:apply"><svg class="ic"><use href="#i-pen"/></svg> 캠프 신청서 링크 복사</button></div>'+
     (fresh.length?'<div style="margin-top:10px">'+fresh.slice(0,20).map(a=>appCard(a,true)).join('')+'</div>':'<p class="iv-muted" style="margin-top:8px">새로 들어온 신청서가 없습니다. 캠프 신청서 링크를 학부모님께 보내면 작성하는 즉시 여기와 캠프생 진행에 올라옵니다.</p>')+'</div>'}
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'복사했어요')}catch(e){window.prompt('아래 내용을 복사하세요',t)}}
 async function onAppClick(e){
@@ -1373,7 +1373,7 @@ async function onAppClick(e){
   if(k==='s'){setTab('board');return openDrawer(id)}
   if(k==='lk'){const s=selId&&students.find(x=>x.id===selId);
     if(id==='apply')return copyText(APPLY_URL,'캠프 신청서 링크를 복사했어요 — 카카오톡으로 보내 주세요');
-    if(id==='esta0')return copyText(estaUrl(null),'ESTA 신청서 링크를 복사했어요 (학생 미지정 — 접수 후 학생에 연결해 주세요)');
+    if(id==='esta0')return copyText(estaUrl(null),'ESTA 신청서 링크를 복사했어요 — ESTA만 신청하는 분께 보내세요. 캠프생이면 이름·생년월일이 같을 때 자동 연결, 아니면 접수 후 직접 연결해요');
     if(id==='esta'){if(!s||!s.apply_token)return note('학생 개인 링크가 아직 없습니다. DB 업데이트(46_into_forms.sql)를 확인해 주세요.');return copyText(estaUrl(s),s.name+' 학생 ESTA 신청서 링크를 복사했어요')}
     return}
   const a=apps.find(x=>x.id===id);if(!a)return;

@@ -8,7 +8,7 @@
 <title>INTO ESTA 대행 신청</title>
 <meta name="description" content="미국 입국에 필요한 ESTA(전자여행허가), INTO가 대신 신청해 드려요.">
 <meta property="og:title" content="INTO · ESTA(미국 전자여행허가) 신청서">
-<meta property="og:description" content="캠프 신청서 내용으로 미리 채워 두었어요. 셀피만 찍으면 INTO가 대신 신청해 드려요.">
+<meta property="og:description" content="여권 사진과 셀피만 있으면 INTO가 미국 ESTA를 대신 신청해 드려요. 캠프에 참가하지 않아도 신청할 수 있어요.">
 <meta property="og:image" content="https://im.imamericagroup.com/camp/img/og-esta.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -29,7 +29,7 @@
   <div class="hero-in">
     <p class="eyebrow">ESTA · U.S. Travel Authorization</p>
     <h1><em>Ready for the USA.</em>ESTA 신청,<br>INTO가 대신 해 드려요</h1>
-    <p class="lede">미국 입국에 꼭 필요한 전자여행허가예요. 캠프 신청서에 올리신 여권으로 미리 채워 두었어요. 셀피만 찍어 주시면 저희가 미국 정부 공식 사이트에 대신 신청해요.</p>
+    <p class="lede" id="lede">미국 입국에 꼭 필요한 전자여행허가예요. 캠프 신청서에 올리신 여권으로 미리 채워 두었어요. 셀피만 찍어 주시면 저희가 미국 정부 공식 사이트에 대신 신청해요.</p>
     <div class="flow"><div><b>01</b>작성 약 5분</div><div><b>02</b>INTO가 대리 신청</div><div><b>03</b>승인 결과 안내</div></div>
   </div>
 </header>
@@ -49,7 +49,9 @@
 
       <!-- 1. 여권 -->
       <section class="step" data-title="셀피·여권">
-        <div class="shead"><p class="k">Step 01 · Selfie & Passport</p><h2>셀피 찍고, 여권 정보 확인</h2><p>여권 사진은 캠프 신청서에서 이미 받았어요. 셀피만 올리고, 미리 채워 둔 여권 정보가 맞는지 확인해 주세요.</p></div>
+        <div class="shead"><p class="k">Step 01 · Selfie & Passport</p><h2 id="s1h">셀피 찍고, 여권 정보 확인</h2><p id="s1p">여권 사진은 캠프 신청서에서 이미 받았어요. 셀피만 올리고, 미리 채워 둔 여권 정보가 맞는지 확인해 주세요.</p></div>
+        <!-- ESTA만 신청 (개인 링크 없이 들어왔을 때): 여권 사진도 여기서 받음 -->
+        <div class="hide" id="ppWrap"><div class="feature"><div class="f" data-req><span class="lb">여권 사진면<span class="req">*</span></span><span class="hint">여권을 읽어서 영문 이름·여권번호·생년월일·만료일을 자동으로 채워 드려요.</span><label class="drop" data-files="passport" data-max="5"><input type="file" accept="image/*,.heic,.heif,application/pdf" multiple><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><circle cx="12" cy="10" r="3.6"/><path d="M8.4 10h7.2M12 6.4c-1.2 1.2-1.2 6 0 7.2M12 6.4c1.2 1.2 1.2 6 0 7.2M8.5 17.5h7"/></svg></span><span><b>여권 사진 올리기</b><small>사진 있는 면 전체가 보이게 · 사진첩에서 고르거나 바로 찍기</small></span></label><div class="pcheck" aria-live="polite"></div><p class="err" data-keep></p></div></div></div>
         <p class="note hide" id="prefillNote"></p>
         <div class="feature">
           <div class="f" data-req>
@@ -72,7 +74,7 @@
             </ul>
           </details>
         </div>
-        <div class="f" data-req><label for="student_name">학생 이름 (한글)<span class="req">*</span></label><input id="student_name" name="student_name" type="text" maxlength="40" placeholder="홍길동"><p class="err"></p></div>
+        <div class="f" data-req><label for="student_name" id="nameLb">학생 이름 (한글)<span class="req">*</span></label><input id="student_name" name="student_name" type="text" maxlength="40" placeholder="홍길동"><p class="err"></p></div>
         <div class="row">
           <div class="f" data-req><label for="surname_en">영문 성 · Surname<span class="req">*</span></label><input id="surname_en" name="surname_en" type="text" data-en maxlength="40" placeholder="HONG" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
           <div class="f" data-req><label for="given_en">영문 이름 · Given names<span class="req">*</span></label><input id="given_en" name="given_en" type="text" data-en maxlength="60" placeholder="GILDONG" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
@@ -192,6 +194,7 @@
 </main>
 
 <script src="form.js?v=6"></script>
+<script src="passport.js?v=3"></script>
 <script>
 (function(){
   const F = window.INTOFORM, { $, $$, esc } = F;
@@ -200,10 +203,21 @@
   const tok = /^[0-9a-f-]{36}$/i.test(token || '') ? token : null;
   F.initDrops(); F.digitsOnly(); F.upperEn();
   // 개인 링크(캠프 신청 후 받은 링크)로만 작성 — 캠프 신청서 내용으로 미리 채움
-  const gate = () => { $('#formCard').classList.add('hide'); $('#gate').classList.remove('hide'); };
-  if (!tok) gate();
+  // 개인 링크(캠프 신청 후 받은 링크)면 캠프 신청서 내용으로 미리 채움 · 링크 없이 오면 'ESTA만 신청' — 여권 사진도 여기서 받고 여권을 읽어 채움
+  let pc = null;
+  const standalone = () => {
+    $('#ppWrap').classList.remove('hide');
+    $('#lede').textContent = '미국 입국에 꼭 필요한 전자여행허가예요. 캠프에 참가하지 않아도 신청할 수 있어요. 여권 사진과 셀피만 올려 주시면 저희가 미국 정부 공식 사이트에 대신 신청해요.';
+    $('#s1h').textContent = '여권 사진 올리고, 셀피 찍기';
+    $('#s1p').textContent = '여권 사진을 올리면 영문 이름·여권번호·생년월일·만료일을 자동으로 채워 드려요. 채워진 내용이 여권과 같은지 꼭 확인해 주세요.';
+    $('#nameLb').firstChild.textContent = '신청자 이름 (한글)';
+    if (window.INTOPASS) pc = window.INTOPASS.attach({ root: fm, drop: '#ppWrap .drop[data-files]', box: '#ppWrap .pcheck', autofill: true,
+      spec: [{ label: '영문 성', sel: '#surname_en', kind: 'surname' }, { label: '영문 이름', sel: '#given_en', kind: 'given' }, { label: '여권번호', sel: '#passport_no', kind: 'number' },
+             { label: '생년월일', sel: '#birth', kind: 'birth' }, { label: '만료일', sel: '#passport_expiry', kind: 'expiry' }, { label: '성별', sel: 'input[name=sex]', kind: 'sex' }] });
+  };
+  if (!tok) standalone();
   else F.sb.rpc('into_esta_prefill', { p_token: tok }).then(({ data, error }) => {
-    if (error || !data) return gate();
+    if (error || !data) return standalone();
     const filled = [];
     for (const [k, v] of Object.entries(data)) {
       if (typeof v !== 'string' || !v) continue;
@@ -261,7 +275,6 @@
   const D = (() => {
     const KEY = 'into-esta-draft-v1:' + (tok || 'none'), DAYS = 30;
     let timer = null, data = null, paused = true;
-    if (!tok) return { clear(){}, start(){} };
     try { const x = JSON.parse(localStorage.getItem(KEY) || 'null'); if (x && x.at && Date.now() - x.at < DAYS * 864e5 && x.fields) data = x; else localStorage.removeItem(KEY); } catch (e) {}
     const snap = () => {
       const fields = {};
@@ -312,7 +325,12 @@
       data.passport_no = data.passport_no.toUpperCase().replace(/\s/g, '');
       data.phone = data.phone.replace(/\D/g, ''); data.emer_phone = data.emer_phone.replace(/\D/g, '');
       data.flagged = Q.some((_, i) => data['q' + (i + 1)] === '예');
-      const files = await F.upload('esta', 'selfie');
+      let files = await F.upload('esta', 'selfie');
+      if (!$('#ppWrap').classList.contains('hide')) {
+        btn.textContent = '여권 사진 올리는 중…';
+        files = files.concat((await F.upload('esta', 'passport')).map(f => Object.assign(f, { key: 'passport' })));
+        data.standalone = true; if (pc) data.passport_check = pc.result();
+      }
       btn.textContent = '제출하는 중…';
       await F.submit('esta', data, files, tok);
       D.clear();

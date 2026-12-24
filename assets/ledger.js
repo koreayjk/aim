@@ -541,7 +541,7 @@ function mount(el,o){
 
   // ───────── 증빙 서류 ─────────
   function docCfg(v){v=v||{};const kr=Object.assign({name:'인투유학 (INTO ABROAD)',ceo:'조건호',bizno:'559-18-02242',addr:'경기 안성시 양성면 이현배티길 58-38',tel:'031-674-0316',email:''},v.kr||{});
-    const us=Object.assign({name:'IM America Group Corp',dba:'IM EDU',addr:'1608 Hollowhill Dr, Apt 912, Bryan, TX 77802, USA',ein:'99-1555318',tel:'',email:'admin@imamericagroup.com',signer:'',title:'Authorized Signatory',bank:''},v.us||{});
+    const us=Object.assign({name:'IM America Group Corp',dba:'IM EDU',addr:'1608 Hollowhill Dr, Apt 912, Bryan, TX 77802, USA',ein:'99-1555318',tel:'',email:'admin@imamericagroup.com',signer:'Sang W Lee',title:'CEO',bank:''},v.us||{});
     return {kr,us,purpose:v.purpose||'미국 현지 캠프 프로그램 운영 실비 (학비·프로그램비, 숙박, 식비, 현지 교통·운영비)',purpose_en:v.purpose_en||'Reimbursement of U.S. camp program operating costs (tuition & program fees, lodging, meals, local transportation and operations)'}}
   const usdOf=r=>{const al=(r.alloc||[]).filter(a=>Number(a.amount)>0),usd=Number(r.arrived_usd)||0,tot=al.reduce((t,a)=>t+Number(a.amount),0);if(!usd||!tot)return al.map(()=>null);
     let acc=0;return al.map((a,i)=>{if(i===al.length-1)return Math.round((usd-acc)*100)/100;const v=Math.round(usd*Number(a.amount)/tot*100)/100;acc+=v;return v})};

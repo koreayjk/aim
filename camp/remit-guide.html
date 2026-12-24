@@ -18,6 +18,7 @@ header.top .wrap{padding-top:44px;padding-bottom:32px}
 .kicker{font-size:.82rem;font-weight:700;color:var(--navy);letter-spacing:.02em;margin:0 0 6px}
 h1{font-size:2rem;line-height:1.3;margin:0 0 10px;letter-spacing:-.02em}
 .lead{color:var(--ink2);margin:0;max-width:720px}
+.dl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px;font-size:.86rem}.dl span{color:var(--muted);font-weight:600}.dl a{border:1px solid var(--line);background:#fff;border-radius:10px;padding:6px 12px;color:var(--navy);font-weight:700;text-decoration:none}
 .roles{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .who{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;border-radius:999px;padding:3px 10px;white-space:nowrap}
 .who.kr{background:var(--ambbg);color:var(--amb)}.who.us{background:var(--navy2);color:var(--navy)}.who.both{background:var(--okbg);color:var(--ok)}
@@ -65,15 +66,17 @@ dl.faq dt{font-weight:700;margin-top:16px}dl.faq dd{margin:4px 0 0;color:var(--i
 .ex div{border-radius:12px;padding:12px 14px;background:var(--soft);font-size:.9rem}.ex div b{display:block;font-size:.95rem;margin-bottom:2px}
 footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:var(--muted);font-size:.84rem}
 @media(max-width:760px){h1{font-size:1.6rem}table.t td:first-child{white-space:normal}nav.toc ol{columns:1}.flow,.chk,.ex{grid-template-columns:1fr}.flow div:not(:last-child):after{content:"↓";right:auto;left:50%;top:auto;bottom:-14px;transform:translateX(-50%)}table.t{font-size:.86rem}}
-@media print{nav.toc{display:none}section{break-inside:avoid-page}figure{break-inside:avoid}}
+@media print{.dl{display:none}nav.toc{break-after:auto}figure,figure:not(.narrow){width:100%;left:auto;transform:none;break-inside:avoid}figure.narrow{max-width:62%}h2,h3{break-after:avoid}.box,table.t tr,ol.steps>li,.chk>div{break-inside:avoid}a{color:inherit;text-decoration:none}header.top{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-size:14px}}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <p class="kicker">INTO 캠프 · 분배 · 송금</p>
-  <h1>캠프비 입금부터 미국 송금까지<br>사용 설명서</h1>
+  <p class="kicker" id="kicker">INTO 캠프 · 분배 · 송금</p>
+  <h1 id="ttl">캠프비 입금부터 미국 송금까지<br>사용 설명서</h1>
   <p class="lead">인투유학 담당자는 받은 캠프비와 미국 송금을 기록하고, 미국 본사는 같은 화면에서 돈이 언제 누구 몫으로 들어왔는지 확인해요. 엑셀 내역서를 따로 만들 필요가 없어요.</p>
   <div class="roles"><span class="who kr">인투유학 담당자가 하는 일</span><span class="who us">미국 본사가 하는 일</span><span class="who both">둘 다 보는 것</span></div>
+  <div class="dl"><span>PDF로 받기</span><a href="docs/into-remit-guide.pdf" download>① 미국 송금 · 기록 관리 설명서</a><a href="docs/into-swap-guide.pdf" download>② 취소 대체 처리 설명서</a></div>
 </div></header>
 
 <div class="wrap">
@@ -91,7 +94,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
   <li><a href="#check">한 장 체크리스트</a></li>
 </ol></nav>
 
-<section id="flow">
+<section id="flow" data-part="both">
   <h2><span class="no">1</span>돈의 흐름 한눈에 보기 <span class="who both">둘 다</span></h2>
   <div class="flow">
     <div class="c1"><small>① 학부모</small><b>캠프비 입금</b><small>계약금 · 잔금</small></div>
@@ -112,7 +115,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
   </table>
 </section>
 
-<section id="open">
+<section id="open" data-part="both">
   <h2><span class="no">2</span>화면 들어가기</h2>
   <table class="t">
     <tbody>
@@ -123,7 +126,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
   <p>두 화면은 <b>같은 내용</b>이에요. 한쪽에서 기록하면 다른 쪽에 바로 보여요. 화면 위 <b>사용 설명서</b> 버튼을 누르면 이 페이지가 열려요.</p>
 </section>
 
-<section id="split">
+<section id="split" data-part="remit">
   <h2><span class="no">3</span>학생별 분배 보기 <span class="who both">둘 다</span></h2>
   <p class="sub">계약금이 들어온 학생이 프로그램별로 나오고, 학생마다 돈이 어떻게 나뉘는지 보여요.</p>
   <figure><a href="img/guide/01-split.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/01-split.webp" alt="학생별 분배 화면" loading="lazy" width="2200" height="1125"></a><figcaption>학생별 분배 — 받은 캠프비, 소개 수수료, 인투유학, 미국 송금이 한 줄에 보여요</figcaption></figure>
@@ -140,7 +143,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
   <div class="box tip"><b>금액은 칸에서 바로 고쳐요</b>소개 수수료·인투유학 금액을 바꾸고 칸 밖을 누르거나 Enter를 치면 바로 저장되고, 미국 송금 금액도 다시 계산돼요.</div>
 </section>
 
-<section id="deposit">
+<section id="deposit" data-part="remit">
   <h2><span class="no">4</span>입금 기록하기 <span class="who kr">인투유학</span></h2>
   <p class="sub">통장에 캠프비가 들어오면 기록해요.</p>
   <figure class="narrow"><a href="img/guide/02-deposit.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/02-deposit.webp" alt="입금 기록 창" loading="lazy" width="1120" height="1186"></a><figcaption>+ 입금 기록 — 학생을 고르면 그 학생 결제에도 자동으로 들어가요</figcaption></figure>
@@ -154,13 +157,13 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
   <div class="box info"><b>학생을 모를 때</b>‘연결 안 함’으로 저장해 두고 나중에 그 줄을 눌러 학생을 고르면 돼요.</div>
 </section>
 
-<section id="fees">
+<section id="fees" data-part="remit">
   <h2><span class="no">5</span>소개 수수료 · 인투유학 지급 표시 <span class="who kr">인투유학</span></h2>
   <figure><a href="img/guide/03-pay-row.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/03-pay-row.webp" alt="지급하기 버튼" loading="lazy" width="2200" height="109"></a><figcaption>소개 수수료를 실제로 줬으면 ‘지급하기’를 눌러요 → ‘지급 완료 + 날짜’로 바뀌어요</figcaption></figure>
   <p>소개처에 소개 수수료를, 인투유학 수수료를 실제로 지급했으면 <b>지급하기</b>를 눌러요. 잘못 눌렀으면 다시 누르면 ‘대기’로 돌아가요. 수수료가 없는 학생은 금액을 <b>0</b>으로 바꾸면 ‘없음’이 돼요.</p>
 </section>
 
-<section id="remit">
+<section id="remit" data-part="remit">
   <h2><span class="no">6</span>미국 송금 기록하기 <span class="who kr">인투유학</span></h2>
   <p class="sub">은행에서 해외송금을 한 뒤, 보낸 학생들을 골라 한 번에 기록해요.</p>
   <h3>① 보낼 학생 체크</h3>
@@ -182,7 +185,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
   <p>같은 날 또 보내면 번호가 <span class="ref">INTO-1224-2</span>처럼 이어져요. 한 학생 돈을 두 번에 나눠 보내면 그 학생 옆에 두 번호가 다 보여요.</p>
 </section>
 
-<section id="arrive">
+<section id="arrive" data-part="remit">
   <h2><span class="no">7</span>미국 도착 확인하기 <span class="who us">미국 본사</span></h2>
   <p class="sub">미국 통장에 돈이 들어오면 송금 번호로 찾아 도착을 기록해요.</p>
   <figure><a href="img/guide/08-arrive-list.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/08-arrive-list.webp" alt="미국 도착 확인 목록" loading="lazy" width="2200" height="850"></a><figcaption>미국 도착 확인 — 아직 확인 안 한 송금이 위에, 탭 옆 빨간 숫자가 대기 건수예요</figcaption></figure>
@@ -196,7 +199,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
   <div class="box info"><b>미국 쪽 수수료는 따로 안 적어도 돼요</b>중계·수취 수수료가 빠졌으면 받은 달러가 그만큼 적게 들어오고, 그 차이는 ‘환율’에 자연스럽게 반영돼요. 잘못 넣었으면 <b>고치기</b> · <b>확인 취소</b>로 바꿀 수 있어요.</div>
 </section>
 
-<section id="ledger">
+<section id="ledger" data-part="remit">
   <h2><span class="no">8</span>입금 · 송금 내역 (장부) <span class="who both">둘 다</span></h2>
   <p class="sub">예전 엑셀 ‘한국본부 / 미국본부간 거래 내역서’와 같은 모양이에요.</p>
   <figure><a href="img/guide/11-ledger.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/11-ledger.webp" alt="입금 송금 내역" loading="lazy" width="2200" height="1111"></a><figcaption>입금(왼쪽) · 출금(오른쪽) · 미결제(누적). 송금 줄에는 송금 번호와 포함된 학생이 보여요</figcaption></figure>
@@ -208,7 +211,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
   </ul>
 </section>
 
-<section id="swap">
+<section id="swap" data-part="swap">
   <h2><span class="no">9</span>취소 대체 처리 <span class="who kr">인투유학 기록</span> <span class="who us">본사 확인</span></h2>
   <p class="sub">이미 미국에 보낸 학생이 취소했을 때, 돈을 다시 한국으로 받지 않고 다른 학생 몫으로 돌리는 방법이에요.</p>
   <div class="box pur"><b>원리</b>돈은 실제로 움직인 대로 두고, <b>그 돈이 누구 몫인지만 바꿔요.</b><br>· 취소한 학생(A) 환불 → 인투유학 통장에서 다른 학생(B)이 낸 돈으로 지급<br>· A 몫으로 미국에 이미 간 돈 → B 몫으로 바꿈 (같은 송금 번호 그대로)<br>· B는 그만큼 미국으로 덜 보내면 돼요. 미국 → 한국 송금이 없어서 수수료가 두 번 안 들어요.</div>
@@ -239,7 +242,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
   <div class="box warn"><b>되돌리기</b>잘못 처리했으면 내역서의 <b>되돌리기</b>를 누르면 원래대로 돌아가요 (같이 기록한 환불도 지워져요). 대체 처리를 여러 번 했으면 <b>나중에 한 것부터</b> 되돌려야 해요. 대체 처리에 쓰인 송금은 날짜·금액·수수료·메모만 고칠 수 있어요.</div>
 </section>
 
-<section id="faq">
+<section id="faq" data-part="remit">
   <h2><span class="no">10</span>자주 묻는 질문</h2>
   <dl class="faq">
     <dt>송금을 잘못 기록했어요.</dt><dd>입금 · 송금 내역에서 그 송금 줄을 눌러 학생·금액·수수료를 고치거나 삭제하세요. 삭제하면 포함된 학생은 다시 ‘대기’가 돼요.</dd>
@@ -251,7 +254,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
   </dl>
 </section>
 
-<section id="check">
+<section id="check" data-part="remit">
   <h2><span class="no">11</span>한 장 체크리스트</h2>
   <div class="chk">
     <div><span class="who kr">인투유학 담당자</span>
@@ -275,5 +278,17 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
 
 <footer>INTO 인투유학 · IM America · 분배·송금 사용 설명서 · 화면의 이름과 금액은 설명용 예시예요.</footer>
 </div>
+<script>
+// ?part=remit (미국 송금·기록 관리) / ?part=swap (취소 대체 처리) — PDF를 두 권으로 나눠 만들 때
+(function(){var part=new URLSearchParams(location.search).get('part');if(part!=='remit'&&part!=='swap')return;
+  var T={remit:['INTO 캠프 · 설명서 ①','미국 송금 · 기록 관리<br>사용 설명서','인투유학 담당자는 받은 캠프비와 미국 송금을 기록하고, 미국 본사는 같은 화면에서 돈이 언제 누구 몫으로 들어왔는지 확인해요.'],
+         swap:['INTO 캠프 · 설명서 ②','취소 대체 처리<br>사용 설명서','이미 미국에 보낸 학생이 취소했을 때, 돈을 다시 한국으로 받지 않고 다른 학생 몫으로 돌리는 방법이에요. 인투유학 담당자가 기록하고 미국 본사가 확인해요.']}[part];
+  document.getElementById('kicker').textContent=T[0];document.getElementById('ttl').innerHTML=T[1];document.querySelector('.lead').textContent=T[2];document.title=T[1].replace('<br>',' ');
+  var n=0;document.querySelectorAll('section[data-part]').forEach(function(sec){var on=sec.dataset.part===part||sec.dataset.part==='both';sec.style.display=on?'':'none';
+    var li=document.querySelector('nav.toc a[href="#'+sec.id+'"]');if(li)li.parentNode.style.display=on?'':'none';
+    if(on){n++;var no=sec.querySelector('h2 .no');if(no)no.textContent=n}});
+  var ol=document.querySelector('nav.toc ol');if(ol)ol.style.columns=part==='swap'?'1':'';
+})();
+</script>
 </body>
 </html>

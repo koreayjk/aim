@@ -133,7 +133,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
   <table class="t">
     <thead><tr><th>칸</th><th>뜻</th></tr></thead>
     <tbody>
-      <tr><td>위쪽 네 칸</td><td><b>미국 송금 대기</b>(아직 안 보낸 돈) · <b>소개 수수료 미지급</b> · <b>인투유학 미지급</b> · <b>통장 미결제</b>(장부상 인투유학 통장에 남아 있어야 할 돈)</td></tr>
+      <tr><td>위쪽 네 칸</td><td><b>미국 송금 대기</b>(아직 안 보낸 돈) · <b>소개 수수료 미지급</b> · <b>인투유학 미지급</b> · <b>인투유학 통장에 있어야 할 돈</b>(캠프 돈만 계산 · 누르면 자세히 · 인투유학 통장에 남아 있어야 할 돈)</td></tr>
       <tr><td>받은 캠프비</td><td>학부모가 낸 돈 (환불은 빼고)</td></tr>
       <tr><td>소개 수수료</td><td>금액과 상태. 아래 작은 글씨가 소개처예요. ‘소개자 없음’이면 0원</td></tr>
       <tr><td>인투유학</td><td>인투유학 수수료 금액과 상태. 학부모(보호자) 참가 카드는 기본 0원</td></tr>
@@ -199,12 +199,24 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
   <div class="box info"><b>미국 쪽 수수료는 따로 안 적어도 돼요</b>중계·수취 수수료가 빠졌으면 받은 달러가 그만큼 적게 들어오고, 그 차이는 ‘환율’에 자연스럽게 반영돼요. 잘못 넣었으면 <b>고치기</b> · <b>확인 취소</b>로 바꿀 수 있어요.</div>
 </section>
 
+<section id="docs" data-part="remit">
+  <h2><span class="no">7-1</span>증빙 서류 발급 <span class="who both">둘 다</span></h2>
+  <p class="sub">송금 건마다 비용 처리용 서류 3종이 자동으로 만들어져요. 미국 도착 확인 카드나 송금 줄의 <b>증빙 서류</b> 버튼 → 열기 → ‘인쇄 · PDF로 저장’.</p>
+  <table class="t"><tbody>
+    <tr><td>해외송금 지출 내역서</td><td><span class="who kr">인투유학 보관</span> 어떤 용도로, 어느 학생 몫을 미국에 얼마 보냈는지 (산출 근거 · 한국 은행 수수료 · 도착 달러 포함)</td></tr>
+    <tr><td>Invoice (청구서)</td><td><span class="who us">IM EDU → 인투유학</span> 학생별 미국 현지 운영 실비 청구 · 송금일 기준 발행</td></tr>
+    <tr><td>Receipt (영수증)</td><td><span class="who us">IM EDU → 인투유학</span> 미국 도착 확인 후 발급 · 받은 달러와 적용 환율 · PAID</td></tr>
+  </tbody></table>
+  <p>회사 정보(인투유학 사업자 정보, IM America Group Corp · DBA IM EDU, 서명자)는 서류 창의 <b>회사 정보 고치기</b>에서 한 번만 적으면 모든 서류에 들어가요.</p>
+</section>
+
 <section id="ledger" data-part="remit">
   <h2><span class="no">8</span>입금 · 송금 내역 (장부) <span class="who both">둘 다</span></h2>
   <p class="sub">예전 엑셀 ‘한국본부 / 미국본부간 거래 내역서’와 같은 모양이에요.</p>
   <figure><a href="img/guide/11-ledger.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/11-ledger.webp" alt="입금 송금 내역" loading="lazy" width="2200" height="1111"></a><figcaption>입금(왼쪽) · 출금(오른쪽) · 미결제(누적). 송금 줄에는 송금 번호와 포함된 학생이 보여요</figcaption></figure>
   <ul>
-    <li><b>미결제</b> = 입금 − 소개 수수료 − 미국 송금 − 학생 환불 − 한국 은행 수수료. 지금 인투유학 통장에 남아 있어야 할 돈이에요.</li>
+    <li><b>통장 잔액 (장부)</b> = 입금 − 미국 송금 − 수수료 지급 − 학생 환불 − 한국 은행 수수료. 소개 수수료·인투유학 수수료는 ‘학생별 분배’에서 <b>지급하기</b>를 누른 날 ‘수수료 지급’ 줄로 들어가요.</li>
+    <li>위쪽 <b>인투유학 통장에 있어야 할 돈</b>을 누르면 계산 내역, 그 돈이 누구 몫인지(미국 보낼 돈 · 줄 소개 수수료 · 인투유학 몫), 실제 통장 잔액과 비교(모자라면 경고)가 나와요. ‘확인서 인쇄’로 남길 수 있어요.</li>
     <li>위쪽에서 <b>월별</b>로 보거나 이름으로 <b>검색</b>할 수 있어요.</li>
     <li><b>엑셀로 받기</b>: 지금 보고 있는 탭을 엑셀(CSV)로 내려받아요. <b>인쇄</b>: 거래 내역서 양식으로 인쇄해요.</li>
     <li>줄을 누르면 그 기록을 고치거나 지울 수 있어요.</li>
@@ -250,7 +262,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
     <dt>한 학생 돈을 두 번에 나눠 보냈어요.</dt><dd>송금 창에서 그 학생의 ‘이 학생 몫’을 실제로 보낸 금액으로 고쳐 저장하세요. 남은 금액은 ‘남은 …’으로 표시되고, 다음 송금 때 다시 체크하면 돼요.</dd>
     <dt>캠프 신청 안 한 사람이 입금했어요 (예: ESTA만).</dt><dd>입금 기록에서 학생을 ‘연결 안 함’으로 두고 입금자명·메모를 적어 두세요. 장부에는 남고 학생 결제에는 들어가지 않아요.</dd>
     <dt>학부모(보호자) 참가 카드는요?</dt><dd>소개 수수료·인투유학 수수료가 기본 0원이에요. 받은 캠프비가 그대로 미국 송금 금액이 돼요.</dd>
-    <dt>통장 미결제가 마이너스예요.</dt><dd>입금 기록이 빠졌거나, 환불·송금이 실제보다 많이 적힌 경우예요. 장부를 월별로 보며 통장 거래와 맞춰 보세요.</dd>
+    <dt>통장에 있어야 할 돈이 마이너스예요.</dt><dd>입금 기록이 빠졌거나, 환불·송금이 실제보다 많이 적힌 경우예요. 장부를 월별로 보며 통장 거래와 맞춰 보세요.</dd>
   </dl>
 </section>
 

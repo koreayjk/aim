@@ -148,6 +148,7 @@ function mount(el,o){
       sb.rpc('into_ledger_students'),sb.rpc('into_split')]);
     if(a.error){root().innerHTML='<div class="ldg-empty">불러오지 못했어요: '+esc(a.error.message)+'</div>';return}
     S.rows=a.data||[];S.stu=(b&&!b.error&&b.data)||[];S.split=(c&&!c.error&&c.data)||[];draw();
+    if(o.openRemit&&o.openRemit.length){const ids=o.openRemit.filter(id=>S.split.some(x=>x.id===id&&left(x)>0));o.openRemit=null;if(ids.length){ids.forEach(id=>S.sel.add(id));draw();outForm(null,S.sel)}}   // 학생 창에서 '미국 송금 기록 →'으로 왔을 때
   }
   const changed=async()=>{if(o.onChange)o.onChange();await load()};
   const stuOf=id=>S.stu.find(s=>s.id===id)||S.split.find(s=>s.id===id)||null;

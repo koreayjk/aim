@@ -31,6 +31,7 @@ const CSS=`
 .ldg-bk h4{margin:0}.ldg-bkh{font-size:.82rem;font-weight:700;color:var(--ldg-muted);margin:14px 0 2px}
 .ldg-bkc{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;background:#f6f8fb;border-radius:12px;padding:12px;margin-top:6px}
 .ldg-bkc .res{grid-column:1/-1;font-size:.9rem}.ldg-bkc .res b{font-variant-numeric:tabular-nums}
+.ldg-sgw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ldg-sgw span{flex:1 1 180px;min-height:44px;border:1px dashed var(--ldg-line);border-radius:10px;display:flex;align-items:center;padding:4px 10px;background:#fff}.ldg-sgw img{max-height:40px;max-width:100%}.ldg-sgw i{color:var(--ldg-muted);font-style:normal;font-size:.84rem}
 .ldg-docs{display:grid;gap:10px;margin:6px 0}.ldg-dc{border:1px solid var(--ldg-line);border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center}
 .ldg-dc div{flex:1;min-width:0}.ldg-dc b{display:block}.ldg-dc small{display:block;color:var(--ldg-muted);font-size:.8rem;line-height:1.5}.ldg-dc .who{display:inline-block;font-size:.7rem;font-weight:700;border-radius:999px;padding:1px 8px;margin-bottom:3px;background:#e8eef9;color:#2C4C8C}.ldg-dc .who.kr{background:#fff4e3;color:#8a5410}
 tr.pay td{background:#fbfbfd}.ldg-chip.pay{background:#eef1f6;color:#4a5568}
@@ -581,7 +582,7 @@ function mount(el,o){
       '<div class="qsec"><div class="bk">내용 / DESCRIPTION</div><p>'+esc(C.purpose_en)+'<br><span class="mu">'+esc(C.purpose)+'</span></p></div>'+
       (receipt?'<div class="qsec"><div class="bk">영수 확인 / ACKNOWLEDGEMENT</div><p>Received in full from '+esc(K.name)+' by international wire transfer (reference '+esc(r.ref_no||'')+')'+(usd?'; '+usd$(usd)+' credited to our U.S. account on '+dEn(r.arrived_at):'')+'. Bank charges, if any, were deducted by the banks.<br><span class="mu">위 금액을 해외송금으로 모두 받았습니다 (송금 번호 '+esc(r.ref_no||'')+').</span></p></div>'
         :'<div class="qsec"><div class="bk">결제 안내 / PAYMENT</div><p>International wire transfer in KRW. Please write <b>'+esc(r.ref_no||'')+'</b> in the remittance message.'+(U$.bank?'<br>'+esc(U$.bank).replace(/\n/g,'<br>'):'')+'<br><span class="mu">해외송금 메모(받는 분께 메시지)에 송금 번호 '+esc(r.ref_no||'')+'를 꼭 적어 주세요.</span></p></div>')+
-      '<div class="qsig"><div>'+esc(U$.signer||'')+'<small>'+esc((U$.title||'Authorized Signatory')+' · '+(U$.dba||U$.name))+'</small></div></div>'+
+      '<div class="qsig"><div>'+(/^data:image\/(png|jpeg|webp);base64,/.test(U$.sign||'')?'<img class="sg" src="'+U$.sign+'" alt="signature">':'')+esc(U$.signer||'')+'<small>'+esc((U$.title||'Authorized Signatory')+' · '+(U$.dba||U$.name))+'</small></div></div>'+
       '<div class="qfoot">'+esc((U$.dba?U$.dba+' · ':'')+U$.name+' DBA')+' · '+esc(U$.addr)+'</div></div>'}
   const DOC_CSS='*{box-sizing:border-box}body{margin:0;background:#eef2f9;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:#141c2b;font-size:13px;line-height:1.55}'+
     '.bar{position:sticky;top:0;background:#141c2b;color:#fff;padding:10px 16px;display:flex;gap:10px;align-items:center;z-index:2}.bar b{flex:1}.bar button{height:34px;border-radius:8px;border:0;padding:0 14px;font:inherit;font-weight:700;cursor:pointer;background:#fff;color:#141c2b}'+
@@ -601,7 +602,7 @@ function mount(el,o){
     '.ln{display:flex;gap:10px;padding:2px 0;font-size:12.5px}.ln .lk{flex:0 0 76px;color:#6e7891;font-weight:600;font-size:11.5px}.ln small{color:#6e7891}'+
     '.qt thead th{background:#1f3f73;color:#fff;font-size:11.5px;font-weight:600;padding:10px 12px;text-align:left}.qt th.num,.qt td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.qt tbody td{border-bottom:1px solid #dde3ec;padding:9px 12px;font-size:12.5px;vertical-align:top}.qt td small{display:block;color:#6e7891;font-size:10.5px}.qt td.idx{color:#6e7891;text-align:center}.qt .nw{white-space:nowrap}'+
     '.qtot{margin:10px 0 0 auto;width:330px;font-size:12.5px}.qtot .tr{display:flex;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px solid #dde3ec}.qtot .v{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}.qtot .grand{border-bottom:0;border-top:2px solid #1f3f73;margin-top:4px;padding-top:12px;font-size:15px;font-weight:700;color:#1f3f73}'+
-    '.qsec{margin-top:16px}.qsec p{margin:0;font-size:12px;color:#3e4a5b;line-height:1.6}.qsec .mu{color:#6e7891}.qsig{display:flex;justify-content:flex-end;margin-top:34px}.qsig div{flex:0 0 72mm;border-top:1px solid #15294d;padding-top:6px;font-size:12.5px;min-height:30px}.qsig small{display:block;color:#6e7891;font-size:11px}'+
+    '.qsec{margin-top:16px}.qsig{margin-top:52px!important}.qsec p{margin:0;font-size:12px;color:#3e4a5b;line-height:1.6}.qsec .mu{color:#6e7891}.qsig{display:flex;justify-content:flex-end;margin-top:34px}.qsig div{flex:0 0 72mm;border-top:1px solid #15294d;padding-top:6px;font-size:12.5px;min-height:30px;position:relative}.qsig .sg{position:absolute;left:0;bottom:calc(100% - 6px);height:15mm;max-width:70mm;object-fit:contain;object-position:left bottom}.qsig small{display:block;color:#6e7891;font-size:11px}'+
     '.qfoot{margin-top:22px;color:#6e7891;font-size:10.5px;text-align:center}.q .paid{float:left;margin:14px 0 0 4px}'+
     '@page{size:A4;margin:0}@media print{body{background:#fff}.bar{display:none}.doc{margin:0;box-shadow:none}}';
   function openDoc(title,body){const w=window.open('','_blank');if(!w){alert('팝업이 막혀 있어요. 브라우저에서 이 사이트의 팝업을 허용해 주세요.');return}
@@ -621,12 +622,19 @@ function mount(el,o){
     m.innerHTML='<form class="ldg-box"><h3>증빙 서류 회사 정보</h3><p class="sub">송금 내역서 · Invoice · Receipt에 들어가요. 인투유학 담당자와 본사 모두 고칠 수 있어요.</p>'+
       '<div class="ldg-bkh">인투유학 (돈을 보내는 곳)</div><div class="ldg-g">'+f('kr_name','상호',C.kr.name)+f('kr_ceo','대표자',C.kr.ceo)+f('kr_bizno','사업자등록번호',C.kr.bizno,0,'000-00-00000')+f('kr_tel','전화',C.kr.tel)+f('kr_addr','주소',C.kr.addr,1)+f('kr_email','이메일',C.kr.email,1)+'</div>'+
       '<div class="ldg-bkh">IM America · IM EDU (미국 · Invoice · Receipt 발행)</div><div class="ldg-g">'+f('us_name','Company',C.us.name)+f('us_dba','DBA (영업명)',C.us.dba)+f('us_ein','EIN',C.us.ein)+f('us_addr','Address',C.us.addr,1)+f('us_email','Email',C.us.email)+f('us_tel','Phone',C.us.tel)+f('us_signer','서명자 이름',C.us.signer,0,'예: Jane Kim')+f('us_title','직함',C.us.title,0,'예: CEO')+
+      '<div class="ldg-f full">서명 이미지 (Invoice · Receipt 서명란)<div class="ldg-sgw"><span data-sgp>'+(C.us.sign?'<img src="'+esc(C.us.sign)+'" alt="서명">':'<i>없음</i>')+'</span><label class="ldg-btn">이미지 고르기<input type="file" accept="image/png,image/jpeg" data-sgf hidden></label><button type="button" class="ldg-btn" data-sgx>지우기</button></div><span class="hint">흰 바탕은 자동으로 투명하게 바꿔요.</span></div>'+
       '<label class="ldg-f full">받는 계좌 (Invoice에 표시 · 선택)<textarea name="us_bank" maxlength="500" placeholder="Bank / Account name / Account no. / SWIFT">'+esc(C.us.bank||'')+'</textarea></label></div>'+
       '<div class="ldg-bkh">송금 용도 문구</div><div class="ldg-g">'+f('purpose','한국어',C.purpose,1)+f('purpose_en','English',C.purpose_en,1)+'</div>'+
       '<div class="ldg-err" data-err></div><div class="ldg-foot"><button type="button" class="ldg-btn" data-close>취소</button><button type="submit" class="ldg-btn pri">저장</button></div></form>';
-    m.classList.add('on');const fm=m.querySelector('form');
+    m.classList.add('on');const fm=m.querySelector('form');let sign=C.us.sign||'';
+    const sgp=()=>{fm.querySelector('[data-sgp]').innerHTML=sign?'<img src="'+esc(sign)+'" alt="서명">':'<i>없음</i>'};
+    fm.querySelector('[data-sgx]').onclick=()=>{sign='';sgp()};
+    fm.querySelector('[data-sgf]').onchange=e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{
+      const h=Math.min(110,im.height),w=Math.round(im.width*h/im.height),cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d');cx.drawImage(im,0,0,w,h);
+      const d=cx.getImageData(0,0,w,h),px=d.data;for(let i=0;i<px.length;i+=4){const v=(px[i]+px[i+1]+px[i+2])/3;px[i+3]=v>235?0:Math.min(255,Math.round((235-v)*255/150));px[i]=20;px[i+1]=24;px[i+2]=40}
+      cx.putImageData(d,0,0);sign=cv.toDataURL('image/png');sgp()};im.src=rd.result};rd.readAsDataURL(fl)};
     fm.addEventListener('submit',async e=>{e.preventDefault();const g=k=>String(fm[k].value).trim();
-      const v={kr:{name:g('kr_name')||'인투유학',ceo:g('kr_ceo'),bizno:g('kr_bizno'),addr:g('kr_addr'),tel:g('kr_tel'),email:g('kr_email')},us:{name:g('us_name')||'IM America Group Corp',dba:g('us_dba'),ein:g('us_ein'),addr:g('us_addr'),email:g('us_email'),tel:g('us_tel'),signer:g('us_signer'),title:g('us_title'),bank:g('us_bank')},purpose:g('purpose'),purpose_en:g('purpose_en')};
+      const v={kr:{name:g('kr_name')||'인투유학',ceo:g('kr_ceo'),bizno:g('kr_bizno'),addr:g('kr_addr'),tel:g('kr_tel'),email:g('kr_email')},us:{name:g('us_name')||'IM America Group Corp',dba:g('us_dba'),ein:g('us_ein'),addr:g('us_addr'),email:g('us_email'),tel:g('us_tel'),signer:g('us_signer'),title:g('us_title'),bank:g('us_bank'),sign},purpose:g('purpose'),purpose_en:g('purpose_en')};
       const bt=fm.querySelector('[type=submit]');bt.disabled=true;
       const res=await sb.from('into_config').upsert({key:'docs',value:v},{onConflict:'key'});bt.disabled=false;
       if(res.error){fm.querySelector('[data-err]').textContent='저장하지 못했어요: '+res.error.message;return}

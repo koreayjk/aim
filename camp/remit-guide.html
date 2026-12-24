@@ -35,6 +35,8 @@ p{margin:8px 0}
 figure{margin:16px 0 8px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#f4f6fa}
 figure img{display:block;width:100%;height:auto}
 figure.narrow{max-width:640px}
+.docs3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}.docs3 figure.doc{width:auto;left:auto;transform:none;margin:0}.docs3 figure.doc img{border:1px solid #e3e7ef;box-shadow:0 4px 14px rgba(20,40,80,.08)}@media(max-width:720px){.docs3{grid-template-columns:1fr}}
+p.note{font-size:.86rem;color:#6b7280}
 figure:not(.narrow){width:min(1240px,calc(100vw - 40px));position:relative;left:50%;transform:translateX(-50%)}
 figure a{display:block;cursor:zoom-in}
 .zoomhint{font-size:.8rem;color:var(--muted);margin:4px 0 0}
@@ -88,7 +90,8 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
   <li><a href="#fees">소개 수수료 · 인투유학 지급 표시</a></li>
   <li><a href="#remit">미국 송금 기록하기</a></li>
   <li><a href="#arrive">미국 도착 확인하기</a></li>
-  <li><a href="#ledger">입금 · 송금 내역 (장부)</a></li>
+  <li><a href="#docs">증빙 서류 발급 (지출 내역서 · Invoice · Receipt)</a></li>
+  <li><a href="#ledger">입금 · 송금 내역 · 통장에 있어야 할 돈</a></li>
   <li><a href="#swap">취소 대체 처리</a></li>
   <li><a href="#faq">자주 묻는 질문</a></li>
   <li><a href="#check">한 장 체크리스트</a></li>
@@ -129,7 +132,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
 <section id="split" data-part="remit">
   <h2><span class="no">3</span>학생별 분배 보기 <span class="who both">둘 다</span></h2>
   <p class="sub">계약금이 들어온 학생이 프로그램별로 나오고, 학생마다 돈이 어떻게 나뉘는지 보여요.</p>
-  <figure><a href="img/guide/01-split.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/01-split.webp" alt="학생별 분배 화면" loading="lazy" width="2200" height="1125"></a><figcaption>학생별 분배 — 받은 캠프비, 소개 수수료, 인투유학, 미국 송금이 한 줄에 보여요</figcaption></figure>
+  <figure><a href="img/guide/01-split.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/01-split.webp" alt="학생별 분배 화면" loading="lazy" width="2200" height="1151"></a><figcaption>학생별 분배 — 받은 캠프비, 소개 수수료, 인투유학, 미국 송금이 한 줄에 보여요</figcaption></figure>
   <table class="t">
     <thead><tr><th>칸</th><th>뜻</th></tr></thead>
     <tbody>
@@ -146,7 +149,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
 <section id="deposit" data-part="remit">
   <h2><span class="no">4</span>입금 기록하기 <span class="who kr">인투유학</span></h2>
   <p class="sub">통장에 캠프비가 들어오면 기록해요.</p>
-  <figure class="narrow"><a href="img/guide/02-deposit.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/02-deposit.webp" alt="입금 기록 창" loading="lazy" width="1120" height="1186"></a><figcaption>+ 입금 기록 — 학생을 고르면 그 학생 결제에도 자동으로 들어가요</figcaption></figure>
+  <figure class="narrow"><a href="img/guide/02-deposit.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/02-deposit.webp" alt="입금 기록 창" loading="lazy" width="1120" height="1156"></a><figcaption>+ 입금 기록 — 학생을 고르면 그 학생 결제에도 자동으로 들어가요</figcaption></figure>
   <ol class="steps">
     <li>위쪽 <b>+ 입금 기록</b>을 눌러요.</li>
     <li><b>입금일 · 입금액 · 입금자명</b>(통장에 찍힌 이름)을 적고, 항목(계약금·잔금·캠프비)을 골라요.</li>
@@ -159,7 +162,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
 
 <section id="fees" data-part="remit">
   <h2><span class="no">5</span>소개 수수료 · 인투유학 지급 표시 <span class="who kr">인투유학</span></h2>
-  <figure><a href="img/guide/03-pay-row.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/03-pay-row.webp" alt="지급하기 버튼" loading="lazy" width="2200" height="109"></a><figcaption>소개 수수료를 실제로 줬으면 ‘지급하기’를 눌러요 → ‘지급 완료 + 날짜’로 바뀌어요</figcaption></figure>
+  <figure><a href="img/guide/03-pay-row.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/03-pay-row.webp" alt="지급하기 버튼" loading="lazy" width="2200" height="110"></a><figcaption>소개 수수료를 실제로 줬으면 ‘지급하기’를 눌러요 → ‘지급 완료 + 날짜’로 바뀌어요</figcaption></figure>
   <p>소개처에 소개 수수료를, 인투유학 수수료를 실제로 지급했으면 <b>지급하기</b>를 눌러요. 잘못 눌렀으면 다시 누르면 ‘대기’로 돌아가요. 수수료가 없는 학생은 금액을 <b>0</b>으로 바꾸면 ‘없음’이 돼요.</p>
 </section>
 
@@ -167,7 +170,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
   <h2><span class="no">6</span>미국 송금 기록하기 <span class="who kr">인투유학</span></h2>
   <p class="sub">은행에서 해외송금을 한 뒤, 보낸 학생들을 골라 한 번에 기록해요.</p>
   <h3>① 보낼 학생 체크</h3>
-  <figure><a href="img/guide/04-select.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/04-select.webp" alt="송금할 학생 체크" loading="lazy" width="2200" height="1244"></a><figcaption>미국 송금 칸의 체크 박스로 이번에 보낸 학생을 고르면 아래에 합계가 떠요</figcaption></figure>
+  <figure><a href="img/guide/04-select.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/04-select.webp" alt="송금할 학생 체크" loading="lazy" width="2200" height="1270"></a><figcaption>미국 송금 칸의 체크 박스로 이번에 보낸 학생을 고르면 아래에 합계가 떠요</figcaption></figure>
   <p>학생별 분배에서 <b>미국 송금</b> 칸의 체크 박스를 눌러 이번에 보낸 학생들을 골라요. 화면 아래에 <b>“선택 3명 · 보낼 금액 14,170,000원”</b>이 뜨면 <b>미국 송금 기록</b>을 눌러요. (학생 창의 ‘미국 송금 기록 →’ 버튼이나 위쪽 ‘+ 미국 송금’으로 들어가도 같아요)</p>
   <h3>② 송금일 · 한국 은행 수수료 적고 저장</h3>
   <figure class="narrow"><a href="img/guide/05-remit-form.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/05-remit-form.webp" alt="미국 송금 창" loading="lazy" width="1360" height="1522"></a><figcaption>보낸 금액은 고른 학생 합계로 자동 입력 — 은행 수수료만 적으면 통장에서 빠진 총액이 보여요</figcaption></figure>
@@ -181,21 +184,21 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
   <h3>③ 송금 번호를 은행 메모에</h3>
   <figure class="narrow"><a href="img/guide/06-remit-number.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/06-remit-number.webp" alt="송금 번호" loading="lazy" width="1120" height="530"></a><figcaption>저장하면 송금 번호가 나와요 — 복사해서 해외송금 메모에 붙여 넣으세요</figcaption></figure>
   <div class="box warn"><b>가장 중요해요</b>해외송금할 때 은행의 <b>받는 분께 메시지(송금 메모 · Remittance information)</b> 칸에 송금 번호(예: <span class="ref">INTO-1224-1</span>)를 꼭 적어 주세요. 미국 본사가 통장 입금 내역에서 이 번호로 누구누구 돈인지 찾아요.<br>순서는 <b>먼저 기록 → 번호 받기 → 은행 송금(메모에 번호)</b>이 가장 편해요. 이미 송금했다면 기록 후 나온 번호를 본사에 카톡 등으로 알려 주세요.</div>
-  <figure><a href="img/guide/07-split-after.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/07-split-after.webp" alt="송금 후 학생별 분배" loading="lazy" width="2200" height="1125"></a><figcaption>저장 후 — 고른 학생들이 ‘송금됨 + 송금 번호’로 바뀌어요</figcaption></figure>
+  <figure><a href="img/guide/07-split-after.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/07-split-after.webp" alt="송금 후 학생별 분배" loading="lazy" width="2200" height="1151"></a><figcaption>저장 후 — 고른 학생들이 ‘송금됨 + 송금 번호’로 바뀌어요</figcaption></figure>
   <p>같은 날 또 보내면 번호가 <span class="ref">INTO-1224-2</span>처럼 이어져요. 한 학생 돈을 두 번에 나눠 보내면 그 학생 옆에 두 번호가 다 보여요.</p>
 </section>
 
 <section id="arrive" data-part="remit">
   <h2><span class="no">7</span>미국 도착 확인하기 <span class="who us">미국 본사</span></h2>
   <p class="sub">미국 통장에 돈이 들어오면 송금 번호로 찾아 도착을 기록해요.</p>
-  <figure><a href="img/guide/08-arrive-list.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/08-arrive-list.webp" alt="미국 도착 확인 목록" loading="lazy" width="2200" height="850"></a><figcaption>미국 도착 확인 — 아직 확인 안 한 송금이 위에, 탭 옆 빨간 숫자가 대기 건수예요</figcaption></figure>
+  <figure><a href="img/guide/08-arrive-list.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/08-arrive-list.webp" alt="미국 도착 확인 목록" loading="lazy" width="2200" height="876"></a><figcaption>미국 도착 확인 — 아직 확인 안 한 송금이 위에, 탭 옆 빨간 숫자가 대기 건수예요</figcaption></figure>
   <ol class="steps">
     <li><b>미국 도착 확인</b> 탭을 눌러요. 관리자 화면 종(🔔)에도 “인투유학 미국 송금 INTO-… · 도착 확인 필요”가 떠요.</li>
     <li>미국 통장 입금 내역의 메모에서 송금 번호를 찾아, 같은 번호 카드의 <b>도착 확인</b>을 눌러요. 카드에 포함된 학생과 학생별 금액, 예상 달러가 보여요.</li>
     <li><b>도착일</b>과 실제로 <b>받은 금액($)</b>을 적고, 필요하면 메모(은행·입금 정보)를 남겨요.</li>
   </ol>
   <figure class="narrow"><a href="img/guide/09-arrive-form.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/09-arrive-form.webp" alt="도착 확인 창" loading="lazy" width="1120" height="634"></a><figcaption>받은 달러를 적으면 실제 환율과 학생별 달러 몫이 계산돼요</figcaption></figure>
-  <figure><a href="img/guide/10-arrive-done.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/10-arrive-done.webp" alt="도착 확인 후" loading="lazy" width="2200" height="247"></a><figcaption>도착 확인 후 — 받은 금액, 실제 환율, 학생별 달러 몫(≈ $)</figcaption></figure>
+  <figure><a href="img/guide/10-arrive-done.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/10-arrive-done.webp" alt="도착 확인 후" loading="lazy" width="2200" height="248"></a><figcaption>도착 확인 후 — 받은 금액, 실제 환율, 학생별 달러 몫(≈ $)</figcaption></figure>
   <div class="box info"><b>미국 쪽 수수료는 따로 안 적어도 돼요</b>중계·수취 수수료가 빠졌으면 받은 달러가 그만큼 적게 들어오고, 그 차이는 ‘환율’에 자연스럽게 반영돼요. 잘못 넣었으면 <b>고치기</b> · <b>확인 취소</b>로 바꿀 수 있어요.</div>
 </section>
 
@@ -207,16 +210,26 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
     <tr><td>Invoice (청구서)</td><td><span class="who us">IM EDU → 인투유학</span> 학생별 미국 현지 운영 실비 청구 · 송금일 기준 발행</td></tr>
     <tr><td>Receipt (영수증)</td><td><span class="who us">IM EDU → 인투유학</span> 미국 도착 확인 후 발급 · 받은 달러와 적용 환율 · PAID</td></tr>
   </tbody></table>
-  <p>회사 정보(인투유학 사업자 정보, IM America Group Corp · DBA IM EDU, 서명자)는 서류 창의 <b>회사 정보 고치기</b>에서 한 번만 적으면 모든 서류에 들어가요.</p>
+  <figure class="narrow"><a href="img/guide/20-docs.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/20-docs.webp" alt="증빙 서류 창" loading="lazy" width="1120" height="824"></a><figcaption>증빙 서류 창 — 서류마다 ‘열기’, 한 번에 다 열려면 ‘세 장 한 번에’. Receipt는 미국 도착 확인 후에 열려요</figcaption></figure>
+  <div class="docs3">
+  <figure class="doc"><a href="img/guide/21-expense.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/21-expense.webp" alt="해외송금 지출 내역서" loading="lazy" width="1588" height="2246"></a><figcaption>해외송금 지출 내역서 · 인투유학 보관</figcaption></figure>
+  <figure class="doc"><a href="img/guide/22-invoice.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/22-invoice.webp" alt="Invoice" loading="lazy" width="1588" height="2246"></a><figcaption>Invoice · IM EDU가 인투유학에 발행</figcaption></figure>
+  <figure class="doc"><a href="img/guide/23-receipt.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/23-receipt.webp" alt="Receipt" loading="lazy" width="1588" height="2246"></a><figcaption>Receipt · 도착 달러·환율 · PAID</figcaption></figure>
+  </div>
+  <p class="note">위 예시의 계좌번호는 일부를 가렸어요. 실제 서류에는 전체 계좌번호와 Sang W Lee 대표 서명이 들어가요.</p>
+  <p>회사 정보(인투유학 사업자 정보, IM America Group Corp · DBA IM EDU, 받는 계좌, 서명자와 서명 이미지)는 서류 창의 <b>회사 정보 고치기</b>에서 한 번만 적으면 모든 서류에 들어가요.</p>
 </section>
 
 <section id="ledger" data-part="remit">
-  <h2><span class="no">8</span>입금 · 송금 내역 (장부) <span class="who both">둘 다</span></h2>
+  <h2><span class="no">8</span>입금 · 송금 내역 · 통장에 있어야 할 돈 <span class="who both">둘 다</span></h2>
   <p class="sub">예전 엑셀 ‘한국본부 / 미국본부간 거래 내역서’와 같은 모양이에요.</p>
-  <figure><a href="img/guide/11-ledger.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/11-ledger.webp" alt="입금 송금 내역" loading="lazy" width="2200" height="1111"></a><figcaption>입금(왼쪽) · 출금(오른쪽) · 미결제(누적). 송금 줄에는 송금 번호와 포함된 학생이 보여요</figcaption></figure>
+  <figure><a href="img/guide/11-ledger.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/11-ledger.webp" alt="입금 송금 내역" loading="lazy" width="2200" height="1518"></a><figcaption>입금(왼쪽) · 출금(오른쪽) · 통장 잔액(누적). 송금 줄에는 송금 번호와 학생이, 노란 ‘소개 수수료 · 인투유학’ 줄에는 지급한 수수료가 보여요</figcaption></figure>
   <ul>
     <li><b>통장 잔액 (장부)</b> = 입금 − 미국 송금 − 수수료 지급 − 학생 환불 − 한국 은행 수수료. 소개 수수료·인투유학 수수료는 ‘학생별 분배’에서 <b>지급하기</b>를 누른 날 ‘수수료 지급’ 줄로 들어가요.</li>
     <li>위쪽 <b>인투유학 통장에 있어야 할 돈</b>을 누르면 계산 내역, 그 돈이 누구 몫인지(미국 보낼 돈 · 줄 소개 수수료 · 인투유학 몫), 실제 통장 잔액과 비교(모자라면 경고)가 나와요. ‘확인서 인쇄’로 남길 수 있어요.</li>
+  </ul>
+  <figure class="narrow"><a href="img/guide/19-bank.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/19-bank.webp" alt="인투유학 통장에 있어야 할 돈" loading="lazy" width="1120" height="1440"></a><figcaption>실제 통장 잔액을 넣으면 캠프 돈이 다 있는지 바로 알려줘요. 남는 돈은 캠프와 상관없는 인투유학 돈이에요</figcaption></figure>
+  <ul>
     <li>위쪽에서 <b>월별</b>로 보거나 이름으로 <b>검색</b>할 수 있어요.</li>
     <li><b>엑셀로 받기</b>: 지금 보고 있는 탭을 엑셀(CSV)로 내려받아요. <b>인쇄</b>: 거래 내역서 양식으로 인쇄해요.</li>
     <li>줄을 누르면 그 기록을 고치거나 지울 수 있어요.</li>
@@ -245,12 +258,12 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding-top:16px;color:v
     <div><b>B 몫이 더 작을 때</b>B 몫만큼만 옮기고, 남는 돈은 <b>미배정</b>(미국에 미리 가 있는 돈)으로 보관해요.</div>
     <div><b>여러 명에게 나눌 때</b>B·C를 같이 체크하고 금액을 나눠 적어요.</div>
   </div>
-  <figure><a href="img/guide/14-pool.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/14-pool.webp" alt="미배정 안내" loading="lazy" width="2200" height="101"></a><figcaption>미배정 돈이 있으면 화면 위에 보라색 안내가 떠요 — 미국 송금 창에서도 ‘먼저 배정하기’를 권해요</figcaption></figure>
+  <figure><a href="img/guide/14-pool.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/14-pool.webp" alt="미배정 안내" loading="lazy" width="2200" height="102"></a><figcaption>미배정 돈이 있으면 화면 위에 보라색 안내가 떠요 — 미국 송금 창에서도 ‘먼저 배정하기’를 권해요</figcaption></figure>
   <figure class="narrow"><a href="img/guide/15-pool-assign.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/15-pool-assign.webp" alt="미배정 돈 배정" loading="lazy" width="1360" height="1600"></a><figcaption>‘학생에게 배정하기’ — 미배정 1,300,000원을 최별 몫으로. 최별은 그만큼 덜 보내면 돼요</figcaption></figure>
   <h3>④ 처리 후 화면</h3>
-  <figure><a href="img/guide/16-split-final.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/16-split-final.webp" alt="대체 후 학생별 분배" loading="lazy" width="2200" height="1147"></a><figcaption>한소율은 INTO-1201-1로 미국 도착, 최별은 ‘남은 4,190,000’만 보내면 돼요. 정민호는 환불 후 남은 돈 기준으로 다시 계산돼요</figcaption></figure>
-  <figure><a href="img/guide/17-ledger-swap.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/17-ledger-swap.webp" alt="대체 후 장부" loading="lazy" width="2200" height="1343"></a><figcaption>장부에는 ‘환불’(통장에서 나감)과 ‘대체 처리’(통장 돈은 안 움직임) 줄이 같이 남아요</figcaption></figure>
-  <figure><a href="img/guide/18-arrive-swap.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/18-arrive-swap.webp" alt="미국 본사가 보는 송금" loading="lazy" width="2200" height="247"></a><figcaption><span class="who us">미국 본사</span> 화면 — 같은 송금 번호 안에 “한소율 ← 정민호 대체 · 최별 ← 정민호 대체”와 학생별 달러 몫이 보여요</figcaption></figure>
+  <figure><a href="img/guide/16-split-final.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/16-split-final.webp" alt="대체 후 학생별 분배" loading="lazy" width="2200" height="1173"></a><figcaption>한소율은 INTO-1201-1로 미국 도착, 최별은 ‘남은 4,190,000’만 보내면 돼요. 정민호는 환불 후 남은 돈 기준으로 다시 계산돼요</figcaption></figure>
+  <figure><a href="img/guide/17-ledger-swap.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/17-ledger-swap.webp" alt="대체 후 장부" loading="lazy" width="2200" height="1750"></a><figcaption>장부에는 ‘환불’(통장에서 나감)과 ‘대체 처리’(통장 돈은 안 움직임) 줄이 같이 남아요</figcaption></figure>
+  <figure><a href="img/guide/18-arrive-swap.webp" target="_blank" rel="noopener" title="크게 보기"><img src="img/guide/18-arrive-swap.webp" alt="미국 본사가 보는 송금" loading="lazy" width="2200" height="248"></a><figcaption><span class="who us">미국 본사</span> 화면 — 같은 송금 번호 안에 “한소율 ← 정민호 대체 · 최별 ← 정민호 대체”와 학생별 달러 몫이 보여요</figcaption></figure>
   <div class="box warn"><b>되돌리기</b>잘못 처리했으면 내역서의 <b>되돌리기</b>를 누르면 원래대로 돌아가요 (같이 기록한 환불도 지워져요). 대체 처리를 여러 번 했으면 <b>나중에 한 것부터</b> 되돌려야 해요. 대체 처리에 쓰인 송금은 날짜·금액·수수료·메모만 고칠 수 있어요.</div>
 </section>
 

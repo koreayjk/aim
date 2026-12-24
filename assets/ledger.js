@@ -221,7 +221,7 @@ function mount(el,o){
         (none?'<button type="button" class="ldg-st none" disabled>없음</button>':'<button type="button" class="ldg-st '+(ok?'ok':'wait')+'" data-paid="'+k+'" data-sid="'+esc(x.id)+'" data-on="'+(ok?1:0)+'">'+(ok?'지급 완료 '+mds(pd):'지급하기')+'</button>')+'</span>'};
     const ck=x=>left(x)>0?'<label class="ldg-rsel" title="미국 송금할 학생으로 선택"><input type="checkbox" data-rsel="'+esc(x.id)+'"'+(S.sel.has(x.id)?' checked':'')+' aria-label="'+esc(x.name)+' 미국 송금 선택"></label>':'';
     const rm=x=>{const l=left(x);const ref=x.remit_refs?'<span class="sub ldg-ref" style="text-align:right">'+esc(x.remit_refs)+'</span>':'';
-      if(l<=0&&Number(x.remit)>0)return (x.remit_arrived?'<span class="ldg-chip ok">미국 도착'+(x.remit_usd?' $'+Number(x.remit_usd).toLocaleString('en-US'):'')+'</span>':'<span class="ldg-chip sent">송금됨 '+mds(x.remit_paid_at)+'</span>')+ref;
+      if(l<=0&&Number(x.remit)>0)return (x.remit_arrived?'<span class="ldg-chip ok">미국 도착'+(x.remit_usd?' $'+Number(x.remit_usd).toLocaleString('en-US',{maximumFractionDigits:2}):'')+'</span>':'<span class="ldg-chip sent">송금됨 '+mds(x.remit_paid_at)+'</span>')+ref;
       return (Number(x.remitted)>0?'<span class="ldg-chip wait">남은 '+won(l)+'</span>'+ref:Number(x.remit)>0?'<span class="ldg-chip wait">대기</span>':'')};
     let rows='',cards='';let cur=null;
     for(const x of list){const g=x.program||'(프로그램 없음)';

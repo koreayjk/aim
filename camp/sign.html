@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0d2142">
+<title>INTO 캠프 · 부모님 동의서 서명</title>
+<meta name="description" content="INTO 미국 스쿨링 캠프 여행 동의서 · 의료 위임장 서명">
+<meta property="og:title" content="INTO 미국 스쿨링 캠프 · 부모님 동의서 서명">
+<meta property="og:description" content="여행 동의서 · 의료 위임장 · 취소·환불 규정 확인. 휴대폰으로 2~3분이면 끝나요.">
+<meta property="og:image" content="https://im.imamericagroup.com/camp/img/og-apply.jpg">
+<meta property="og:site_name" content="INTO 인투유학">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<link rel="stylesheet" href="form.css?v=8">
+<style>
+.who{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-top:14px;padding:14px 16px;border-radius:14px;background:#f3f6fc;border:1px solid #dfe6f3}
+.who b{font-size:1.15rem}.who span{color:var(--muted);font-size:.9rem}
+.signed{margin-top:12px}
+.endbar{padding:8px 22px 26px}@media(min-width:640px){.endbar{padding:8px 36px 32px}}
+.endbar .btn{width:100%}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="hero" style="--img:url(img/flag.webp)">
+  <nav class="top"><span class="brand">INTO <b>인투유학</b></span><span class="usa"><i></i>Consent</span></nav>
+  <div class="hero-in">
+    <p class="eyebrow">USA Schooling Camp · Parental Consent</p>
+    <h1><em>One last step before the USA.</em>부모님 동의서 서명</h1>
+    <p class="lede">미성년 캠프생이 부모님 없이 미국에 들어가요. 입국 심사와 현지 응급 상황에 필요한 영문 동의서에 서명해 주세요. 휴대폰으로 2~3분이면 끝나요.</p>
+    <div class="facts"><span>✈️ 여행 동의서</span><span>🏥 의료 위임장</span><span>📋 취소·환불 규정 확인</span></div>
+  </div>
+</header>
+
+<main class="sheet" id="sheet">
+  <div class="card done" id="loading"><p>불러오는 중…</p></div>
+
+  <div class="card done hide" id="gate">
+    <div class="ic">🔗</div>
+    <h2><em>Link not found</em>링크를 확인할 수 없어요</h2>
+    <p>담당 선생님이 보내 드린 링크를 그대로 열어 주세요.<br>그래도 안 되면 담당 선생님께 새 링크를 받아 주세요.</p>
+  </div>
+
+  <div class="card hide" id="formCard">
+    <form id="fm" novalidate>
+      <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <section class="step">
+        <div class="shead"><p class="k">Student</p><h2>캠프생 정보를 확인해 주세요</h2><p>동의서에 들어가는 내용이에요. 여권과 똑같이 적어 주세요.</p></div>
+        <div class="who" id="who"></div>
+        <p class="note signed hide" id="signedNote"></p>
+        <div class="f" data-req><label for="name_en">학생 영문 이름 (여권과 같이)<span class="req">*</span></label><input id="name_en" name="name_en" type="text" data-en maxlength="60" placeholder="HONG GILDONG" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
+        <div class="f" data-req><label for="birth">학생 생년월일<span class="req">*</span></label><input id="birth" name="birth" type="date" min="1990-01-01" max="2025-12-31"><p class="err"></p></div>
+        <div class="f"><label for="passport_no">여권번호 <span style="font-weight:500;color:var(--muted)">(알면 적어 주세요)</span></label><input id="passport_no" name="passport_no" type="text" data-en maxlength="12" placeholder="M12345678" autocapitalize="characters" data-pat="^[A-Za-z0-9]{0,12}$" data-pat-msg="영문과 숫자만 적어 주세요."><p class="err"></p></div>
+      </section>
+
+      <section class="step">
+        <div class="shead"><p class="k">Consent</p><h2>부모님 두 분의 서명이 필요해요</h2><p>입국 심사와 현지 응급 상황에서 아이를 지켜 주는 영문 서류예요.</p></div>
+        <div class="docs2">
+          <div><b>✈️ 여행 동의서</b><small>인솔자와 함께 미국에 가는 것에 부모님 두 분이 동의한다는 서류 · 입국 심사 때 보여 줘요</small></div>
+          <div><b>🏥 의료 위임장</b><small>아프거나 다쳤을 때 현지 보호자가 바로 치료에 동의할 수 있게 위임해요</small></div>
+        </div>
+        <details class="pol" id="pvBox"><summary>서명하실 내용 보기 (영문)</summary><div class="letterpv" id="letterPv"></div></details>
+        <div class="f" data-req><span class="lb">서명하실 분<span class="req">*</span></span>
+          <div class="opts inline"><label class="opt"><input type="radio" name="signers" value="both" checked>두 분 모두</label><label class="opt"><input type="radio" name="signers" value="father">아버지만</label><label class="opt"><input type="radio" name="signers" value="mother">어머니만</label></div><p class="err"></p></div>
+        <div class="f hide" id="reasonF" data-req><label for="sign_reason">한 분만 서명하시는 이유<span class="req">*</span></label><input id="sign_reason" name="sign_reason" type="text" maxlength="120" placeholder="예: 한부모 가정, 해외 체류 중"><span class="hint" style="margin:6px 0 0">담당 선생님이 따로 연락드려 필요한 서류를 안내해 드려요.</span><p class="err"></p></div>
+        <div class="signer" id="sg_father">
+          <div class="f" data-req><label for="father_name_en">아버지 영문 성함<span class="req">*</span></label><input id="father_name_en" name="father_name_en" type="text" data-en maxlength="60" placeholder="HONG SEOKJIN" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
+          <div class="f" data-req><span class="lb">아버지 서명<span class="req">*</span></span>
+            <div class="pad"><canvas data-pad="father" aria-label="아버지 서명 칸"></canvas><span class="padhint">여기에 손가락으로 서명해 주세요</span><button type="button" class="padclr" data-clr="father">다시 쓰기</button></div>
+            <input type="hidden" name="sig_father_ok" data-sigok="father"><p class="err"></p></div>
+        </div>
+        <div class="signer" id="sg_mother">
+          <div class="f" data-req><label for="mother_name_en">어머니 영문 성함<span class="req">*</span></label><input id="mother_name_en" name="mother_name_en" type="text" data-en maxlength="60" placeholder="KIM MINJI" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
+          <div class="f" data-req><span class="lb">어머니 서명<span class="req">*</span></span>
+            <div class="pad"><canvas data-pad="mother" aria-label="어머니 서명 칸"></canvas><span class="padhint">여기에 손가락으로 서명해 주세요</span><button type="button" class="padclr" data-clr="mother">다시 쓰기</button></div>
+            <input type="hidden" name="sig_mother_ok" data-sigok="mother"><p class="err"></p></div>
+        </div>
+        <p class="note">서명하시면 위 영문 내용에 동의하시는 거예요. 인솔자·현지 보호자가 바뀌어도 INTO가 정한 분께 위임되고, 정해지면 동의서에 이름이 들어가요.</p>
+      </section>
+
+      <section class="step">
+        <div class="shead"><p class="k">Agreement</p><h2>규정을 확인해 주세요</h2></div>
+        <details class="pol"><summary>개인정보 수집 및 이용 안내</summary><div class="policy">
+          <h4>수집·이용 목적</h4><p>캠프 참가와 출국 서류(여행 동의서·의료 위임장 등) 준비, 현지 안전 관리와 보호자 연락</p>
+          <h4>수집 항목</h4><p>학생 영문 성명, 생년월일, 여권번호 / 부모님 영문 성명, 서명</p>
+          <h4>보유 기간</h4><p>캠프 종료 후 1년까지 보관한 뒤 지체 없이 파기합니다. 서명 그림은 캠프가 끝나면 자동으로 파기됩니다.</p>
+          <h4>동의를 거부할 권리</h4><p>동의를 거부하실 수 있으나, 이 경우 동의서를 만들 수 없어 캠프 참가가 어렵습니다.</p>
+        </div></details>
+        <details class="pol"><summary>취소·환불 규정</summary><div class="policy">
+          <p>학부모님, 안녕하세요. 인투유학 미국 교육 디렉터 줄리엣입니다.<br>캠프 참가비는 학교 등록·숙소·차량·현지 예약 등에 출발 전부터 순차적으로 집행됩니다. 취소 시점에 따라 이미 집행된 비용을 제외하고 환불해 드리며, 기준은 아래와 같습니다.</p>
+          <h4>■ 출발 전 취소 환불 기준 (납부하신 캠프비 기준)</h4>
+          <table>
+            <tr><td>출발 60일 전까지</td><td>계약금 100만 원 제외 전액 환불</td></tr>
+            <tr><td>59~30일 전</td><td>70% 환불</td></tr>
+            <tr><td>29~15일 전</td><td>50% 환불</td></tr>
+            <tr><td>14일 전 ~ 출발 전일</td><td>30% 환불</td></tr>
+            <tr><td>당일 취소·미참가</td><td>환불 불가</td></tr>
+          </table>
+          <h4>■ 환불 대상에서 제외되는 항목</h4>
+          <p>항공사 UM 요금, ESTA 수수료, 여행자보험료, 학교에 이미 송금된 등록비 등 제3자 기관에 납부된 실비는 위 비율과 무관하게 각 기관 규정에 따릅니다. 항공권은 가정에서 예매하시므로 해당 없습니다.</p>
+          <h4>■ 부득이한 사유</h4>
+          <p>학생 본인의 질병·사고(진단서 제출), 직계가족 사망, ESTA 거부 등 입국 불가, 항공편 결항·천재지변의 경우에는 취소 시점과 관계없이 이미 집행된 실비만 제외하고 환불해 드립니다. (단순 변심, 학원·학교 일정 변경, 다른 프로그램 선택은 해당하지 않습니다.)</p>
+          <h4>■ 대체 참가자</h4>
+          <p>취소하시는 자리에 다른 학생을 직접 연결해 주시면 시점과 관계없이 계약금 100만 원만 제외하고 전액 환불해 드립니다.</p>
+          <h4>■ 캠프 시작 후 중도 귀국</h4>
+          <p>학생 건강·가족 사정 등으로 중도 귀국하는 경우 남은 기간의 식비·활동비 실비만 환불되며, 귀국 항공권 변경·UM·공항 송영 등 추가 비용은 별도 부담입니다. 생활 규칙 위반에 따른 귀국 조치 시에는 환불되지 않습니다.</p>
+          <h4>■ 취소 절차</h4>
+          <p>취소는 카톡 또는 이메일 서면으로만 접수되며, 접수일 기준으로 위 비율을 적용합니다. 환불금은 접수일로부터 14일 이내 납부하신 계좌로 송금되며, 송금 수수료는 제외됩니다. 얼리버드로 납부하신 경우도 정가가 아닌 실제 납부액 기준으로 환불합니다.</p>
+          <p style="margin-top:12px">궁금하신 점은 언제든 연락 주세요.<br>인투유학 미국 교육 디렉터 줄리엣 드림</p>
+        </div></details>
+        <div class="consent" style="margin-top:14px">
+          <div class="f" data-req><div class="opts"><label class="opt"><input type="checkbox" name="consent"><span>개인정보 수집 및 이용에 동의합니다.<span class="req">*</span></span></label></div><p class="err"></p></div>
+          <div class="f" data-req style="margin-top:8px"><div class="opts"><label class="opt"><input type="checkbox" name="refund_ack"><span>취소·환불 규정을 확인했습니다.<span class="req">*</span></span></label></div><p class="err"></p></div>
+        </div>
+      </section>
+
+      <div id="formErr" class="formerr hide" role="alert"></div>
+      <div class="endbar"><button class="btn red" id="go" type="submit">서명하고 제출하기</button></div>
+    </form>
+  </div>
+
+  <div class="card done hide" id="done" aria-live="polite">
+    <div class="ic">✓</div>
+    <h2><em>Thank you!</em>서명이 접수되었어요</h2>
+    <p id="doneTxt">담당 선생님이 확인할게요. 서명된 동의서는 아래에서 PDF로 저장할 수 있어요.</p>
+    <button type="button" class="btn" id="pdf" style="margin-top:20px">📄 서명된 동의서 PDF로 보기</button>
+  </div>
+
+  <p class="foot"><b>INTO 인투유학</b> · USA Schooling Camp<br>입력하신 정보는 캠프 준비에만 쓰이며, 서명 그림은 캠프가 끝나면 자동으로 파기돼요.</p>
+</main>
+
+<script src="form.js?v=6"></script>
+<script src="letter.js?v=3"></script>
+<script>
+(function(){
+  const F = window.INTOFORM, { $, $$, esc } = F;
+  const fm = $('#fm');
+  const tok = new URLSearchParams(location.search).get('t') || '';
+  const val = n => { const els = fm.querySelectorAll('[name="' + n + '"]'); for (const el of els) { if (el.type === 'radio') { if (el.checked) return el.value; } else return (el.value || '').trim(); } return ''; };
+  const show = id => ['loading', 'gate', 'formCard', 'done'].forEach(k => $('#' + k).classList.toggle('hide', k !== id));
+  let P = {};
+  F.digitsOnly(); F.upperEn();
+
+  // 서명 칸
+  const pads = {};
+  function initPad(k){
+    const c = fm.querySelector('canvas[data-pad="' + k + '"]'); if (!c) return;
+    const r = c.getBoundingClientRect(); if (!r.width) return;
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    const old = pads[k] && pads[k].drawn ? c.toDataURL() : null;
+    c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+    const g = c.getContext('2d'); g.scale(dpr, dpr); g.lineWidth = 2.4; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#0d2142'; g.fillStyle = '#0d2142';
+    if (old) { const im = new Image(); im.onload = () => g.drawImage(im, 0, 0, r.width, r.height); im.src = old; }
+    if (pads[k]) { pads[k].g = g; return; }
+    const st = pads[k] = { c, g, drawn: false, down: false, last: null };
+    const pt = ev => { const b = c.getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top]; };
+    c.addEventListener('pointerdown', ev => { ev.preventDefault(); c.setPointerCapture(ev.pointerId); st.down = true; st.last = pt(ev); st.g.beginPath(); st.g.arc(st.last[0], st.last[1], 1.1, 0, 7); st.g.fill(); });
+    c.addEventListener('pointermove', ev => { if (!st.down) return; const p = pt(ev); st.g.beginPath(); st.g.moveTo(st.last[0], st.last[1]); st.g.lineTo(p[0], p[1]); st.g.stroke(); st.last = p;
+      if (!st.drawn) { st.drawn = true; c.parentElement.classList.add('signed'); const h = fm.querySelector('[data-sigok="' + k + '"]'); h.value = '1'; const f = h.closest('.f'); f.classList.remove('bad'); const er = f.querySelector('.err'); if (er) er.textContent = ''; } });
+    const up = () => { st.down = false; }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+  }
+  fm.addEventListener('click', e => { const b = e.target.closest('[data-clr]'); if (!b) return; const k = b.dataset.clr, st = pads[k]; if (!st) return;
+    st.g.save(); st.g.setTransform(1, 0, 0, 1, 0, 0); st.g.clearRect(0, 0, st.c.width, st.c.height); st.g.restore(); st.drawn = false; st.c.parentElement.classList.remove('signed'); fm.querySelector('[data-sigok="' + k + '"]').value = ''; });
+  const signedList = () => { const m = val('signers') || 'both'; return m === 'both' ? ['father', 'mother'] : [m]; };
+  const paintSigners = () => { const m = val('signers') || 'both';
+    $('#sg_father').classList.toggle('hide', m === 'mother'); $('#sg_mother').classList.toggle('hide', m === 'father'); $('#reasonF').classList.toggle('hide', m === 'both');
+    requestAnimationFrame(() => { initPad('father'); initPad('mother'); }); };
+  $$('input[name=signers]').forEach(r => r.addEventListener('change', paintSigners));
+  window.addEventListener('resize', () => { initPad('father'); initPad('mother'); });
+
+  function letterData(withSig){
+    const who = k => signedList().includes(k) ? { name: val(k + '_name_en'), sig: withSig && pads[k] && pads[k].drawn ? pads[k].c.toDataURL('image/png') : '' } : null;
+    return { child: val('name_en'), dob: val('birth'), passport: val('passport_no'), program: P.program || '', start: P.start, end: P.end,
+      chaperone: P.chaperone, guardian: P.guardian, address: P.address, phone: P.us_phone, contact: P.contact,
+      asOf: new Date().toISOString().slice(0, 10), father: who('father'), mother: who('mother'), reason: val('signers') !== 'both' ? val('sign_reason') : '',
+      signedAt: withSig ? new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' }) + ' (KST)' : '' };
+  }
+  const paintPreview = () => { $('#letterPv').innerHTML = '<style>' + window.INTOLETTER.css.replace(/body\{[^}]*\}/, '').replace(/\.doc\{[^}]*\}/, '.doc{padding:18px 4px}') + '</style>' + window.INTOLETTER.body(letterData(false)); };
+  $('#pvBox').addEventListener('toggle', () => { if ($('#pvBox').open) paintPreview(); });
+
+  // 학생 정보 불러오기
+  const kd = s => { if (!s) return ''; const t = new Date(s + 'T00:00:00'); return (t.getMonth() + 1) + '월 ' + t.getDate() + '일'; };
+  (async () => {
+    if (!/^[0-9a-f-]{36}$/i.test(tok)) return show('gate');
+    const { data, error } = await F.sb.rpc('into_sign_prefill', { p_token: tok });
+    if (error || !data) return show('gate');
+    P = data;
+    $('#who').innerHTML = '<b>' + esc(P.student_name || '') + '</b>' + (P.grade ? '<span>' + esc(P.grade) + '</span>' : '') + '<span>' + esc(P.program || '') + (P.start ? ' · ' + kd(P.start) + (P.end ? ' ~ ' + kd(P.end) : '') : '') + '</span>';
+    const fill = (k, v) => { const el = fm.querySelector('[name="' + k + '"]'); if (el && v && !el.value) el.value = v; };
+    fill('name_en', P.name_en); fill('birth', P.birth); fill('passport_no', P.passport_no); fill('father_name_en', P.father_en); fill('mother_name_en', P.mother_en);
+    if (P.signed_at) { const n = $('#signedNote'); n.textContent = '이미 ' + new Date(P.signed_at).toLocaleDateString('ko-KR') + '에 서명하셨어요 (' + (P.signed_by || '') + '). 다시 서명하시면 새 서명으로 동의서가 만들어져요.'; n.classList.remove('hide'); }
+    document.title = (P.student_name ? P.student_name + ' · ' : '') + 'INTO 캠프 동의서 서명';
+    show('formCard'); paintSigners();
+  })();
+
+  // 제출
+  let done = null;
+  fm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = $('#formErr'); err.classList.add('hide');
+    if (!F.validate(fm)) return;
+    const btn = $('#go'); btn.disabled = true; btn.textContent = '서명 올리는 중…';
+    try {
+      F.picked.sign = [];
+      for (const k of signedList()) { const st = pads[k]; if (!st || !st.drawn) continue;
+        const blob = await new Promise(r => st.c.toBlob(r, 'image/png')); F.picked.sign.push(new File([blob], k + '.png', { type: 'image/png' })); }
+      const files = await F.upload('apply', 'sign');
+      const both = signedList().length === 2, fa = signedList().includes('father'), mo = signedList().includes('mother');
+      const data = { name: P.student_name || '', name_en: val('name_en'), birth: val('birth'), passport_no: val('passport_no').toUpperCase(),
+        programs: P.program ? String(P.program).split(' + ') : [], consent: fm.consent.checked, refund_ack: fm.refund_ack.checked, source_form: 'sign',
+        signatures: { father: fa, mother: mo, father_name: fa ? val('father_name_en') : '', mother_name: mo ? val('mother_name_en') : '', reason: both ? '' : val('sign_reason'), signed_at: new Date().toISOString(), doc: 'travel-consent+medical-2026-12' } };
+      btn.textContent = '제출 중…';
+      await F.submit('sign', data, files, tok);
+      done = letterData(true);
+      show('done');
+      if (!both) $('#doneTxt').textContent = '한 분만 서명하셨어요. 담당 선생님이 따로 연락드려 필요한 서류를 안내해 드릴게요. 서명된 동의서는 아래에서 PDF로 저장할 수 있어요.';
+      $('#sheet').scrollIntoView({ behavior: 'smooth' });
+    } catch (x) {
+      err.textContent = x.message || '제출하지 못했어요. 잠시 후 다시 시도해 주세요.'; err.classList.remove('hide');
+      btn.disabled = false; btn.textContent = '서명하고 제출하기';
+    }
+  });
+  $('#pdf').addEventListener('click', () => { if (done && !window.INTOLETTER.open(done)) alert('팝업이 막혀 있어요. 브라우저에서 팝업을 허용해 주세요.'); });
+})();
+</script>
+</body>
+</html>

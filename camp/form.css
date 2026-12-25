@@ -295,3 +295,4 @@ details.guide[open] summary::after{content:'–'}
 .donelist .btn{flex:none;min-height:38px;font-size:.84rem;padding:0 12px}
 .estalinks{display:flex;flex-direction:column;gap:8px}
 .estalinks .btn{flex:none}
+@media(max-width:560px){.letterpv .kv,.letterpv .kv tbody,.letterpv .kv tr,.letterpv .kv th,.letterpv .kv td{display:block;width:auto!important;text-align:left}.letterpv .kv th{padding-bottom:0;border:0}.letterpv .kv td{padding-top:2px}.letterpv header{flex-wrap:wrap;gap:4px}.letterpv h1{font-size:1.15rem}.letterpv .sigs,.letterpv .sigrow{flex-wrap:wrap}}

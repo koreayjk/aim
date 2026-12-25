@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-<link rel="stylesheet" href="form.css?v=8">
+<link rel="stylesheet" href="form.css?v=9">
 <style>
 .who{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-top:14px;padding:14px 16px;border-radius:14px;background:#f3f6fc;border:1px solid #dfe6f3}
 .who b{font-size:1.15rem}.who span{color:var(--muted);font-size:.9rem}
@@ -50,12 +50,11 @@
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 
       <section class="step">
-        <div class="shead"><p class="k">Student</p><h2>캠프생 정보를 확인해 주세요</h2><p>동의서에 들어가는 내용이에요. 여권과 똑같이 적어 주세요.</p></div>
+        <div class="shead"><p class="k">Student</p><h2>캠프생 정보를 확인해 주세요</h2><p>동의서에 들어가는 내용이에요. 영문 이름은 여권과 똑같이 적어 주세요.</p></div>
         <div class="who" id="who"></div>
         <p class="note signed hide" id="signedNote"></p>
         <div class="f" data-req><label for="name_en">학생 영문 이름 (여권과 같이)<span class="req">*</span></label><input id="name_en" name="name_en" type="text" data-en maxlength="60" placeholder="HONG GILDONG" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
         <div class="f" data-req><label for="birth">학생 생년월일<span class="req">*</span></label><input id="birth" name="birth" type="date" min="1990-01-01" max="2025-12-31"><p class="err"></p></div>
-        <div class="f"><label for="passport_no">여권번호 <span style="font-weight:500;color:var(--muted)">(알면 적어 주세요)</span></label><input id="passport_no" name="passport_no" type="text" data-en maxlength="12" placeholder="M12345678" autocapitalize="characters" data-pat="^[A-Za-z0-9]{0,12}$" data-pat-msg="영문과 숫자만 적어 주세요."><p class="err"></p></div>
       </section>
 
       <section class="step">
@@ -87,7 +86,7 @@
         <div class="shead"><p class="k">Agreement</p><h2>규정을 확인해 주세요</h2></div>
         <details class="pol"><summary>개인정보 수집 및 이용 안내</summary><div class="policy">
           <h4>수집·이용 목적</h4><p>캠프 참가와 출국 서류(여행 동의서·의료 위임장 등) 준비, 현지 안전 관리와 보호자 연락</p>
-          <h4>수집 항목</h4><p>학생 영문 성명, 생년월일, 여권번호 / 부모님 영문 성명, 서명</p>
+          <h4>수집 항목</h4><p>학생 영문 성명, 생년월일 / 부모님 영문 성명, 서명</p>
           <h4>보유 기간</h4><p>캠프 종료 후 1년까지 보관한 뒤 지체 없이 파기합니다. 서명 그림은 캠프가 끝나면 자동으로 파기됩니다.</p>
           <h4>동의를 거부할 권리</h4><p>동의를 거부하실 수 있으나, 이 경우 동의서를 만들 수 없어 캠프 참가가 어렵습니다.</p>
         </div></details>
@@ -135,7 +134,7 @@
 </main>
 
 <script src="form.js?v=6"></script>
-<script src="letter.js?v=3"></script>
+<script src="letter.js?v=4"></script>
 <script>
 (function(){
   const F = window.INTOFORM, { $, $$, esc } = F;
@@ -175,12 +174,12 @@
 
   function letterData(withSig){
     const who = k => signedList().includes(k) ? { name: val(k + '_name_en'), sig: withSig && pads[k] && pads[k].drawn ? pads[k].c.toDataURL('image/png') : '' } : null;
-    return { child: val('name_en'), dob: val('birth'), passport: val('passport_no'), program: P.program || '', start: P.start, end: P.end,
+    return { child: val('name_en'), dob: val('birth'), passport: P.passport_no || '', program: P.program || '', start: P.start, end: P.end,
       chaperone: P.chaperone, guardian: P.guardian, address: P.address, phone: P.us_phone, contact: P.contact,
       asOf: new Date().toISOString().slice(0, 10), father: who('father'), mother: who('mother'), reason: val('signers') !== 'both' ? val('sign_reason') : '',
-      signedAt: withSig ? new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' }) + ' (KST)' : '' };
+      signedAt: withSig ? new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' }) + ' (KST)' : '', signedIso: withSig ? new Date().toISOString() : '' };
   }
-  const paintPreview = () => { $('#letterPv').innerHTML = '<style>' + window.INTOLETTER.css.replace(/body\{[^}]*\}/, '').replace(/\.doc\{[^}]*\}/, '.doc{padding:18px 4px}') + '</style>' + window.INTOLETTER.body(letterData(false)); };
+  const paintPreview = () => { $('#letterPv').innerHTML = '<style>' + window.INTOLETTER.css.replace(/body\{[^}]*\}/, '').replace(/\.doc\{[^}]*\}/, '.doc{padding:18px 4px}') + '</style>' + window.INTOLETTER.both(letterData(false)); };
   $('#pvBox').addEventListener('toggle', () => { if ($('#pvBox').open) paintPreview(); });
 
   // 학생 정보 불러오기
@@ -192,7 +191,7 @@
     P = data;
     $('#who').innerHTML = '<b>' + esc(P.student_name || '') + '</b>' + (P.grade ? '<span>' + esc(P.grade) + '</span>' : '') + '<span>' + esc(P.program || '') + (P.start ? ' · ' + kd(P.start) + (P.end ? ' ~ ' + kd(P.end) : '') : '') + '</span>';
     const fill = (k, v) => { const el = fm.querySelector('[name="' + k + '"]'); if (el && v && !el.value) el.value = v; };
-    fill('name_en', P.name_en); fill('birth', P.birth); fill('passport_no', P.passport_no); fill('father_name_en', P.father_en); fill('mother_name_en', P.mother_en);
+    fill('name_en', P.name_en); fill('birth', P.birth); fill('father_name_en', P.father_en); fill('mother_name_en', P.mother_en);
     if (P.signed_at) { const n = $('#signedNote'); n.textContent = '이미 ' + new Date(P.signed_at).toLocaleDateString('ko-KR') + '에 서명하셨어요 (' + (P.signed_by || '') + '). 다시 서명하시면 새 서명으로 동의서가 만들어져요.'; n.classList.remove('hide'); }
     document.title = (P.student_name ? P.student_name + ' · ' : '') + 'INTO 캠프 동의서 서명';
     show('formCard'); paintSigners();
@@ -211,7 +210,7 @@
         const blob = await new Promise(r => st.c.toBlob(r, 'image/png')); F.picked.sign.push(new File([blob], k + '.png', { type: 'image/png' })); }
       const files = await F.upload('apply', 'sign');
       const both = signedList().length === 2, fa = signedList().includes('father'), mo = signedList().includes('mother');
-      const data = { name: P.student_name || '', name_en: val('name_en'), birth: val('birth'), passport_no: val('passport_no').toUpperCase(),
+      const data = { name: P.student_name || '', name_en: val('name_en'), birth: val('birth'), passport_no: P.passport_no || '',
         programs: P.program ? String(P.program).split(' + ') : [], consent: fm.consent.checked, refund_ack: fm.refund_ack.checked, source_form: 'sign',
         signatures: { father: fa, mother: mo, father_name: fa ? val('father_name_en') : '', mother_name: mo ? val('mother_name_en') : '', reason: both ? '' : val('sign_reason'), signed_at: new Date().toISOString(), doc: 'travel-consent+medical-2026-12' } };
       btn.textContent = '제출 중…';

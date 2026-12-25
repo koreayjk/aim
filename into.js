@@ -1464,7 +1464,7 @@ async function pcFixStudent(a){const c=a.data&&a.data.passport_check;const s=a.s
 
 /* 부모 서명 동의서 (camp/letter.js) */
 let letterP=null;
-function loadLetter(){if(window.INTOLETTER)return Promise.resolve();if(!letterP)letterP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='camp/letter.js?v=3';s.onload=ok;s.onerror=()=>{letterP=null;no(new Error('letter.js'))};document.head.appendChild(s)});return letterP}
+function loadLetter(){if(window.INTOLETTER)return Promise.resolve();if(!letterP)letterP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='camp/letter.js?v=4';s.onload=ok;s.onerror=()=>{letterP=null;no(new Error('letter.js'))};document.head.appendChild(s)});return letterP}
 async function openLetter(a){
   const w=window.open('','_blank');if(w)w.document.write('<p style="font:14px sans-serif;padding:20px">동의서를 불러오는 중…</p>');
   try{await loadLetter();const d=a.data||{},sg=d.signatures||{},progs=Array.isArray(d.programs)?d.programs:[];
@@ -1472,7 +1472,7 @@ async function openLetter(a){
     const sigUrl=async n=>{const f=(a.files||[]).find(x=>x.key==='sign'&&x.name===n);if(!f)return '';const r=await sb.storage.from('into-docs').createSignedUrl(f.path,600);return r.data?r.data.signedUrl:''};
     const o={asOf:today(),child:d.name_en,dob:d.birth,passport:mrz.number||d.passport_no||'',program:progs.join(' + '),start:p.start_date,end:last.end_date,chaperone:p.chaperone,guardian:p.us_guardian,address:p.us_address,phone:p.us_phone,contact:d.guardian_phone,
       father:sg.father?{name:sg.father_name,sig:await sigUrl('father.png')}:null,mother:sg.mother?{name:sg.mother_name,sig:await sigUrl('mother.png')}:null,reason:sg.reason||'',
-      signedAt:sg.signed_at?new Date(sg.signed_at).toLocaleString('en-US',{timeZone:'Asia/Seoul',dateStyle:'long',timeStyle:'short'})+' (KST)':''};
+      signedAt:sg.signed_at?new Date(sg.signed_at).toLocaleString('en-US',{timeZone:'Asia/Seoul',dateStyle:'long',timeStyle:'short'})+' (KST)':'',signedIso:sg.signed_at||''};
     if(!window.INTOLETTER.open(o,w))toast('팝업이 막혀 있어요. 브라우저에서 팝업을 허용해 주세요.');
   }catch(e){if(w)w.close();toast('동의서를 열지 못했습니다: '+(e.message||e))}}
 

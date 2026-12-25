@@ -296,3 +296,4 @@ details.guide[open] summary::after{content:'–'}
 .estalinks{display:flex;flex-direction:column;gap:8px}
 .estalinks .btn{flex:none}
 @media(max-width:560px){.letterpv .kv,.letterpv .kv tbody,.letterpv .kv tr,.letterpv .kv th,.letterpv .kv td{display:block;width:auto!important;text-align:left}.letterpv .kv th{padding-bottom:0;border:0}.letterpv .kv td{padding-top:2px}.letterpv header{flex-wrap:wrap;gap:4px}.letterpv h1{font-size:1.15rem}.letterpv .sigs,.letterpv .sigrow{flex-wrap:wrap}}
+.letterpv .doc+.doc{border-top:2px dashed #d6d0c4;margin-top:14px;padding-top:22px}

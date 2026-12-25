@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <link rel="preload" as="image" href="img/campus.webp">
-<link rel="stylesheet" href="form.css?v=8">
+<link rel="stylesheet" href="form.css?v=9">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -202,7 +202,7 @@
 
 <script src="form.js?v=6"></script>
 <script src="passport.js?v=3"></script>
-<script src="letter.js?v=3"></script>
+<script src="letter.js?v=4"></script>
 <script>
 (function(){
   const F = window.INTOFORM, { $, $$, esc } = F;
@@ -317,13 +317,13 @@
     return { child: kid ? pv(kid, 'name_en') : '', dob: kid ? pv(kid, 'birth') : '', passport: mrz.number || '', program: progs.join(' + '), start: p.start_date, end: last.end_date,
       chaperone: p.chaperone, guardian: p.us_guardian, address: p.us_address, phone: p.us_phone, contact: val('guardian_phone'),
       asOf: new Date().toISOString().slice(0, 10), father: who('father'), mother: who('mother'), reason: val('signers') !== 'both' ? val('sign_reason') : '',
-      signedAt: withSig ? new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' }) + ' (KST)' : '' };
+      signedAt: withSig ? new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' }) + ' (KST)' : '', signedIso: withSig ? new Date().toISOString() : '' };
   }
   function signStep(){
     const rel = val('guardian_relation'), en = val('guardian_name_en');
     if (en && rel === '아버지' && !$('#father_name_en').value) $('#father_name_en').value = en;
     if (en && rel === '어머니' && !$('#mother_name_en').value) $('#mother_name_en').value = en;
-    $('#letterPv').innerHTML = '<style>' + window.INTOLETTER.css.replace(/body\{[^}]*\}/, '').replace(/\.doc\{[^}]*\}/, '.doc{padding:18px 4px}') + '</style>' + window.INTOLETTER.body(letterData(signKids()[0], false));
+    $('#letterPv').innerHTML = '<style>' + window.INTOLETTER.css.replace(/body\{[^}]*\}/, '').replace(/\.doc\{[^}]*\}/, '.doc{padding:18px 4px}') + '</style>' + window.INTOLETTER.both(letterData(signKids()[0], false));
     paintSigners();
   }
   async function sigFiles(){

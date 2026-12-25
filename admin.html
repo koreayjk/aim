@@ -84,6 +84,7 @@ input,select,textarea{font-family:inherit}
 }
 header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px 2px 14px;flex-wrap:wrap}
 .btn-s{background:var(--panel);border:1px solid var(--line);border-radius:30px;padding:8px 15px;font-weight:600;font-size:.84rem;color:var(--ink2)}
+.btn-s.btn-del{color:#c0392b;border-color:#e7b4ad;margin-left:auto}.btn-s.btn-del:hover{background:#fdecea}
 .btn-s:hover{border-color:var(--navy);color:var(--navy)}
 .btn-p{background:var(--navy);color:#fff;border:none;border-radius:30px;padding:9px 17px;font-weight:700;font-size:.85rem}
 .btn-p:hover{background:var(--navy2)}
@@ -1399,6 +1400,7 @@ function renderStaff(){
   el.querySelectorAll('[data-staff]').forEach(c=>c.addEventListener('click',()=>{staffSel=c.dataset.staff;renderStaff();}));
   el.querySelectorAll('[data-approve]').forEach(b=>b.addEventListener('click',()=>setStaff(b.dataset.approve,{status:'approved'})));
   el.querySelectorAll('[data-reject]').forEach(b=>b.addEventListener('click',()=>setStaff(b.dataset.reject,{status:'rejected'})));
+  el.querySelectorAll('[data-delstaff]').forEach(b=>b.addEventListener('click',()=>delStaff(b.dataset.delstaff)));
   const rk=el.querySelector('#staffRank'); if(rk)rk.addEventListener('change',()=>setStaff(rk.dataset.id,isPMrank(rk.value)?{rank:rk.value}:{rank:rk.value,country:null}));
   const sc=el.querySelector('#staffCountry'); if(sc)sc.addEventListener('change',()=>setStaff(sc.dataset.id,{rank:'PM',country:sc.value||null}));
   const nm=el.querySelector('#staffName'); if(nm)nm.addEventListener('blur',()=>{const v=nm.value.trim();if(v&&v!==(staffData.find(x=>x.id===nm.dataset.id)||{}).name)setStaff(nm.dataset.id,{name:v});});
@@ -1507,6 +1509,7 @@ function staffDetail(s){
     ${s.status!=='approved'?`<button class="btn-p" data-approve="${s.id}">승인</button>`:''}
     ${s.status==='approved'?`<button class="btn-s" data-reject="${s.id}">접근 정지</button>`:''}
     ${s.status==='rejected'?`<button class="btn-s" data-approve="${s.id}">복구(승인)</button>`:''}
+    ${s.status!=='approved'&&s.role!=='owner'?`<button class="btn-s btn-del" data-delstaff="${s.id}">삭제</button>`:''}
   </div>`}`;
 }
 // 부서(department)와 담당 디렉터/색 매핑
@@ -1742,6 +1745,16 @@ async function moveDept(id,dept){
   const hist=Array.isArray(s.dept_history)?[...s.dept_history]:[];
   if(cur)hist.push({dept:cur,from:s.dept_since||today,to:today});
   await setStaff(id,{department:nd,dept_since:nd?today:null,dept_history:hist});
+}
+// 승인 대기 · 접근 정지 계정 삭제 (직원 목록에서만 지움 — 다시 로그인하면 승인 대기로 다시 올라옴)
+async function delStaff(id){
+  const s=staffData.find(x=>x.id===id);if(!s)return;
+  if(!confirm(`${s.name||'(이름없음)'} (${s.email||''}) 계정을 직원 목록에서 삭제할까요?\n\n이 사람이 나중에 다시 로그인하면 '승인 대기'로 다시 올라와요.`))return;
+  const {error}=await sb.rpc('staff_delete',{p_id:id});
+  if(error){alert('삭제하지 못했어요: '+error.message);return;}
+  staffData=staffData.filter(x=>x.id!==id);
+  if(staffSel===id)staffSel=null;
+  renderStaff();loadAll();
 }
 async function setStaff(id,patch){
   const s0=staffData.find(x=>x.id===id);

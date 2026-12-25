@@ -1027,6 +1027,7 @@ details.cp-batch[open]>summary::before{transform:rotate(90deg)}
       <button class="btn-s" id="staffBtn" style="display:none">직원 관리</button>
       <button class="btn-s" id="trashBtn" style="display:none"><svg class="ic"><use href="#i-trash"/></svg> 휴지통</button>
       <button class="btn-s" id="refresh">새로고침</button>
+      <button class="btn-s" id="pwBtn">비밀번호 바꾸기</button>
       <button class="btn-s" id="logoutTop">로그아웃</button>
     </div>
   </aside>
@@ -1115,6 +1116,18 @@ details.cp-batch[open]>summary::before{transform:rotate(90deg)}
     <div class="mfoot" style="margin-top:6px;border:none;padding-top:0">
       <button class="btn-p" id="qcSave">견적서 만들기 →</button>
       <span class="err" id="qcErr"></span>
+    </div>
+  </div>
+</div></div>
+
+<div class="modal" id="pwModal"><div class="sheet" style="max-width:440px">
+  <div class="mhead"><div><h2>비밀번호 바꾸기</h2><div class="sub" id="pwSub">새 비밀번호를 두 번 입력하세요. 8자 이상, 영문과 숫자를 섞어 주세요.</div></div><button class="x" id="pwX">&times;</button></div>
+  <div class="mbody">
+    <div class="fld"><label for="pw1">새 비밀번호</label><input id="pw1" type="password" autocomplete="new-password"></div>
+    <div class="fld" style="margin-top:10px"><label for="pw2">새 비밀번호 확인</label><input id="pw2" type="password" autocomplete="new-password"></div>
+    <div class="mfoot" style="margin-top:14px;border:none;padding-top:0">
+      <button class="btn-p" id="pwSave">바꾸기</button>
+      <span class="err" id="pwErr"></span>
     </div>
   </div>
 </div></div>
@@ -1275,7 +1288,7 @@ async function afterAuth(){
     syncIntoNav(); syncUnitNav();
     document.getElementById('staffBtn').style.display = isAdmin()?'inline-flex':'none';
   { const tb=document.getElementById('trashBtn'); if(tb) tb.style.display=isOwner()?'':'none'; }
-    showAuth(); openApp();
+    showAuth(); openApp(); checkMustChange();
   } else if(me && me.status==='rejected'){
     showPending('접근이 거부된 계정입니다.<br>관리자에게 문의해 주세요.');
   } else {
@@ -1306,6 +1319,31 @@ document.getElementById('nm').addEventListener('keydown',e=>{if(e.key==='Enter')
 document.getElementById('logoutTop').addEventListener('click',logout);
 document.getElementById('pendLogout').addEventListener('click',logout);
 document.getElementById('staffBtn').addEventListener('click',()=>setView('staff'));
+// 비밀번호 바꾸기 — 임시 비밀번호(user_metadata.must_change_pw)로 들어오면 바꿀 때까지 이 창을 띄움
+const pwModal=document.getElementById('pwModal');
+function openPw(force){
+  pwModal.dataset.force=force?'1':'';
+  document.getElementById('pwX').style.display=force?'none':'';
+  document.getElementById('pwSub').innerHTML=force?'<b>임시 비밀번호로 로그인했어요.</b> 계속하려면 본인만 아는 새 비밀번호로 바꿔 주세요. 8자 이상, 영문과 숫자를 섞어 주세요.':'새 비밀번호를 두 번 입력하세요. 8자 이상, 영문과 숫자를 섞어 주세요.';
+  document.getElementById('pw1').value='';document.getElementById('pw2').value='';document.getElementById('pwErr').textContent='';
+  pwModal.classList.add('show');setTimeout(()=>document.getElementById('pw1').focus(),50);
+}
+async function savePw(){
+  const a=document.getElementById('pw1').value,b=document.getElementById('pw2').value,er=document.getElementById('pwErr'),bt=document.getElementById('pwSave');
+  er.textContent='';
+  if(a.length<8||!/[A-Za-z]/.test(a)||!/\d/.test(a)){er.textContent='8자 이상, 영문과 숫자를 섞어 주세요.';return}
+  if(a!==b){er.textContent='두 칸이 서로 달라요.';return}
+  bt.disabled=true;
+  const {error}=await sb.auth.updateUser({password:a,data:{must_change_pw:false}});
+  bt.disabled=false;
+  if(error){er.textContent=/different|same/i.test(error.message)?'지금 비밀번호와 다른 비밀번호를 넣어 주세요.':'바꾸지 못했어요: '+error.message;return}
+  pwModal.classList.remove('show');alert('비밀번호를 바꿨어요. 다음부터 새 비밀번호로 로그인하세요.');
+}
+document.getElementById('pwBtn').addEventListener('click',()=>openPw(false));
+document.getElementById('pwX').addEventListener('click',()=>{if(!pwModal.dataset.force)pwModal.classList.remove('show')});
+document.getElementById('pwSave').addEventListener('click',savePw);
+document.getElementById('pw2').addEventListener('keydown',e=>{if(e.key==='Enter')savePw()});
+async function checkMustChange(){try{const {data}=await sb.auth.getUser();const u=data&&data.user;if(u&&u.user_metadata&&u.user_metadata.must_change_pw)openPw(true)}catch(e){}}
 // 첫 화면: 로그인 상태를 확인하는 동안 로고 화면을 보여 주고, 로그아웃 상태일 때만 로그인 창을 보임
 (async()=>{const t0=Date.now();
   try{const {data}=await sb.auth.getSession();if(data&&data.session)await afterAuth();}catch(e){}

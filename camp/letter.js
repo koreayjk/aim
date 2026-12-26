@@ -142,9 +142,11 @@
     'if(document.fonts&&document.fonts.ready)document.fonts.ready.then(run);run();' +
     'for(var j=0;j<document.images.length;j++)document.images[j].addEventListener("load",run);window.addEventListener("beforeprint",run);})();';
 
+  // o: 아이 한 명, 또는 형제·자매 여러 명 배열 (아이마다 한글 1쪽 + 영문 1쪽)
   function page(o){
-    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Travel Consent — ' + e(o.child || '') + '</title><style>' + CSS + '</style></head><body>' +
-      '<div class="bar"><span>1쪽 한글 · 2쪽 영문</span><button onclick="window.print()">인쇄 · PDF 저장 (Print / Save as PDF)</button></div>' + both(o) + '<script>' + FIT + '<\/script></body></html>';
+    const L = Array.isArray(o) ? o : [o];
+    return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Travel Consent — ' + e(L.map(x => x.child || '').join(', ')) + '</title><style>' + CSS + '</style></head><body>' +
+      '<div class="bar"><span>' + (L.length > 1 ? L.length + '명 · 아이마다 ' : '') + '1쪽 한글 · 2쪽 영문</span><button onclick="window.print()">인쇄 · PDF 저장 (Print / Save as PDF)</button></div>' + L.map(both).join('') + '<script>' + FIT + '<\/script></body></html>';
   }
   // 새 창에 열기 (인쇄·PDF 저장)
   function open(o, win){

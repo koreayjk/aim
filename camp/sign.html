@@ -53,8 +53,9 @@
         <div class="shead"><p class="k">Student</p><h2>캠프생 정보를 확인해 주세요</h2><p>동의서에 들어가는 내용이에요. 영문 이름은 여권과 똑같이 적어 주세요.</p></div>
         <div class="who" id="who"></div>
         <p class="note signed hide" id="signedNote"></p>
-        <div class="f" data-req><label for="name_en">학생 영문 이름 (여권과 같이)<span class="req">*</span></label><input id="name_en" name="name_en" type="text" data-en maxlength="60" placeholder="HONG GILDONG" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
-        <div class="f" data-req><label for="birth">학생 생년월일<span class="req">*</span></label><input id="birth" name="birth" type="date" min="1990-01-01" max="2025-12-31"><p class="err"></p></div>
+        <div class="f" data-req><label for="name_en" id="nameLb">학생 영문 이름 (여권과 같이)<span class="req">*</span></label><input id="name_en" name="name_en" type="text" data-en maxlength="60" placeholder="HONG GILDONG" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
+        <div class="f" data-req><label for="birth" id="birthLb">학생 생년월일<span class="req">*</span></label><input id="birth" name="birth" type="date" min="1990-01-01" max="2025-12-31"><p class="err"></p></div>
+        <div id="kidsMore"></div>
       </section>
 
       <section class="step">
@@ -140,7 +141,7 @@
 </main>
 
 <script src="form.js?v=6"></script>
-<script src="letter.js?v=5"></script>
+<script src="letter.js?v=6"></script>
 <script>
 (function(){
   const F = window.INTOFORM, { $, $$, esc } = F;
@@ -148,7 +149,8 @@
   const tok = new URLSearchParams(location.search).get('t') || '';
   const val = n => { const els = fm.querySelectorAll('[name="' + n + '"]'); for (const el of els) { if (el.type === 'radio') { if (el.checked) return el.value; } else return (el.value || '').trim(); } return ''; };
   const show = id => ['loading', 'gate', 'formCard', 'done'].forEach(k => $('#' + k).classList.toggle('hide', k !== id));
-  let P = {};
+  let P = {}, KIDS = [];
+  const kv = (n, i) => val(i ? n + '_' + i : n);
   F.digitsOnly(); F.upperEn();
 
   // 서명 칸
@@ -196,16 +198,17 @@
   $$('input[name=signers]').forEach(r => r.addEventListener('change', paintSigners));
   window.addEventListener('resize', () => { initPad('father'); initPad('mother'); });
 
-  function letterData(withSig){
+  function letterData(withSig, i){
+    i = i || 0; const Q = KIDS[i] || P;
     const who = k => signedList().includes(k) ? { name: val(k + '_name_en'), sig: withSig && pads[k] && pads[k].drawn ? pads[k].c.toDataURL('image/png') : '' } : null;
-    return { child: val('name_en'), dob: val('birth'), passport: P.passport_no || '', program: P.program || '', start: P.start, end: P.end,
-      chaperone: P.chaperone, guardian: P.guardian, address: P.address, phone: P.us_phone, contact: P.contact,
+    return { child: kv('name_en', i), dob: kv('birth', i), passport: Q.passport_no || '', program: Q.program || '', start: Q.start, end: Q.end,
+      chaperone: Q.chaperone, guardian: Q.guardian, address: Q.address, phone: Q.us_phone, contact: Q.contact || P.contact,
       asOf: new Date().toISOString().slice(0, 10), father: who('father'), mother: who('mother'), reason: !absent() && val('signers') !== 'both' ? val('sign_reason') : '',
       accompany: absent() ? acc() : '', accompanyName: absent() ? val('acc_name_en').toUpperCase() : '',
       signedAt: withSig ? new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' }) + ' (KST)' : '', signedIso: withSig ? new Date().toISOString() : '' };
   }
   function paintPreview(){ return paintPreview0(); }
-  const paintPreview0 = () => { $('#letterPv').innerHTML = '<style>' + window.INTOLETTER.css.replace(/body\{[^}]*\}/, '').replace(/\.doc\{[^}]*\}/, '.doc{padding:18px 4px}') + '</style>' + window.INTOLETTER.both(letterData(false)); };
+  const paintPreview0 = () => { $('#letterPv').innerHTML = '<style>' + window.INTOLETTER.css.replace(/body\{[^}]*\}/, '').replace(/\.doc\{[^}]*\}/, '.doc{padding:18px 4px}') + '</style>' + (KIDS.length > 1 ? '<p class="note" style="margin:0 0 10px">아래는 ' + esc(KIDS[0].student_name || '') + ' 동의서예요. ' + esc(KIDS.slice(1).map(k => k.student_name).join(' · ')) + ' 동의서도 이름만 바뀌어서 따로 만들어져요.</p>' : '') + window.INTOLETTER.both(letterData(false)); };
   $('#pvBox').addEventListener('toggle', () => { if ($('#pvBox').open) paintPreview(); });
 
   // 학생 정보 불러오기
@@ -215,14 +218,28 @@
     const { data, error } = await F.sb.rpc('into_sign_prefill', { p_token: tok });
     if (error || !data) return show('gate');
     P = data;
-    $('#who').innerHTML = '<b>' + esc(P.student_name || '') + '</b>' + (P.grade ? '<span>' + esc(P.grade) + '</span>' : '') + '<span>' + esc(P.program || '') + (P.start ? ' · ' + kd(P.start) + (P.end ? ' ~ ' + kd(P.end) : '') : '') + '</span>';
+    KIDS = Array.isArray(P.family) && P.family.length ? P.family : [P];
+    const whoOf = k => '<b>' + esc(k.student_name || '') + '</b>' + (k.grade ? '<span>' + esc(k.grade) + '</span>' : '') + '<span>' + esc(k.program || '') + (k.start ? ' · ' + kd(k.start) + (k.end ? ' ~ ' + kd(k.end) : '') : '') + '</span>';
+    $('#who').innerHTML = KIDS.map(whoOf).join('<br>');
+    if (KIDS.length > 1) {
+      $('#fm .shead h2').textContent = '캠프생 ' + KIDS.length + '명의 정보를 확인해 주세요';
+      $('#fm .shead p:not(.k)').textContent = '한 번만 서명하시면 아이마다 자기 이름으로 된 동의서가 따로 만들어져요. 영문 이름은 여권과 똑같이 적어 주세요.';
+      $('#nameLb').firstChild.textContent = KIDS[0].student_name + ' 영문 이름 (여권과 같이)';
+      $('#birthLb').firstChild.textContent = KIDS[0].student_name + ' 생년월일';
+      $('#kidsMore').innerHTML = KIDS.slice(1).map((k, j) => { const i = j + 1, nm = esc(k.student_name || '');
+        return '<div class="f" data-req><label for="name_en_' + i + '">' + nm + ' 영문 이름 (여권과 같이)<span class="req">*</span></label><input id="name_en_' + i + '" name="name_en_' + i + '" type="text" data-en maxlength="60" placeholder="HONG GILDONG" autocapitalize="characters" data-pat="^[A-Za-z ,.\'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>' +
+          '<div class="f" data-req><label for="birth_' + i + '">' + nm + ' 생년월일<span class="req">*</span></label><input id="birth_' + i + '" name="birth_' + i + '" type="date" min="1990-01-01" max="2025-12-31"><p class="err"></p></div>'; }).join('');
+      $$('#kidsMore input[data-en]').forEach(el => el.addEventListener('blur', () => { el.value = el.value.toUpperCase().replace(/\s+/g, ' ').trim(); }));
+    }
     const fill = (k, v) => { const el = fm.querySelector('[name="' + k + '"]'); if (el && v && !el.value) el.value = v; };
-    fill('name_en', P.name_en); fill('birth', P.birth); fill('father_name_en', P.father_en); fill('mother_name_en', P.mother_en);
-    if (P.signed_at) { const n = $('#signedNote'); n.textContent = '이미 ' + new Date(P.signed_at).toLocaleDateString('ko-KR') + '에 서명하셨어요 (' + (P.signed_by || '') + '). 다시 서명하시면 새 서명으로 동의서가 만들어져요.'; n.classList.remove('hide'); }
-    document.title = (P.student_name ? P.student_name + ' · ' : '') + 'INTO 캠프 동의서 서명';
+    KIDS.forEach((k, i) => { fill(i ? 'name_en_' + i : 'name_en', k.name_en); fill(i ? 'birth_' + i : 'birth', k.birth); });
+    fill('father_name_en', P.father_en); fill('mother_name_en', P.mother_en);
+    const sg = KIDS.filter(k => k.signed_at);
+    if (sg.length) { const n = $('#signedNote'); n.textContent = (KIDS.length > 1 ? sg.map(k => k.student_name).join(' · ') + ' 동의서는 ' : '') + '이미 ' + new Date(sg[0].signed_at).toLocaleDateString('ko-KR') + '에 서명하셨어요 (' + (sg[0].signed_by || '') + '). 다시 서명하시면 새 서명으로 동의서가 만들어져요.'; n.classList.remove('hide'); }
+    document.title = KIDS.map(k => k.student_name).filter(Boolean).join(' · ') + ' · INTO 캠프 동의서 서명';
     if (P.accompany) { const r = fm.querySelector('input[name=acc][value="' + P.accompany + '"]'); if (r) r.checked = true; }
     // 캠프 신청서에서 이미 개인정보 · 환불 규정에 동의했으면 다시 묻지 않음
-    if (P.consent_done) $('#agreeSec').classList.add('hide');
+    if (KIDS.every(k => k.consent_done)) { P.consent_done = true; $('#agreeSec').classList.add('hide'); } else P.consent_done = false;
     show('formCard'); paintSigners();
   })();
 
@@ -242,15 +259,20 @@
       const sig = a === 'both' ? { accompany: 'both', signed_at: new Date().toISOString() }
         : { father: fa, mother: mo, father_name: fa ? val('father_name_en') : '', mother_name: mo ? val('mother_name_en') : '', reason: both || ab ? '' : val('sign_reason'), signed_at: new Date().toISOString(),
             doc: ab ? 'travel-consent-one-parent-2026-12' : 'travel-consent+medical-2026-12', accompany: ab ? a : '', accompany_name: ab ? val('acc_name_en').toUpperCase() : '' };
-      const data = { name: P.student_name || '', name_en: val('name_en'), birth: val('birth'), passport_no: P.passport_no || '',
-        programs: P.program ? String(P.program).split(' + ') : [], consent: !P.consent_done && fm.consent.checked, refund_ack: !P.consent_done && fm.refund_ack.checked, source_form: 'sign', signatures: sig };
       btn.textContent = '제출 중…';
-      await F.submit('sign', data, files, tok);
-      done = letterData(true);
+      for (const [i, k] of KIDS.entries()) {
+        const data = { name: k.student_name || '', name_en: kv('name_en', i), birth: kv('birth', i), passport_no: k.passport_no || '',
+          programs: k.program ? String(k.program).split(' + ') : [], consent: !P.consent_done && fm.consent.checked, refund_ack: !P.consent_done && fm.refund_ack.checked, source_form: 'sign', signatures: sig,
+          family: KIDS.length > 1 ? KIDS.map(x => x.student_name) : undefined };
+        if (KIDS.length > 1) btn.textContent = '제출 중… (' + (i + 1) + '/' + KIDS.length + ')';
+        await F.submit('sign', data, files, k.token || tok);
+      }
+      done = KIDS.length > 1 ? KIDS.map((k, i) => letterData(true, i)) : letterData(true);
       show('done');
       if (a === 'both') { $('#doneTxt').textContent = '부모님 두 분이 함께 가시는 걸로 접수했어요. 여행 동의서와 의료 위임장은 필요 없어요. 출국 날 부모님 여권을 꼭 챙겨 주세요.'; $('#pdf').classList.add('hide'); }
       else if (ab) $('#doneTxt').textContent = K[ab] + '의 서명이 접수되었어요. 출국할 때 아래 동의서를 인쇄해서 ' + K[a] + '가 가지고 가시면 좋아요.';
       else if (!both) $('#doneTxt').textContent = '한 분만 서명하셨어요. 담당 선생님이 따로 연락드려 필요한 서류를 안내해 드릴게요. 서명된 동의서는 아래에서 PDF로 저장할 수 있어요.';
+      if (KIDS.length > 1) $('#doneTxt').textContent = KIDS.map(k => k.student_name).join(' · ') + ' — ' + (a === 'both' ? '' : '아이마다 동의서가 따로 만들어졌어요. ') + $('#doneTxt').textContent;
       $('#sheet').scrollIntoView({ behavior: 'smooth' });
     } catch (x) {
       err.textContent = x.message || '제출하지 못했어요. 잠시 후 다시 시도해 주세요.'; err.classList.remove('hide');

@@ -1351,7 +1351,12 @@ const signUrl=s=>{s=primOf(s)||s;return SITE+'/camp/sign.html?t='+(s&&s.apply_to
 const CDOC={consent:'입소·환불 동의서',travel:'여행 동의서',medical:'의료 위임장'};
 // 서명된 동의서가 있는지 (캠프 신청서 서명 · 동의서 서명 링크 · 종이 서명본)
 const signedApp=s=>{s=primOf(s)||s;return s?apps.find(a=>a.student_id===s.id&&((a.kind==='camp'||a.kind==='sign')&&a.data&&a.data.signatures||a.kind==='paper')):null};
-const needSign=s=>['travel','medical','consent'].some(k=>!['done','na'].includes(docOf(s,k)));
+// 가족 = 보호자 연락처가 같은 학생 (DB into_family와 같은 기준) · 만 18세 미만이 서명 대상 아이
+const phDig=s=>String(s&&s.phone||'').replace(/\D/g,'');
+const isKid=s=>{const b=(s.profile||{}).birth;if(/^\d{4}-\d\d-\d\d$/.test(b||'')){const t=new Date(),d=new Date(b+'T00:00:00');let a=t.getFullYear()-d.getFullYear();if(t.getMonth()<d.getMonth()||(t.getMonth()===d.getMonth()&&t.getDate()<d.getDate()))a--;return a<18}return String(s.grade||'').trim()!=='학부모'};
+const famOf=s=>{s=primOf(s)||s;const ph=phDig(s);return ph?students.filter(x=>x.id===s.id||(!primOf(x)&&phDig(x)===ph&&!['hold','done'].includes(x.stage))):[s]};
+const famKids=s=>famOf(s).filter(isKid);
+const needSign=s=>isKid(s)&&['travel','medical','consent'].some(k=>!['done','na'].includes(docOf(s,k)));
 const AF={camp:[['programs','희망 프로그램'],['participant_label','참가 구분'],['group_text','함께 신청'],['name','지원자'],['name_en','영문 성명'],['sex','성별'],['birth','생년월일'],['age','만 나이'],['phone','지원자 연락처'],['school','현재 학력'],['addr_ko','주소'],['addr_en','영문 주소'],['guardian_name','주 보호자'],['guardian_name_en','보호자 영문'],['guardian_phone','보호자 연락처'],['guardian_relation','관계'],['source','알게 된 경로'],['agency','출국 대행'],['consent','개인정보 동의'],['refund_ack','환불 규정 확인']],
   sign:[['name_en','학생 영문'],['birth','생년월일'],['passport_no','여권번호'],['programs','프로그램'],['consent','개인정보 동의'],['refund_ack','환불 규정 확인']],
   paper:[['docs_txt','완료로 표시한 서류'],['note','메모']],
@@ -1379,7 +1384,7 @@ function renderAppBox(s){const w=$('appWrap');if(!w)return;if(!s||appsErr){w.inn
   const mine=apps.filter(a=>a.student_id===s.id);
   w.innerHTML='<div class="sec">온라인 신청서</div>'+(mine.length?mine.map(a=>appCard(a,false)).join(''):'<p class="iv-muted" style="font-size:.84rem">아직 온라인으로 받은 신청서가 없습니다.</p>')+
     '<div class="iv-prow" style="flex-wrap:wrap;margin:8px 0 4px"><button type="button" class="iv-ghost sm" data-act="lk:esta"><svg class="ic"><use href="#i-idcard"/></svg> 이 학생 ESTA 신청서 링크 복사</button><button type="button" class="iv-ghost sm" data-act="lk:apply"><svg class="ic"><use href="#i-pen"/></svg> 캠프 신청서 링크 복사</button></div>'+
-    (primOf(s)?'':'<div class="iv-signbox'+(signedApp(s)?' ok':'')+'"><b><svg class="ic"><use href="#i-pen"/></svg> 부모 동의서 '+(signedApp(s)?'<span class="iv-chip c-ok">받음</span>':'<span class="iv-chip c-amb">아직 없음</span>')+'</b><small>'+(signedApp(s)?'위 신청서 카드에서 보고 인쇄할 수 있어요. 다시 받아야 하면 아래 방법을 다시 쓰면 돼요.':'캠프 신청서 없이 등록된 학생은 아래 둘 중 하나로 받아요.')+'</small>'+
+    (primOf(s)?'':!isKid(s)?'<div class="iv-signbox ok"><b><svg class="ic"><use href="#i-pen"/></svg> 부모 동의서 <span class="iv-chip c-ok">필요 없음</span></b><small>성인 참가자라 여행 동의서 · 의료 위임장이 필요 없어요.'+(famKids(s).length?' 함께 가는 '+esc(famKids(s).map(x=>x.name).join(' · '))+' 학생 동의서는 가족 서명 링크 하나로 받아요.':'')+'</small>'+(famKids(s).length?'<div class="iv-prow" style="flex-wrap:wrap;margin-top:6px"><button type="button" class="iv-ghost sm" data-act="lk:sign"><svg class="ic"><use href="#i-pen"/></svg> 가족 동의서 서명 링크 복사</button></div>':'')+'</div>':'<div class="iv-signbox'+(signedApp(s)?' ok':'')+'"><b><svg class="ic"><use href="#i-pen"/></svg> 부모 동의서 '+(signedApp(s)?'<span class="iv-chip c-ok">받음</span>':'<span class="iv-chip c-amb">아직 없음</span>')+'</b><small>'+(signedApp(s)?'위 신청서 카드에서 보고 인쇄할 수 있어요. 다시 받아야 하면 아래 방법을 다시 쓰면 돼요.':'캠프 신청서 없이 등록된 학생은 아래 둘 중 하나로 받아요.')+(famKids(s).length>1?' <b>'+esc(famKids(s).map(x=>x.name).join(' · '))+'</b> 가족은 서명 링크 하나로 한 번에 받아요.':'')+'</small>'+
       '<div class="iv-prow" style="flex-wrap:wrap;margin-top:6px"><button type="button" class="iv-ghost sm" data-act="lk:sign"><svg class="ic"><use href="#i-pen"/></svg> 동의서 서명 링크 복사</button><button type="button" class="iv-ghost sm" data-act="pp:blank"><svg class="ic"><use href="#i-file"/></svg> 빈 동의서 인쇄</button><button type="button" class="iv-ghost sm" data-act="pp:up"><svg class="ic"><use href="#i-clip"/></svg> 종이 서명본 올리기</button></div></div>')}
 function appDashHtml(){if(appsErr)return '';
   const fresh=apps.filter(a=>!a.reviewed||pcState(a)==='mismatch');
@@ -1465,7 +1470,7 @@ async function pcFixStudent(a){const c=a.data&&a.data.passport_check;const s=a.s
 
 /* 부모 서명 동의서 (camp/letter.js) */
 let letterP=null;
-function loadLetter(){if(window.INTOLETTER)return Promise.resolve();if(!letterP)letterP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='camp/letter.js?v=5';s.onload=ok;s.onerror=()=>{letterP=null;no(new Error('letter.js'))};document.head.appendChild(s)});return letterP}
+function loadLetter(){if(window.INTOLETTER)return Promise.resolve();if(!letterP)letterP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='camp/letter.js?v=6';s.onload=ok;s.onerror=()=>{letterP=null;no(new Error('letter.js'))};document.head.appendChild(s)});return letterP}
 async function openLetter(a){
   const w=window.open('','_blank');if(w)w.document.write('<p style="font:14px sans-serif;padding:20px">동의서를 불러오는 중…</p>');
   try{await loadLetter();const d=a.data||{},sg=d.signatures||{},progs=Array.isArray(d.programs)?d.programs:[];
@@ -1478,7 +1483,7 @@ async function openLetter(a){
   }catch(e){if(w)w.close();toast('동의서를 열지 못했습니다: '+(e.message||e))}}
 
 /* ---------- 나중에 받는 동의서: 서명 링크 · 빈 동의서 인쇄 · 종이 서명본 ---------- */
-const signMsg=s=>'[INTO 인투유학] '+s.name+' 학생 부모님, 미국 캠프 출국에 필요한 동의서(여행 동의서 · 의료 위임장)에 서명 부탁드려요. 휴대폰으로 2~3분이면 끝나요.\n'+signUrl(s);
+const signMsg=s=>{const k=famKids(s),nm=(k.length?k:[s]).map(x=>x.name).join(' · ');return '[INTO 인투유학] '+nm+' 학생 부모님, 미국 캠프 출국에 필요한 동의서(여행 동의서 · 의료 위임장)에 서명 부탁드려요.'+(k.length>1?' 한 번만 서명하시면 아이마다 동의서가 따로 만들어져요.':'')+' 휴대폰으로 2~3분이면 끝나요.\n'+signUrl(k[0]||s)};
 function sgOpen(title,body,acts){$('sgH').textContent=title;$('sgB').innerHTML=body;$('sgA').innerHTML=(acts||'')+'<button class="iv-ghost" type="button" data-sgx>닫기</button>';$('sgM').classList.add('on')}
 async function blankLetter(s){const p=primOf(s)||s;
   const w=window.open('','_blank');if(w)w.document.write('<p style="font:14px sans-serif;padding:20px">동의서를 만드는 중…</p>');
@@ -1515,15 +1520,17 @@ function paperForm(s){const p=primOf(s)||s;
     }catch(e){er.textContent='올리지 못했어요: '+errMsg(e);btn.disabled=false;btn.textContent='올리기'}};
 }
 function signAllForm(){
-  const rows=students.filter(s=>!primOf(s)&&DOC_STAGES.includes(s.stage)&&needSign(s)).sort((a,b)=>(a.program||'').localeCompare(b.program||'')||(a.name||'').localeCompare(b.name||''));
+  const all=students.filter(s=>!primOf(s)&&DOC_STAGES.includes(s.stage)&&needSign(s)).sort((a,b)=>(a.program||'').localeCompare(b.program||'')||(a.name||'').localeCompare(b.name||''));
+  const seen=new Set(),rows=[];all.forEach(s=>{const k=phDig(s)||s.id;if(seen.has(k))return;seen.add(k);rows.push(s)});
   const miss=s=>['consent','travel','medical'].filter(k=>!['done','na'].includes(docOf(s,k))).map(k=>CDOC[k]).join(' · ');
+  const fnm=s=>{const k=famKids(s);return k.length>1?k.map(x=>x.name).join(' · '):s.name};
   if(!rows.length)return sgOpen('동의서 서명 안내','<p>계약금 이후 단계 학생은 모두 입소·환불 동의서 · 여행 동의서 · 의료 위임장이 완료(또는 해당 없음)예요.</p>');
-  sgOpen('동의서 서명 안내 · '+rows.length+'명',
-    '<p>아직 동의서가 완료되지 않은 학생이에요. 학생별로 이름과 서명 링크가 들어간 카톡 문구를 복사해 부모님께 보내 주세요. 부모님이 서명하면 자동으로 <b>완료</b>로 바뀌어요.</p>'+
-    '<ul class="iv-sgl">'+rows.map(s=>'<li><span><b>'+esc(s.name)+'</b> <small>'+esc(String(s.program||'').replace(/^20\d\d\s*/,''))+' · '+esc(miss(s))+'</small></span><button type="button" class="iv-ghost sm" data-sgc="'+esc(s.id)+'">문구 복사</button></li>').join('')+'</ul>',
+  sgOpen('동의서 서명 안내 · '+rows.length+'가족',
+    '<p>아직 동의서가 완료되지 않은 학생이에요. 형제·자매는 보호자 연락처가 같으면 한 줄로 묶여서 링크 하나로 한 번에 서명해요. 카톡 문구를 복사해 부모님께 보내 주세요. 부모님이 서명하면 자동으로 <b>완료</b>로 바뀌어요.</p>'+
+    '<ul class="iv-sgl">'+rows.map(s=>'<li><span><b>'+esc(fnm(s))+'</b> <small>'+esc(String(s.program||'').replace(/^20\d\d\s*/,''))+' · '+esc(miss(s))+'</small></span><button type="button" class="iv-ghost sm" data-sgc="'+esc(s.id)+'">문구 복사</button></li>').join('')+'</ul>',
     '<button class="iv-btn" type="button" id="iv-sgAll">전체 문구 한꺼번에 복사</button>');
   $('sgB').onclick=e=>{const b=e.target.closest('[data-sgc]');if(!b)return;const s=students.find(x=>x.id===b.dataset.sgc);if(s){copyText(signMsg(s),s.name+' 학생 안내 문구를 복사했어요');b.textContent='복사함 ✓'}};
-  $('sgAll').onclick=()=>copyText(rows.map(signMsg).join('\n\n'),rows.length+'명 문구를 복사했어요 — 부모님별로 나눠 보내 주세요');
+  $('sgAll').onclick=()=>copyText(rows.map(signMsg).join('\n\n'),rows.length+'가족 문구를 복사했어요 — 부모님별로 나눠 보내 주세요');
 }
 
 /* ---------- admin.html 연결 ---------- */

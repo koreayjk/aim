@@ -1364,7 +1364,8 @@ function appBody(a){const d=Object.assign({},a.data||{});if(a.kind==='paper'&&Ar
   h+=pcBody(a);
   if(d.files_purged_at)h+='<p class="iv-muted" style="font-size:.8rem;margin-top:6px"><svg class="ic"><use href="#i-trash"/></svg> 여권 사본 자동 파기됨 · '+esc(fmt(d.files_purged_at))+(d.files_purged_reason?' ('+esc(d.files_purged_reason)+')':'')+'</p>';
   const fs=Array.isArray(a.files)?a.files:[];
-  if((a.kind==='camp'||a.kind==='sign')&&d.signatures){const sg=d.signatures;h+='<div class="iv-pchk"><b><svg class="ic"><use href="#i-pen"/></svg> 부모 서명</b> '+esc([sg.father?'아버지 '+(sg.father_name||''):'',sg.mother?'어머니 '+(sg.mother_name||''):''].filter(Boolean).join(' · '))+(sg.reason?' <span style="color:#c8412f">· 한 분만 서명 — '+esc(sg.reason)+'</span>':'')+' <button type="button" class="iv-ghost sm" data-act="lt:'+esc(a.id)+'" style="margin-left:6px"><svg class="ic"><use href="#i-file"/></svg> 동의서 보기 · 인쇄</button></div>'}
+  if((a.kind==='camp'||a.kind==='sign')&&d.signatures&&d.signatures.accompany==='both'){h+='<div class="iv-pchk"><b><svg class="ic"><use href="#i-pen"/></svg> 부모 서명</b> 부모님 두 분이 함께 감 — 여행 동의서 · 의료 위임장 필요 없음</div>'}
+  else if((a.kind==='camp'||a.kind==='sign')&&d.signatures){const sg=d.signatures;h+='<div class="iv-pchk"><b><svg class="ic"><use href="#i-pen"/></svg> 부모 서명</b> '+esc([sg.father?'아버지 '+(sg.father_name||''):'',sg.mother?'어머니 '+(sg.mother_name||''):''].filter(Boolean).join(' · '))+(sg.accompany==='father'||sg.accompany==='mother'?' <span class="iv-muted">· '+(sg.accompany==='father'?'아버지':'어머니')+'가 함께 감'+(sg.accompany_name?' ('+esc(sg.accompany_name)+')':'')+'</span>':'')+(sg.reason?' <span style="color:#c8412f">· 한 분만 서명 — '+esc(sg.reason)+'</span>':'')+' <button type="button" class="iv-ghost sm" data-act="lt:'+esc(a.id)+'" style="margin-left:6px"><svg class="ic"><use href="#i-file"/></svg> 동의서 보기 · 인쇄</button></div>'}
   if(fs.length)h+='<div class="iv-prow" style="flex-wrap:wrap;margin-top:6px">'+fs.map(f=>'<button type="button" class="iv-ghost sm" data-afile="'+esc(f.path)+'">'+(f.key==='selfie'?'<svg class="ic"><use href="#i-camera"/></svg> 셀피 · ':f.key==='paper'?'<svg class="ic"><use href="#i-file"/></svg> 서명본 · ':f.key==='sign'?'<svg class="ic"><use href="#i-pen"/></svg> 서명 · ':'<svg class="ic"><use href="#i-clip"/></svg> 여권 · ')+esc(f.name||'')+'</button>').join('')+'</div>';
   return h}
 function appCard(a,withStu){const s=a.student_id&&students.find(x=>x.id===a.student_id);
@@ -1464,14 +1465,14 @@ async function pcFixStudent(a){const c=a.data&&a.data.passport_check;const s=a.s
 
 /* 부모 서명 동의서 (camp/letter.js) */
 let letterP=null;
-function loadLetter(){if(window.INTOLETTER)return Promise.resolve();if(!letterP)letterP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='camp/letter.js?v=4';s.onload=ok;s.onerror=()=>{letterP=null;no(new Error('letter.js'))};document.head.appendChild(s)});return letterP}
+function loadLetter(){if(window.INTOLETTER)return Promise.resolve();if(!letterP)letterP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='camp/letter.js?v=5';s.onload=ok;s.onerror=()=>{letterP=null;no(new Error('letter.js'))};document.head.appendChild(s)});return letterP}
 async function openLetter(a){
   const w=window.open('','_blank');if(w)w.document.write('<p style="font:14px sans-serif;padding:20px">동의서를 불러오는 중…</p>');
   try{await loadLetter();const d=a.data||{},sg=d.signatures||{},progs=Array.isArray(d.programs)?d.programs:[];
     const p=programs.find(x=>x.title===progs[0])||{},last=programs.find(x=>x.title===progs[progs.length-1])||p,mrz=(d.passport_check&&d.passport_check.mrz)||{};
     const sigUrl=async n=>{const f=(a.files||[]).find(x=>x.key==='sign'&&x.name===n);if(!f)return '';const r=await sb.storage.from('into-docs').createSignedUrl(f.path,600);return r.data?r.data.signedUrl:''};
     const o={asOf:today(),child:d.name_en,dob:d.birth,passport:mrz.number||d.passport_no||'',program:progs.join(' + '),start:p.start_date,end:last.end_date,chaperone:p.chaperone,guardian:p.us_guardian,address:p.us_address,phone:p.us_phone,contact:d.guardian_phone,
-      father:sg.father?{name:sg.father_name,sig:await sigUrl('father.png')}:null,mother:sg.mother?{name:sg.mother_name,sig:await sigUrl('mother.png')}:null,reason:sg.reason||'',
+      father:sg.father?{name:sg.father_name,sig:await sigUrl('father.png')}:null,mother:sg.mother?{name:sg.mother_name,sig:await sigUrl('mother.png')}:null,reason:sg.reason||'',accompany:sg.accompany==='father'||sg.accompany==='mother'?sg.accompany:'',accompanyName:sg.accompany_name||'',
       signedAt:sg.signed_at?new Date(sg.signed_at).toLocaleString('en-US',{timeZone:'Asia/Seoul',dateStyle:'long',timeStyle:'short'})+' (KST)':'',signedIso:sg.signed_at||''};
     if(!window.INTOLETTER.open(o,w))toast('팝업이 막혀 있어요. 브라우저에서 팝업을 허용해 주세요.');
   }catch(e){if(w)w.close();toast('동의서를 열지 못했습니다: '+(e.message||e))}}

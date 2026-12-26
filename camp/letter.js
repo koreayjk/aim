@@ -1,7 +1,8 @@
 /* INTO 유학 — 미성년자 여행 동의서 · 의료 위임장 (한글 1장 + 영문 1장)
  * 캠프 신청서 · 동의서 서명(학부모 사본)과 관리자 화면(인쇄)에서 같이 씁니다.
  * o = { child, dob, passport, program, start, end, chaperone, guardian, address, phone, contact,
- *       father:{name, sig}, mother:{name, sig}, reason, signedAt, signedIso, asOf }
+ *       father:{name, sig}, mother:{name, sig}, reason, signedAt, signedIso, asOf,
+ *       accompany:'father'|'mother' (부모 한 분이 같이 감 → 같이 가지 않는 분만 서명), accompanyName }
  * 인쇄하면 언제나 1쪽 한글본 · 2쪽 영문본 — 내용이 길어지면 글자를 줄여 한 장에 맞춥니다.
  */
 (function(){
@@ -40,7 +41,13 @@
       one: r => 'Signed by one parent only. Reason given: ' + e(r),
       foot: s => 'Signed electronically through the INTO Global Education online form' + (s ? ' on ' + e(s) : '') + '.',
       paper: 'Please sign above and return this form to INTO Global Education.',
-      lead: ''
+      lead: '',
+      // 부모 한 분이 같이 갈 때 (같이 가지 않는 분이 서명)
+      sub1: 'with One Parent', withP: 'Traveling with', rel: { father: 'father', mother: 'mother' },
+      p1a: (me, oth, nm) => 'I, the undersigned, am the ' + me + ' and legal guardian of the minor child named above. I hereby give my consent for my child to travel from the Republic of Korea to the United States of America with the child\'s ' + oth + ', ' + nm + ', to participate in the program named above, organized by INTO Global Education, during the travel period stated above.',
+      p2a: 'I understand that the accompanying parent will be with our child during the trip, and I authorize the accompanying parent to make any decisions about our child\'s care while in the United States, including consent to medical treatment.',
+      p4a: 'I can be reached during the trip if needed.', contactA: ' Contact: ',
+      h3a: 'Program contacts in the U.S.'
     },
     ko: {
       title: '미성년 자녀 여행 동의서', sub: '및 의료 행위 위임장', day: dayKo,
@@ -58,6 +65,11 @@
       one: r => '부모님 중 한 분만 서명했습니다. 사유: ' + e(r),
       foot: s => 'INTO Global Education 온라인 양식으로 전자 서명' + (s ? ' · ' + e(s) : ''),
       paper: '위에 서명하신 뒤 INTO Global Education 담당 선생님께 보내 주세요.',
+      sub1: '부모 한 분과 함께 여행', withP: '함께 가는 부모', rel: { father: '아버지', mother: '어머니' },
+      p1a: (me, oth, nm) => '아래 서명한 저는 위 미성년 자녀의 ' + me + '이자 법적 보호자입니다. 저는 자녀가 위 여행 기간 동안 INTO Global Education이 운영하는 위 프로그램에 참가하기 위해 자녀의 ' + oth + '(' + nm + ')와 함께 대한민국에서 미국으로 여행하는 것에 동의합니다.',
+      p2a: '여행하는 동안 함께 가는 부모가 자녀와 같이 있다는 것을 이해하며, 미국에 있는 동안 자녀의 보살핌에 관한 모든 결정(치료에 대한 동의 포함)을 함께 가는 부모가 내릴 수 있도록 위임합니다.',
+      p4a: '여행 중 필요하면 저에게 연락할 수 있습니다.', contactA: ' 연락처: ',
+      h3a: '미국 현지 프로그램 연락처',
       lead: '아래 영문 동의서(2쪽)의 한국어 번역본입니다. 두 쪽의 내용이 다를 때에는 영문본을 기준으로 합니다.'
     }
   };
@@ -68,28 +80,35 @@
     const sigBox = (role, p) => '<div class="sig"><div class="sl">' + (p && p.sig ? '<img alt="" src="' + e(p.sig) + '">' : '') + '</div>' +
       '<div class="sn">' + (p && p.name ? e(p.name) : '&nbsp;') + '</div><div class="sr">' + role + '</div></div>';
     const s = lang === 'ko' ? signedKo(o) : signedEn(o);
+    const acc = o.accompany === 'father' || o.accompany === 'mother' ? o.accompany : '';
+    const ab = acc === 'father' ? 'mother' : 'father';
     return '<div class="doc ' + (lang === 'ko' ? 'ko' : 'en') + '" lang="' + (lang === 'ko' ? 'ko' : 'en') + '">' +
       '<header><div class="brand">INTO <span>Global Education</span></div><div class="ref">' + US + '</div></header>' +
-      '<h1>' + L.title + '<br><small>' + L.sub + '</small></h1>' +
+      '<h1>' + L.title + '<br><small>' + (acc ? L.sub1 : L.sub) + '</small></h1>' +
       (L.lead ? '<p class="lead">' + L.lead + '</p>' : '') +
       '<table class="kv">' +
         '<tr><th>' + L.child + '</th><td>' + blank(o.child) + '</td><th>' + L.dob + '</th><td>' + (o.dob ? L.day(o.dob) : blank('')) + '</td></tr>' +
         (o.passport ? '<tr><th>' + L.passport + '</th><td>' + blank(o.passport, 120) + L.passportTail + '</td><th>' + L.program + '</th><td>' + blank(o.program) + '</td></tr>'
                     : '<tr><th>' + L.program + '</th><td colspan="3">' + blank(o.program) + '</td></tr>') +
         '<tr><th>' + L.period + '</th><td colspan="3">' + L.day(o.start) + ' &nbsp;–&nbsp; ' + L.day(o.end) + '</td></tr>' +
+        (acc ? '<tr><th>' + L.withP + '</th><td colspan="3">' + blank(o.accompanyName) + ' (' + L.rel[acc] + ')</td></tr>' : '') +
       '</table>' +
-      '<h2>' + L.h1 + '</h2><p>' + L.p1 + '</p><p>' + L.p2 + '</p>' +
-      '<h2>' + L.h2 + '</h2><p>' + L.p3 + '</p>' +
-      '<p>' + L.p4 + (o.contact ? L.contact + blank(intl(o.contact)) + (lang === 'ko' ? '' : '.') : '') + '</p>' +
-      '<h2>' + L.h3 + (o.asOf ? ' <small>' + L.asOf(o.asOf) + '</small>' : '') + '</h2>' +
+      (acc
+        ? '<h2>' + L.h1 + '</h2><p>' + L.p1a(L.rel[ab], L.rel[acc], o.accompanyName ? '<b>' + e(o.accompanyName) + '</b>' : blank('')) + '</p><p>' + L.p2a + '</p>' +
+          '<p>' + L.p4a + (o.contact ? L.contactA + blank(intl(o.contact)) + (lang === 'ko' ? '' : '.') : '') + '</p>' +
+          '<h2>' + L.h3a + (o.asOf ? ' <small>' + L.asOf(o.asOf) + '</small>' : '') + '</h2>'
+        : '<h2>' + L.h1 + '</h2><p>' + L.p1 + '</p><p>' + L.p2 + '</p>' +
+          '<h2>' + L.h2 + '</h2><p>' + L.p3 + '</p>' +
+          '<p>' + L.p4 + (o.contact ? L.contact + blank(intl(o.contact)) + (lang === 'ko' ? '' : '.') : '') + '</p>' +
+          '<h2>' + L.h3 + (o.asOf ? ' <small>' + L.asOf(o.asOf) + '</small>' : '') + '</h2>') +
       '<table class="kv">' +
         '<tr><th>' + L.chap + '</th><td colspan="3">' + (o.chaperone ? '<b>' + e(o.chaperone) + '</b>' : L.tbc) + '</td></tr>' +
         '<tr><th>' + L.guard + '</th><td colspan="3">' + (o.guardian ? '<b>' + e(o.guardian) + '</b>' : L.tbc) + '</td></tr>' +
         '<tr><th>' + L.addr + '</th><td colspan="3">' + (o.address ? e(o.address) : L.tbc) + '</td></tr>' +
         '<tr><th>' + L.phone + '</th><td colspan="3">' + (o.phone ? e(o.phone) : L.tbc) + '</td></tr>' +
       '</table>' +
-      '<div class="sigs">' + sigBox(L.father, o.father) + sigBox(L.mother, o.mother) + '</div>' +
-      (o.reason ? '<p class="note">' + L.one(o.reason) + '</p>' : '') +
+      '<div class="sigs">' + (acc ? sigBox(L[ab], o[ab]) : sigBox(L.father, o.father) + sigBox(L.mother, o.mother)) + '</div>' +
+      (o.reason && !acc ? '<p class="note">' + L.one(o.reason) + '</p>' : '') +
       '<p class="foot">' + (signed ? L.foot(s) : L.paper) + '</p>' +
     '</div>';
   }

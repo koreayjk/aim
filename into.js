@@ -59,7 +59,7 @@ let students=[], cfg={...DEF}, people=[], names={}, staffAll=[];
 let selId=null, isNew=false, tab='dash', busy=false, built=false, pendingStu=null;
 const navPing=()=>{try{window.dispatchEvent(new Event('into-nav'))}catch(e){}};   // 새로고침해도 같은 화면으로 (admin.html이 주소에 기록)
 let remitRows=[], pendingRemit=null;   // 학생 창 → 분배·송금으로 갈 때 미리 고를 학생   // 인투유학 장부의 미국 송금 (송금 번호 · 도착 확인)
-let programs=[], tasks=[], docsList=[], payments=[], comms=[], expenses=[], expErr=false, payouts=[], tmpls=[], nlog=[], paySum={}, noticeErr=false, apps=[], appsErr=false, progSel=null, progKind='camp', workMode='tasks', workRegion='', finMode='pay';
+let programs=[], tasks=[], docsList=[], payments=[], comms=[], expenses=[], expErr=false, payouts=[], tmpls=[], nlog=[], paySum={}, noticeErr=false, apps=[], appsErr=false, sfiles=[], sfilesErr=false, progSel=null, progKind='camp', workMode='tasks', workRegion='', finMode='pay';
 const F={q:'',p:'',o:'',all:false};
 try{const s=JSON.parse(localStorage.getItem('into-embed')||'{}');F.p=s.p||'';F.o=s.o||'';if(TABS.includes(s.t))tab=s.t}catch(e){}
 const saveF=()=>{try{localStorage.setItem('into-embed',JSON.stringify({p:F.p,o:F.o,t:tab}))}catch(e){}};
@@ -244,6 +244,8 @@ function css(){
 #intoView .iv-dt select:disabled,#intoView .iv-dt input:disabled{opacity:.35}
 #intoView .iv-cell{border:0;min-height:32px;padding:4px 10px;cursor:pointer}
 #intoView .iv-cell.iv-lock{cursor:not-allowed}
+#intoView .iv-cellw{display:inline-flex;align-items:center;gap:2px}#intoView .iv-clip{border:0;background:transparent;cursor:pointer;font-size:.78rem;padding:2px 4px;border-radius:6px;color:var(--muted)}#intoView .iv-clip:hover{background:rgba(127,127,127,.15)}
+#iv-drawer .iv-fbox{margin:8px 0;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px}#iv-drawer .iv-flist{list-style:none;margin:8px 0 0;padding:0}#iv-drawer .iv-flist li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 0;border-top:1px dashed var(--line,#e5e7eb)}#iv-drawer .iv-flist li small{font-size:.75rem}#iv-drawer .iv-fact{margin-left:auto;display:flex;gap:4px}#iv-drawer .iv-fbox .iv-prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#iv-drawer .iv-fbox label.iv-ghost{display:inline-flex;align-items:center}
 #intoView .iv-bar2{height:6px;border-radius:9px;background:var(--mutBg);overflow:hidden;width:80px;margin-top:4px}
 #intoView .iv-bar2 i{display:block;height:100%;background:var(--okc)}
 #intoView .iv-help{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.84rem;color:var(--muted);margin-bottom:10px}
@@ -418,7 +420,7 @@ function build(){
     <div class="dh"><h2 id="iv-dTitle">새 상담</h2><span class="iv-chip c-camp" id="iv-dChip"></span><button class="x" id="iv-dClose" type="button" aria-label="닫기">×</button></div>
     <form id="iv-form" autocomplete="off">
       <div class="stagebar"><button class="arrow" type="button" id="iv-stPrev" aria-label="이전 단계">◀</button><label for="iv-f-stage" style="position:absolute;left:-9999px">단계</label><select id="iv-f-stage"></select><button class="arrow" type="button" id="iv-stNext" aria-label="다음 단계">▶</button></div>
-      <div id="iv-contNote"></div><div id="iv-appWrap"></div>
+      <div id="iv-contNote"></div><div id="iv-appWrap"></div><div id="iv-fileWrap"></div>
       <div class="sec">학생</div>
       <div class="grid"><label class="f">이름 *<input id="iv-f-name" required maxlength="80"></label><label class="f">학년·나이<input id="iv-f-grade" placeholder="예: 중2"></label><label class="f full">프로그램<select id="iv-f-program"></select></label></div>
       <div class="sec">기본 정보 <small style="font-weight:500;color:var(--muted);margin-left:6px">신청서가 들어오면 자동으로 채워집니다</small></div><div class="grid" id="iv-profFields"></div>
@@ -510,6 +512,7 @@ function wireDrawer(){
   $('payWrap').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('#iv-sp-ref,#iv-sp-mk')){e.preventDefault();e.target.blur()}});
   $('payWrap').addEventListener('change',e=>{if(e.target.closest('#iv-sp-ref,#iv-sp-mk')){const b=$('sp-save');if(b)b.click()}});
   $('appWrap').addEventListener('click',e=>{if(e.target.closest('button'))e.preventDefault();onAppClick(e)});
+  $('fileWrap').addEventListener('click',onFileClick);$('fileWrap').addEventListener('change',onFilePick);
   $('logAdd').onclick=onLogAdd;
   $('del').onclick=()=>$('confirm').classList.remove('iv-hide');$('delNo').onclick=()=>$('confirm').classList.add('iv-hide');
   $('delYes').onclick=async()=>{const id=selId;if(await run(()=>sb.from('into_students').delete().eq('id',id),'삭제했습니다')){closeDrawer(true);reload()}};
@@ -558,6 +561,7 @@ async function loadData(){
     sb.from('into_applications').select('*').order('created_at',{ascending:false}).limit(500)
   ]);
   apps=ap.data||[];appsErr=!!ap.error;
+  {const fr=await sb.from('into_files').select('*').order('created_at',{ascending:false});sfiles=(fr&&!fr.error&&fr.data)||[];sfilesErr=!!(fr&&fr.error)}
   payouts=po.data||[];
   if(fin){const rl=await sb.from('into_ledger').select('id,ref_no,date,amount,alloc,arrived_at,arrived_usd').eq('kind','out');remitRows=(rl&&!rl.error&&rl.data)||[]}else remitRows=[];
   tmpls=nt.data||[];nlog=nl.data||[];noticeErr=!!nt.error;
@@ -635,10 +639,11 @@ function renderDocs(list){
   if(!rows.length){$('dTable').innerHTML=head+'<tr><td colspan="'+(DOCS.length+3)+'" class="nm"><span>'+(F.all?'해당하는 학생이 없습니다.':'계약금 입금 이후 단계의 학생이 여기에 나옵니다. 상담 중인 학생까지 보려면 위 체크박스를 켜 주세요.')+'</span></td></tr>';return}
   const agTxt=s=>{const a=AG.filter(([k])=>s.agency&&s.agency[k]);return a.length?'<span title="대행비 '+esc(won(agFee(a.length)))+'">'+esc(a.map(x=>x[1]).join('·'))+'</span>':'<span style="color:var(--muted);font-size:.75rem">개별</span>'};
   $('dTable').innerHTML=head+rows.map(s=>{const [d,t]=docProg(s);return '<tr><td class="nm" title="'+esc([(c=>c?c.g.map(x=>x.program).join(' + ')+' (연속)':s.program)(contOf(s)),SN[s.stage]].filter(Boolean).join(' · '))+'"><b>'+esc(s.name)+'</b>'+(s.grade?'<small>'+esc(s.grade)+'</small>':'')+(contOf(s)?'<small><svg class="ic"><use href="#i-repeat"/></svg></small>':'')+'</td>'+
-    (L=>DOCS.map(([k,n])=>{const lk=!!L[k],v=L[k]||docOf(s,k);return '<td class="nw"><button type="button" class="iv-chip iv-cell '+DS[v][1]+(lk?' iv-lock':'')+'" data-id="'+esc(s.id)+'" data-k="'+k+'"'+(lk?' title="'+esc(LOCKMSG)+'"':'')+' aria-label="'+esc(s.name+' '+n+': '+DS[v][0]+(lk?' (부모님 제출 · 잠김)':''))+'">'+(lk?'🔒 ':'')+esc(DS[v][0])+'</button></td>'}).join(''))(lockOf(s))+
+    (L=>DOCS.map(([k,n])=>{const lk=!!L[k],v=L[k]||docOf(s,k);const fd=(FDOC.find(x=>x[2]===k)||[])[0],fc=fd?filesOf(s,fd).length:0;return '<td class="nw">'+(fc?'<span class="iv-cellw">':'')+'<button type="button" class="iv-chip iv-cell '+DS[v][1]+(lk?' iv-lock':'')+'" data-id="'+esc(s.id)+'" data-k="'+k+'"'+(lk?' title="'+esc(LOCKMSG)+'"':'')+' aria-label="'+esc(s.name+' '+n+': '+DS[v][0]+(lk?' (부모님 제출 · 잠김)':''))+'">'+(lk?'🔒 ':'')+esc(DS[v][0])+'</button>'+(fc?'<button type="button" class="iv-clip" data-fstu="'+esc(s.id)+'" title="올린 파일 '+fc+'개 보기" aria-label="'+esc(s.name)+' 파일 '+fc+'개">📎'+(fc>1?fc:'')+'</button></span>':'')+'</td>'}).join(''))(lockOf(s))+
     '<td class="nw"><span class="iv-prog">'+d+' / '+t+'</span><div class="iv-bar2" role="img" aria-label="'+d+'/'+t+' 완료"><i style="width:'+(t?Math.round(d/t*100):0)+'%"></i></div></td><td class="nw">'+agTxt(s)+'</td></tr>'}).join('');
 }
 async function onDocCell(e){
+  {const c=e.target.closest('[data-fstu]');if(c){openDrawer(c.dataset.fstu);setTimeout(()=>{const w=$('fileWrap');if(w)w.scrollIntoView({block:'start',behavior:'smooth'})},250);return}}
   const b=e.target.closest('.iv-cell');if(!b)return;const s=students.find(x=>x.id===b.dataset.id);if(!s)return;
   const k=b.dataset.k;if(lockOf(s)[k]){toast(LOCKMSG);return}const nv=DORDER[(DORDER.indexOf(docOf(s,k))+1)%DORDER.length];
   const docs={...Object.fromEntries(DOCS.map(([x])=>[x,docOf(s,x)])),[k]:nv};
@@ -683,7 +688,7 @@ function openDrawer(id,keepForm){
      '<br><span style="font-size:.78rem">'+(P?'계약금 · 소개 수수료 · 인투유학 · 대행료 · 출국 서류는 첫 차수 카드에서 한 번만 관리해요. 이 카드는 이 차수 캠프비(잔금)만 받습니다.':'계약금 · 소개 수수료 · 인투유학 · 대행료 · 출국 서류는 이 카드에서 한 번만 관리해요. 다음 차수 카드는 그 차수 캠프비(잔금)만 받습니다.')+'</span></div>':''}
   $('dTitle').textContent=s?s.name:'새 학생 등록';$('dChip').textContent=SN[d.stage]||'';
   $('del').classList.toggle('iv-hide',!s);$('logWrap').classList.toggle('iv-hide',!s);$('confirm').classList.add('iv-hide');
-  renderLog(s);renderPayBox(s);renderAppBox(s);navPing();$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('shade').classList.add('on');render();
+  renderLog(s);renderPayBox(s);renderAppBox(s);renderFileBox(s);navPing();$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('shade').classList.add('on');render();
   if(isNew&&!keepForm)setTimeout(()=>$('f-name').focus(),60);
 }
 function closeDrawer(silent){const d=$('drawer');if(!d)return;d.classList.remove('open');d.setAttribute('aria-hidden','true');$('shade').classList.remove('on');selId=null;isNew=false;navPing();if(!silent)render()}
@@ -1412,6 +1417,55 @@ function appCard(a,withStu){const s=a.student_id&&students.find(x=>x.id===a.stud
     '<div class="iv-prow" style="flex-wrap:wrap;margin-top:8px">'+(!a.student_id?'<select class="iv-asel" data-alink="'+esc(a.id)+'" aria-label="학생에 연결"><option value="">학생에 연결…</option>'+students.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name+(x.program?' · '+x.program:''))+'</option>').join('')+'</select>':'')+
     (s&&withStu?'<button type="button" class="iv-ghost sm" data-act="s:'+esc(s.id)+'">학생 열기</button>':'')+
     '<button type="button" class="iv-ghost sm" data-act="ap:'+esc(a.id)+'">'+(a.reviewed?'새 신청으로 되돌리기':'✓ 확인 완료')+'</button><button type="button" class="iv-ghost sm danger" data-act="ad:'+esc(a.id)+'" style="margin-left:auto">신청서 삭제</button></div></details>'}
+/* ---------- 출국 서류 파일 (ESTA 승인서 · 항공권 · 보험 증서) — 직원이 올리고 언제든 다시 열기 ---------- */
+const FDOC=[['esta','ESTA 승인서','esta','ESTA 승인 화면이나 승인서 PDF'],['ticket','항공권 (e-티켓)','intl','항공사 e-티켓 · 일정표 PDF'],['ins','여행자보험 증서','ins','보험 가입 증서 · 영문 증명서']];
+const fileStu=s=>primOf(s)||s;
+const filesOf=(s,d)=>{const P=fileStu(s);return P?sfiles.filter(f=>f.student_id===P.id&&(!d||f.doc===d)):[]};
+const fsize=n=>n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round((n||0)/1024))+'KB';
+function renderFileBox(s){const w=$('fileWrap');if(!w)return;if(!s||isNew){w.innerHTML='';return}
+  if(sfilesErr){w.innerHTML='<div class="sec">출국 서류 파일</div><p class="iv-muted" style="font-size:.84rem">파일 목록을 불러오지 못했어요. 새로고침해 주세요.</p>';return}
+  const P=fileStu(s);
+  w.innerHTML='<div class="sec">출국 서류 파일 <small style="font-weight:500;color:var(--muted);margin-left:6px">올려 두면 언제든 여기서 다시 열고 내려받을 수 있어요'+(P!==s?' · 연속 참가라 첫 차수 카드와 같은 파일이에요':'')+'</small></div>'+
+    FDOC.map(([d,n,k,hint])=>{const L=filesOf(s,d);
+      return '<div class="iv-fbox"><div class="iv-prow" style="flex-wrap:wrap"><b>'+esc(n)+'</b>'+(L.length?'<span class="iv-chip c-ok">'+L.length+'개</span>':'<span class="iv-muted" style="font-size:.78rem">'+esc(hint)+'</span>')+
+        '<label class="iv-ghost sm" style="margin-left:auto;cursor:pointer">+ 올리기<input type="file" data-fup="'+d+'" accept="image/*,application/pdf" multiple style="display:none"></label></div>'+
+        (L.length?'<ul class="iv-flist">'+L.map(f=>'<li><button type="button" class="iv-linkb" data-fopen="'+esc(f.id)+'" title="새 창으로 열기">📎 '+esc(f.name||'파일')+'</button><small class="iv-muted">'+esc(fsize(f.size))+' · '+esc(fmt(f.created_at))+(f.created_by&&names[f.created_by]?' · '+esc(names[f.created_by]):'')+'</small>'+
+          '<span class="iv-fact"><button type="button" class="iv-ghost sm" data-fdl="'+esc(f.id)+'">내려받기</button><button type="button" class="iv-ghost sm danger" data-fdel="'+esc(f.id)+'">삭제</button></span></li>').join('')+'</ul>':'')+'</div>'}).join('')+
+    '<p class="iv-muted" id="iv-fErr" style="color:#c8412f;margin:4px 0 0;font-size:.82rem"></p>'}
+async function fileUrl(f,dl){const r=await sb.storage.from('into-docs').createSignedUrl(f.path,300,dl?{download:f.name||true}:undefined);if(r.error||!r.data)throw r.error||new Error('링크를 만들지 못했어요');return r.data.signedUrl}
+async function onFileClick(e){const s=students.find(x=>x.id===selId);if(!s)return;
+  const o=e.target.closest('[data-fopen],[data-fdl]');
+  if(o){e.preventDefault();const f=sfiles.find(x=>x.id===(o.dataset.fopen||o.dataset.fdl));if(!f)return;const dl=!!o.dataset.fdl;
+    const w=dl?null:window.open('','_blank');
+    try{const u=await fileUrl(f,dl);if(dl){const a=document.createElement('a');a.href=u;a.rel='noopener';document.body.appendChild(a);a.click();a.remove()}else if(w)w.location=u;else location.href=u}catch(er){if(w)w.close();toast('파일을 열지 못했어요: '+errMsg(er))}return}
+  const d=e.target.closest('[data-fdel]');
+  if(d){e.preventDefault();const f=sfiles.find(x=>x.id===d.dataset.fdel);if(!f)return;if(!confirm((f.name||'파일')+' 파일을 지울까요? 지우면 되돌릴 수 없어요.'))return;
+    if(await run(async()=>{const r=await sb.from('into_files').delete().eq('id',f.id);if(r.error)return r;await sb.storage.from('into-docs').remove([f.path]);
+        return sb.rpc('into_student_merge',{p_id:f.student_id,p_docs:{},p_agency:{},p_log:[{at:new Date().toISOString(),by:me.id,text:'🗑 '+((FDOC.find(x=>x[0]===f.doc)||[])[1]||'서류')+' 파일 삭제: '+(f.name||'')}]})},'파일을 지웠어요')){sfiles=sfiles.filter(x=>x.id!==f.id);renderFileBox(s);render()}}}
+async function onFilePick(e){const inp=e.target.closest('[data-fup]');if(!inp)return;const s=students.find(x=>x.id===selId);if(!s)return;
+  const P=fileStu(s),doc=inp.dataset.fup,def=FDOC.find(x=>x[0]===doc),er=$('fErr');er.textContent='';
+  const picked=[...inp.files];inp.value='';if(!picked.length)return;
+  const ok=[];for(const f of picked){const t=f.type||(/\.(heic|heif)$/i.test(f.name)?'image/heic':'');
+    if(f.size>10*1048576){er.textContent=f.name+': 10MB 이하만 올릴 수 있어요.';continue}
+    if(!/^(image\/(png|jpe?g|webp|heic|heif)|application\/pdf)$/i.test(t)){er.textContent=f.name+': 사진(JPG·PNG·HEIC)이나 PDF만 올릴 수 있어요.';continue}
+    ok.push([f,t])}
+  if(!ok.length)return;
+  const lab=inp.closest('label');if(lab)lab.firstChild.textContent='올리는 중… ';
+  const added=[];
+  try{for(const [i,[f,t]] of ok.entries()){const ext=((f.name.match(/\.([a-z0-9]{2,5})$/i)||[])[1]||(t==='application/pdf'?'pdf':'jpg')).toLowerCase();
+      const path='files/'+P.id+'/'+doc+'/'+Date.now()+'-'+(i+1)+'.'+ext;
+      const u=await sb.storage.from('into-docs').upload(path,f,{contentType:t,upsert:false});if(u.error)throw u.error;
+      const r=await sb.from('into_files').insert({student_id:P.id,doc,name:f.name.slice(0,160),path,size:f.size,mime:t,created_by:me.id}).select('*').single();
+      if(r.error){await sb.storage.from('into-docs').remove([path]);throw r.error}added.push(r.data)}
+  }catch(x){er.textContent='올리지 못했어요: '+errMsg(x)}
+  if(!added.length){renderFileBox(s);return}
+  sfiles=[...added,...sfiles];
+  // 파일을 받았으면 출국 서류 표 칸도 '완료'로 (이미 완료·해당 없음이면 그대로)
+  const k=def[2],cur=docOf(P,k),pd={};if(!['done','na'].includes(cur))pd[k]='done';
+  const r=await sb.rpc('into_student_merge',{p_id:P.id,p_docs:pd,p_agency:{},p_log:[{at:new Date().toISOString(),by:me.id,text:'📎 '+def[1]+' 파일 올림 ('+added.length+'개)'+(pd[k]?' · '+DOCS.find(x=>x[0]===k)[1]+' 완료로 표시':'')}]});
+  if(!r.error&&pd[k]){P.docs={...(P.docs||{}),[k]:'done'};const sel=$('d-'+k);if(sel&&!primOf(s))sel.value='done'}
+  toast(def[1]+' '+added.length+'개를 올렸어요'+(pd[k]?' · 출국 서류 표 '+DOCS.find(x=>x[0]===k)[1]+' 칸을 완료로 바꿨어요':''));
+  renderFileBox(s);render()}
 function renderAppBox(s){const w=$('appWrap');if(!w)return;if(!s||appsErr){w.innerHTML='';return}
   const mine=apps.filter(a=>a.student_id===s.id);
   w.innerHTML='<div class="sec">온라인 신청서</div>'+(mine.length?mine.map(a=>appCard(a,false)).join(''):'<p class="iv-muted" style="font-size:.84rem">아직 온라인으로 받은 신청서가 없습니다.</p>')+

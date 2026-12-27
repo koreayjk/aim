@@ -16,6 +16,16 @@ const DORDER=['todo','prog','done','need','na'];
 // 학생 저장: docs · agency · log는 화면에 불러온 값(base)과 달라진 것만 보내 서버에서 지금 값에 합침
 // (그 사이 부모님이 서명해서 바뀐 서류 상태가 덮어써지지 않도록)
 const snap=s=>({docs:Object.fromEntries(DOCS.map(([k])=>[k,docOf(s,k)])),agency:{...((s&&s.agency)||{})},logLen:((s&&s.log)||[]).length});
+// 부모님이 온라인으로 낸 결과 (DB into_parent_docs와 같은 규칙) — 이 칸은 서버에서 잠겨 있어 화면에서도 못 바꾸게 표시
+function lockOf(s){const P=primOf(s)||s;const L={};if(!P)return L;let ok=false,both=false,one=false,fa=false,mo=false,adult=false;
+  for(const a of apps){if(a.student_id!==P.id||!['camp','sign'].includes(a.kind))continue;const d=a.data||{},g=d.signatures;
+    if(d.consent===true&&d.refund_ack===true)ok=true;
+    if(g&&typeof g==='object'){const ac=g.accompany||'';if(ac==='both')both=true;if((ac==='father'&&g.mother===true)||(ac==='mother'&&g.father===true))one=true;if(!ac){if(g.father===true)fa=true;if(g.mother===true)mo=true}}
+    else if(d.consent_na===true)adult=true}
+  if(ok)L.consent='done';
+  if(fa&&mo){L.travel='done';L.medical='done'}else if(one){L.travel='done';L.medical='na'}else if(both||adult){L.travel='na';L.medical='na'}
+  return L}
+const LOCKMSG='부모님이 온라인으로 제출한 결과라 바꿀 수 없어요 (바꿔야 하면 그 신청서를 지우면 돼요)';
 async function stuUpd(id,patch,base){const p={...patch},m={p_id:id,p_docs:{},p_agency:{},p_log:[]};
   if(p.docs){for(const k in p.docs)if(p.docs[k]!==base.docs[k])m.p_docs[k]=p.docs[k];delete p.docs}
   if(p.agency){for(const k in p.agency)if(!!p.agency[k]!==!!base.agency[k])m.p_agency[k]=p.agency[k];delete p.agency}
@@ -233,6 +243,7 @@ function css(){
 #intoView .iv-dt select,#intoView .iv-dt input{height:34px;border:1px solid var(--line2);border-radius:8px;background:var(--panel2);color:var(--ink);padding:0 8px;font-size:.85rem}
 #intoView .iv-dt select:disabled,#intoView .iv-dt input:disabled{opacity:.35}
 #intoView .iv-cell{border:0;min-height:32px;padding:4px 10px;cursor:pointer}
+#intoView .iv-cell.iv-lock{cursor:not-allowed}
 #intoView .iv-bar2{height:6px;border-radius:9px;background:var(--mutBg);overflow:hidden;width:80px;margin-top:4px}
 #intoView .iv-bar2 i{display:block;height:100%;background:var(--okc)}
 #intoView .iv-help{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.84rem;color:var(--muted);margin-bottom:10px}
@@ -386,7 +397,7 @@ function build(){
   <div class="iv-fnote iv-hide" id="iv-fnote" role="status"></div>
   <div id="iv-boardV" class="iv-boardwrap"><div class="iv-board iv-board2" id="iv-board" aria-label="캠프생 진행 보드"></div></div>
   <div id="iv-docsV" class="iv-hide">
-    <div class="iv-help"><span>칸을 누르면 상태가 바뀝니다: 미착수 → 진행 중 → 완료 → 확인 필요 → 해당 없음</span><label><input type="checkbox" id="iv-all">상담 중인 학생도 보기</label><button type="button" class="iv-ghost sm" id="iv-signAll" style="margin-left:auto"><svg class="ic"><use href="#i-pen"/></svg> 동의서 서명 안내</button></div>
+    <div class="iv-help"><span>칸을 누르면 상태가 바뀝니다: 미착수 → 진행 중 → 완료 → 확인 필요 → 해당 없음 · 🔒는 부모님이 온라인으로 낸 결과라 바뀌지 않아요</span><label><input type="checkbox" id="iv-all">상담 중인 학생도 보기</label><button type="button" class="iv-ghost sm" id="iv-signAll" style="margin-left:auto"><svg class="ic"><use href="#i-pen"/></svg> 동의서 서명 안내</button></div>
     <div class="iv-tbox"><table class="iv-dt wide" id="iv-dTable"></table></div>
   </div>
   <div id="iv-dashV" class="iv-hide"></div>
@@ -624,12 +635,12 @@ function renderDocs(list){
   if(!rows.length){$('dTable').innerHTML=head+'<tr><td colspan="'+(DOCS.length+3)+'" class="nm"><span>'+(F.all?'해당하는 학생이 없습니다.':'계약금 입금 이후 단계의 학생이 여기에 나옵니다. 상담 중인 학생까지 보려면 위 체크박스를 켜 주세요.')+'</span></td></tr>';return}
   const agTxt=s=>{const a=AG.filter(([k])=>s.agency&&s.agency[k]);return a.length?'<span title="대행비 '+esc(won(agFee(a.length)))+'">'+esc(a.map(x=>x[1]).join('·'))+'</span>':'<span style="color:var(--muted);font-size:.75rem">개별</span>'};
   $('dTable').innerHTML=head+rows.map(s=>{const [d,t]=docProg(s);return '<tr><td class="nm" title="'+esc([(c=>c?c.g.map(x=>x.program).join(' + ')+' (연속)':s.program)(contOf(s)),SN[s.stage]].filter(Boolean).join(' · '))+'"><b>'+esc(s.name)+'</b>'+(s.grade?'<small>'+esc(s.grade)+'</small>':'')+(contOf(s)?'<small><svg class="ic"><use href="#i-repeat"/></svg></small>':'')+'</td>'+
-    DOCS.map(([k,n])=>{const v=docOf(s,k);return '<td class="nw"><button type="button" class="iv-chip iv-cell '+DS[v][1]+'" data-id="'+esc(s.id)+'" data-k="'+k+'" aria-label="'+esc(s.name+' '+n+': '+DS[v][0])+'">'+esc(DS[v][0])+'</button></td>'}).join('')+
+    (L=>DOCS.map(([k,n])=>{const lk=!!L[k],v=L[k]||docOf(s,k);return '<td class="nw"><button type="button" class="iv-chip iv-cell '+DS[v][1]+(lk?' iv-lock':'')+'" data-id="'+esc(s.id)+'" data-k="'+k+'"'+(lk?' title="'+esc(LOCKMSG)+'"':'')+' aria-label="'+esc(s.name+' '+n+': '+DS[v][0]+(lk?' (부모님 제출 · 잠김)':''))+'">'+(lk?'🔒 ':'')+esc(DS[v][0])+'</button></td>'}).join(''))(lockOf(s))+
     '<td class="nw"><span class="iv-prog">'+d+' / '+t+'</span><div class="iv-bar2" role="img" aria-label="'+d+'/'+t+' 완료"><i style="width:'+(t?Math.round(d/t*100):0)+'%"></i></div></td><td class="nw">'+agTxt(s)+'</td></tr>'}).join('');
 }
 async function onDocCell(e){
   const b=e.target.closest('.iv-cell');if(!b)return;const s=students.find(x=>x.id===b.dataset.id);if(!s)return;
-  const k=b.dataset.k,nv=DORDER[(DORDER.indexOf(docOf(s,k))+1)%DORDER.length];
+  const k=b.dataset.k;if(lockOf(s)[k]){toast(LOCKMSG);return}const nv=DORDER[(DORDER.indexOf(docOf(s,k))+1)%DORDER.length];
   const docs={...Object.fromEntries(DOCS.map(([x])=>[x,docOf(s,x)])),[k]:nv};
   s.docs=docs;render();
   if(!await run(()=>sb.rpc('into_student_merge',{p_id:s.id,p_docs:{[k]:nv},p_agency:{},p_log:[]})))reload();
@@ -667,7 +678,7 @@ function openDrawer(id,keepForm){
   if(!keepForm){for(const k of FIELDS){const el=$('f-'+k);if(el)setSel(el,d[k]??'')}{const ri=$('f-partner_note');ri.dataset.pid=d.partner_id||'';if(d.partner_id)ri.value=names[d.partner_id]||ri.value;refHint()}
     for(const [k] of DOCS)$('d-'+k).value=docOf(d,k);for(const [k] of AG)$('ag-'+k).checked=!!(d.agency&&d.agency[k]);showAgFee();
     const pf=d.profile||{};for(const [k] of PROF)$('p-'+k).value=pf[k]??'';showAge()}
-  {const P=s&&primOf(s),C=s&&contOf(s);for(const [k] of DOCS)$('d-'+k).disabled=!!P;for(const [k] of AG)$('ag-'+k).disabled=!!P;
+  {const P=s&&primOf(s),C=s&&contOf(s);const LK=s?lockOf(s):{};for(const [k] of DOCS){$('d-'+k).disabled=!!P||!!LK[k];$('d-'+k).title=LK[k]?LOCKMSG:''}for(const [k] of AG)$('ag-'+k).disabled=!!P;
    $('contNote').innerHTML=C?'<div class="iv-note" style="display:block;margin:0 0 10px"><svg class="ic"><use href="#i-repeat"/></svg> <b>연속 참가 '+C.seq+'/'+C.n+'</b> · '+C.g.map(x=>x.id===s.id?'<b>'+esc(x.program)+'</b>':'<button type="button" class="iv-linkb" data-cont="'+esc(x.id)+'">'+esc(x.program)+' 카드 열기</button>').join(' → ')+
      '<br><span style="font-size:.78rem">'+(P?'계약금 · 소개 수수료 · 인투유학 · 대행료 · 출국 서류는 첫 차수 카드에서 한 번만 관리해요. 이 카드는 이 차수 캠프비(잔금)만 받습니다.':'계약금 · 소개 수수료 · 인투유학 · 대행료 · 출국 서류는 이 카드에서 한 번만 관리해요. 다음 차수 카드는 그 차수 캠프비(잔금)만 받습니다.')+'</span></div>':''}
   $('dTitle').textContent=s?s.name:'새 학생 등록';$('dChip').textContent=SN[d.stage]||'';

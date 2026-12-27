@@ -133,6 +133,14 @@
     </form>
   </div>
 
+  <div class="card done hide" id="already">
+    <div class="ic">✓</div>
+    <h2><em>All signed</em>동의서 서명이 모두 끝났어요</h2>
+    <p id="alreadyTxt">이미 서명을 마치셨어요.</p>
+    <p style="margin-top:10px;color:var(--muted);font-size:.9rem">따로 하실 일은 없어요. 담당 선생님이 확인했고, 서명된 동의서는 인투유학에서 보관하고 있어요.</p>
+    <button type="button" class="btn ghost" id="resign" style="margin-top:22px;min-height:44px;font-size:.9rem">서명을 다시 해야 하나요?</button>
+  </div>
+
   <div class="card done hide" id="done" aria-live="polite">
     <div class="ic">✓</div>
     <h2><em>Thank you!</em>서명이 접수되었어요</h2>
@@ -152,7 +160,7 @@
   const fm = $('#fm');
   const tok = new URLSearchParams(location.search).get('t') || '';
   const val = n => { const els = fm.querySelectorAll('[name="' + n + '"]'); for (const el of els) { if (el.type === 'radio') { if (el.checked) return el.value; } else return (el.value || '').trim(); } return ''; };
-  const show = id => ['loading', 'gate', 'formCard', 'done'].forEach(k => $('#' + k).classList.toggle('hide', k !== id));
+  const show = id => ['loading', 'gate', 'formCard', 'done', 'already'].forEach(k => $('#' + k).classList.toggle('hide', k !== id));
   let P = {}, KIDS = [];
   const kv = (n, i) => val(i ? n + '_' + i : n);
   F.digitsOnly(); F.upperEn();
@@ -265,6 +273,13 @@
         $('#signedNote').classList.add('hide'); } }
     // 캠프 신청서에서 이미 개인정보 · 환불 규정에 동의했으면 다시 묻지 않음
     if (KIDS.every(k => k.consent_done)) { P.consent_done = true; $('#agreeSec').classList.add('hide'); } else P.consent_done = false;
+    // 이미 모두 끝난 가족이면 서명 폼 대신 '끝났어요' 화면 (같은 링크를 다시 열어 또 서명하는 일 방지)
+    if (KIDS.length && KIDS.every(k => k.all_done)) {
+      const last = KIDS.map(k => k.signed_at || k.consent_at).filter(Boolean).sort().pop(), who = (KIDS.find(k => k.signed_at === last) || KIDS[0]).signed_by || '';
+      $('#alreadyTxt').textContent = KIDS.map(k => k.student_name).filter(Boolean).join(' · ') + ' 학생 동의서는 ' + (last ? new Date(last).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }) + '에 ' : '') + '서명을 마쳤어요' + (who ? ' (' + who + ')' : '') + '.';
+      $('#resign').onclick = () => { if (confirm('동의서 서명은 이미 끝났어요.\n잘못 서명했거나 담당 선생님이 다시 요청한 경우에만 새로 서명해 주세요.\n\n새로 서명할까요?')) { show('formCard'); paintSigners(); window.scrollTo(0, 0); } };
+      show('already'); return;
+    }
     show('formCard'); paintSigners();
   })();
 

@@ -21,6 +21,8 @@ img{display:block;max-width:100%}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1080px;width:100%;margin:0 auto;padding:18px 20px}
 .brand{display:inline-flex;align-items:baseline;gap:8px;font-weight:900;letter-spacing:.08em;font-size:1.05rem;text-decoration:none;color:#fff}
 .brand b{font-weight:600;letter-spacing:0;font-size:.86rem;opacity:.85}
+.brand img{display:block;height:42px;width:auto;filter:drop-shadow(0 1px 6px rgba(0,0,0,.35))}
+@media(max-width:560px){.brand img{height:32px}}
 .usa{display:inline-flex;align-items:center;gap:7px;font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:5px 11px;backdrop-filter:blur(6px);background:rgba(255,255,255,.08)}
 .usa i{width:16px;height:11px;border-radius:2px;background:linear-gradient(180deg,#c8102e 0 14%,#fff 14% 28%,#c8102e 28% 42%,#fff 42% 57%,#c8102e 57% 71%,#fff 71% 85%,#c8102e 85%);position:relative;overflow:hidden}
 .usa i::after{content:'';position:absolute;left:0;top:0;width:7px;height:6px;background:#173463}

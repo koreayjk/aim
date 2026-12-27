@@ -197,7 +197,7 @@
   function page(o){
     const L = Array.isArray(o) ? o : [o];
     return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Travel Consent — ' + e(L.map(x => x.child || '').join(', ')) + '</title><style>' + CSS + '</style></head><body>' +
-      '<div class="bar"><span>' + (L.length > 1 ? L.length + '명 · 아이마다 ' : '') + '1쪽 한글 · 2쪽 영문 · 3쪽 환불 규정 동의</span><button onclick="window.print()">인쇄 · PDF 저장 (Print / Save as PDF)</button></div>' + L.map(x => both(x) + (x.agreePage === false ? '' : agreeDoc(x))).join('') + '<script>' + FIT + '<\/script></body></html>';
+      '<div class="bar"><span>' + (L.length > 1 ? L.length + '명 · 아이마다 ' : '') + '1쪽 한글 · 2쪽 영문 · 3쪽 환불 규정 동의</span><button onclick="window.print()">인쇄 · PDF 저장 (Print / Save as PDF)</button></div>' + L.map(x => both(x) + (x.agreePage === false || (!(x.agree && x.agree.at) && (x.signedIso || x.signedAt)) ? '' : agreeDoc(x))).join('') + '<script>' + FIT + '<\/script></body></html>';
   }
   // 새 창에 열기 (인쇄·PDF 저장)
   function open(o, win){

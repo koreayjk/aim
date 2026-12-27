@@ -13,6 +13,16 @@ const SN={...Object.fromEntries(STAGES.map(s=>[s[0],s[1]])),inquiry:'접수·상
 const DOCS=[['passport','여권 확인'],['esta','ESTA'],['intl','국제선 항공'],['dom','국내선 항공'],['um','귀국 UM'],['ins','여행자보험'],['consent','입소·환불 동의서'],['travel','여행 동의서'],['medical','의료 위임장']];
 const DS={todo:['미착수','c-amb'],prog:['진행 중','c-blu'],done:['완료','c-ok'],need:['확인 필요','c-warn'],na:['해당 없음','c-mute']};
 const DORDER=['todo','prog','done','need','na'];
+// 학생 저장: docs · agency · log는 화면에 불러온 값(base)과 달라진 것만 보내 서버에서 지금 값에 합침
+// (그 사이 부모님이 서명해서 바뀐 서류 상태가 덮어써지지 않도록)
+const snap=s=>({docs:Object.fromEntries(DOCS.map(([k])=>[k,docOf(s,k)])),agency:{...((s&&s.agency)||{})},logLen:((s&&s.log)||[]).length});
+async function stuUpd(id,patch,base){const p={...patch},m={p_id:id,p_docs:{},p_agency:{},p_log:[]};
+  if(p.docs){for(const k in p.docs)if(p.docs[k]!==base.docs[k])m.p_docs[k]=p.docs[k];delete p.docs}
+  if(p.agency){for(const k in p.agency)if(!!p.agency[k]!==!!base.agency[k])m.p_agency[k]=p.agency[k];delete p.agency}
+  if(p.log){m.p_log=p.log.slice(base.logLen);delete p.log}
+  if(Object.keys(p).length){const r=await sb.from('into_students').update(p).eq('id',id);if(r.error)return r}
+  if(Object.keys(m.p_docs).length||Object.keys(m.p_agency).length||m.p_log.length)return sb.rpc('into_student_merge',m);
+  return {error:null}}
 const DOC_STAGES=['deposit','paid','prep','onsite'];
 const DEF={programs:['2026 가을 스쿨링','2027 겨울 스쿨링 1차','2027 겨울 스쿨링 2차'],owners:['본사 상담팀'],sources:['지인 소개','상담실장 소개 (B2C)','학원 연계 (B2B)','기타']};
 const TABS=['dash','board','docs','notice','prog','work','fin','perm'];
@@ -502,8 +512,10 @@ function wireDrawer(){
 }
 
 /* ---------- 데이터 ---------- */
+let lastLoad=0;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&built&&lastLoad&&Date.now()-lastLoad>60000&&!busy&&!document.querySelector('#iv-drawer.open'))reload().catch(()=>{})});
 async function reload(){
-  note('');
+  note('');lastLoad=Date.now();
   await loadData();
   fillSelects();render();
   if(selId&&!isNew){const s=students.find(x=>x.id===selId);if(s)openDrawer(selId,true);else closeDrawer(true)}
@@ -620,7 +632,7 @@ async function onDocCell(e){
   const k=b.dataset.k,nv=DORDER[(DORDER.indexOf(docOf(s,k))+1)%DORDER.length];
   const docs={...Object.fromEntries(DOCS.map(([x])=>[x,docOf(s,x)])),[k]:nv};
   s.docs=docs;render();
-  if(!await run(()=>sb.from('into_students').update({docs}).eq('id',s.id)))reload();
+  if(!await run(()=>sb.rpc('into_student_merge',{p_id:s.id,p_docs:{[k]:nv},p_agency:{},p_log:[]})))reload();
 }
 function renderPerm(){
   const rows=staffAll.filter(s=>s.role!=='owner'&&!s.is_admin);
@@ -721,7 +733,7 @@ async function onSave(e){
     if(refChanged)lg.push({at:now,by:me.id,text:'소개자 변경: '+oldRef+' → '+newRef});
     if(lg.length)patch.log=[...(s.log||[]),...lg];
     const sid=selId;
-    if(await run(async()=>{const r=await sb.from('into_students').update(patch).eq('id',sid);if(r.error)return r;
+    if(await run(async()=>{const r=await stuUpd(sid,patch,snap(s));if(r.error)return r;
         // 소개자가 바뀌면 아직 지급 안 한 커미션의 받는 사람도 같이 바꿈 (지급 완료는 그대로 · 소개자를 지우면 '제외')
         if(refChanged&&level==='finance'){const cs=comms.filter(c=>c.student_id===sid&&c.status!=='지급 완료');
           for(const c of cs){const up=(v.partner_id||v.partner_note)?{partner_id:v.partner_id||null,payee_name:v.partner_id?null:v.partner_note}:{status:'제외'};
@@ -730,7 +742,7 @@ async function onSave(e){
   }
 }
 async function onLogAdd(){const t=$('logText').value.trim();const s=students.find(x=>x.id===selId);if(!t||!s)return;
-  if(await run(()=>sb.from('into_students').update({log:[...(s.log||[]),{at:new Date().toISOString(),by:me.id,text:t.slice(0,2000)}]}).eq('id',selId),'기록을 추가했습니다')){$('logText').value='';reload()}}
+  if(await run(()=>sb.rpc('into_student_merge',{p_id:selId,p_docs:{},p_agency:{},p_log:[{at:new Date().toISOString(),by:me.id,text:t.slice(0,2000)}]}),'기록을 추가했습니다')){$('logText').value='';reload()}}
 async function onSetSave(){const L=id=>[...new Set($(id).value.split('\n').map(x=>x.trim()).filter(Boolean))].slice(0,60);
   const c={programs:cfg.programs||[],owners:L('s-owners'),sources:L('s-sources')};
   if(!c.owners.length||!c.sources.length){toast('각 목록에 한 줄 이상 적어 주세요');return}
@@ -834,9 +846,9 @@ async function moveStage(id,k){
   const patch={stage:k,log:[...(s.log||[]),{at:now,by:me.id,text:'단계 변경: '+SN[s.stage]+' → '+SN[k]+(paidTxt?' · '+paidTxt+' 입금 ('+dshort(d)+')':'')}]};
   if(k==='deposit'&&(!s.pay||s.pay==='미납'))patch.pay='계약금 입금';
   if(k==='paid'&&s.pay!=='환불')patch.pay='완납';
-  Object.assign(s,patch); render();
+  const base=snap(s);Object.assign(s,patch); render();
   const ok=await run(async()=>{
-    const r=await sb.from('into_students').update(patch).eq('id',id); if(r.error)return r;
+    const r=await stuUpd(id,patch,base); if(r.error)return r;
     const rows=[];
     if(s._fee)rows.push({student_id:id,kind:'charge',item:'캠프비',label:'캠프비',amount:s._fee,paid_at:d});
     if(dep)rows.push({student_id:id,kind:'receipt',item:'계약금',label:'계약금',amount:dep,paid_at:d});
@@ -1404,7 +1416,7 @@ async function onAppClick(e){
     if(id==='esta0')return copyText(estaUrl(null),'ESTA 신청서 링크를 복사했어요 — ESTA만 신청하는 분께 보내세요. 캠프생이면 이름·생년월일이 같을 때 자동 연결, 아니면 접수 후 직접 연결해요');
     if(id==='esta'){if(!s||!s.apply_token)return note('학생 개인 링크가 아직 없습니다. DB 업데이트(46_into_forms.sql)를 확인해 주세요.');return copyText(estaUrl(s),s.name+' 학생 ESTA 신청서 링크를 복사했어요')}
     if(id==='signrest'){if(!s)return;return copyText(signRestMsg(s),KP[signWait(s)]+'께 보낼 서명 안내를 복사했어요 — 카카오톡으로 보내 주세요')}
-    if(id==='sign'){if(!s||!(primOf(s)||s).apply_token)return note('학생 개인 링크가 아직 없습니다.');return copyText(signMsg(s),s.name+' 학생 동의서 서명 안내를 복사했어요 — 카카오톡으로 보내 주세요')}
+    if(id==='sign'){if(!s||!(primOf(s)||s).apply_token)return note('학생 개인 링크가 아직 없습니다.');await copyText(signMsg(s),s.name+' 학생 동의서 서명 안내를 복사했어요 — 카카오톡으로 보내 주세요');return markSent([s])}
     return}
   if(k==='pp'){const s=selId&&students.find(x=>x.id===selId);if(!s)return;return id==='blank'?blankLetter(s):paperForm(s)}
   const a=apps.find(x=>x.id===id);if(!a)return;
@@ -1420,7 +1432,7 @@ async function onAppClick(e){
 async function onAppLink(e){const sel=e.target.closest('[data-alink]');if(!sel||!sel.value)return;const a=apps.find(x=>x.id===sel.dataset.alink);const s=students.find(x=>x.id===sel.value);if(!a||!s)return;
   const patch={log:[...(s.log||[]),{at:new Date().toISOString(),by:me.id,text:(a.kind==='esta'?'ESTA 신청서':'캠프 신청서')+' 연결 ('+fmt(a.created_at)+' 접수)'}]};
   if(a.kind==='esta'&&docOf(s,'esta')==='todo')patch.docs={...(s.docs||{}),esta:'prog'};
-  if(await run(async()=>{const r=await sb.from('into_applications').update({student_id:s.id}).eq('id',a.id);if(r.error)return r;return sb.from('into_students').update(patch).eq('id',s.id)},s.name+' 학생에 연결했습니다'))reload()}
+  if(await run(async()=>{const r=await sb.from('into_applications').update({student_id:s.id}).eq('id',a.id);if(r.error)return r;return stuUpd(s.id,patch,snap(s))},s.name+' 학생에 연결했습니다'))reload()}
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('[data-alink]'))onAppLink(e)});
 
 
@@ -1465,13 +1477,13 @@ async function pcFixStudent(a){const c=a.data&&a.data.passport_check;const s=a.s
   const m=c.mrz,pf={...(s.profile||{}),name_en:(m.surname+' '+m.given).trim(),birth:m.birth,passport_expiry:m.expiry};if(m.sex)pf.sex=m.sex==='M'?'남자':'여자';
   if(!confirm(s.name+' 학생 기본 정보를 여권대로 바꿀까요?\n영문 이름 '+pf.name_en+' · 생년월일 '+m.birth+' · 여권 만료 '+m.expiry))return;
   const log=[...(s.log||[]),{at:new Date().toISOString(),by:me.id,text:'여권 판독 결과로 기본 정보 수정 (영문 이름·생년월일·성별·여권 만료일)'}];
-  if(await run(async()=>{const r=await sb.from('into_students').update({profile:pf,log}).eq('id',s.id);if(r.error||c.status!=='mismatch')return r;
+  if(await run(async()=>{const r=await stuUpd(s.id,{profile:pf,log},snap(s));if(r.error||c.status!=='mismatch')return r;
     return sb.from('into_applications').update({data:{...(a.data||{}),passport_check:{...c,status:'resolved',resolved_by:me.id,resolved_at:new Date().toISOString()}}}).eq('id',a.id)},'여권대로 고쳤습니다'))reload()}
 
 
 /* 부모 서명 동의서 (camp/letter.js) */
 let letterP=null;
-function loadLetter(){if(window.INTOLETTER)return Promise.resolve();if(!letterP)letterP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='camp/letter.js?v=9';s.onload=ok;s.onerror=()=>{letterP=null;no(new Error('letter.js'))};document.head.appendChild(s)});return letterP}
+function loadLetter(){if(window.INTOLETTER)return Promise.resolve();if(!letterP)letterP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='camp/letter.js?v=10';s.onload=ok;s.onerror=()=>{letterP=null;no(new Error('letter.js'))};document.head.appendChild(s)});return letterP}
 // 한 분씩 따로 서명: 같은 학생의 다른 신청서에서 받은 아버지 · 어머니 서명 찾기
 const partApp=(s,k,before)=>{s=primOf(s)||s;return apps.filter(x=>s&&x.student_id===s.id&&(x.kind==='camp'||x.kind==='sign')&&x.data&&x.data.signatures&&x.data.signatures[k]&&!x.data.signatures.accompany&&(!before||x.id!==before.id)).sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)))[0]};
 async function partSig(a,k){const sg=(a.data||{}).signatures||{};if(sg.accompany||sg.reason)return null;const s=a.student_id&&students.find(x=>x.id===a.student_id);const x=s&&partApp(s,k,a);if(!x)return null;
@@ -1498,6 +1510,9 @@ async function openLetter(a){
 
 /* ---------- 나중에 받는 동의서: 서명 링크 · 빈 동의서 인쇄 · 종이 서명본 ---------- */
 const signMsg=s=>{const k=famKids(s),nm=(k.length?k:[s]).map(x=>x.name).join(' · ');return '[INTO 인투유학] '+nm+' 학생 부모님, 미국 캠프 출국에 필요한 동의서(여행 동의서 · 의료 위임장)에 서명 부탁드려요.'+(k.length>1?' 한 번만 서명하시면 아이마다 동의서가 따로 만들어져요.':'')+' 휴대폰으로 2~3분이면 끝나요. 부모님 두 분이 떨어져 계시면 한 분씩 이 링크로 따로 서명하셔도 돼요.\n'+signUrl(k[0]||s)};
+// 서명 안내를 복사했으면 부모님께 보낸 것 → 아직 미착수인 동의서 칸을 '진행 중'으로 (가족 아이들 모두)
+async function markSent(list){const ids=[...new Set(list.flatMap(s=>{const k=famKids(s);return (k.length?k:[primOf(s)||s]).filter(needSign).map(x=>x.id)}))];if(!ids.length)return;
+  const r=await sb.rpc('into_sign_link_sent',{p_ids:ids});if(r.error){toast(errMsg(r.error));return}if(r.data>0){toast('복사했어요 · 동의서 칸을 ‘진행 중’으로 바꿨어요');reload()}}
 const signRestMsg=s=>{const k=famKids(s),nm=(k.length?k:[s]).map(x=>x.name).join(' · '),r=signWait(s),o=r==='father'?'mother':'father';return '[INTO 인투유학] '+nm+' 학생 미국 캠프 동의서에 '+KP[o]+' 서명은 받았어요. '+KP[r]+'께서도 이 링크로 서명 부탁드려요. 휴대폰으로 1~2분이면 끝나요.\n'+signUrl(k[0]||s)};
 function sgOpen(title,body,acts){$('sgH').textContent=title;$('sgB').innerHTML=body;$('sgA').innerHTML=(acts||'')+'<button class="iv-ghost" type="button" data-sgx>닫기</button>';$('sgM').classList.add('on')}
 async function blankLetter(s){const p=primOf(s)||s;
@@ -1544,8 +1559,8 @@ function signAllForm(){
     '<p>아직 동의서가 완료되지 않은 학생이에요. 형제·자매는 보호자 연락처가 같으면 한 줄로 묶여서 링크 하나로 한 번에 서명해요. 카톡 문구를 복사해 부모님께 보내 주세요. 부모님이 서명하면 자동으로 <b>완료</b>로 바뀌어요.</p>'+
     '<ul class="iv-sgl">'+rows.map(s=>'<li><span><b>'+esc(fnm(s))+'</b> <small>'+esc(String(s.program||'').replace(/^20\d\d\s*/,''))+' · '+esc(miss(s))+'</small></span><button type="button" class="iv-ghost sm" data-sgc="'+esc(s.id)+'">문구 복사</button></li>').join('')+'</ul>',
     '<button class="iv-btn" type="button" id="iv-sgAll">전체 문구 한꺼번에 복사</button>');
-  $('sgB').onclick=e=>{const b=e.target.closest('[data-sgc]');if(!b)return;const s=students.find(x=>x.id===b.dataset.sgc);if(s){copyText(signMsg(s),s.name+' 학생 안내 문구를 복사했어요');b.textContent='복사함 ✓'}};
-  $('sgAll').onclick=()=>copyText(rows.map(signMsg).join('\n\n'),rows.length+'가족 문구를 복사했어요 — 부모님별로 나눠 보내 주세요');
+  $('sgB').onclick=e=>{const b=e.target.closest('[data-sgc]');if(!b)return;const s=students.find(x=>x.id===b.dataset.sgc);if(s){copyText(signMsg(s),s.name+' 학생 안내 문구를 복사했어요');b.textContent='복사함 ✓';markSent([s])}};
+  $('sgAll').onclick=async()=>{await copyText(rows.map(signMsg).join('\n\n'),rows.length+'가족 문구를 복사했어요 — 부모님별로 나눠 보내 주세요');markSent(rows)};
 }
 
 /* ---------- admin.html 연결 ---------- */

@@ -235,6 +235,15 @@ body{background:#fff;color:var(--ink)}
 .tl-it .board-form{background:#f8f9fb}
 .dv.open{background:#f1f5fc;border-color:var(--sky)}
 .dv .dv-b .blk,.dv .dv-b .board{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.dv-b a.lk{display:flex;align-items:center;justify-content:center;gap:8px;align-self:flex-start;min-width:220px;padding:12px 20px;border-radius:12px;background:var(--navy);color:#fff;text-decoration:none;font-size:1rem;font-weight:600;box-shadow:0 4px 14px rgba(44,76,140,.25);transition:background-color .16s var(--ease),transform .16s var(--ease)}
+.dv-b a.lk:hover{background:var(--navy2)}
+.dv-b a.lk:active{transform:scale(.98)}
+.dv-b a.lk svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dv-b a.lk i{font-style:normal;opacity:.85}
+.dv .has-url{font-size:.74rem;font-weight:600;color:var(--navy);background:var(--sky2);padding:3px 8px;border-radius:6px;white-space:nowrap}
+.dv.open .has-url{display:none}
+.has-url svg{display:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px}
+@media(max-width:560px){ .dv-b a.lk{align-self:stretch;min-width:0} .has-url{padding:3px 6px} .has-url .t{display:none} .has-url svg{display:inline-block} }
 @media(hover:none){ .tl-h:hover,.dv-h:hover{background:transparent} }
 .tl-h{width:100%;display:flex;align-items:center;gap:14px;padding:14px 18px;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer;border-radius:16px}
 .tl-h:hover{background:#fafbfd}
@@ -545,8 +554,8 @@ function render(){
       const its=items.filter(i=>i.deliverable_id===x.id), dnew=newFor('d'+x.id,cms.filter(c=>c.deliverable_id===x.id));
       const ask=its.filter(i=>i.side==='client'&&!i.done&&!i.submitted_at).length;
       return `<article class="dv acc${x.done_at?' done':''}${OPEN.has(key)?' open':''}" data-key="${key}"><button type="button" class="dv-h" data-acc>${x.done_at?`<span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`:''}<span class="no">${x.no!=null?'#'+esc(x.no):''}</span><span class="tt">${esc(x.title)}</span>
-        ${x.done_at?'':`<span class="ps">`}${x.done_at?'':us.map((s,i)=>`<i class="${i<si||(i===si&&x.done_at)?'on':i===si?'cur':''}" title="${esc(SN(s))}"></i>`).join('')}${x.done_at?'':'</span>'}<span class="sn">${x.done_at?L('납품 완료','Delivered')+(String(x.done_at).length>=10?' · '+fmtD(String(x.done_at).slice(0,10)):''):esc(SN(x.stage||us[0]))}${ask?' · '+L('요청 '+ask,ask+' needed'):''}</span>${dnew?`<span class="newc">${L('새 답변','New reply')}</span>`:''}<span class="chev">${CHEV}</span></button>
-        <div class="acc-b"><div><div class="dv-b">${x.due?`<div class="empty">${L('목표일','Target')} ${fmtD(x.due)}</div>`:''}${x.url?`<a class="lk" href="${esc(/^https?:/i.test(x.url)?x.url:'https://'+x.url)}" target="_blank" rel="noopener">${L('결과물 보기 ↗','Open ↗')}</a>`:''}${x.note?`<div class="empty" style="white-space:pre-wrap">${esc(x.note)}</div>`:''}
+        ${x.done_at?'':`<span class="ps">`}${x.done_at?'':us.map((s,i)=>`<i class="${i<si||(i===si&&x.done_at)?'on':i===si?'cur':''}" title="${esc(SN(s))}"></i>`).join('')}${x.done_at?'':'</span>'}${x.url?`<span class="has-url" title="${L('결과물 있음','Result ready')}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="t">${L('결과물 있음','Result ready')}</span></span>`:''}<span class="sn">${x.done_at?L('납품 완료','Delivered')+(String(x.done_at).length>=10?' · '+fmtD(String(x.done_at).slice(0,10)):''):esc(SN(x.stage||us[0]))}${ask?' · '+L('요청 '+ask,ask+' needed'):''}</span>${dnew?`<span class="newc">${L('새 답변','New reply')}</span>`:''}<span class="chev">${CHEV}</span></button>
+        <div class="acc-b"><div><div class="dv-b">${x.due?`<div class="empty">${L('목표일','Target')} ${fmtD(x.due)}</div>`:''}${x.url?`<a class="lk" href="${esc(/^https?:/i.test(x.url)?x.url:'https://'+x.url)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span>${L('결과물 보기','Open the result')}</span><i>&rarr;</i></a>`:''}${x.note?`<div class="empty" style="white-space:pre-wrap">${esc(x.note)}</div>`:''}
         ${its.length?`<div class="blk">${its.map(itemHTML).join('')}</div>`:''}${boardHTML(cms.filter(c=>c.deliverable_id===x.id),'',x.id)}</div></div></div></article>`;}).join('')}${gl.length>shown.length?`<button type="button" class="more" data-more="${esc(key)}">${L('나머지 '+(gl.length-shown.length)+'편 더 보기','Show '+(gl.length-shown.length)+' more')}</button>`:''}</div></div></article>`;}).join('');
   }
   // ④ 단계 타임라인 — 지금 단계만 펼쳐 두고, 누르면 열리고 닫힘

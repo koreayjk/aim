@@ -141,7 +141,7 @@
 </main>
 
 <script src="form.js?v=6"></script>
-<script src="letter.js?v=6"></script>
+<script src="letter.js?v=7"></script>
 <script>
 (function(){
   const F = window.INTOFORM, { $, $$, esc } = F;
@@ -204,7 +204,10 @@
     return { child: kv('name_en', i), dob: kv('birth', i), passport: Q.passport_no || '', program: Q.program || '', start: Q.start, end: Q.end,
       chaperone: Q.chaperone, guardian: Q.guardian, address: Q.address, phone: Q.us_phone, contact: Q.contact || P.contact,
       asOf: new Date().toISOString().slice(0, 10), father: who('father'), mother: who('mother'), reason: !absent() && val('signers') !== 'both' ? val('sign_reason') : '',
-      accompany: absent() ? acc() : '', accompanyName: absent() ? val('acc_name_en').toUpperCase() : '',
+      accompany: absent() ? acc() : '', accompanyName: absent() ? val('acc_name_en').toUpperCase() : '', childKo: Q.student_name || '',
+      agree: !P.consent_done ? (withSig ? { at: new Date().toISOString(), via: 'sign', by: signedList().map(k => K[k] + ' ' + val(k + '_name_en')).join(' · ') } : null)
+        : (Q.consent_at ? { at: Q.consent_at, via: Q.consent_via, by: Q.consent_by || '' } : null),
+      agreePage: !!(!P.consent_done || Q.consent_at),
       signedAt: withSig ? new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' }) + ' (KST)' : '', signedIso: withSig ? new Date().toISOString() : '' };
   }
   function paintPreview(){ return paintPreview0(); }

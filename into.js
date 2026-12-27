@@ -1470,13 +1470,18 @@ async function pcFixStudent(a){const c=a.data&&a.data.passport_check;const s=a.s
 
 /* 부모 서명 동의서 (camp/letter.js) */
 let letterP=null;
-function loadLetter(){if(window.INTOLETTER)return Promise.resolve();if(!letterP)letterP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='camp/letter.js?v=6';s.onload=ok;s.onerror=()=>{letterP=null;no(new Error('letter.js'))};document.head.appendChild(s)});return letterP}
+function loadLetter(){if(window.INTOLETTER)return Promise.resolve();if(!letterP)letterP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='camp/letter.js?v=7';s.onload=ok;s.onerror=()=>{letterP=null;no(new Error('letter.js'))};document.head.appendChild(s)});return letterP}
 async function openLetter(a){
   const w=window.open('','_blank');if(w)w.document.write('<p style="font:14px sans-serif;padding:20px">동의서를 불러오는 중…</p>');
   try{await loadLetter();const d=a.data||{},sg=d.signatures||{},progs=Array.isArray(d.programs)?d.programs:[];
     const p=programs.find(x=>x.title===progs[0])||{},last=programs.find(x=>x.title===progs[progs.length-1])||p,mrz=(d.passport_check&&d.passport_check.mrz)||{};
     const sigUrl=async n=>{const f=(a.files||[]).find(x=>x.key==='sign'&&x.name===n);if(!f)return '';const r=await sb.storage.from('into-docs').createSignedUrl(f.path,600);return r.data?r.data.signedUrl:''};
-    const o={asOf:today(),child:d.name_en,dob:d.birth,passport:mrz.number||d.passport_no||'',program:progs.join(' + '),start:p.start_date,end:last.end_date,chaperone:p.chaperone,guardian:p.us_guardian,address:p.us_address,phone:p.us_phone,contact:d.guardian_phone,
+    const stu=a.student_id&&students.find(x=>x.id===a.student_id),ps=stu?(primOf(stu)||stu):null;
+    const agOk=x=>x&&x.data&&x.data.consent===true&&x.data.refund_ack===true&&(x.kind==='camp'||x.kind==='sign');
+    const ag=agOk(a)?a:apps.filter(x=>ps&&(x.student_id===ps.id||x.student_id===stu.id)&&agOk(x)).sort((x,y)=>String(y.created_at).localeCompare(String(x.created_at)))[0];
+    const agBy=x=>{const q=x.data||{},g=q.signatures||{};return x.kind==='camp'?(q.guardian_name||'')+(q.guardian_relation?' ('+q.guardian_relation+')':''):[g.father?'아버지 '+(g.father_name||''):'',g.mother?'어머니 '+(g.mother_name||''):''].filter(Boolean).join(' · ')};
+    const o={asOf:today(),child:d.name_en,dob:d.birth,childKo:d.name||(stu&&stu.name)||'',
+      agree:ag?{at:ag.created_at,via:ag.kind==='sign'?'sign':'camp',by:agBy(ag)}:null,agreePage:!!ag||!(ps&&docOf(ps,'consent')==='done'),passport:mrz.number||d.passport_no||'',program:progs.join(' + '),start:p.start_date,end:last.end_date,chaperone:p.chaperone,guardian:p.us_guardian,address:p.us_address,phone:p.us_phone,contact:d.guardian_phone,
       father:sg.father?{name:sg.father_name,sig:await sigUrl('father.png')}:null,mother:sg.mother?{name:sg.mother_name,sig:await sigUrl('mother.png')}:null,reason:sg.reason||'',accompany:sg.accompany==='father'||sg.accompany==='mother'?sg.accompany:'',accompanyName:sg.accompany_name||'',
       signedAt:sg.signed_at?new Date(sg.signed_at).toLocaleString('en-US',{timeZone:'Asia/Seoul',dateStyle:'long',timeStyle:'short'})+' (KST)':'',signedIso:sg.signed_at||''};
     if(!window.INTOLETTER.open(o,w))toast('팝업이 막혀 있어요. 브라우저에서 팝업을 허용해 주세요.');
@@ -1490,7 +1495,7 @@ async function blankLetter(s){const p=primOf(s)||s;
   try{await loadLetter();const pf=p.profile||{};const g=contOf(p),titles=g?g.g.map(x=>x.program):[p.program];
     const ps=titles.map(t=>programs.find(x=>x.title===t)).filter(Boolean).sort((a,b)=>String(a.start_date||'').localeCompare(String(b.start_date||'')));
     const f=ps[0]||{},l=ps[ps.length-1]||f;
-    const o={asOf:today(),child:pf.name_en||'',dob:pf.birth||'',passport:'',program:titles.filter(Boolean).join(' + '),start:f.start_date,end:l.end_date,chaperone:f.chaperone,guardian:f.us_guardian,address:f.us_address,phone:f.us_phone,contact:p.phone,father:{name:'',sig:''},mother:{name:'',sig:''},reason:'',signedAt:''};
+    const o={asOf:today(),childKo:p.name||'',child:pf.name_en||'',dob:pf.birth||'',passport:'',program:titles.filter(Boolean).join(' + '),start:f.start_date,end:l.end_date,chaperone:f.chaperone,guardian:f.us_guardian,address:f.us_address,phone:f.us_phone,contact:p.phone,father:{name:'',sig:''},mother:{name:'',sig:''},reason:'',signedAt:''};
     if(!window.INTOLETTER.open(o,w))toast('팝업이 막혀 있어요. 브라우저에서 팝업을 허용해 주세요.');
   }catch(e){if(w)w.close();toast('동의서를 열지 못했습니다: '+(e.message||e))}}
 function paperForm(s){const p=primOf(s)||s;

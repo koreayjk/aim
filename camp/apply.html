@@ -202,7 +202,7 @@
 
 <script src="form.js?v=6"></script>
 <script src="passport.js?v=3"></script>
-<script src="letter.js?v=6"></script>
+<script src="letter.js?v=7"></script>
 <script>
 (function(){
   const F = window.INTOFORM, { $, $$, esc } = F;
@@ -323,7 +323,8 @@
     return { child: kid ? pv(kid, 'name_en') : '', dob: kid ? pv(kid, 'birth') : '', passport: mrz.number || '', program: progs.join(' + '), start: p.start_date, end: last.end_date,
       chaperone: p.chaperone, guardian: p.us_guardian, address: p.us_address, phone: p.us_phone, contact: val('guardian_phone'),
       asOf: new Date().toISOString().slice(0, 10), father: who('father'), mother: who('mother'), reason: !absentOf(accOf()) && val('signers') !== 'both' ? val('sign_reason') : '',
-      accompany: absentOf(accOf()) ? accOf() : '', accompanyName: accName(),
+      accompany: absentOf(accOf()) ? accOf() : '', accompanyName: accName(), childKo: kid ? pv(kid, 'name') : '',
+      agree: withSig ? { at: new Date().toISOString(), via: 'camp', by: val('guardian_name') + (val('guardian_relation') ? ' (' + val('guardian_relation') + ')' : '') } : null,
       signedAt: withSig ? new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' }) + ' (KST)' : '', signedIso: withSig ? new Date().toISOString() : '' };
   }
   const SIGN0 = {};

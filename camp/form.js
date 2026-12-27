@@ -161,5 +161,10 @@
     el.innerHTML = kind === 'passport' ? PP.map(([k, t, c, inner]) => card(k, t, c, inner)).join('') : SF.map(([k, t, c, extra]) => card(k, t, c, face(extra))).join('');
   }
 
-  window.INTOFORM = { sb, $, $$, esc, picked, initDrops, upload, validate, collect, submit, digitsOnly, upperEn, stepper, kdate, samples };
+  /* 카톡 등으로 보내기: 휴대폰 공유 창 → 안 되면 복사 */
+  async function share(text){
+    try { if (navigator.share) { await navigator.share({ text }); return 'shared'; } } catch (e) { if (e && e.name === 'AbortError') return 'cancel'; }
+    try { await navigator.clipboard.writeText(text); return 'copied'; } catch (e) { window.prompt('아래 내용을 복사해서 보내 주세요', text); return 'prompt'; }
+  }
+  window.INTOFORM = { sb, $, $$, esc, picked, initDrops, upload, validate, collect, submit, digitsOnly, upperEn, stepper, kdate, samples, share };
 })();

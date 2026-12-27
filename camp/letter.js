@@ -14,6 +14,7 @@
   const dt = d => { if (!d) return null; const t = new Date(String(d).slice(0, 10) + 'T00:00:00'); return isNaN(t) ? null : t; };
   const dayEn = d => { const t = dt(d); return t ? MON[t.getMonth()] + ' ' + t.getDate() + ', ' + t.getFullYear() : (d ? e(d) : '____________'); };
   const dayKo = d => { const t = dt(d); return t ? t.getFullYear() + '년 ' + (t.getMonth() + 1) + '월 ' + t.getDate() + '일' : (d ? e(d) : '______년 ___월 ___일'); };
+  const kst = iso => { const t = new Date(iso); return isNaN(t) ? iso : t.toLocaleDateString('en-CA', { timeZone: 'Asia/Seoul' }); };
   const blank = (v, w) => v ? '<b>' + e(v) + '</b>' : '<span class="bl" style="min-width:' + (w || 160) + 'px"></span>';
   const intl = v => { const d = String(v || '').replace(/\D/g, ''); return /^0\d{9,10}$/.test(d) ? '+82 ' + d.slice(1).replace(/^(\d{2})(\d{3,4})(\d{4})$/, '$1-$2-$3') : (v || ''); };
   const US = 'IM America Group Corp dba IM EDU · Texas, USA';
@@ -79,8 +80,8 @@
 
   function body(o, lang){
     const L = T[lang === 'ko' ? 'ko' : 'en'];
-    const signed = !!((o.father && o.father.sig) || (o.mother && o.mother.sig));
-    const sigBox = (role, p) => '<div class="sig"><div class="sl">' + (p && p.sig ? '<img alt="" src="' + e(p.sig) + '">' : '') + '</div>' +
+    const signed = !!((o.father && (o.father.sig || o.father.signedOn)) || (o.mother && (o.mother.sig || o.mother.signedOn)));
+    const sigBox = (role, p) => '<div class="sig"><div class="sl">' + (p && p.sig ? '<img alt="" src="' + e(p.sig) + '">' : p && p.signedOn ? '<span class="son">' + e(lang === 'ko' ? '온라인 전자 서명 완료 · ' + dayKo(kst(p.signedOn)) : 'Signed electronically · ' + dayEn(kst(p.signedOn))) + '</span>' : '') + '</div>' +
       '<div class="sn">' + (p && p.name ? e(p.name) : '&nbsp;') + '</div><div class="sr">' + role + '</div></div>';
     const s = lang === 'ko' ? signedKo(o) : signedEn(o);
     const acc = o.accompany === 'father' || o.accompany === 'mother' ? o.accompany : '';
@@ -173,6 +174,7 @@
     '.kv{width:100%;border-collapse:collapse;font:12.5px Arial,sans-serif;margin-bottom:6px}.ko .kv{font-family:inherit}.kv th{text-align:left;color:#555;font-weight:600;padding:5px 8px;background:#f6f6f6;width:105px;white-space:nowrap}.kv td{padding:5px 8px;border-bottom:1px solid #eee}' +
     '.tbc{color:#777}.bl{display:inline-block;border-bottom:1px solid #333;height:1em;vertical-align:-2px}' +
     '.sigs{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:24px}.sig .sl{height:72px;border-bottom:1px solid #111;display:flex;align-items:flex-end}.sig img{max-height:68px;max-width:100%}' +
+    '.son{font:italic 12px Georgia,serif;color:#0d2142;padding-bottom:6px}.ko .son{font-family:inherit;font-style:normal}' +
     '.sn{font:600 12.5px Arial,sans-serif;margin-top:5px}.sr{font:11.5px Arial,sans-serif;color:#666}.ko .sn,.ko .sr{font-family:inherit}' +
     '.note{font:11.5px Arial,sans-serif;color:#a00;margin-top:10px}.ko .note{font-family:inherit}' +
     '.agree{font-size:12px;line-height:1.6}.agree h2{margin:14px 0 6px}.agree h3{font-size:12.5px;margin:10px 0 3px;color:#0d2142}.agree p{margin:3px 0}.agree .rf th{width:150px}.agree .pv th{width:105px}.agree .pv td,.agree .rf td{font-size:12px}' +

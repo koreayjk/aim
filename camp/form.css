@@ -75,6 +75,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--navy2);outline:none;b
 .opt input{width:20px;height:20px;accent-color:var(--navy2);flex:none}
 .opt:has(input:checked){border-color:var(--navy2);background:var(--sky)}
 .opts.inline .opt{flex:1 1 110px}
+.opt>span{display:block}.opt small{display:block;font-weight:400;color:var(--muted);font-size:.8rem;line-height:1.4;margin-top:2px}
 .consent .opt{align-items:flex-start;font-weight:600;font-size:.95rem}
 .consent .opt input{margin-top:2px}
 

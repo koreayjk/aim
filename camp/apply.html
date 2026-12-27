@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
 <link rel="preload" as="image" href="img/campus.webp">
-<link rel="stylesheet" href="form.css?v=10">
+<link rel="stylesheet" href="form.css?v=11">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -124,7 +124,10 @@
         </div>
         <details class="pol"><summary>서명하실 내용 보기 (한글 · 영문)</summary><div class="letterpv" id="letterPv"></div></details>
         <div class="f" data-req id="signersF"><span class="lb">서명하실 분<span class="req">*</span></span>
-          <div class="opts inline"><label class="opt"><input type="radio" name="signers" value="both" checked>두 분 모두</label><label class="opt"><input type="radio" name="signers" value="father">아버지만</label><label class="opt"><input type="radio" name="signers" value="mother">어머니만</label></div><p class="err"></p></div>
+          <div class="opts"><label class="opt"><input type="radio" name="signers" value="both" checked><span>두 분 모두<small>지금 같이 있어요 · 한 화면에서 차례로 서명해요</small></span></label><label class="opt"><input type="radio" name="signers" value="split"><span>한 분씩 따로 서명할게요<small>떨어져 계시면 먼저 한 분이 서명하고, 다른 분은 나중에 같은 링크로 서명해요</small></span></label><label class="opt"><input type="radio" name="signers" value="one"><span>한 분만 서명해요<small>한부모 가정, 연락이 어려운 경우 등</small></span></label></div><p class="err"></p></div>
+        <div class="f hide" id="whoF" data-req><span class="lb" id="whoLb">지금 서명하실 분<span class="req">*</span></span>
+          <div class="opts inline"><label class="opt"><input type="radio" name="who" value="father" checked>아버지</label><label class="opt"><input type="radio" name="who" value="mother">어머니</label></div><p class="err"></p></div>
+        <p class="note hide" id="partNote"></p>
         <div class="f hide" id="reasonF" data-req><label for="sign_reason">한 분만 서명하시는 이유<span class="req">*</span></label><input id="sign_reason" name="sign_reason" type="text" maxlength="120" placeholder="예: 한부모 가정, 해외 체류 중"><span class="hint" style="margin:6px 0 0">담당 선생님이 따로 연락드려 필요한 서류를 안내해 드려요.</span><p class="err"></p></div>
         <div class="signer" id="sg_father">
           <div class="f" data-req><label for="father_name_en">아버지 영문 성함<span class="req">*</span></label><input id="father_name_en" name="father_name_en" type="text" data-en maxlength="60" placeholder="HONG SEOKJIN" autocapitalize="characters" data-pat="^[A-Za-z ,.'-]+$" data-pat-msg="영문으로 적어 주세요."><p class="err"></p></div>
@@ -200,9 +203,9 @@
   <p class="foot"><b>INTO 인투유학</b> · USA Schooling Camp<br>입력하신 정보는 캠프 준비에만 쓰이며, 여권 사본은 캠프가 끝나면 자동으로 파기돼요.</p>
 </main>
 
-<script src="form.js?v=6"></script>
+<script src="form.js?v=7"></script>
 <script src="passport.js?v=3"></script>
-<script src="letter.js?v=8"></script>
+<script src="letter.js?v=9"></script>
 <script>
 (function(){
   const F = window.INTOFORM, { $, $$, esc } = F;
@@ -309,12 +312,20 @@
   fm.addEventListener('click', e => { const b = e.target.closest('[data-clr]'); if (!b) return; const k = b.dataset.clr, st = pads[k]; if (!st) return;
     st.g.save(); st.g.setTransform(1, 0, 0, 1, 0, 0); st.g.clearRect(0, 0, st.c.width, st.c.height); st.g.restore(); st.drawn = false; st.c.parentElement.classList.remove('signed'); fm.querySelector('[data-sigok="' + k + '"]').value = ''; });
   const absentOf = a => a === 'father' ? 'mother' : a === 'mother' ? 'father' : '';
-  const signedList = () => { const ab = absentOf(accOf()); if (ab) return [ab]; const m = val('signers') || 'both'; return m === 'both' ? ['father', 'mother'] : [m]; };
-  const paintSigners = () => { const ab = absentOf(accOf()), m = ab || val('signers') || 'both';
+  // 서명 방식: both (같이) · split (한 분씩 따로 — 다른 분은 제출 뒤 받은 링크로) · one (한 분만, 사유)
+  const KO = { father: '아버지', mother: '어머니' };
+  const mode = () => val('signers') || 'both';
+  const signedList = () => { const ab = absentOf(accOf()); if (ab) return [ab]; const m = mode(); return m === 'both' ? ['father', 'mother'] : [val('who') || 'father']; };
+  const paintSigners = () => { const ab = absentOf(accOf()), md = mode(), sl = signedList();
     $('#signersF').classList.toggle('hide', !!ab);
-    $('#sg_father').classList.toggle('hide', m === 'mother'); $('#sg_mother').classList.toggle('hide', m === 'father'); $('#reasonF').classList.toggle('hide', m === 'both' || !!ab);
+    $('#sg_father').classList.toggle('hide', !sl.includes('father')); $('#sg_mother').classList.toggle('hide', !sl.includes('mother'));
+    $('#reasonF').classList.toggle('hide', md !== 'one' || !!ab); $('#whoF').classList.toggle('hide', md === 'both' || !!ab);
+    $('#whoLb').firstChild.textContent = md === 'split' ? '지금 서명하실 분' : '서명하실 분';
+    const w = sl[0], o = w === 'father' ? 'mother' : 'father', pn = $('#partNote');
+    if (!ab && md === 'split') { pn.textContent = KO[w] + '가 먼저 서명하시면, 신청서를 낸 뒤 ' + KO[o] + '께 보낼 서명 링크를 드려요. ' + KO[o] + '는 그 링크를 열어 서명만 하시면 돼요.'; pn.classList.remove('hide'); } else pn.classList.add('hide');
     requestAnimationFrame(() => { initPad('father'); initPad('mother'); }); };
   $$('input[name=signers]').forEach(r => r.addEventListener('change', paintSigners));
+  $$('input[name=who]').forEach(r => r.addEventListener('change', paintSigners));
   window.addEventListener('resize', () => { if (!$('#sg_father').closest('.step').classList.contains('hide')) { initPad('father'); initPad('mother'); } });
   function letterData(kid, withSig){
     const progs = $$('input[name=programs]:checked').map(b => b.value), p = PROG[progs[0]] || {};
@@ -322,7 +333,7 @@
     const who = k => signedList().includes(k) ? { name: val(k + '_name_en'), sig: withSig && pads[k] && pads[k].drawn ? pads[k].c.toDataURL('image/png') : '' } : null;
     return { child: kid ? pv(kid, 'name_en') : '', dob: kid ? pv(kid, 'birth') : '', passport: mrz.number || '', program: progs.join(' + '), start: p.start_date, end: last.end_date,
       chaperone: p.chaperone, guardian: p.us_guardian, address: p.us_address, phone: p.us_phone, contact: val('guardian_phone'),
-      asOf: new Date().toISOString().slice(0, 10), father: who('father'), mother: who('mother'), reason: !absentOf(accOf()) && val('signers') !== 'both' ? val('sign_reason') : '',
+      asOf: new Date().toISOString().slice(0, 10), father: who('father'), mother: who('mother'), reason: !absentOf(accOf()) && mode() === 'one' ? val('sign_reason') : '',
       accompany: absentOf(accOf()) ? accOf() : '', accompanyName: accName(), childKo: kid ? pv(kid, 'name') : '',
       agree: withSig ? { at: new Date().toISOString(), via: 'camp', by: val('guardian_name') + (val('guardian_relation') ? ' (' + val('guardian_relation') + ')' : '') } : null,
       signedAt: withSig ? new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul', dateStyle: 'long', timeStyle: 'short' }) + ' (KST)' : '', signedIso: withSig ? new Date().toISOString() : '' };
@@ -407,7 +418,7 @@
       if (shared.guardian_relation === '기타' && shared.guardian_relation_other) shared.guardian_relation = shared.guardian_relation_other;
       delete shared.guardian_relation_other;
       shared.guardian_phone = (shared.guardian_phone || '').replace(/\D/g, '');
-      const sk = signKids(), sigs = sk.length ? { father: signedList().includes('father'), mother: signedList().includes('mother'), father_name: signedList().includes('father') ? shared.father_name_en : '', mother_name: signedList().includes('mother') ? shared.mother_name_en : '', reason: !absentOf(accOf()) && val('signers') !== 'both' ? shared.sign_reason : '', signed_at: new Date().toISOString(), doc: absentOf(accOf()) ? 'travel-consent-one-parent-2026-12' : 'travel-consent+medical-2026-12', accompany: absentOf(accOf()) ? accOf() : '', accompany_name: absentOf(accOf()) ? accName() : '' } : null;
+      const sk = signKids(), sigs = sk.length ? { father: signedList().includes('father'), mother: signedList().includes('mother'), father_name: signedList().includes('father') ? shared.father_name_en : '', mother_name: signedList().includes('mother') ? shared.mother_name_en : '', reason: !absentOf(accOf()) && mode() === 'one' ? shared.sign_reason : '', split: !absentOf(accOf()) && mode() === 'split', signed_at: new Date().toISOString(), doc: absentOf(accOf()) ? 'travel-consent-one-parent-2026-12' : 'travel-consent+medical-2026-12', accompany: absentOf(accOf()) ? accOf() : '', accompany_name: absentOf(accOf()) ? accName() : '' } : null;
       const signFiles = sk.length ? await sigFiles() : [];
       const group = { id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())), size: people.length };
       const groupText = people.map(p => pv(p, 'name') + (p.type === 'parent' ? '(' + (pv(p, 'rel') || '부모') + ')' : '')).join(', ');
@@ -420,7 +431,7 @@
           participant: p.type, participant_label: p.type === 'parent' ? '부모 참가자 (' + pv(p, 'rel') + ')' : '캠프생',
           group_id: group.id, group_size: group.size, group_text: people.length > 1 ? groupText : '',
           passport_check: p.pc.result(), consent_na: !mine });
-        if (mine) data.signatures = sigs; else { delete data.father_name_en; delete data.mother_name_en; delete data.sign_reason; delete data.signers; }
+        if (mine) data.signatures = sigs; else { delete data.father_name_en; delete data.mother_name_en; delete data.sign_reason; delete data.signers; delete data.who; }
         const files = (await F.upload('apply', 'passport_' + p.i)).map(f => Object.assign(f, { key: 'passport' })).concat(mine ? signFiles : []);
         const r = await F.submit('camp', data, files);
         done.push({ p, token: r.token, letter: mine ? letterData(p, true) : null });
@@ -429,11 +440,23 @@
       $('#formCard').classList.add('hide'); $('#done').classList.remove('hide');
       $('#doneList').innerHTML = done.map((d, k) => '<div class="dl"><b>' + esc(pv(d.p, 'name')) + '</b><span>' + (d.p.type === 'parent' ? '부모 참가자' : '캠프생') + ' · 접수 완료</span>' + (d.letter ? '<button type="button" class="btn ghost" data-letter="' + k + '">📄 동의서 PDF</button>' : '') + '</div>').join('');
       $('#doneList').onclick = ev => { const b = ev.target.closest('[data-letter]'); if (b) window.INTOLETTER.open(done[+b.dataset.letter].letter); };
+      // 한 분씩 따로 서명: 남은 분께 보낼 서명 링크
+      const kidTok = done.find(d => d.letter && d.token), splitWait = !!(sigs && sigs.split && kidTok);
+      if (splitWait) {
+        const w = signedList()[0], o = w === 'father' ? 'mother' : 'father', names = done.filter(d => d.letter).map(d => pv(d.p, 'name')).join(' · ');
+        const url = new URL('sign.html?t=' + encodeURIComponent(kidTok.token), location.href).href;
+        const box = document.createElement('div'); box.className = 'note'; box.style.cssText = 'margin-top:16px;text-align:left';
+        box.innerHTML = '<b>' + KO[o] + ' 서명이 아직 남았어요.</b><br>' + KO[o] + '께 아래 버튼으로 서명 링크를 보내 주세요. ' + KO[o] + '가 링크를 열어 서명하시면 동의서가 완성돼요.' +
+          '<button type="button" class="btn red" id="shareBtn" style="margin-top:12px;width:100%">💬 ' + KO[o] + '께 서명 링크 보내기</button>';
+        $('#doneList').after(box);
+        $('#shareBtn').onclick = async () => { const r = await F.share('[INTO 인투유학] ' + names + ' 미국 캠프 동의서에 ' + KO[w] + ' 서명은 마쳤어요. ' + KO[o] + '께서도 이 링크로 서명 부탁드려요. 휴대폰으로 1~2분이면 끝나요.\n' + url);
+          if (r === 'copied') $('#shareBtn').textContent = '✓ 복사했어요 — 카톡에 붙여 넣어 보내 주세요'; };
+      }
       if ((shared.agency || []).includes('esta')) {
         const withTok = done.filter(d => d.token);
         $('#estaLinks').innerHTML = withTok.map(d => '<a class="btn" href="esta.html?t=' + encodeURIComponent(d.token) + '">' + esc(pv(d.p, 'name')) + ' ESTA 신청서 →</a>').join('');
         $('#estaBox').classList.remove('hide');
-        if (withTok.length === 1) {
+        if (withTok.length === 1 && !splitWait) {
           const url = 'esta.html?t=' + encodeURIComponent(withTok[0].token);
           let n = 5; const cd = $('#estaCount');
           const tick = () => { if (n <= 0) { location.href = url; return; } cd.textContent = n + '초 뒤 ESTA 신청서로 넘어가요'; n--; setTimeout(tick, 1000); };

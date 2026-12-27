@@ -1135,7 +1135,7 @@ details.cp-batch[open]>summary::before{transform:rotate(90deg)}
 
 <script src="assets/icons.js?v=2"></script>
 <script src="assets/ledger.js?v=17"></script>
-<script src="into.js?v=20261227e"></script>
+<script src="into.js?v=20261227f"></script>
 <script>
 const SUPABASE_URL = "https://lnrugwschlcesaaertgc.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImxucnVnd3NjaGxjZXNhYWVydGdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA0ODczNzgsImV4cCI6MjA5NjA2MzM3OH0.JTpEUF2TO2NcuS1ak04hqd2IYfZ2bYn40L3EaLIwVGw";
@@ -1967,7 +1967,7 @@ function syncUnitNav(){
   const fs=document.getElementById('finSec'); if(fs) fs.style.display=isAdmin()?'':'none';
 }
 function setNoticeBadge(a){ const b=document.getElementById('intoNoticeBadge'); if(!b)return; const n=(a&&(a.late+a.today))||0;
-  b.style.display=n?'':'none'; b.textContent=n; b.title=a?`놓친 안내 ${a.late}건 · 오늘 ${a.today}건`:''; b.classList.toggle('late',!!(a&&a.late)); }
+  b.style.display=n?'':'none'; b.textContent=n; b.title=a?`놓친 안내 ${a.late}건 · 오늘 보낼 안내 ${a.notice??a.today}건`+(a.apps?` · 확인 안 한 신청서 ${a.apps}건`:''):''; b.classList.toggle('late',!!(a&&a.late)); }
 function markInto(){ document.querySelectorAll('[data-into]').forEach(b=>b.classList.toggle('on',view==='into'&&!!window.INTO&&INTO.current()===b.dataset.into)); }
 document.querySelectorAll('[data-into]').forEach(b=>b.addEventListener('click',()=>{ if(!window.INTO)return; INTO.go(b.dataset.into); if(view!=='into') setView('into'); else markInto(); }));
 document.getElementById('scAll').addEventListener('click',()=>setScope('all'));

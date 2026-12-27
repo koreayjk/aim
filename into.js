@@ -1194,7 +1194,8 @@ function noticeItems(){
     }}
   return out.sort((x,y)=>x.due.localeCompare(y.due)||String(x.s.name).localeCompare(String(y.s.name)));
 }
-function alertCounts(){const it=noticeItems();return {late:it.filter(x=>x.st==='late').length,today:it.filter(x=>x.st==='today').length+apps.filter(a=>!a.reviewed||pcState(a)==='mismatch').length}}
+const freshApps=()=>apps.filter(a=>!a.reviewed||pcState(a)==='mismatch');
+function alertCounts(){const it=noticeItems(),n=freshApps().length,t=it.filter(x=>x.st==='today').length;return {late:it.filter(x=>x.st==='late').length,today:t+n,notice:t,apps:n}}
 function pushAlerts(){try{if(ctx&&ctx.onAlerts)ctx.onAlerts(alertCounts())}catch(e){}}
 
 /* 안내 일정 화면 */
@@ -1221,6 +1222,7 @@ function renderNotice(){
   const sec=(h,arr,empty)=>'<div class="iv-panel"><h3>'+h+' <span class="iv-muted">'+arr.length+'</span></h3>'+(arr.length?arr.map(nCard).join(''):'<p class="iv-muted">'+empty+'</p>')+'</div>';
   const miss=programs.filter(p=>p.kind==='camp'&&p.status!=='종료'&&(!p.refund_cutoff||!p.airfare_due||!p.balance_due));
   el.innerHTML='<section class="iv-stats"><div class="iv-stat alert"><b>'+late.length+'</b><span>놓친 안내 (기한 지남)</span></div><div class="iv-stat"><b>'+tod.length+'</b><span>오늘 보낼 안내</span></div><div class="iv-stat"><b>'+soon.length+'</b><span>2주 안 예정</span></div><div class="iv-stat"><b>'+sent.length+'</b><span>공지완료</span></div></section>'+
+    (fa=>fa.length?'<div class="iv-note" style="display:block"><svg class="ic"><use href="#i-file"/></svg> <b>확인 안 한 온라인 신청서 '+fa.length+'건</b> (메뉴 숫자에 포함): '+fa.map(a=>{const st=a.student_id&&students.find(x=>x.id===a.student_id);const nm=st?st.name:((a.data&&(a.data.name||a.data.student_name))||'이름 없음');return esc(nm)+' '+esc(AKIND[a.kind]||a.kind)+(pcState(a)==='mismatch'?' (여권 불일치)':'')}).join(', ')+' — <button type="button" class="iv-linkb" data-ngo="dash">대시보드에서 열어 ‘✓ 확인 완료’</button>를 누르면 숫자가 사라져요.</div>':'')(freshApps())+
     (miss.length?'<div class="iv-note" style="display:block"><svg class="ic"><use href="#i-alert"/></svg> 마감일이 비어 있는 차수: '+miss.map(p=>'<button type="button" class="iv-linkb" data-nprog="'+esc(p.id)+'">'+esc(p.title)+'</button>').join(', ')+' — 캠프·세미나에서 환불·항공비·잔금 마감일을 넣어야 안내가 자동으로 잡힙니다.</div>':'')+
     '<p class="iv-muted" style="margin:0 0 12px">‘<svg class="ic"><use href="#i-list"/></svg> 복사’ → 카카오톡에 붙여넣어 보낸 뒤 ‘공지완료’를 누르세요. 보낼 문구는 안내 이름이나 ‘문구’를 누르면 보이고, 학부모 연락처는 학생 이름에 마우스를 올리면 보입니다. 입금이 기록되면 해당 안내(계약금·항공비·잔금)는 자동으로 빠집니다.</p>'+
     sec('<i class="icdot over"></i>놓친 안내',late,'놓친 안내가 없습니다.')+sec('<i class="icdot today"></i>오늘 보낼 안내',tod,'오늘 보낼 안내가 없습니다.')+sec('<i class="icdot next"></i>앞으로 2주',soon,'2주 안에 예정된 안내가 없습니다.')+
@@ -1243,6 +1245,7 @@ function tplModal(t){
     onDelete:isNewT?null:()=>run(()=>sb.from('into_notice_templates').delete().eq('id',t.id),'삭제했습니다')});
 }
 async function onNoticeClick(e){
+  if(e.target.closest('[data-ngo]'))return setTab(e.target.closest('[data-ngo]').dataset.ngo);
   const c=e.target.closest('[data-ncopy]');
   if(c){const [sid,tid]=c.dataset.ncopy.split('|');const s=students.find(x=>x.id===sid),t=tmpls.find(x=>x.id===tid);if(!s||!t)return;
     const msg=fillMsg(t.body,s);try{await navigator.clipboard.writeText(msg);toast('복사했어요 — 카카오톡에 붙여넣고 보낸 뒤 ‘공지완료’를 눌러 주세요')}catch(err){window.prompt('아래 문구를 복사하세요',msg)}return}

@@ -244,6 +244,7 @@ function css(){
 #intoView .iv-dt select:disabled,#intoView .iv-dt input:disabled{opacity:.35}
 #intoView .iv-cell{border:0;min-height:32px;padding:4px 10px;cursor:pointer}
 #intoView .iv-cell.iv-lock{cursor:not-allowed}
+#intoView .iv-pdocs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 14px;margin-top:10px}#intoView .iv-pdoc{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 10px;text-align:left;border:1px solid var(--line);background:transparent;border-radius:10px;padding:8px 10px;cursor:pointer;color:var(--ink);font:inherit}#intoView .iv-pdoc:hover{background:rgba(127,127,127,.08)}#intoView .iv-pdoc .nm{font-weight:600;font-size:.84rem}#intoView .iv-pdoc b{font-size:.84rem}#intoView .iv-pdoc b.ok{color:#1f8f55}#intoView .iv-pdoc small{grid-column:1/-1;color:var(--muted);font-size:.74rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#intoView .iv-pdoc .iv-bar2{display:block;width:auto;margin:0}#intoView .iv-dup{font-style:normal;font-size:.72rem;color:#b26a00;background:#fff4e0;border-radius:6px;padding:1px 6px;margin-left:6px;white-space:nowrap}
 #intoView .iv-cellw{display:inline-flex;align-items:center;gap:2px}#intoView .iv-clip{border:0;background:transparent;cursor:pointer;font-size:.78rem;padding:2px 4px;border-radius:6px;color:var(--muted)}#intoView .iv-clip:hover{background:rgba(127,127,127,.15)}
 #iv-drawer .iv-fbox{margin:8px 0;padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px}#iv-drawer .iv-flist{list-style:none;margin:8px 0 0;padding:0}#iv-drawer .iv-flist li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 0;border-top:1px dashed var(--line,#e5e7eb)}#iv-drawer .iv-flist li small{font-size:.75rem}#iv-drawer .iv-fact{margin-left:auto;display:flex;gap:4px}#iv-drawer .iv-fbox .iv-prow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#iv-drawer .iv-fbox label.iv-ghost{display:inline-flex;align-items:center}
 #intoView .iv-bar2{height:6px;border-radius:9px;background:var(--mutBg);overflow:hidden;width:80px;margin-top:4px}
@@ -904,9 +905,10 @@ function renderProg(){
       (cur.kind==='camp'&&!cur.no_guardian?'<div><small>인솔자 · 현지 보호자</small><b'+(cur.chaperone?'':' style="color:#c8412f"')+'>'+esc(cur.chaperone||'인솔자 미정')+'</b><small'+(cur.us_guardian?'':' style="color:#c8412f"')+'>'+esc(cur.us_guardian||'현지 보호자 미정')+'</small></div>':'')+
       (cur.location?'<div><small>장소</small><b>'+esc(cur.location)+'</b></div>':'')+'</div>'+
       (cur.schedule?'<h4>일정</h4><p class="iv-pre">'+esc(cur.schedule)+'</p>':'')+(cur.notes?'<h4>메모 · 원가</h4><p class="iv-pre">'+esc(cur.notes)+'</p>':'')+'</div>'+
-      '<div class="iv-grid2"><div class="iv-panel"><h3>준비 체크리스트</h3>'+(cl.length?cl.map((c,i)=>'<label class="iv-chk"><input type="checkbox" data-ci="'+i+'"'+(c.done?' checked':'')+'><span>'+esc(c.t)+'</span><small>'+esc(c.who||'')+'</small><button type="button" class="iv-x" data-cdel="'+i+'" aria-label="삭제">×</button></label>').join(''):'<p class="iv-muted">항목이 없습니다.</p>')+
+      progDocsHtml(cur,rs)+
+      '<div class="iv-grid2"><div class="iv-panel"><h3>차수 공통 준비 <small class="iv-muted" style="font-weight:500">직원이 직접 체크</small></h3><p class="iv-muted" style="font-size:.8rem;margin:-4px 0 8px">픽업 일정 · 호텔 예약처럼 차수 전체에 한 번 하는 일만 적어 주세요. 학생마다 받는 서류는 위 ‘학생별 출국 서류’에서 자동으로 세요.</p>'+(cl.length?cl.map((c,i)=>'<label class="iv-chk"><input type="checkbox" data-ci="'+i+'"'+(c.done?' checked':'')+'><span>'+esc(c.t)+(DUPCL.test(c.t)?' <em class="iv-dup" title="학생마다 확인하는 서류라 위 자동 현황에서 세고 있어요. 이 항목은 지워도 돼요.">↑ 자동 현황과 겹쳐요</em>':'')+'</span><small>'+esc(c.who||'')+'</small><button type="button" class="iv-x" data-cdel="'+i+'" aria-label="삭제">×</button></label>').join(''):'<p class="iv-muted">항목이 없습니다.</p>')+
       '<form id="iv-clAdd" class="iv-inline"><label for="iv-clT" style="position:absolute;left:-9999px">새 항목</label><input id="iv-clT" placeholder="예: 숙소 2인 1실 배정표"><label for="iv-clW" style="position:absolute;left:-9999px">담당</label><select id="iv-clW">'+ownerOpts().map(([v,l])=>'<option value="'+esc(v)+'">'+esc(l)+'</option>').join('')+'</select><button class="iv-ghost" type="submit">추가</button></form></div>'+
-      '<div class="iv-panel"><h3>참가 학생 ('+(rs.length+inq.length)+')</h3>'+([...rs,...inq].length?[...rs,...inq].map(s=>'<button type="button" class="iv-act" data-act="s:'+esc(s.id)+'"><b>'+esc(s.name)+'</b> '+esc(s.grade||'')+' <span class="iv-chip c-camp">'+esc(SN[s.stage])+'</span> '+payChip(s.pay)+'</button>').join(''):'<p class="iv-muted">이 프로그램으로 등록된 학생이 없습니다.</p>')+'</div></div>';
+      '<div class="iv-panel"><h3>참가 학생 ('+(rs.length+inq.length)+')</h3>'+([...rs,...inq].length?[...rs,...inq].map(s=>'<button type="button" class="iv-act" data-act="s:'+esc(s.id)+'"><b>'+esc(s.name)+'</b> '+esc(s.grade||'')+' <span class="iv-chip c-camp">'+esc(SN[s.stage])+'</span> '+payChip(s.pay)+(rs.includes(s)?(([d,t])=>' <span class="iv-chip '+(d>=t?'c-ok':'c-mute')+'" title="출국 서류 '+d+'/'+t+' 완료">서류 '+d+'/'+t+'</span>')(docProg(s)):'')+'</button>').join(''):'<p class="iv-muted">이 프로그램으로 등록된 학생이 없습니다.</p>')+'</div></div>';
   }
   $('progV').innerHTML='<div class="iv-split">'+left+'<div class="iv-pright">'+right+'</div></div>';
   progSel=cur?cur.id:null;
@@ -930,6 +932,16 @@ function editProg(p){
       return ok},
     onDelete:isNewP?null:async()=>run(()=>sb.from('into_programs').delete().eq('id',p.id),'삭제했습니다')});
 }
+// 차수 화면: 학생별 출국 서류 현황 (출국 서류 표에서 자동 계산 — 직접 체크하지 않음)
+const DUPCL=/ESTA|보험|항공|여권|동의서|위임장|UM/i;
+function progDocsHtml(p,rs){if(p.kind!=='camp')return '';
+  if(!rs.length)return '<div class="iv-panel"><h3>학생별 출국 서류 <small class="iv-muted" style="font-weight:500">자동</small></h3><p class="iv-muted">계약금을 낸 학생이 생기면 여기에 서류 현황이 자동으로 나와요.</p></div>';
+  const rows=DOCS.map(([k,n])=>{const rel=rs.filter(s=>docOf(s,k)!=='na');if(!rel.length)return '';const done=rel.filter(s=>docOf(s,k)==='done'),miss=rel.filter(s=>docOf(s,k)!=='done');
+    const pc=Math.round(done.length/rel.length*100),fc=FDOC.find(x=>x[2]===k),nf=fc?rel.filter(s=>filesOf(s,fc[0]).length).length:0;
+    return '<button type="button" class="iv-pdoc" data-pdoc="'+esc(k)+'"><span class="nm">'+esc(n)+'</span><span class="iv-bar2"><i style="width:'+pc+'%"></i></span><b class="'+(miss.length?'':'ok')+'">'+done.length+'/'+rel.length+'</b>'+
+      '<small>'+(miss.length?'남은 학생: '+esc(miss.slice(0,4).map(x=>x.name).join(', '))+(miss.length>4?' 외 '+(miss.length-4)+'명':''):'모두 완료')+(nf?' · 📎 파일 '+nf+'명':'')+'</small></button>'}).join('');
+  const all=rs.reduce((a,s)=>{const [d,t]=docProg(s);return [a[0]+d,a[1]+t]},[0,0]);
+  return '<div class="iv-panel"><div class="iv-prow"><h3 style="margin:0">학생별 출국 서류 <small class="iv-muted" style="font-weight:500">자동 · 출국 서류 표와 같아요</small></h3><span class="iv-muted" style="margin-left:auto;font-size:.82rem">전체 '+all[0]+'/'+all[1]+'</span><button type="button" class="iv-ghost sm" data-pdoc="">출국 서류 표에서 보기</button></div><div class="iv-pdocs">'+rows+'</div></div>'}
 async function saveChecklist(p,cl){return run(()=>sb.from('into_programs').update({checklist:cl}).eq('id',p.id))}
 async function onProgClick(e){
   const pk=e.target.closest('[data-pk]');if(pk){progKind=pk.dataset.pk;progSel=null;return renderProg()}
@@ -937,6 +949,7 @@ async function onProgClick(e){
   if(e.target.closest('#iv-pNew'))return editProg(null);
   const cur=programs.find(p=>p.id===progSel);
   if(e.target.closest('#iv-pEdit')&&cur)return editProg(cur);
+  {const pd=e.target.closest('[data-pdoc]');if(pd&&cur){F.p=cur.title;saveF();if($('fp'))$('fp').value=F.p;return setTab('docs')}}
   const st=e.target.closest('[data-act]');if(st){const id=st.dataset.act.split(':')[1];setTab('board');return openDrawer(id)}
   const del=e.target.closest('[data-cdel]');if(del&&cur){e.preventDefault();const cl=[...(cur.checklist||[])];cl.splice(Number(del.dataset.cdel),1);cur.checklist=cl;renderProg();if(!await saveChecklist(cur,cl))reload()}
 }

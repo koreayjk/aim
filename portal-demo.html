@@ -207,6 +207,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .shr label{display:flex;gap:8px;align-items:center;font-size:.84rem;margin-bottom:10px}
 .btn{border:0;background:var(--navy);color:#fff;border-radius:12px;padding:11px 16px;font-weight:700;font-size:.9rem;display:inline-flex;align-items:center;gap:8px}
 .btn:hover{background:var(--navy2)}
+a.btn{text-decoration:none}
 .btn.btn2{background:#fff;color:var(--ink);border:1px solid var(--line2)}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#141820;color:#fff;border-radius:12px;padding:11px 16px;font-size:.88rem;opacity:0;pointer-events:none;transition:all .22s var(--ease);z-index:30;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -284,68 +285,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 </aside>
 <div class="toast" id="toast" role="status"></div>
 
+<script src="assets/portal-demo-data.js?v=1"></script>
 <script>
-// ===== 예시 데이터 — 실제 구현에서는 파트너 토큰 하나로 RPC 한 번(partner_portal(token))에 받아옴 =====
+// ===== 예시 데이터는 assets/portal-demo-data.js (진행 페이지 예시와 같이 씀) =====
 const TODAY = new Date('2026-12-28T00:00:00Z');
-const PARTNER = { name: '브릿지웍스' };
-const CLIENTS = [
-  { id: 'a', name: '온담한의원', note: '한의원 · 서울 마포' },
-  { id: 'b', name: '모아베이커리', note: '베이커리 3개 지점' },
-  { id: 'c', name: '한빛피트니스', note: 'PT 스튜디오 2개 지점' },
-  { id: 'd', name: '다온키즈영어', note: '초등 영어학원' }
-];
-// status: ok 정상 · warn 주의 · wait 자료 대기(업체 차례) · late 지연(일정 지남) · done 완료
-const PROJECTS = [
-  { id: 'a1', client: 'a', name: '홈페이지 리뉴얼', type: '홈페이지', stages: ['기획', '디자인', '개발', '검수', '오픈'], cur: 2, due: '2027-01-15', stageDue: '2027-01-06', status: 'ok',
-    why: '개발 진행 중 — 메인·진료 안내 페이지 완료', updated: '2026-12-27',
-    reqs: [{ who: 'us', t: '예약 페이지 개발', d: '2027-01-06' }],
-    news: [['12-27', '메인 화면과 진료 안내 페이지 개발을 마쳤어요. 이번 주에 예약·오시는 길 페이지를 이어서 만들어요.']] },
-  { id: 'a2', client: 'a', name: '예약 앱', type: '앱 (iOS · Android)', stages: ['기획', '디자인', '개발', '테스트', '출시'], cur: 1, due: '2027-02-20', stageDue: '2026-12-24', status: 'wait',
-    why: '로고 원본 · 진료 시간표를 8일째 기다리고 있어요 — 받는 대로 디자인 확정', updated: '2026-12-26',
-    reqs: [{ who: 'you', t: '로고 원본 파일 (AI · SVG)', since: '2026-12-20' }, { who: 'you', t: '진료 시간표 · 의료진 사진 6장', since: '2026-12-20' }, { who: 'us', t: '디자인 시안 2차', d: '자료 받은 뒤 3일' }],
-    news: [['12-26', '디자인 1차 시안을 보냈어요. 로고 원본이 있어야 앱 아이콘과 첫 화면을 확정할 수 있어요.']] },
-  { id: 'a3', client: 'a', name: '블로그 운영', type: '정기 · 월 8편', batch: { label: '12월분', done: 6, total: 8 }, stages: ['주제 확정', '작성', '확인', '발행'], cur: 1, due: '2026-12-31', status: 'ok',
-    why: '12월 8편 중 6편 발행 · 2편 작성 중 (12/30 발행)', updated: '2026-12-27',
-    reqs: [{ who: 'us', t: '12월 7·8편 발행', d: '2026-12-30' }],
-    news: [['12-27', '12월 6번째 글 「겨울철 수족냉증」을 발행했어요.']] },
-  { id: 'a4', client: 'a', name: '쇼츠 영상 12편', type: '영상 · 1차 12편', batch: { label: '1차', done: 9, total: 12 }, stages: ['기획', '촬영·편집', '고객 확인', '납품'], cur: 2, due: '2027-01-05', status: 'warn',
-    why: '#10 시안 확인을 3일째 기다리고 있어요 — 확인되면 #11·#12 바로 편집', updated: '2026-12-25',
-    reqs: [{ who: 'you', t: '쇼츠 #10 「침 맞는 날」 시안 확인', since: '2026-12-25' }, { who: 'us', t: '#11 · #12 편집', d: '2027-01-05' }],
-    news: [['12-25', '쇼츠 #10 시안을 올렸어요. 자막·음악 확인 부탁드려요.']] },
-  { id: 'b1', client: 'b', name: '브랜드 홈페이지', type: '홈페이지', stages: ['기획', '디자인', '개발', '검수', '오픈'], cur: 3, due: '2026-12-30', stageDue: '2026-12-29', status: 'warn',
-    why: '오픈 이틀 전 — 최종 검수 의견을 12/29(내일)까지 주시면 12/30에 오픈해요', updated: '2026-12-27',
-    reqs: [{ who: 'you', t: '최종 검수 의견 (메뉴 가격 · 지점 주소 확인)', since: '2026-12-27', deadline: '2026-12-29' }, { who: 'us', t: '도메인 연결 · 오픈', d: '2026-12-30' }],
-    news: [['12-27', '검수용 사이트를 열었어요. 메뉴 가격과 지점 주소만 확인해 주시면 돼요.']] },
-  { id: 'b2', client: 'b', name: '인스타 콘텐츠', type: '정기 · 월 12건', batch: { label: '12월분', done: 8, total: 12 }, stages: ['기획', '촬영·디자인', '확인', '게시'], cur: 1, due: '2026-12-26', status: 'late',
-    why: '저희 쪽 일정이 2일 밀렸어요 — 남은 4건은 12/30까지 납품할게요', updated: '2026-12-28',
-    reqs: [{ who: 'us', t: '12월 9~12번 게시물', d: '2026-12-30' }],
-    news: [['12-28', '촬영 일정이 밀려 12월분 4건이 늦어졌어요. 죄송해요 — 12/30까지 모두 납품할게요.']] },
-  { id: 'c1', client: 'c', name: '회원 관리 앱', type: '앱 (iOS · Android)', stages: ['기획', '디자인', '개발', '테스트', '출시'], cur: 2, due: '2027-02-10', stageDue: '2027-01-20', status: 'ok',
-    why: '개발 진행 중 — 출석 체크 · PT 예약 기능 완료', updated: '2026-12-26',
-    reqs: [{ who: 'us', t: '결제 · 회원권 기능 개발', d: '2027-01-20' }],
-    news: [['12-26', '출석 체크와 PT 예약 기능을 만들었어요. 다음은 회원권 결제 기능이에요.']] },
-  { id: 'c2', client: 'c', name: '유튜브 영상', type: '정기 · 월 4편', batch: { label: '12월분', done: 3, total: 4 }, stages: ['기획', '촬영·편집', '고객 확인', '업로드'], cur: 1, due: '2026-12-31', status: 'ok',
-    why: '12월 4편 중 3편 업로드 · 마지막 편 편집 중 (12/30 업로드)', updated: '2026-12-24',
-    reqs: [{ who: 'us', t: '12월 4편 「하체 루틴」 편집', d: '2026-12-30' }],
-    news: [['12-24', '12월 3번째 영상 「초보자 스쿼트」를 올렸어요.']] },
-  { id: 'c3', client: 'c', name: '지점 랜딩페이지', type: '홈페이지 · 1페이지', stages: ['기획', '디자인', '개발', '오픈'], cur: 4, due: '2026-12-18', status: 'done',
-    why: '12/18 오픈 완료 · 무료 체험 신청 12건 접수', updated: '2026-12-18', reqs: [],
-    news: [['12-18', '지점 랜딩페이지를 오픈했어요. 체험 신청은 카카오톡으로 바로 와요.']] },
-  { id: 'd1', client: 'd', name: '학원 홈페이지', type: '홈페이지', stages: ['기획', '디자인', '개발', '검수', '오픈'], cur: 0, due: '2027-02-01', stageDue: '2026-12-26', status: 'wait',
-    why: '강사 소개 · 커리큘럼 자료를 5일째 기다리고 있어요 — 받는 대로 기획 확정', updated: '2026-12-23',
-    reqs: [{ who: 'you', t: '강사 소개 (사진 · 경력) 4명', since: '2026-12-23' }, { who: 'you', t: '학년별 커리큘럼 · 수강료표', since: '2026-12-23' }, { who: 'us', t: '사이트 구성안 확정', d: '자료 받은 뒤 2일' }],
-    news: [['12-23', '사이트 구성안 초안을 보냈어요. 강사 소개와 커리큘럼 자료를 보내 주시면 확정할게요.']] },
-  { id: 'd2', client: 'd', name: '상담 예약 챗봇', type: '카카오톡 챗봇', stages: ['기획', '대화 설계', '제작', '테스트', '오픈'], cur: 1, due: '2027-01-12', stageDue: '2026-12-30', status: 'warn',
-    why: '질문 · 답변 목록 확인을 4일째 기다리고 있어요 — 12/30까지 주시면 일정대로 진행', updated: '2026-12-24',
-    reqs: [{ who: 'you', t: '자주 묻는 질문 · 답변 목록 확인 (20개)', since: '2026-12-24', deadline: '2026-12-30' }, { who: 'us', t: '챗봇 제작', d: '2027-01-06' }],
-    news: [['12-24', '상담 챗봇 질문·답변 20개 초안을 보냈어요. 학원 실제 정책과 맞는지 확인 부탁드려요.']] }
-];
-const MONEY = [
-  { client: 'a', contract: 12400000, billed: 7200000, paid: 6000000 },
-  { client: 'b', contract: 5800000, billed: 4300000, paid: 4300000 },
-  { client: 'c', contract: 9600000, billed: 6400000, paid: 4800000 },
-  { client: 'd', contract: 4200000, billed: 1260000, paid: 1260000 }
-];
+const { CLIENTS, PROJECTS, MONEY } = window.PORTAL_DEMO;
 
 // ===== 공통 =====
 const $ = s => document.querySelector(s);
@@ -361,6 +305,7 @@ const cname = id => (CLIENTS.find(c => c.id === id) || {}).name || '';
 const clTag = id => '<span class="cl k-' + esc(id) + '">' + esc(cname(id)) + '</span>';
 const I = { link: '<svg class="ic" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>' };
 let tab = 'all', stFilter = '';
+try { const v = JSON.parse(sessionStorage.getItem('portalView') || '{}'); tab = v.tab || 'all'; stFilter = v.f || ''; } catch (e) {}
 
 // 업체(브릿지웍스)가 해 줘야 하는 일 = 모든 프로젝트의 who:'you' 요청 — 오래 기다린 순
 function asks() {
@@ -424,6 +369,7 @@ function renderOv() {
 }
 
 function renderList() {
+  try { sessionStorage.setItem('portalView', JSON.stringify({ tab, f: stFilter })); } catch (e) {}
   renderOv();
   const cnt = id => PROJECTS.filter(p => id === 'all' || p.client === id).length;
   $('#tabs').innerHTML = [['all', '전체'], ...CLIENTS.map(c => [c.id, c.name])].map(([id, n]) => '<button type="button" role="tab" aria-selected="' + (tab === id) + '" class="' + (tab === id ? 'on' : '') + '" data-tab="' + id + '">' + esc(n) + '<i>' + cnt(id) + '</i></button>').join('');
@@ -477,6 +423,7 @@ function rail(p) {
   return '<div>' + head + '<div class="rail-wrap"><div class="rail" style="--n:' + n + '"><span class="rail-line"><i style="--p:' + (n > 1 ? Math.min(cur, n - 1) / (n - 1) : 1) + '"></i></span>' + nodes + '</div></div></div>';
 }
 let lastFocus = null;
+let pushed = false;
 function openP(id) {
   const p = PROJECTS.find(x => x.id === id); if (!p) return;
   $('#shS').textContent = cname(p.client) + ' · ' + p.type;
@@ -489,26 +436,40 @@ function openP(id) {
       '<small>' + (r.who === 'you' ? md(r.since) + ' 요청 · ' + (-days(r.since)) + '일째 기다리는 중' + (r.deadline ? ' · ' + md(r.deadline) + '까지' : '') : (/^\d{4}-/.test(r.d) ? md(r.d) + '까지' : esc(r.d))) + '</small></div></div>').join('') + '</div>' +
     '<div><h4>최근 소식</h4>' + p.news.map(([d, t]) => '<p style="font-size:.86rem"><small style="color:var(--muted)">' + d.replace('-', '/') + '</small><br>' + esc(t) + '</p>').join('') + '</div>' +
     '<div class="shr"><h4>' + esc(cname(p.client)) + '에 이 프로젝트만 보여 주기</h4><p>업체에는 이 프로젝트 진행 화면만 열리는 링크를 따로 드려요. 다른 업체·프로젝트와 정산 금액은 보이지 않아요.</p>' +
-      '<label><input type="checkbox" id="wl" checked> 브릿지웍스 이름으로 보여 주기 (저희 회사명 숨김)</label>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-share-p="' + esc(p.id) + '">' + I.link + ' 업체용 링크 복사</button><button type="button" class="btn btn2" data-toast="예시 화면이라 열리지 않아요. 실제로는 기존 진행 페이지가 열려요.">전체 진행 페이지 열기</button></div></div>';
+      '<label><input type="checkbox" id="wl" checked data-wl> 브릿지웍스 이름으로 보여 주기 (저희 회사명 숨김)</label>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-share-p="' + esc(p.id) + '">' + I.link + ' 업체용 링크 복사</button><a class="btn btn2" id="fullLink" data-pid="' + esc(p.id) + '" href="status.html?demo=portal&amp;p=' + esc(p.id) + '&amp;wl=1">전체 진행 페이지 열기 →</a></div></div>';
   lastFocus = document.activeElement;
   $('#shade').classList.add('on'); $('#sheet').classList.add('on'); $('#sheet').setAttribute('aria-hidden', 'false'); $('#shX').focus();
 }
+function closeSheet() {
+  if (pushed) { pushed = false; history.back(); return; }          // 우리가 추가한 기록이면 뒤로 → hashchange 가 닫음
+  history.replaceState(null, '', location.pathname + location.search); closeP();
+}
+function route() {
+  const m = location.hash.match(/^#p=([\w-]+)$/);
+  if (m) openP(m[1]); else if ($('#sheet').classList.contains('on')) closeP();
+}
+window.addEventListener('hashchange', () => { if (!/^#p=/.test(location.hash)) pushed = false; route(); });
 function closeP() { $('#shade').classList.remove('on'); $('#sheet').classList.remove('on'); $('#sheet').setAttribute('aria-hidden', 'true'); if (lastFocus) lastFocus.focus(); }
 let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
 
 document.addEventListener('click', e => {
-  const o = e.target.closest('[data-open]'); if (o) return openP(o.dataset.open);
+  const o = e.target.closest('[data-open]'); if (o) {
+    const h = '#p=' + o.dataset.open;
+    if (/^#p=/.test(location.hash)) { history.replaceState(null, '', h); return openP(o.dataset.open); }
+    pushed = true; location.hash = h; return;                      // hashchange → route() → openP
+  }
   const t = e.target.closest('[data-tab]'); if (t) { tab = (t.classList.contains('ovc') && tab === t.dataset.tab) ? 'all' : t.dataset.tab; return renderList(); }
   const k = e.target.closest('[data-kpi]'); if (k) { stFilter = stFilter === k.dataset.kpi ? '' : k.dataset.kpi; renderTop(); renderList(); if (stFilter) document.getElementById('tabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const s = e.target.closest('[data-share]'); if (s) return toast('예시 화면이에요. 실제로는 ' + cname(s.dataset.share) + ' 프로젝트만 모아 보는 링크가 복사돼요.');
   const sp = e.target.closest('[data-share-p]'); if (sp) return toast('예시 화면이에요. 실제로는 이 프로젝트만 보이는 링크가 복사돼요' + ($('#wl') && $('#wl').checked ? ' (브릿지웍스 이름으로 표시).' : '.'));
   const tm = e.target.closest('[data-toast]'); if (tm) return toast(tm.dataset.toast);
-  if (e.target.closest('#shX') || e.target.id === 'shade') return closeP();
+  if (e.target.closest('#shX') || e.target.id === 'shade') return closeSheet();
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sheet').classList.contains('on')) closeP(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sheet').classList.contains('on')) closeSheet(); });
+document.addEventListener('change', e => { if (e.target.matches('[data-wl]')) { const a = $('#fullLink'); if (a) a.href = 'status.html?demo=portal&p=' + a.dataset.pid + (e.target.checked ? '&wl=1' : ''); } });
 
-renderTop(); renderNeed(); renderList(); renderSide();
+renderTop(); renderNeed(); renderList(); renderSide(); route();
 </script>
 </body>
 </html>

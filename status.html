@@ -690,11 +690,11 @@ document.addEventListener('click',e=>{ const a=e.target.closest('[data-back-port
   if(DEMO) l='ko';   // 예시 내용은 한국어
   const u=new URLSearchParams(location.search).get('lang'); if(u)l=u; if(l!=='ko'&&l!=='en')l='ko';
   setLang(l);
-  if(PDEMO){ await new Promise(ok=>{const sc=document.createElement('script');sc.src='assets/portal-demo-data.js?v=5';sc.onload=ok;sc.onerror=ok;document.head.appendChild(sc);});
+  if(PDEMO){ await new Promise(ok=>{const sc=document.createElement('script');sc.src='assets/portal-demo-data.js?v=7';sc.onload=ok;sc.onerror=ok;document.head.appendChild(sc);});
     DATA=window.PORTAL_DEMO?window.PORTAL_DEMO.toStatus(PDEMO):null;
     if(WL&&DATA) applyWL(window.PORTAL_DEMO.PARTNER);
     render(); return; }
-  if(DEMO){ await new Promise(ok=>{const sc=document.createElement('script');sc.src='assets/status-demo.js?v=3';sc.onload=ok;sc.onerror=ok;document.head.appendChild(sc);});
+  if(DEMO){ await new Promise(ok=>{const sc=document.createElement('script');sc.src='assets/status-demo.js?v=4';sc.onload=ok;sc.onerror=ok;document.head.appendChild(sc);});
     DATA=window.STATUS_DEMO?JSON.parse(JSON.stringify(window.STATUS_DEMO[DEMO])):null; render(); return; }
   TOKEN=new URLSearchParams(location.search).get('t')||'';
   if(!/^[0-9a-f-]{36}$/i.test(TOKEN)){ DATA=null; render(); return; }

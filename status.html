@@ -510,7 +510,7 @@ function render(){
   CTX={pl,ci,cur:pl[Math.max(ci,0)]};
   document.getElementById('hOrg').textContent=d.org_name||L('의뢰하신 작업','Your project');
   document.getElementById('hSub').textContent=(d.request_type||'')+' · '+L('접수 ','received ')+fmtD(d.created_at)+(d.assignee?' · '+L('총 담당 ','Lead ')+d.assignee:'');
-  const dvAll=d.deliverables||[], dvTot=(d.batch_plan&&d.batch_plan.total)||dvAll.length, dvN=dvAll.filter(x=>x.done_at).length, byDv=(d.kind==='batch'||dvAll.length>0)&&dvTot>0;
+  const dvAll=d.deliverables||[], dvTot=(d.batch_plan&&d.batch_plan.total)||dvAll.length, dvN=dvAll.filter(x=>x.done_at).length, byDv=(d.kind==='batch'||(dvAll.length>0&&!d.pct_by_stage))&&dvTot>0;   // pct_by_stage: 납품물이 있어도 단계 기준 (포털 예시의 홈페이지)
   const pct=doneAll?100:byDv?Math.min(100,Math.round(dvN/dvTot*100)):Math.round(Math.max(0,ci)/Math.max(1,pl.length-1)*100);
   const desc=(d.stage_desc&&d.stage_desc[d.status])||'';
   const idxOf=s=>{const i=pl.indexOf(s);return i<0?0:i;};
@@ -690,7 +690,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest('[data-back-port
   if(DEMO) l='ko';   // 예시 내용은 한국어
   const u=new URLSearchParams(location.search).get('lang'); if(u)l=u; if(l!=='ko'&&l!=='en')l='ko';
   setLang(l);
-  if(PDEMO){ await new Promise(ok=>{const sc=document.createElement('script');sc.src='assets/portal-demo-data.js?v=4';sc.onload=ok;sc.onerror=ok;document.head.appendChild(sc);});
+  if(PDEMO){ await new Promise(ok=>{const sc=document.createElement('script');sc.src='assets/portal-demo-data.js?v=5';sc.onload=ok;sc.onerror=ok;document.head.appendChild(sc);});
     DATA=window.PORTAL_DEMO?window.PORTAL_DEMO.toStatus(PDEMO):null;
     if(WL&&DATA) applyWL(window.PORTAL_DEMO.PARTNER);
     render(); return; }

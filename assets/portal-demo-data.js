@@ -257,6 +257,44 @@ const DVTALK = {
   c2: [[11, 'c:이도윤 매니저', '12-18 10:00', '썸네일에 트레이너 이름도 넣어 주세요.'], [11, 's:Sora', '12-24 16:00', '트레이너 이름 넣어서 올렸어요.'],
        [12, 's:Sora', '12-28 11:00', '편집 70% 했어요. 12/30 저녁 7시에 올라가요.']]
 };
+
+// 홈페이지 프로젝트 납품물 — 단계별로 묶음. 진행률은 그대로 단계 기준(stagePct). 5번째 값 = 링크 이름 (확정 전이라도 볼 수 있는 것)
+Object.assign(DELIV, {
+  a1: { stagePct: true, unit: ['작업 중', '확인 요청', '확정'], link: '파일',
+    groups: [
+      ['기획', [['메뉴 구성안 (사이트맵)', '11-24', 0, 0, 'PDF 파일']]],
+      ['디자인', [['메인 시안 A — 사진 중심', '12-05', 0, 0, '시안 이미지'], ['메인 시안 B — 예약 버튼 강조', '12-05', 0, 0, '시안 이미지'], ['디자인 확정본 (B 구성 + A 색)', '12-10', 0, 0, '시안 이미지']]],
+      ['개발', [['메인 · 진료 안내 페이지 (미리 보기)', null, '확인 요청', '2026-12-31', '미리 보기 사이트'], ['예약 · 오시는 길 페이지', null, '작업 중', '2027-01-06'], ['전체 사이트 (검수용)', null, '작업 중', '2027-01-08']]],
+      ['오픈', [['도메인 연결 · 정식 오픈', null, '작업 중', '2027-01-15']]]
+    ] },
+  b1: { stagePct: true, unit: ['작업 중', '확인 요청', '확정'], link: '파일',
+    groups: [
+      ['기획', [['메뉴 · 지점 페이지 구성안', '11-28', 0, 0, 'PDF 파일']]],
+      ['디자인', [['메인 시안', '12-09', 0, 0, '시안 이미지'], ['디자인 확정본 (이달의 메뉴 칸 추가)', '12-10', 0, 0, '시안 이미지']]],
+      ['개발', [['전체 페이지 · 모바일 화면', '12-26', 0, 0, '개발 사이트'], ['단체 주문 문의 폼', '12-26', 0, 0, '개발 사이트']]],
+      ['검수', [['검수용 사이트', null, '확인 요청', '2026-12-29', '검수용 사이트']]],
+      ['오픈', [['도메인 연결 · 정식 오픈', null, '작업 중', '2026-12-30']]]
+    ] },
+  c3: { stagePct: true, unit: ['작업 중', '확인 요청', '확정'], link: '파일',
+    groups: [
+      ['기획', [['한 페이지 구성안', '12-01', 0, 0, 'PDF 파일']]],
+      ['디자인', [['페이지 시안', '12-06', 0, 0, '시안 이미지']]],
+      ['개발', [['개발본 · 카카오톡 연결', '12-16', 0, 0, '개발 사이트']]],
+      ['오픈', [['지점 랜딩페이지 (오픈)', '12-18', 0, 0, '오픈한 사이트'], ['체험 신청 테스트 결과', '12-18', 0, 0, '테스트 기록']]]
+    ] },
+  d1: { stagePct: true, unit: ['작업 중', '확인 요청', '확정'], link: '파일',
+    groups: [
+      ['기획', [['사이트 구성안 초안', null, '확인 요청', '2026-12-26', 'PDF 파일'], ['강사 · 커리큘럼 페이지 구성', null, '작업 중', '2026-12-31']]]
+    ] }
+});
+Object.assign(DVTALK, {
+  a1: [[3, 'c:김수진 실장', '12-08 11:10', 'B 구성이 좋아요. 색은 A의 초록빛으로 해 주세요.'], [5, 's:Daniel', '12-27 17:45', '메인과 진료 안내 페이지를 미리 보기로 열었어요. 휴대폰으로도 한번 봐 주세요.'],
+       [5, 'c:김수진 실장', '12-28 09:20', '원장님 사진이 조금 어두워 보여요. 밝게 해 주실 수 있나요?']],
+  b1: [[6, 's:Daniel', '12-27 11:05', '휴대폰으로 보실 때는 메뉴 버튼(오른쪽 위 ☰)을 눌러 지점 페이지로 가 보세요.'], [6, 'c:박지훈 대표', '12-28 08:10', '메인 케이크 사진을 조금 더 크게 해 주실 수 있을까요?'],
+       [6, 's:Daniel', '12-28 10:30', '네, 메인 사진을 화면 가득 보이게 키웠어요. 새로고침해서 봐 주세요.']],
+  c3: [[4, 'c:이도윤 매니저', '12-22 09:40', '벌써 체험 신청이 12건 왔어요!']],
+  d1: [[1, 's:Daniel', '12-23 11:00', '구성안 초안이에요. 메뉴 6개로 잡았어요.'], [1, 'c:최유나 원장', '12-24 21:10', '방학 특강 메뉴도 따로 있으면 좋겠어요.']]
+});
 // 납품물마다 고객님께 필요한 것 — [번호, 제목]
 const DVASK = {};
 // ===== 프로젝트 하나 → 진행 페이지(status.html) 데이터 모양으로 =====
@@ -295,15 +333,15 @@ function toStatus(id) {
   const DL = DELIV[p.id], deliverables = [];
   if (DL) {
     let no = 0;
-    DL.groups.forEach(([g, list]) => list.forEach(([t, at, st, due]) => { no++;
+    DL.groups.forEach(([g, list]) => list.forEach(([t, at, st, due, lab]) => { no++;
       deliverables.push({ id: no, no, title: t, batch: g, stage: at ? DL.unit[DL.unit.length - 1] : st, done_at: at ? '2026-' + at + 'T17:00:00' : null,
-        due: due || null, url: at ? 'demo:' + DL.link : null }); }));
+        due: due || null, url: (at || lab) ? 'demo:' + (lab || DL.link) : null }); }));
     (DVTALK[p.id] || []).forEach(([n, who, at, body, f]) => comments.push({ id: comments.length + 1, stage: null, deliverable_id: n, author: who[0] === 'c' ? 'client' : 'staff',
       name: who.slice(2), body, files: (f || []).map(name => ({ name })), created_at: '2026-' + at.replace(' ', 'T') + ':00' }));
     (DVASK[p.id] || []).forEach(([n, t]) => items.push({ id: iid++, stage: null, deliverable_id: n, side: 'client', title: t, note: null, owner: null, due: null, done: false, done_at: null, submitted_at: null, answer: null, files: [], sort: 0 }));
   }
-  return { kind: DL ? 'batch' : 'single', unit_stages: DL ? DL.unit : [], deliverables,
-    batch_plan: DL ? { total: deliverables.length, per_week: DL.plan.per_week, weekday: DL.plan.weekday } : null, org_name: cname(p.client), request_type: p.type, status: done ? '완료' : cs, assignee: ((TALK[p.id] || []).find(t => t[1][0] === 's') || [0, 's:Daniel'])[1].slice(2),
+  return { kind: DL && !DL.stagePct ? 'batch' : 'single', unit_stages: DL ? DL.unit : [], deliverables, pct_by_stage: !!(DL && DL.stagePct),
+    batch_plan: DL && DL.plan ? { total: deliverables.length, per_week: DL.plan.per_week, weekday: DL.plan.weekday } : null, org_name: cname(p.client), request_type: p.type, status: done ? '완료' : cs, assignee: ((TALK[p.id] || []).find(t => t[1][0] === 's') || [0, 's:Daniel'])[1].slice(2),
     created_at: '2026-11-20T10:00:00', stages: done ? p.stages.concat('완료') : p.stages, stage_desc, stage_due,
     items, comments, site_url: null, upload_url: null, done_all: done };
 }

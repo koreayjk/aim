@@ -637,6 +637,7 @@ document.addEventListener('change',e=>{ const fi=e.target.closest('.form .file')
   const out=fi.closest('.row').querySelector('.fnames'); if(out) out.textContent=[...fi.files].map(f=>f.name).join(', ');
   const big=[...fi.files].find(f=>f.size>BIGMAX), err=fi.closest('.form').querySelector('.err'); if(err) err.textContent=big?`${big.name} (${Math.round(big.size/1048576)}MB) — `+bigMsg():''; });
 document.addEventListener('click',async e=>{
+  const dlk=e.target.closest('.dv-b a.lk'); if(DEMO&&dlk&&/^https:\/\/demo:/.test(dlk.getAttribute('href'))){ e.preventDefault(); alert('예시 화면이라 열리지 않아요. 실제로는 '+(dlk.getAttribute('href').replace(/^https:\/\/demo:/,''))+' 링크가 열려요.'); return; }
   if(DEMO&&e.target.closest('.bigbtn,.bigf a')){ e.preventDefault(); alert(L('예시 화면이라 실제 폴더는 열리지 않아요. 실제 프로젝트에서는 저희 구글 드라이브 폴더가 열려요.','This is an example; a real project opens our Google Drive folder.')); return; }
   const fl=e.target.closest('[data-file]'); if(fl){ e.preventDefault(); if(DEMO){ alert(L('예시 화면이라 파일은 열리지 않아요.','Files do not open in the example.')); return; }
     const w=window.open('about:blank','_blank'); const {data,error}=await sb.storage.from('request-files').createSignedUrl(fl.dataset.file,600,{download:false});
@@ -689,7 +690,7 @@ document.addEventListener('click',e=>{ const a=e.target.closest('[data-back-port
   if(DEMO) l='ko';   // 예시 내용은 한국어
   const u=new URLSearchParams(location.search).get('lang'); if(u)l=u; if(l!=='ko'&&l!=='en')l='ko';
   setLang(l);
-  if(PDEMO){ await new Promise(ok=>{const sc=document.createElement('script');sc.src='assets/portal-demo-data.js?v=3';sc.onload=ok;sc.onerror=ok;document.head.appendChild(sc);});
+  if(PDEMO){ await new Promise(ok=>{const sc=document.createElement('script');sc.src='assets/portal-demo-data.js?v=4';sc.onload=ok;sc.onerror=ok;document.head.appendChild(sc);});
     DATA=window.PORTAL_DEMO?window.PORTAL_DEMO.toStatus(PDEMO):null;
     if(WL&&DATA) applyWL(window.PORTAL_DEMO.PARTNER);
     render(); return; }

@@ -215,6 +215,50 @@ const PAST = {
           ['카카오톡 채널 관리자 초대', '12-15 21:30', '초대했어요.']] }
   }
 };
+
+// ===== 납품물 예시 (정기 작업) — [제목, 납품일 '월-일' | null, 지금 단계, 목표일] · 납품된 것은 결과물 링크가 있음 =====
+const DELIV = {
+  a3: { unit: ['주제 확정', '작성', '확인', '발행'], plan: { per_week: 2, weekday: 2 }, link: '블로그 글',
+    groups: [
+      ['11월분', [['가을 환절기 비염, 한방으로 다스리기', '11-04'], ['목·어깨 결림과 추나 치료', '11-07'], ['수험생 집중력에 좋은 한방차', '11-11'], ['교통사고 후유증, 언제 치료해야 할까', '11-14'],
+                  ['가을철 피부 건조와 한방 관리', '11-18'], ['소화불량이 잦을 때', '11-21'], ['겨울 전 보약, 꼭 먹어야 할까', '11-25'], ['어린이 성장과 한방', '11-28']]],
+      ['12월분', [['겨울철 면역력 높이는 한방차', '12-02'], ['손발이 찬 이유와 생활 습관', '12-05'], ['연말 회식 뒤 속 달래기', '12-09'], ['겨울 관절 통증 관리', '12-12'],
+                  ['감기 초기, 한방으로 대처하기', '12-19'], ['겨울철 수족냉증', '12-27'], ['새해 다이어트, 한방으로 시작하기', null, '작성', '2026-12-30'], ['겨울 불면증과 침 치료', null, '작성', '2026-12-30']]]
+    ] },
+  a4: { unit: ['기획', '촬영·편집', '고객 확인', '납품'], plan: { per_week: 3, weekday: 1 }, link: '쇼츠 영상',
+    groups: [
+      ['1차 12편', [['원장님 인사 · 온담한의원 소개', '12-13'], ['침, 정말 아플까?', '12-13'], ['추나 치료는 이렇게 해요', '12-15'], ['한약은 얼마나 먹어야 하나요', '12-15'],
+                    ['교통사고 후 한의원, 보험 되나요?', '12-17'], ['허리 통증, 집에서 하는 스트레칭', '12-17'], ['뜸 치료 현장', '12-20'], ['아이와 함께 오는 한의원', '12-20'],
+                    ['자주 묻는 질문 ① 예약', '12-21'], ['침 맞는 날', null, '고객 확인', '2026-12-29'], ['자주 묻는 질문 ② 주차', null, '촬영·편집', '2027-01-05'], ['자주 묻는 질문 ③ 진료 시간', null, '촬영·편집', '2027-01-05']]]
+    ] },
+  b2: { unit: ['기획', '촬영·디자인', '확인', '게시'], plan: { per_week: 3, weekday: 1 }, link: '인스타 게시물',
+    groups: [
+      ['11월분', [['가을 신메뉴 · 밤 식빵', '11-03'], ['망원점 오픈 1주년', '11-05'], ['소금빵 굽는 과정 (릴스)', '11-07'], ['단체 주문 안내', '11-10'], ['오늘의 진열대', '11-12'],
+                  ['빼빼로데이 쿠키 세트', '11-11'], ['연남점 좌석 소개', '11-17'], ['제빵사 인터뷰 (릴스)', '11-19'], ['주말 한정 크루아상', '11-21'], ['고객 후기 모음', '11-24'],
+                  ['겨울 음료 출시', '11-26'], ['12월 케이크 예고', '11-28']]],
+      ['12월분', [['성탄 케이크 라인업 공개', '12-02'], ['케이크 예약 오픈 안내', '12-08'], ['딸기 케이크 만드는 과정 (릴스)', '12-10'], ['예약 방법 Q&A', '12-12'],
+                  ['연말 선물 세트', '12-15'], ['망원점 겨울 인테리어', '12-17'], ['예약 마감 임박', '12-19'], ['슈톨렌 이야기', '12-22'],
+                  ['성탄 당일 픽업 안내', null, '촬영·디자인', '2026-12-26'], ['케이크 촬영 비하인드 (릴스)', null, '촬영·디자인', '2026-12-26'],
+                  ['연말 감사 인사', null, '촬영·디자인', '2026-12-26'], ['새해 영업시간 안내', null, '촬영·디자인', '2026-12-26']]]
+    ] },
+  c2: { unit: ['기획', '촬영·편집', '고객 확인', '업로드'], plan: { per_week: 1, weekday: 4 }, link: '유튜브 영상',
+    groups: [
+      ['11월분', [['처음 헬스장 왔을 때 루틴', '11-06'], ['PT 첫 수업은 이렇게', '11-13'], ['데드리프트 자세 바로잡기', '11-20'], ['회원 변화 인터뷰', '11-27']]],
+      ['12월분', [['겨울철 실내 유산소', '12-04'], ['어깨 통증 없는 벤치프레스', '12-11'], ['초보자 스쿼트', '12-24'], ['하체 루틴', null, '촬영·편집', '2026-12-30']]]
+    ] }
+};
+// 납품물마다 남긴 글 — [번호, 'c:' | 's:', '월-일 시:분', 내용, [파일]]
+const DVTALK = {
+  a3: [[14, 's:Sora', '12-27 15:00', '「겨울철 수족냉증」 발행했어요. 사진은 지난번 보내 주신 뜸 사진을 썼어요.'], [14, 'c:김수진 실장', '12-27 18:20', '잘 봤어요. 원장님이 좋아하세요!'],
+       [15, 's:Sora', '12-28 10:00', '초안 작성 중이에요. 12/30 오전에 발행할게요.']],
+  a4: [[10, 's:Sora', '12-25 14:00', '#10 「침 맞는 날」 시안이에요. 확인해 주시면 #11·#12를 바로 편집할게요.', ['쇼츠_10_시안.mp4']],
+       [9, 'c:김수진 실장', '12-21 16:40', '예약 편 너무 좋아요. 접수 데스크에서도 틀어 둘게요.']],
+  b2: [[21, 's:Sora', '12-28 09:00', '케이크 촬영이 늦어져서 남은 4건이 밀렸어요. 12/30까지 모두 올릴게요. 죄송해요.'], [21, 'c:박지훈 대표', '12-28 09:30', '괜찮아요. 새해 영업시간 안내는 12/31 전에만 올라가면 돼요.']],
+  c2: [[11, 'c:이도윤 매니저', '12-18 10:00', '썸네일에 트레이너 이름도 넣어 주세요.'], [11, 's:Sora', '12-24 16:00', '트레이너 이름 넣어서 올렸어요.'],
+       [12, 's:Sora', '12-28 11:00', '편집 70% 했어요. 12/30 저녁 7시에 올라가요.']]
+};
+// 납품물마다 고객님께 필요한 것 — [번호, 제목]
+const DVASK = {};
 // ===== 프로젝트 하나 → 진행 페이지(status.html) 데이터 모양으로 =====
 // status.html?demo=portal&p=a2 에서 씀. 실제 구현에서는 프로젝트 링크(public_token)로 기존 public_status() 를 그대로 부름
 const DESC = { '기획': '무엇을 어떻게 만들지 정하고 일정을 잡아요', '디자인': '화면 시안을 만들고 함께 확정해요', '개발': '확정된 디자인대로 실제로 만들어요',
@@ -247,8 +291,20 @@ function toStatus(id) {
   const comments = (TALK[p.id] || p.news.map(([d, t]) => [cs, 's:Daniel', d, t])).map(([st, who, at, body, f], k) => ({
     id: k + 1, stage: p.stages.includes(st) ? st : cs, deliverable_id: null, author: who[0] === 'c' ? 'client' : 'staff', name: who.slice(2), body,
     files: (f || []).map(name => ({ name })), created_at: '2026-' + at.replace(' ', 'T') + (at.includes(' ') ? ':00' : 'T10:00:00') }));
-  return { kind: 'single', org_name: cname(p.client), request_type: p.type, status: done ? '완료' : cs, assignee: ((TALK[p.id] || []).find(t => t[1][0] === 's') || [0, 's:Daniel'])[1].slice(2),
-    created_at: '2026-11-20T10:00:00', stages: done ? p.stages.concat('완료') : p.stages, stage_desc, stage_due, unit_stages: [], deliverables: [],
+  // 납품물
+  const DL = DELIV[p.id], deliverables = [];
+  if (DL) {
+    let no = 0;
+    DL.groups.forEach(([g, list]) => list.forEach(([t, at, st, due]) => { no++;
+      deliverables.push({ id: no, no, title: t, batch: g, stage: at ? DL.unit[DL.unit.length - 1] : st, done_at: at ? '2026-' + at + 'T17:00:00' : null,
+        due: due || null, url: at ? 'demo:' + DL.link : null }); }));
+    (DVTALK[p.id] || []).forEach(([n, who, at, body, f]) => comments.push({ id: comments.length + 1, stage: null, deliverable_id: n, author: who[0] === 'c' ? 'client' : 'staff',
+      name: who.slice(2), body, files: (f || []).map(name => ({ name })), created_at: '2026-' + at.replace(' ', 'T') + ':00' }));
+    (DVASK[p.id] || []).forEach(([n, t]) => items.push({ id: iid++, stage: null, deliverable_id: n, side: 'client', title: t, note: null, owner: null, due: null, done: false, done_at: null, submitted_at: null, answer: null, files: [], sort: 0 }));
+  }
+  return { kind: DL ? 'batch' : 'single', unit_stages: DL ? DL.unit : [], deliverables,
+    batch_plan: DL ? { total: deliverables.length, per_week: DL.plan.per_week, weekday: DL.plan.weekday } : null, org_name: cname(p.client), request_type: p.type, status: done ? '완료' : cs, assignee: ((TALK[p.id] || []).find(t => t[1][0] === 's') || [0, 's:Daniel'])[1].slice(2),
+    created_at: '2026-11-20T10:00:00', stages: done ? p.stages.concat('완료') : p.stages, stage_desc, stage_due,
     items, comments, site_url: null, upload_url: null, done_all: done };
 }
 window.PORTAL_DEMO = { PARTNER: '브릿지웍스', CLIENTS, PROJECTS, MONEY, toStatus };

@@ -180,6 +180,24 @@ FTALK.c3 = [['완료', 's:Daniel', '12-19 10:05', '관리 방법 안내 자료�
              ['완료', 'c:이도윤 매니저', '12-19 10:30', '잘 받았어요. 다른 지점도 같은 방식으로 하나 더 만들고 싶어요.'],
              ['완료', 's:Daniel', '12-19 11:00', '좋아요. 포털에서 새 프로젝트로 견적을 바로 보내 드릴게요.']];
 Object.keys(FTALK).forEach(k => { TALK[k] = (TALK[k] || []).concat(FTALK[k]); });
+
+// 진행 소식 (저희가 남긴 단계별 진행 기록) — 문의·메모에도 같이 보여요
+const SNEWS = {
+  a1: [['기획', 's:Daniel', '11-24 17:00', '메뉴 구성과 일정이 확정됐어요. 다음 주부터 디자인을 시작해요.'], ['개발', 's:Daniel', '12-19 18:00', '개발을 시작했어요. 메인 화면부터 만들고 있어요.']],
+  a2: [['디자인', 's:Daniel', '12-15 10:00', '디자인을 시작했어요. 예약 화면부터 그리고 있어요.']],
+  a3: [['주제 확정', 's:Sora', '12-01 18:00', '12월 주제 8개가 확정됐어요.'], ['작성', 's:Sora', '12-19 16:00', '12월 5번째 글 「감기 초기, 한방으로 대처하기」를 발행했어요.']],
+  a4: [['기획', 's:Sora', '11-27 18:00', '기획과 대본이 확정됐어요. 12/6에 촬영해요.'], ['촬영·편집', 's:Sora', '12-06 15:00', '촬영을 마쳤어요. 원장님 덕분에 예정보다 일찍 끝났어요.'],
+       ['촬영·편집', 's:Sora', '12-21 17:00', '1~9편 납품을 마쳤어요. 남은 3편은 #10 확인 뒤 이어서 편집해요.']],
+  b1: [['기획', 's:Daniel', '11-28 17:00', '메뉴와 지점 페이지 구성이 확정됐어요. 디자인을 시작해요.'], ['개발', 's:Daniel', '12-18 18:00', '메인과 지점 페이지를 만들었어요. 메뉴 페이지를 이어서 만들어요.'],
+       ['개발', 's:Daniel', '12-26 18:00', '전체 페이지 개발을 마쳤어요. 내일 검수용 사이트를 열어 드려요.']],
+  b2: [['기획', 's:Sora', '12-02 18:00', '12월 계획이 확정됐어요. 케이크 예약 안내를 중순에 몰아서 올려요.'], ['촬영·디자인', 's:Sora', '12-22 17:00', '12월 8번째 게시물 「슈톨렌 이야기」를 올렸어요.']],
+  c1: [['기획', 's:Daniel', '12-01 17:00', '기능과 일정이 확정됐어요. 디자인을 시작해요.'], ['개발', 's:Daniel', '12-19 18:00', '개발을 시작했어요. 출석 체크부터 만들어요.']],
+  c2: [['촬영·편집', 's:Sora', '12-11 19:00', '12월 2번째 영상 「어깨 통증 없는 벤치프레스」를 올렸어요.']],
+  c3: [['디자인', 's:Daniel', '12-06 15:00', '시안이 확정됐어요. 개발을 시작해요.'], ['개발', 's:Daniel', '12-16 18:00', '개발을 마쳤어요. 카카오톡 연결까지 확인했어요.']],
+  d1: [['기획', 's:Daniel', '12-20 10:00', '계약이 확정돼 기획을 시작했어요.']],
+  d2: [['기획', 's:Daniel', '12-16 17:00', '상담 흐름이 확정됐어요. 질문·답변 설계를 시작해요.']]
+};
+Object.keys(SNEWS).forEach(k => { TALK[k] = (TALK[k] || []).concat(SNEWS[k]); });
 // ===== 지난 단계 기록 — 저희가 한 일(we) · 고객님께서 해 주신 일(c: 보내 주신 답·파일) =====
 // c 항목: [제목, '월-일 시:분', 보내 주신 내용(없으면 ''), [파일]]
 const PAST = {
@@ -298,8 +316,8 @@ const DVTALK = {
   a4: [[10, 's:Sora', '12-25 14:00', '#10 「침 맞는 날」 시안이에요. 확인해 주시면 #11·#12를 바로 편집할게요.', ['쇼츠_10_시안.mp4']],
        [9, 'c:김수진 실장', '12-21 16:40', '예약 편 너무 좋아요. 접수 데스크에서도 틀어 둘게요.']],
   b2: [[21, 's:Sora', '12-28 09:00', '케이크 촬영이 늦어져서 남은 4건이 밀렸어요. 12/30까지 모두 올릴게요. 죄송해요.'], [21, 'c:박지훈 대표', '12-28 09:30', '괜찮아요. 새해 영업시간 안내는 12/31 전에만 올라가면 돼요.']],
-  c2: [[11, 'c:이도윤 매니저', '12-18 10:00', '썸네일에 트레이너 이름도 넣어 주세요.'], [11, 's:Sora', '12-24 16:00', '트레이너 이름 넣어서 올렸어요.'],
-       [12, 's:Sora', '12-28 11:00', '편집 70% 했어요. 12/30 저녁 7시에 올라가요.']]
+  c2: [[7, 'c:이도윤 매니저', '12-18 10:00', '썸네일에 트레이너 이름도 넣어 주세요.'], [7, 's:Sora', '12-24 16:00', '트레이너 이름 넣어서 올렸어요.'],
+       [8, 's:Sora', '12-28 11:00', '편집 70% 했어요. 12/30 저녁 7시에 올라가요.']]
 };
 
 // 홈페이지 프로젝트 납품물 — 단계별로 묶음. 진행률은 그대로 단계 기준(stagePct). 5번째 값 = 링크 이름 (확정 전이라도 볼 수 있는 것)
@@ -463,10 +481,19 @@ function toStatus(id) {
       name: who.slice(2), body, files: (f || []).map(name => ({ name })), created_at: '2026-' + at.replace(' ', 'T') + ':00' }));
     (DVASK[p.id] || []).forEach(([n, t]) => items.push({ id: iid++, stage: null, deliverable_id: n, side: 'client', title: t, note: null, owner: null, due: null, done: false, done_at: null, submitted_at: null, answer: null, files: [], sort: 0 }));
   }
+  comments.sort((x, y) => x.created_at.localeCompare(y.created_at)); comments.forEach((c, k) => { c.id = k + 1; });
   return { kind: DL && !DL.stagePct ? 'batch' : 'single', unit_stages: DL ? DL.unit : [], deliverables, pct_by_stage: !!(DL && DL.stagePct),
     batch_plan: DL && DL.plan ? { total: deliverables.length, per_week: DL.plan.per_week, weekday: DL.plan.weekday } : null, org_name: cname(p.client), request_type: p.type, status: done ? '완료' : cs, assignee: ((TALK[p.id] || []).find(t => t[1][0] === 's') || [0, 's:Daniel'])[1].slice(2),
     created_at: '2026-11-20T10:00:00', stages: done ? p.stages.concat('완료') : p.stages, stage_desc, stage_due,
     items, comments, site_url: null, upload_url: null, done_all: done };
 }
-window.PORTAL_DEMO = { PARTNER: '브릿지웍스', CLIENTS, PROJECTS, MONEY, toStatus };
+function newsOf(id) {
+  const p = PROJECTS.find(x => x.id === id), d = toStatus(id); if (!d) return [];
+  const upto = p.status === 'done' ? 99 : p.cur;
+  return d.comments.filter(c => c.author === 'staff' && (c.deliverable_id || d.stages.indexOf(c.stage) <= upto))
+    .map(c => { const x = c.deliverable_id && d.deliverables.find(v => v.id === c.deliverable_id);
+      return { d: c.created_at.slice(5, 10), at: c.created_at, t: c.body, stage: x ? x.batch + ' · ' + x.title : c.stage, who: c.name, p }; })
+    .sort((a, b) => b.at.localeCompare(a.at));
+}
+window.PORTAL_DEMO = { PARTNER: '브릿지웍스', CLIENTS, PROJECTS, MONEY, toStatus, newsOf };
 })();

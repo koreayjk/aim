@@ -178,6 +178,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sh-sum .pct b small{font-size:.9rem;margin-left:2px}
 .sh-sum .pct span{display:block;font-size:.76rem;color:var(--muted);margin-top:4px}
 
+/* 상세 — 단계별 소식 */
+.sh-b h4 .cnt{font-size:.76rem;font-weight:500;color:var(--navy);background:var(--sky2);border-radius:6px;padding:1px 7px;margin-left:4px}
+.ng{position:relative;padding:0 0 10px 16px;border-left:2px solid var(--sky2);margin-left:5px}
+.ng::before{content:'';position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--sky);border:2px solid #fff}
+.ng:first-of-type::before{background:var(--navy)}
+.ng.more{display:none} .sh-b.ngall .ng.more{display:block} .sh-b.ngall .ng-more{display:none}
+.ng-h{font-size:.8rem;font-weight:700;color:var(--ink);margin-bottom:4px}
+.ng-i{font-size:.86rem;padding:4px 0 6px}
+.ng-i small{display:block;font-size:.74rem;color:var(--muted)}
+.ng-more{border:0;background:none;color:var(--navy);font-size:.82rem;text-decoration:underline;text-underline-offset:3px;padding:4px 0 0 21px}
+.news .nst{font-weight:600;color:var(--navy)}
+
 /* 상세 (오른쪽에서 열리는 패널 — 휴대폰은 아래에서) */
 .shade{position:fixed;inset:0;background:rgba(10,16,30,.35);opacity:0;pointer-events:none;transition:opacity .2s var(--ease);z-index:20}
 .shade.on{opacity:1;pointer-events:auto}
@@ -254,7 +266,7 @@ a.btn{text-decoration:none}
     </div>
     <aside class="col">
       <section class="card cal"><h2>앞으로 2주 일정</h2><p class="sub">마감·오픈·납품 예정일</p><ul id="cal"></ul></section>
-      <section class="card news"><h2>최근 소식</h2><p class="sub">저희가 남긴 진행 기록</p><ul id="news"></ul></section>
+      <section class="card news"><h2>최근 소식</h2><p class="sub">저희가 남긴 단계별 진행 기록</p><ul id="news"></ul></section>
       <section class="card money"><h2>정산 (브릿지웍스 ↔ IM Genesis)</h2><p class="sub">업체별 계약·청구·입금</p><div id="money"></div></section>
     </aside>
   </div>
@@ -285,7 +297,7 @@ a.btn{text-decoration:none}
 </aside>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="assets/portal-demo-data.js?v=9"></script>
+<script src="assets/portal-demo-data.js?v=11"></script>
 <script>
 // ===== 예시 데이터는 assets/portal-demo-data.js (진행 페이지 예시와 같이 씀) =====
 const TODAY = new Date('2026-12-28T00:00:00Z');
@@ -397,8 +409,8 @@ function renderSide() {
   const list = Object.values(best).filter(e => days(e.d) >= -3 && days(e.d) <= 14).sort((a, b) => a.d.localeCompare(b.d) || a.pr - b.pr);
   $('#cal').innerHTML = list.map(e => { const n = days(e.d);
     return '<li><div class="dt' + (n <= 1 ? ' today' : '') + '">' + md(e.d) + '<small>' + (n === 0 ? '오늘' : n === 1 ? '내일' : n < 0 ? (-n) + '일 지남' : WD[D(e.d).getUTCDay()] + '요일') + '</small></div><div class="tx">' + esc(e.t) + '<small>' + esc(cname(e.p.client)) + ' · ' + esc(e.p.name) + '</small></div></li>'; }).join('');
-  const nw = PROJECTS.flatMap(p => p.news.map(([d, t]) => ({ d, t, p }))).sort((a, b) => b.d.localeCompare(a.d)).slice(0, 5);
-  $('#news').innerHTML = nw.map(n => '<li><small>' + n.d.replace('-', '/') + ' · ' + esc(cname(n.p.client)) + ' · ' + esc(n.p.name) + '</small>' + esc(n.t) + '</li>').join('');
+  const nw = PROJECTS.flatMap(p => window.PORTAL_DEMO.newsOf(p.id)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 8);
+  $('#news').innerHTML = nw.map(n => '<li><small>' + n.d.replace('-', '/') + ' · ' + esc(cname(n.p.client)) + ' · ' + esc(n.p.name) + ' · <b class="nst">' + esc(n.stage) + '</b></small>' + esc(n.t.split('\n')[0]) + '</li>').join('');
   const tot = MONEY.reduce((a, m) => ({ c: a.c + m.contract, b: a.b + m.billed, p: a.p + m.paid }), { c: 0, b: 0, p: 0 });
   $('#money').innerHTML = '<table><thead><tr><th>업체</th><th>계약</th><th>청구</th><th>미입금</th></tr></thead><tbody>' +
     MONEY.map(m => '<tr><td>' + esc(cname(m.client)) + '</td><td>' + man(m.contract) + '</td><td>' + man(m.billed) + '</td><td class="' + (m.billed - m.paid ? 'due' : '') + '">' + (m.billed - m.paid ? man(m.billed - m.paid) : '-') + '</td></tr>').join('') +
@@ -407,6 +419,14 @@ function renderSide() {
 }
 
 // ===== 상세 패널 =====
+// 최근 소식 — 단계별로 묶어서 (가장 최근 소식이 있는 단계부터)
+function newsHtml(p) {
+  const nw = window.PORTAL_DEMO.newsOf(p.id), groups = [];
+  nw.forEach(n => { let g = groups.find(x => x.k === n.stage); if (!g) groups.push(g = { k: n.stage, list: [] }); g.list.push(n); });
+  return '<div><h4>최근 소식 <span class="cnt">' + nw.length + '</span></h4>' + groups.map((g, gi) =>
+    '<div class="ng' + (gi > 2 ? ' more' : '') + '"><div class="ng-h">' + esc(g.k) + '</div>' + g.list.map(n => '<div class="ng-i"><small>' + n.d.replace('-', '/') + ' · ' + esc(n.who) + '</small>' + esc(n.t) + '</div>').join('') + '</div>').join('') +
+    (groups.length > 3 ? '<button type="button" class="ng-more" data-ngmore>이전 단계 소식 ' + (groups.length - 3) + '개 더 보기</button>' : '') + '</div>';
+}
 const CHECK = '<svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function rail(p) {
   const n = p.stages.length, done = p.status === 'done', cur = done ? n : p.cur;
@@ -428,13 +448,14 @@ function openP(id) {
   const p = PROJECTS.find(x => x.id === id); if (!p) return;
   $('#shS').textContent = cname(p.client) + ' · ' + p.type;
   $('#shT').textContent = p.name;
+  $('#shB').classList.remove('ngall');
   $('#shB').innerHTML =
     '<div><span class="st ' + p.status + '">' + ST[p.status] + '</span><p style="margin-top:8px;font-size:.9rem">' + esc(p.why) + '</p></div>' +
     (p.batch ? '<div class="batch"><h4>' + esc(p.batch.label) + ' 납품 ' + p.batch.done + '/' + p.batch.total + '</h4><div class="bb"><i style="width:' + Math.round(p.batch.done / p.batch.total * 100) + '%"></i></div></div>' : '') +
     rail(p) +
     (p.reqs.length ? '<div><h4>요청사항</h4>' : '<div style="display:none">') + p.reqs.map(r => '<div class="req"><span class="who ' + r.who + '">' + (r.who === 'you' ? '업체 차례' : '저희 차례') + '</span><div>' + esc(r.t) +
       '<small>' + (r.who === 'you' ? md(r.since) + ' 요청 · ' + (-days(r.since)) + '일째 기다리는 중' + (r.deadline ? ' · ' + md(r.deadline) + '까지' : '') : (/^\d{4}-/.test(r.d) ? md(r.d) + '까지' : esc(r.d))) + '</small></div></div>').join('') + '</div>' +
-    '<div><h4>최근 소식</h4>' + p.news.map(([d, t]) => '<p style="font-size:.86rem"><small style="color:var(--muted)">' + d.replace('-', '/') + '</small><br>' + esc(t) + '</p>').join('') + '</div>' +
+    newsHtml(p) +
     '<div class="shr"><h4>' + esc(cname(p.client)) + '에 이 프로젝트만 보여 주기</h4><p>업체에는 이 프로젝트 진행 화면만 열리는 링크를 따로 드려요. 다른 업체·프로젝트와 정산 금액은 보이지 않아요.</p>' +
       '<label><input type="checkbox" id="wl" checked data-wl> 브릿지웍스 이름으로 보여 주기 (저희 회사명 숨김)</label>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-share-p="' + esc(p.id) + '">' + I.link + ' 업체용 링크 복사</button><a class="btn btn2" id="fullLink" data-pid="' + esc(p.id) + '" href="status.html?demo=portal&amp;p=' + esc(p.id) + '&amp;wl=1">전체 진행 페이지 열기 →</a></div></div>';
@@ -463,6 +484,7 @@ document.addEventListener('click', e => {
   const k = e.target.closest('[data-kpi]'); if (k) { stFilter = stFilter === k.dataset.kpi ? '' : k.dataset.kpi; renderTop(); renderList(); if (stFilter) document.getElementById('tabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const s = e.target.closest('[data-share]'); if (s) return toast('예시 화면이에요. 실제로는 ' + cname(s.dataset.share) + ' 프로젝트만 모아 보는 링크가 복사돼요.');
   const sp = e.target.closest('[data-share-p]'); if (sp) return toast('예시 화면이에요. 실제로는 이 프로젝트만 보이는 링크가 복사돼요' + ($('#wl') && $('#wl').checked ? ' (브릿지웍스 이름으로 표시).' : '.'));
+  if (e.target.closest('[data-ngmore]')) { $('#shB').classList.add('ngall'); return; }
   const tm = e.target.closest('[data-toast]'); if (tm) return toast(tm.dataset.toast);
   if (e.target.closest('#shX') || e.target.id === 'shade') return closeSheet();
 });

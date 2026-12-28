@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>파트너 진행 현황 (예시) — IM Genesis</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<style>
+/* ===== 파트너(재위탁 업체) 포털 — 개념 예시. 데이터는 이 파일 안의 예시값이며 서버에 저장하지 않음 ===== */
+:root{--bg:#f6f7f9;--card:#fff;--line:rgba(16,24,40,.09);--line2:rgba(16,24,40,.16);--ink:#141820;--ink2:#3d4452;--muted:#6b7280;
+  --navy:#2C4C8C;--navy2:#1E3C78;--sky:#9db4e6;--sky2:#e3eaf7;
+  --ok:#1f8f55;--ok2:#e5f5ec;--warn:#b26a00;--warn2:#fff2dc;--late:#c8412f;--late2:#fde8e4;--wait:#6b4fd1;--wait2:#efeafd;
+  --ease:cubic-bezier(.22,1,.36,1);color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard','Inter Tight',system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+.ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.wrap{max-width:1280px;margin:0 auto;padding:0 20px 60px}
+
+/* 상단 */
+.bar{display:flex;align-items:center;gap:12px;padding:18px 0}
+.logo{font-family:'Inter Tight',sans-serif;font-weight:700;letter-spacing:-.01em;font-size:1.05rem}
+.logo b{color:var(--navy)}
+.tag{font-size:.74rem;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--sky2);color:var(--navy)}
+.demo{margin-left:auto;font-size:.8rem;color:var(--muted);border:1px dashed var(--line2);border-radius:999px;padding:5px 12px;background:#fff}
+
+/* 인사말 */
+.hero{background:linear-gradient(120deg,#1E3C78,#2C4C8C 60%,#3d63ad);color:#fff;border-radius:24px;padding:28px 30px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:end}
+.hero small{opacity:.75;font-size:.84rem}
+.hero h1{font-size:1.7rem;font-weight:700;letter-spacing:-.02em;margin:4px 0 8px}
+.hero p{opacity:.92;max-width:640px}
+.hero p b{color:#ffd28a;font-weight:700}
+.hero .upd{font-size:.8rem;opacity:.75;text-align:right;white-space:nowrap}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:22px}.hero h1{font-size:1.35rem}.hero .upd{text-align:left}}
+
+/* 숫자 타일 */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;text-align:left;transition:border-color .16s var(--ease),box-shadow .16s var(--ease)}
+.kpi:hover{border-color:var(--sky)}
+.kpi.on{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy) inset}
+.kpi b{display:block;font-size:1.7rem;font-family:'Inter Tight',sans-serif;font-weight:700;line-height:1.1}
+.kpi span{font-size:.82rem;color:var(--muted)}
+.kpi.late b{color:var(--late)} .kpi.warn b{color:var(--warn)} .kpi.wait b{color:var(--wait)}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}.kpi b{font-size:1.4rem}.kpi:first-child{grid-column:span 2}}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.card h2{font-size:1.05rem;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.card h2 .n{font-size:.78rem;font-weight:700;background:var(--late);color:#fff;border-radius:999px;padding:1px 8px}
+.card .sub{font-size:.84rem;color:var(--muted);margin-bottom:12px}
+
+/* 처리해 주실 일 */
+.need{border-color:#f3c9c1;background:linear-gradient(180deg,#fff7f5,#fff 70%)}
+.ask{display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.ask:first-of-type{border-top:0}
+.ask .d{font-family:'Inter Tight',sans-serif;font-weight:700;font-size:.84rem;border-radius:10px;padding:6px 8px;text-align:center;min-width:58px}
+.d.late{background:var(--late2);color:var(--late)} .d.warn{background:var(--warn2);color:var(--warn)} .d.soon{background:var(--sky2);color:var(--navy)}
+.ask .t b{font-weight:600}
+.ask .t small{display:block;color:var(--muted);font-size:.8rem}
+.ask .go{border:1px solid var(--line2);background:#fff;border-radius:10px;padding:7px 12px;font-size:.82rem;font-weight:600;white-space:nowrap}
+.ask .go:hover{border-color:var(--navy);color:var(--navy)}
+@media(max-width:560px){.ask{grid-template-columns:auto 1fr}.ask .go{grid-column:2;justify-self:start}}
+.cl{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:6px;margin-right:6px;vertical-align:1px}
+.cl.a{background:#e7f0ff;color:#2C4C8C} .cl.b{background:#fdeee3;color:#a0521d}
+
+/* 업체 탭 */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.tabs button{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:7px 14px;font-size:.86rem;font-weight:600;color:var(--ink2)}
+.tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.tabs button i{font-style:normal;opacity:.7;margin-left:4px}
+.flt{font-size:.82rem;color:var(--muted);margin:6px 0 0;display:flex;align-items:center;gap:8px}
+.flt button{border:0;background:none;color:var(--navy);text-decoration:underline;text-underline-offset:3px;font-size:.82rem}
+
+/* 업체 묶음 + 프로젝트 카드 */
+.client{margin-top:16px}
+.client-h{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.client-h h3{font-size:1rem;font-weight:700}
+.client-h .meta{font-size:.8rem;color:var(--muted)}
+.client-h .share{margin-left:auto;font-size:.8rem;border:1px solid var(--line2);background:#fff;border-radius:999px;padding:5px 11px;display:inline-flex;gap:6px;align-items:center}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.pj{position:relative;text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;transition:border-color .16s var(--ease),transform .16s var(--ease),box-shadow .16s var(--ease)}
+.pj:hover{border-color:var(--sky);box-shadow:0 6px 18px rgba(16,24,40,.07)}
+.pj:active{transform:scale(.99)}
+.pj::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--ok)}
+.pj.warn::before{background:var(--warn)} .pj.late::before{background:var(--late)} .pj.wait::before{background:var(--wait)} .pj.done::before{background:var(--muted)}
+.pj .top{display:flex;align-items:flex-start;gap:8px}
+.pj .nm{font-weight:700;flex:1;min-width:0}
+.pj .ty{font-size:.76rem;color:var(--muted);display:block;font-weight:500}
+.st{font-size:.74rem;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.st.ok{background:var(--ok2);color:var(--ok)} .st.warn{background:var(--warn2);color:var(--warn)} .st.late{background:var(--late2);color:var(--late)} .st.wait{background:var(--wait2);color:var(--wait)} .st.done{background:#eef0f3;color:var(--muted)}
+.trk{display:flex;gap:3px}
+.trk i{flex:1;height:6px;border-radius:3px;background:#e7e9ee}
+.trk i.on{background:var(--navy)} .trk i.cur{background:var(--sky)}
+.pj.late .trk i.cur{background:#f0a597} .pj.wait .trk i.cur{background:#c2b3f5} .pj.warn .trk i.cur{background:#f3cf8f}
+.pj .row{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--ink2)}
+.pj .row b{font-weight:600;color:var(--ink)}
+.pj .why{font-size:.8rem;border-radius:10px;padding:7px 10px;background:#f6f7f9;color:var(--ink2)}
+.pj.late .why{background:var(--late2);color:#8d2a1d} .pj.wait .why{background:var(--wait2);color:#4a35a3} .pj.warn .why{background:var(--warn2);color:#7a4a00}
+.batch{font-size:.8rem;color:var(--ink2)}
+.batch .bb{height:6px;border-radius:3px;background:#e7e9ee;overflow:hidden;margin-top:4px}
+.batch .bb i{display:block;height:100%;background:var(--navy)}
+
+/* 오른쪽 */
+.cal li{list-style:none;display:grid;grid-template-columns:52px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.cal li:first-child{border-top:0}
+.cal .dt{font-family:'Inter Tight',sans-serif;font-weight:700;font-size:.9rem;line-height:1.1}
+.cal .dt small{display:block;font-weight:500;font-size:.72rem;color:var(--muted)}
+.cal .dt.today{color:var(--late)}
+.cal .tx{font-size:.86rem}
+.cal .tx small{display:block;color:var(--muted);font-size:.78rem}
+.news li{list-style:none;padding:10px 0;border-top:1px solid var(--line);font-size:.86rem}
+.news li:first-child{border-top:0}
+.news small{display:block;color:var(--muted);font-size:.76rem;margin-bottom:2px}
+.money table{width:100%;border-collapse:collapse;font-size:.84rem}
+.money th{font-weight:500;color:var(--muted);text-align:right;padding:4px 0;font-size:.76rem}
+.money th:first-child,.money td:first-child{text-align:left}
+.money td{white-space:nowrap;text-align:right;padding:7px 0 7px 8px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.money .due{color:var(--late);font-weight:600}
+.money p{font-size:.76rem;color:var(--muted);margin-top:8px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.78rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+
+/* 상세 (오른쪽에서 열리는 패널 — 휴대폰은 아래에서) */
+.shade{position:fixed;inset:0;background:rgba(10,16,30,.35);opacity:0;pointer-events:none;transition:opacity .2s var(--ease);z-index:20}
+.shade.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:#fff;z-index:21;transform:translateX(100%);transition:transform .28s var(--ease);display:flex;flex-direction:column;box-shadow:-10px 0 30px rgba(16,24,40,.12)}
+.sheet{visibility:hidden;transition:transform .28s var(--ease),visibility 0s linear .28s}.sheet.on{transform:none;visibility:visible;transition:transform .28s var(--ease)}
+@media(max-width:620px){.sheet{top:auto;height:88vh;width:100%;border-radius:20px 20px 0 0;transform:translateY(100%)}.sheet.on{transform:none}}
+.sh-h{padding:20px 22px 14px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.sh-h h3{font-size:1.15rem;font-weight:700;line-height:1.3}
+.sh-h small{display:block;font-size:.8rem;color:var(--muted);margin-bottom:2px}
+.sh-h .x{margin-left:auto;border:0;background:#f1f2f5;border-radius:10px;width:34px;height:34px;font-size:1.2rem;line-height:1;flex:none}
+.sh-b{padding:18px 22px 28px;overflow:auto;display:flex;flex-direction:column;gap:18px}
+.sh-b h4{font-size:.86rem;font-weight:700;margin-bottom:8px}
+.steps{list-style:none;display:flex;flex-direction:column}
+.steps li{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:7px 0;font-size:.88rem}
+.steps .dot{width:14px;height:14px;border-radius:50%;border:2px solid #d4d8e0;justify-self:center}
+.steps li.on .dot{background:var(--navy);border-color:var(--navy)}
+.steps li.cur .dot{border-color:var(--navy);box-shadow:0 0 0 4px var(--sky2)}
+.steps li.cur{font-weight:700}
+.steps small{color:var(--muted);font-size:.78rem}
+.steps small.late{color:var(--late);font-weight:600}
+.req{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.86rem;display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
+.req .who{font-size:.72rem;font-weight:700;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.who.you{background:var(--late2);color:var(--late)} .who.us{background:var(--sky2);color:var(--navy)}
+.req small{display:block;color:var(--muted);font-size:.76rem}
+.shr{background:#f6f7f9;border-radius:14px;padding:14px}
+.shr p{font-size:.82rem;color:var(--ink2);margin-bottom:10px}
+.shr label{display:flex;gap:8px;align-items:center;font-size:.84rem;margin-bottom:10px}
+.btn{border:0;background:var(--navy);color:#fff;border-radius:12px;padding:11px 16px;font-weight:700;font-size:.9rem;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{background:var(--navy2)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line2)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#141820;color:#fff;border-radius:12px;padding:11px 16px;font-size:.88rem;opacity:0;pointer-events:none;transition:all .22s var(--ease);z-index:30;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.foot{margin-top:28px;font-size:.78rem;color:var(--muted);text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <span class="logo">IM <b>Genesis</b></span><span class="tag">파트너 전용</span>
+    <span class="demo">예시 화면 · 실제 데이터 아님</span>
+  </header>
+
+  <section class="hero">
+    <div>
+      <small>브릿지웍스 담당자님 전용 링크</small>
+      <h1>브릿지웍스 진행 현황</h1>
+      <p id="heroTxt"></p>
+    </div>
+    <div class="upd">마지막 업데이트<br><b id="updAt"></b></div>
+  </section>
+
+  <section class="kpis" id="kpis" aria-label="한눈에 보기"></section>
+
+  <div class="grid">
+    <div class="col">
+      <section class="card need" id="needCard"></section>
+      <section class="card">
+        <div class="tabs" id="tabs" role="tablist" aria-label="업체 선택"></div>
+        <div class="flt" id="flt"></div>
+        <div id="clients"></div>
+        <div class="legend" style="margin-top:16px">
+          <span><i style="background:var(--ok)"></i>정상</span><span><i style="background:var(--warn)"></i>주의 (마감 임박·확인 대기)</span>
+          <span><i style="background:var(--wait)"></i>자료 대기 (업체 쪽 차례)</span><span><i style="background:var(--late)"></i>지연 (일정 지남)</span>
+        </div>
+      </section>
+    </div>
+    <aside class="col">
+      <section class="card cal"><h2>앞으로 2주 일정</h2><p class="sub">마감·오픈·납품 예정일</p><ul id="cal"></ul></section>
+      <section class="card news"><h2>최근 소식</h2><p class="sub">저희가 남긴 진행 기록</p><ul id="news"></ul></section>
+      <section class="card money"><h2>정산 (브릿지웍스 ↔ IM Genesis)</h2><p class="sub">업체별 계약·청구·입금</p><div id="money"></div></section>
+    </aside>
+  </div>
+  <p class="foot">이 페이지는 브릿지웍스 담당자님께만 보내 드린 링크예요. 업체(온담한의원 · 모아베이커리)에게는 프로젝트별 링크를 따로 보내 드릴 수 있어요.</p>
+</div>
+
+<div class="shade" id="shade"></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" aria-hidden="true">
+  <div class="sh-h"><div><small id="shS"></small><h3 id="shT"></h3></div><button class="x" id="shX" type="button" aria-label="닫기">×</button></div>
+  <div class="sh-b" id="shB"></div>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// ===== 예시 데이터 — 실제 구현에서는 파트너 토큰 하나로 RPC 한 번(partner_portal(token))에 받아옴 =====
+const TODAY = new Date('2026-12-28T09:00:00+09:00');
+const PARTNER = { name: '브릿지웍스' };
+const CLIENTS = [
+  { id: 'a', name: '온담한의원', note: '한의원 · 서울 마포' },
+  { id: 'b', name: '모아베이커리', note: '베이커리 3개 지점' }
+];
+// status: ok 정상 · warn 주의 · wait 자료 대기(업체 차례) · late 지연(일정 지남) · done 완료
+const PROJECTS = [
+  { id: 'a1', client: 'a', name: '홈페이지 리뉴얼', type: '홈페이지', stages: ['기획', '디자인', '개발', '검수', '오픈'], cur: 2, due: '2027-01-15', stageDue: '2027-01-06', status: 'ok',
+    why: '개발 진행 중 — 메인·진료 안내 페이지 완료', updated: '2026-12-27',
+    reqs: [{ who: 'us', t: '예약 페이지 개발', d: '2027-01-06' }],
+    news: [['12-27', '메인 화면과 진료 안내 페이지 개발을 마쳤어요. 이번 주에 예약·오시는 길 페이지를 이어서 만들어요.']] },
+  { id: 'a2', client: 'a', name: '예약 앱', type: '앱 (iOS · Android)', stages: ['기획', '디자인', '개발', '테스트', '출시'], cur: 1, due: '2027-02-20', stageDue: '2026-12-24', status: 'wait',
+    why: '로고 원본 · 진료 시간표를 8일째 기다리고 있어요 — 받는 대로 디자인 확정', updated: '2026-12-26',
+    reqs: [{ who: 'you', t: '로고 원본 파일 (AI · SVG)', since: '2026-12-20' }, { who: 'you', t: '진료 시간표 · 의료진 사진 6장', since: '2026-12-20' }, { who: 'us', t: '디자인 시안 2차', d: '자료 받은 뒤 3일' }],
+    news: [['12-26', '디자인 1차 시안을 보냈어요. 로고 원본이 있어야 앱 아이콘과 첫 화면을 확정할 수 있어요.']] },
+  { id: 'a3', client: 'a', name: '블로그 운영', type: '정기 · 월 8편', batch: { label: '12월분', done: 6, total: 8 }, stages: ['주제 확정', '작성', '확인', '발행'], cur: 1, due: '2026-12-31', status: 'ok',
+    why: '12월 8편 중 6편 발행 · 2편 작성 중 (12/30 발행)', updated: '2026-12-27',
+    reqs: [{ who: 'us', t: '12월 7·8편 발행', d: '2026-12-30' }],
+    news: [['12-27', '12월 6번째 글 「겨울철 수족냉증」을 발행했어요.']] },
+  { id: 'a4', client: 'a', name: '쇼츠 영상 12편', type: '영상 · 1차 12편', batch: { label: '1차', done: 9, total: 12 }, stages: ['기획', '촬영·편집', '고객 확인', '납품'], cur: 2, due: '2027-01-05', status: 'warn',
+    why: '#10 시안 확인을 3일째 기다리고 있어요 — 확인되면 #11·#12 바로 편집', updated: '2026-12-25',
+    reqs: [{ who: 'you', t: '쇼츠 #10 「침 맞는 날」 시안 확인', since: '2026-12-25' }, { who: 'us', t: '#11 · #12 편집', d: '2027-01-05' }],
+    news: [['12-25', '쇼츠 #10 시안을 올렸어요. 자막·음악 확인 부탁드려요.']] },
+  { id: 'b1', client: 'b', name: '브랜드 홈페이지', type: '홈페이지', stages: ['기획', '디자인', '개발', '검수', '오픈'], cur: 3, due: '2026-12-30', stageDue: '2026-12-29', status: 'warn',
+    why: '오픈 이틀 전 — 최종 검수 의견을 12/29(내일)까지 주시면 12/30에 오픈해요', updated: '2026-12-27',
+    reqs: [{ who: 'you', t: '최종 검수 의견 (메뉴 가격 · 지점 주소 확인)', since: '2026-12-27', deadline: '2026-12-29' }, { who: 'us', t: '도메인 연결 · 오픈', d: '2026-12-30' }],
+    news: [['12-27', '검수용 사이트를 열었어요. 메뉴 가격과 지점 주소만 확인해 주시면 돼요.']] },
+  { id: 'b2', client: 'b', name: '인스타 콘텐츠', type: '정기 · 월 12건', batch: { label: '12월분', done: 8, total: 12 }, stages: ['기획', '촬영·디자인', '확인', '게시'], cur: 1, due: '2026-12-26', status: 'late',
+    why: '저희 쪽 일정이 2일 밀렸어요 — 남은 4건은 12/30까지 납품할게요', updated: '2026-12-28',
+    reqs: [{ who: 'us', t: '12월 9~12번 게시물', d: '2026-12-30' }],
+    news: [['12-28', '촬영 일정이 밀려 12월분 4건이 늦어졌어요. 죄송해요 — 12/30까지 모두 납품할게요.']] }
+];
+const MONEY = [
+  { client: 'a', contract: 12400000, billed: 7200000, paid: 6000000 },
+  { client: 'b', contract: 5800000, billed: 4300000, paid: 4300000 }
+];
+
+// ===== 공통 =====
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const D = s => new Date(s + 'T09:00:00+09:00');
+const days = s => Math.round((D(s) - TODAY) / 86400000);           // 앞으로 며칠 (음수 = 지남)
+const md = s => { const d = D(s); return (d.getMonth() + 1) + '/' + d.getDate(); };
+const WD = ['일', '월', '화', '수', '목', '금', '토'];
+const won = n => n.toLocaleString('ko-KR') + '원';
+const man = n => (n / 10000).toLocaleString('ko-KR') + '만';
+const ST = { ok: '정상', warn: '주의', wait: '자료 대기', late: '지연', done: '완료' };
+const cname = id => (CLIENTS.find(c => c.id === id) || {}).name || '';
+const clTag = id => '<span class="cl ' + esc(id) + '">' + esc(cname(id)) + '</span>';
+const I = { link: '<svg class="ic" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>' };
+let tab = 'all', stFilter = '';
+
+// 업체(브릿지웍스)가 해 줘야 하는 일 = 모든 프로젝트의 who:'you' 요청 — 오래 기다린 순
+function asks() {
+  return PROJECTS.flatMap(p => p.reqs.filter(r => r.who === 'you').map(r => ({ ...r, p })))
+    .map(r => ({ ...r, wait: -days(r.since), left: r.deadline ? days(r.deadline) : null }))
+    .sort((x, y) => (x.left ?? 99) - (y.left ?? 99) || y.wait - x.wait);
+}
+
+function renderTop() {
+  const live = PROJECTS.filter(p => p.status !== 'done');
+  const late = live.filter(p => p.status === 'late'), wait = live.filter(p => p.status === 'wait'), warn = live.filter(p => p.status === 'warn');
+  const A = asks(), soon = live.filter(p => days(p.due) >= 0 && days(p.due) <= 7);
+  $('#heroTxt').innerHTML = '업체 ' + CLIENTS.length + '곳 · 프로젝트 ' + live.length + '개를 진행하고 있어요. ' +
+    (A.length ? '<b>확인해 주셔야 할 일 ' + A.length + '건</b>이 있고, ' : '') +
+    (late.length + wait.length ? '<b>' + (late.length + wait.length) + '개 프로젝트가 일정보다 늦어지고 있어요.</b>' : '모든 프로젝트가 일정대로 진행 중이에요.');
+  $('#updAt').textContent = md('2026-12-28') + ' (' + WD[TODAY.getDay()] + ') 오전 9:00';
+  const k = [['', live.length, '진행 중 프로젝트', ''], ['need', A.length, '확인해 주실 일', 'late'], ['late', late.length + wait.length, '늦어지는 프로젝트', 'late'], ['warn', warn.length, '주의 (마감 임박)', 'warn'], ['soon', soon.length, '7일 안 마감', '']];
+  $('#kpis').innerHTML = k.map(([f, n, t, c]) => '<button type="button" class="kpi ' + c + (stFilter === f && f ? ' on' : '') + '" data-kpi="' + f + '"><b>' + n + '</b><span>' + t + '</span></button>').join('');
+}
+
+function renderNeed() {
+  const A = asks();
+  $('#needCard').innerHTML = '<h2>지금 확인해 주실 일 <span class="n">' + A.length + '</span></h2><p class="sub">저희가 기다리고 있는 자료·확인이에요. 업체에 전달해 주시면 바로 다음 작업을 이어 갈게요.</p>' +
+    (A.length ? A.map(r => {
+      const cls = r.left != null ? (r.left <= 1 ? 'late' : 'warn') : r.wait >= 5 ? 'late' : r.wait >= 3 ? 'warn' : 'soon';
+      const dtxt = r.left != null ? (r.left <= 0 ? '오늘 마감' : 'D-' + r.left) : r.wait + '일째';
+      return '<div class="ask"><span class="d ' + cls + '">' + dtxt + '</span><div class="t">' + clTag(r.p.client) + '<b>' + esc(r.t) + '</b><small>' + esc(r.p.name) + ' · ' + md(r.since) + ' 요청' + (r.left != null ? ' · ' + md(r.deadline) + '까지' : '') + '</small></div>' +
+        '<button type="button" class="go" data-open="' + esc(r.p.id) + '">자세히</button></div>';
+    }).join('') : '<p class="sub">지금은 기다리는 자료가 없어요.</p>');
+}
+
+function pass(p) {
+  if (tab !== 'all' && p.client !== tab) return false;
+  if (stFilter === 'late') return p.status === 'late' || p.status === 'wait';
+  if (stFilter === 'warn') return p.status === 'warn';
+  if (stFilter === 'need') return p.reqs.some(r => r.who === 'you');
+  if (stFilter === 'soon') return days(p.due) >= 0 && days(p.due) <= 7;
+  return true;
+}
+const RANK = { late: 0, wait: 1, warn: 2, ok: 3, done: 4 };
+
+function card(p) {
+  const trk = p.stages.map((s, i) => '<i class="' + (i < p.cur ? 'on' : i === p.cur ? 'cur' : '') + '" title="' + esc(s) + '"></i>').join('');
+  const dd = days(p.due);
+  return '<button type="button" class="pj ' + p.status + '" data-open="' + esc(p.id) + '">' +
+    '<div class="top"><div class="nm">' + esc(p.name) + '<span class="ty">' + esc(p.type) + '</span></div><span class="st ' + p.status + '">' + ST[p.status] + '</span></div>' +
+    (p.batch ? '<div class="batch">' + esc(p.batch.label) + ' ' + p.batch.done + '/' + p.batch.total + ' 납품<div class="bb"><i style="width:' + Math.round(p.batch.done / p.batch.total * 100) + '%"></i></div></div>'
+             : '<div class="trk">' + trk + '</div>') +
+    '<div class="row"><span>지금 <b>' + esc(p.stages[p.cur]) + '</b> (' + (p.cur + 1) + '/' + p.stages.length + ')</span><span>' + (dd < 0 ? '<b style="color:var(--late)">' + md(p.due) + ' 마감 · ' + (-dd) + '일 지남</b>' : md(p.due) + ' 마감 · D-' + dd) + '</span></div>' +
+    '<div class="why">' + esc(p.why) + '</div></button>';
+}
+
+function renderList() {
+  const cnt = id => PROJECTS.filter(p => id === 'all' || p.client === id).length;
+  $('#tabs').innerHTML = [['all', '전체'], ...CLIENTS.map(c => [c.id, c.name])].map(([id, n]) => '<button type="button" role="tab" aria-selected="' + (tab === id) + '" class="' + (tab === id ? 'on' : '') + '" data-tab="' + id + '">' + esc(n) + '<i>' + cnt(id) + '</i></button>').join('');
+  const FL = { need: '확인해 주실 일이 있는 프로젝트', late: '늦어지는 프로젝트', warn: '주의 프로젝트', soon: '7일 안에 마감하는 프로젝트' };
+  $('#flt').innerHTML = stFilter ? '<span>' + FL[stFilter] + '만 보는 중</span><button type="button" data-kpi="">전체 보기</button>' : '';
+  const html = CLIENTS.filter(c => tab === 'all' || c.id === tab).map(c => {
+    const ps = PROJECTS.filter(p => p.client === c.id && pass(p)).sort((x, y) => RANK[x.status] - RANK[y.status] || days(x.due) - days(y.due));
+    if (!ps.length) return '';
+    const all = PROJECTS.filter(p => p.client === c.id), bad = all.filter(p => ['late', 'wait'].includes(p.status)).length;
+    return '<div class="client"><div class="client-h"><h3>' + esc(c.name) + '</h3><span class="meta">' + esc(c.note) + ' · 프로젝트 ' + all.length + '개' + (bad ? ' · <b style="color:var(--late)">늦어짐 ' + bad + '</b>' : '') + '</span>' +
+      '<button type="button" class="share" data-share="' + esc(c.id) + '">' + I.link + ' 이 업체용 링크</button></div><div class="pgrid">' + ps.map(card).join('') + '</div></div>';
+  }).join('');
+  $('#clients').innerHTML = html || '<p class="sub" style="margin-top:16px">조건에 맞는 프로젝트가 없어요.</p>';
+}
+
+function renderSide() {
+  const ev = [];
+  PROJECTS.forEach(p => {
+    p.reqs.forEach(r => { if (r.deadline) ev.push({ d: r.deadline, t: r.t.split(' (')[0] + ' 마감 (업체 확인)', p, pr: 0 }); if (r.who === 'us' && /^\d{4}-/.test(r.d || '')) ev.push({ d: r.d, t: r.t, p, pr: 1 }); });
+    if (p.stageDue) ev.push({ d: p.stageDue, t: p.stages[p.cur] + ' 마감', p, pr: 2 });
+    ev.push({ d: p.due, t: (p.batch ? p.batch.label + ' 납품 완료' : p.stages[p.stages.length - 1] + ' 예정'), p, pr: 3 });
+  });
+  const best = {};   // 같은 날 같은 프로젝트는 한 줄만 (업체 확인 마감 > 저희 작업 > 단계 마감 > 최종일)
+  ev.forEach(e => { const k = e.d + '|' + e.p.id; if (!best[k] || e.pr < best[k].pr) best[k] = e; });
+  const list = Object.values(best).filter(e => days(e.d) >= -3 && days(e.d) <= 14).sort((a, b) => a.d.localeCompare(b.d) || a.pr - b.pr);
+  $('#cal').innerHTML = list.map(e => { const n = days(e.d);
+    return '<li><div class="dt' + (n <= 1 ? ' today' : '') + '">' + md(e.d) + '<small>' + (n === 0 ? '오늘' : n === 1 ? '내일' : n < 0 ? (-n) + '일 지남' : WD[D(e.d).getDay()] + '요일') + '</small></div><div class="tx">' + esc(e.t) + '<small>' + esc(cname(e.p.client)) + ' · ' + esc(e.p.name) + '</small></div></li>'; }).join('');
+  const nw = PROJECTS.flatMap(p => p.news.map(([d, t]) => ({ d, t, p }))).sort((a, b) => b.d.localeCompare(a.d)).slice(0, 5);
+  $('#news').innerHTML = nw.map(n => '<li><small>' + n.d.replace('-', '/') + ' · ' + esc(cname(n.p.client)) + ' · ' + esc(n.p.name) + '</small>' + esc(n.t) + '</li>').join('');
+  const tot = MONEY.reduce((a, m) => ({ c: a.c + m.contract, b: a.b + m.billed, p: a.p + m.paid }), { c: 0, b: 0, p: 0 });
+  $('#money').innerHTML = '<table><thead><tr><th>업체</th><th>계약</th><th>청구</th><th>미입금</th></tr></thead><tbody>' +
+    MONEY.map(m => '<tr><td>' + esc(cname(m.client)) + '</td><td>' + man(m.contract) + '</td><td>' + man(m.billed) + '</td><td class="' + (m.billed - m.paid ? 'due' : '') + '">' + (m.billed - m.paid ? man(m.billed - m.paid) : '-') + '</td></tr>').join('') +
+    '<tr><td><b>합계</b></td><td><b>' + man(tot.c) + '</b></td><td><b>' + man(tot.b) + '</b></td><td class="due"><b>' + man(tot.b - tot.p) + '</b></td></tr></tbody></table>' +
+    '<p>단위: 만원 · VAT 별도. 브릿지웍스와 저희 사이 금액만 보여요. 업체에 받으시는 금액은 저장하지 않아요.</p>';
+}
+
+// ===== 상세 패널 =====
+let lastFocus = null;
+function openP(id) {
+  const p = PROJECTS.find(x => x.id === id); if (!p) return;
+  $('#shS').textContent = cname(p.client) + ' · ' + p.type;
+  $('#shT').textContent = p.name;
+  const lateStage = p.stageDue && days(p.stageDue) < 0;
+  $('#shB').innerHTML =
+    '<div><span class="st ' + p.status + '">' + ST[p.status] + '</span><p style="margin-top:8px;font-size:.9rem">' + esc(p.why) + '</p></div>' +
+    (p.batch ? '<div class="batch"><h4>' + esc(p.batch.label) + ' 납품 ' + p.batch.done + '/' + p.batch.total + '</h4><div class="bb"><i style="width:' + Math.round(p.batch.done / p.batch.total * 100) + '%"></i></div></div>' : '') +
+    '<div><h4>단계</h4><ol class="steps">' + p.stages.map((s, i) => '<li class="' + (i < p.cur ? 'on' : i === p.cur ? 'cur' : '') + '"><span class="dot"></span><span>' + esc(s) + '</span>' +
+      (i < p.cur ? '<small>완료</small>' : i === p.cur ? (p.stageDue ? '<small class="' + (lateStage ? 'late' : '') + '">' + md(p.stageDue) + ' 목표' + (lateStage ? ' · ' + (-days(p.stageDue)) + '일 지남' : '') + '</small>' : '<small>진행 중</small>') : i === p.stages.length - 1 ? '<small>' + md(p.due) + ' 예정</small>' : '<small></small>') + '</li>').join('') + '</ol></div>' +
+    '<div><h4>요청사항</h4>' + p.reqs.map(r => '<div class="req"><span class="who ' + r.who + '">' + (r.who === 'you' ? '업체 차례' : '저희 차례') + '</span><div>' + esc(r.t) +
+      '<small>' + (r.who === 'you' ? md(r.since) + ' 요청 · ' + (-days(r.since)) + '일째 기다리는 중' + (r.deadline ? ' · ' + md(r.deadline) + '까지' : '') : (/^\d{4}-/.test(r.d) ? md(r.d) + '까지' : esc(r.d))) + '</small></div></div>').join('') + '</div>' +
+    '<div><h4>최근 소식</h4>' + p.news.map(([d, t]) => '<p style="font-size:.86rem"><small style="color:var(--muted)">' + d.replace('-', '/') + '</small><br>' + esc(t) + '</p>').join('') + '</div>' +
+    '<div class="shr"><h4>' + esc(cname(p.client)) + '에 이 프로젝트만 보여 주기</h4><p>업체에는 이 프로젝트 진행 화면만 열리는 링크를 따로 드려요. 다른 업체·프로젝트와 정산 금액은 보이지 않아요.</p>' +
+      '<label><input type="checkbox" id="wl" checked> 브릿지웍스 이름으로 보여 주기 (저희 회사명 숨김)</label>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-share-p="' + esc(p.id) + '">' + I.link + ' 업체용 링크 복사</button><button type="button" class="btn ghost" data-toast="예시 화면이라 열리지 않아요. 실제로는 기존 진행 페이지가 열려요.">전체 진행 페이지 열기</button></div></div>';
+  lastFocus = document.activeElement;
+  $('#shade').classList.add('on'); $('#sheet').classList.add('on'); $('#sheet').setAttribute('aria-hidden', 'false'); $('#shX').focus();
+}
+function closeP() { $('#shade').classList.remove('on'); $('#sheet').classList.remove('on'); $('#sheet').setAttribute('aria-hidden', 'true'); if (lastFocus) lastFocus.focus(); }
+let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2600); }
+
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'); if (o) return openP(o.dataset.open);
+  const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; return renderList(); }
+  const k = e.target.closest('[data-kpi]'); if (k) { stFilter = stFilter === k.dataset.kpi ? '' : k.dataset.kpi; renderTop(); renderList(); if (stFilter) document.getElementById('tabs').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  const s = e.target.closest('[data-share]'); if (s) return toast('예시 화면이에요. 실제로는 ' + cname(s.dataset.share) + ' 프로젝트만 모아 보는 링크가 복사돼요.');
+  const sp = e.target.closest('[data-share-p]'); if (sp) return toast('예시 화면이에요. 실제로는 이 프로젝트만 보이는 링크가 복사돼요' + ($('#wl') && $('#wl').checked ? ' (브릿지웍스 이름으로 표시).' : '.'));
+  const tm = e.target.closest('[data-toast]'); if (tm) return toast(tm.dataset.toast);
+  if (e.target.closest('#shX') || e.target.id === 'shade') return closeP();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sheet').classList.contains('on')) closeP(); });
+
+renderTop(); renderNeed(); renderList(); renderSide();
+</script>
+</body>
+</html>

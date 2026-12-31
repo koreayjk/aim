@@ -1495,7 +1495,10 @@ function appDashHtml(){if(appsErr)return '';
   const mis=apps.filter(a=>pcState(a)==='mismatch').length;
   return '<div class="iv-panel"><div class="iv-prow" style="flex-wrap:wrap"><h3 style="margin:0">온라인 신청서'+(fresh.length?' <span class="iv-chip c-amb">새 신청 '+apps.filter(a=>!a.reviewed).length+'건</span>':'')+(mis?' <span class="iv-chip c-warn"><svg class="ic"><use href="#i-alert"/></svg> 여권 불일치 '+mis+'건</span>':'')+'</h3>'+
     '<button type="button" class="iv-ghost sm" data-act="lk:esta0" style="margin-left:auto" title="캠프 없이 ESTA만 신청하는 분께 보내는 링크"><svg class="ic"><use href="#i-idcard"/></svg> ESTA 신청서 링크 복사</button><button type="button" class="iv-ghost sm" data-act="lk:apply"><svg class="ic"><use href="#i-pen"/></svg> 캠프 신청서 링크 복사</button></div>'+
-    (fresh.length?'<div style="margin-top:10px">'+withSibs(fresh).slice(0,20).map(a=>appCard(a,true)).join('')+'</div>':'<p class="iv-muted" style="margin-top:8px">새로 들어온 신청서가 없습니다. 캠프 신청서 링크를 학부모님께 보내면 작성하는 즉시 여기와 캠프생 진행에 올라옵니다.</p>')+'</div>'}
+    (fresh.length?'<div style="margin-top:10px">'+withSibs(fresh).slice(0,20).map(a=>appCard(a,true)).join('')+'</div>':'<p class="iv-muted" style="margin-top:8px">새로 들어온 신청서가 없습니다. 캠프 신청서 링크를 학부모님께 보내면 작성하는 즉시 여기와 캠프생 진행에 올라옵니다.</p>')+
+    // 확인은 했지만 학생에 연결 안 된 신청서 (ESTA만 신청한 분 등) — 확인 완료 후에도 여기서 계속 볼 수 있게
+    (un=>un.length?'<details class="iv-unl" style="margin-top:12px"'+(fresh.length?'':' open')+'><summary style="cursor:pointer;font-weight:600;font-size:.9rem"><svg class="ic"><use href="#i-idcard"/></svg> 학생에 연결 안 된 신청서 <span class="iv-chip c-blu">'+un.length+'</span> <span class="iv-muted" style="font-weight:400;font-size:.8rem">ESTA만 신청한 분 등 · 확인 완료 후에도 여기 남아요</span></summary><div style="margin-top:8px">'+un.map(a=>appCard(a,true)).join('')+'</div></details>':'')
+      (withSibs(apps.filter(a=>!a.student_id&&a.reviewed&&!fresh.includes(a))).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))))+'</div>'}
 async function copyText(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'복사했어요')}catch(e){window.prompt('아래 내용을 복사하세요',t)}}
 async function onAppClick(e){
   const f=e.target.closest('[data-afile]');

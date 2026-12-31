@@ -1434,7 +1434,7 @@ function appCard(a,withStu){const s=a.student_id&&students.find(x=>x.id===a.stud
     '<small class="iv-muted">'+esc(fmt(a.created_at))+'</small>'+(a.kind==='esta'&&a.data&&a.data.standalone?'<span class="iv-chip c-blu" title="캠프 신청서 없이 ESTA만 신청">ESTA만</span>':'')+pcChip(a)+(a.reviewed?'<span class="iv-chip c-ok" style="margin-left:auto">확인함</span>':'<span class="iv-chip c-amb" style="margin-left:auto">새 신청</span>')+'</summary>'+appBody(a)+
     '<div class="iv-prow" style="flex-wrap:wrap;margin-top:8px">'+(!a.student_id?'<select class="iv-asel" data-alink="'+esc(a.id)+'" aria-label="학생에 연결"><option value="">학생에 연결…</option>'+students.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name+(x.program?' · '+x.program:''))+'</option>').join('')+'</select>':'')+
     (s&&withStu?'<button type="button" class="iv-ghost sm" data-act="s:'+esc(s.id)+'">학생 열기</button>':'')+
-    '<button type="button" class="iv-ghost sm" data-act="ap:'+esc(a.id)+'">'+(a.reviewed?'새 신청으로 되돌리기':'✓ 확인 완료')+'</button><button type="button" class="iv-ghost sm danger" data-act="ad:'+esc(a.id)+'" style="margin-left:auto">신청서 삭제</button></div></details>'}
+    '<button type="button" class="iv-ghost sm" data-act="ap:'+esc(a.id)+'">'+(a.reviewed?'새 신청으로 되돌리기':'✓ 확인 완료')+'</button>'+(level==='finance'?'<button type="button" class="iv-ghost sm danger" data-act="ad:'+esc(a.id)+'" style="margin-left:auto" title="관리자만 보여요">신청서 삭제</button>':'')+'</div></details>'}
 /* ---------- 출국 서류 파일 (ESTA 승인서 · 항공권 · 보험 증서) — 직원이 올리고 언제든 다시 열기 ---------- */
 const FDOC=[['esta','ESTA 승인서','esta','ESTA 승인 화면이나 승인서 PDF'],['ticket','항공권 (e-티켓)','intl','항공사 e-티켓 · 일정표 PDF'],['ins','여행자보험 증서','ins','보험 가입 증서 · 영문 증명서']];
 const fileStu=s=>primOf(s)||s;
@@ -1520,9 +1520,17 @@ async function onAppClick(e){
   if(k==='pr')return pcRecheck(a,b);
   if(k==='pok'){if(await run(()=>sb.from('into_applications').update({data:{...(a.data||{}),passport_check:{...(a.data.passport_check||{}),status:'resolved',resolved_by:me.id,resolved_at:new Date().toISOString()}}}).eq('id',a.id),'확인 완료로 표시했습니다'))reload();return}
   if(k==='ap'){const ids=[a.id,...sibApps(a).map(x=>x.id)];if(await run(()=>sb.from('into_applications').update({reviewed:!a.reviewed}).in('id',ids),a.reviewed?'새 신청으로 되돌렸습니다':'확인 완료로 표시했습니다'))reload();return}
-  if(k==='ad'){if(!confirm('이 신청서를 삭제할까요? 올린 여권 파일도 함께 지웁니다.'))return;
+  if(k==='ad'){
+    // 관리자만 · 두 번 확인 (실수로 지우지 않게)
+    if(level!=='finance')return toast('신청서 삭제는 관리자만 할 수 있어요.');
+    const who=(()=>{const s=a.student_id&&students.find(x=>x.id===a.student_id);return (s?s.name:((a.data&&(a.data.name||a.data.student_name))||'이름 없음'))+' · '+(AKIND[a.kind]||'신청서')+' ('+fmt(a.created_at)+' 접수)'})();
+    if(!confirm('이 신청서를 삭제할까요?\n\n'+who))return;
+    if(!confirm('한 번 더 확인할게요. 정말 삭제할까요?\n\n'+who+'\n\n신청서 내용과 올린 여권·사진 파일이 모두 지워지고, 되돌릴 수 없어요.'))return;
     const paths=(Array.isArray(a.files)?a.files:[]).map(x=>x.path).filter(Boolean);
-    if(await run(async()=>{if(paths.length){const r=await sb.storage.from('into-docs').remove(paths);if(r.error)return r}return sb.from('into_applications').delete().eq('id',a.id)},'신청서를 삭제했습니다'))reload();return}
+    // 신청서를 먼저 지우고(권한이 없으면 여기서 멈춤), 지워진 게 확인되면 파일을 지움
+    if(await run(async()=>{const r=await sb.from('into_applications').delete().eq('id',a.id).select('id');if(r.error)return r;
+      if(!r.data||!r.data.length)return {error:{message:'삭제 권한이 없어요. 관리자 계정으로 다시 시도해 주세요.'}};
+      if(paths.length){const f=await sb.storage.from('into-docs').remove(paths);if(f.error)return f}return r},'신청서를 삭제했습니다'))reload();return}
 }
 async function onAppLink(e){const sel=e.target.closest('[data-alink]');if(!sel||!sel.value)return;const a=apps.find(x=>x.id===sel.dataset.alink);const s=students.find(x=>x.id===sel.value);if(!a||!s)return;
   const patch={log:[...(s.log||[]),{at:new Date().toISOString(),by:me.id,text:(a.kind==='esta'?'ESTA 신청서':'캠프 신청서')+' 연결 ('+fmt(a.created_at)+' 접수)'}]};

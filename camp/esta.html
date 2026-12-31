@@ -87,6 +87,9 @@
           <div class="f" data-req><label for="passport_issue">발급일<span class="req">*</span></label><input id="passport_issue" name="passport_issue" type="date"><p class="err"></p></div>
           <div class="f" data-req><label for="passport_expiry">만료일<span class="req">*</span></label><input id="passport_expiry" name="passport_expiry" type="date"><p class="err"></p></div>
         </div>
+        <div class="f" data-req><label for="national_id">주민등록번호 · National Identification Number<span class="req">*</span></label>
+          <span class="hint">ESTA 신청서의 ‘국가 신분증 번호’ 칸에 들어가요. 하이픈 없이 13자리로 적어 주세요. 이 기기에는 저장하지 않아요.</span>
+          <input id="national_id" name="national_id" type="text" inputmode="numeric" autocomplete="off" data-digits data-nodraft maxlength="14" placeholder="1001013123456" data-pat="^[0-9A-Za-z-]{5,20}$" data-pat-msg="번호를 확인해 주세요."><p class="err"></p></div>
         <p class="note warm hide" id="expWarn">여권 만료일이 6개월도 남지 않았어요. 출국 전에 여권을 새로 만드셔야 할 수 있으니 담당 선생님께 꼭 알려 주세요.</p>
         <div class="row">
           <div class="f" data-req><label for="birth">생년월일<span class="req">*</span></label><input id="birth" name="birth" type="date" min="1940-01-01"><p class="err"></p></div>
@@ -261,6 +264,7 @@
       ['학생', val('student_name') + ' · ' + val('surname_en') + ' ' + val('given_en'), 0],
       ['셀피', (F.picked.selfie || []).length + '장', 0],
       ['여권', val('passport_no') + ' · 만료 ' + d(val('passport_expiry')), 0],
+      ['주민등록번호', (v => v.length > 7 ? v.slice(0, 6) + '-' + v.slice(6, 7) + '******' : v)(val('national_id').replace(/\D/g, '')), 0],
       ['생년월일', d(val('birth')) + ' · ' + val('sex') + ' · ' + val('birth_city'), 0],
       ['연락처', val('email') + ' · ' + val('phone'), 1],
       ['주소', [val('addr_en'), val('city_en'), val('state_en')].filter(Boolean).join(', '), 1],
@@ -279,7 +283,7 @@
     const snap = () => {
       const fields = {};
       for (const el of fm.querySelectorAll('input,select,textarea')) {
-        const n = el.name; if (!n || n === 'website' || el.type === 'file' || el.type === 'hidden') continue;
+        const n = el.name; if (!n || n === 'website' || el.type === 'file' || el.type === 'hidden' || el.dataset.nodraft !== undefined) continue;
         if (el.type === 'checkbox') { if (el.dataset.multi !== undefined) { (fields[n] = fields[n] || []); if (el.checked) fields[n].push(el.value); } else fields[n] = el.checked; }
         else if (el.type === 'radio') { if (el.checked) fields[n] = el.value; }
         else if (el.value) fields[n] = el.value;
@@ -315,14 +319,20 @@
   })();
   D.start();
 
+  $('#national_id').addEventListener('input', e => { const f = e.target.parentElement, pe = f.querySelector('.err'); if (pe && /주민등록번호/.test(pe.textContent)) { pe.textContent = ''; f.classList.remove('bad'); } });
   fm.addEventListener('submit', async e => {
     e.preventDefault();
     const err = $('#formErr'); err.classList.add('hide');
     if (!S.validateAll()) return;
+    { const nid = val('national_id').replace(/\D/g, ''), kr = /대한민국|korea/i.test(val('passport_country')), b = val('birth').replace(/-/g, '').slice(2);
+      const bad = kr && (nid.length !== 13 ? '주민등록번호 13자리를 확인해 주세요.' : (b.length === 6 && nid.slice(0, 6) !== b ? '주민등록번호 앞 6자리가 생년월일(' + b + ')과 달라요. 다시 확인해 주세요.' : ''));
+      if (bad) { const f = $('#national_id'); const pe = f.parentElement.querySelector('.err'); if (pe) pe.textContent = bad; f.parentElement.classList.add('bad');
+        err.textContent = bad; err.classList.remove('hide'); S.show(0); setTimeout(() => f.focus(), 200); return; } }
     const btn = $('#go'); btn.disabled = true; btn.textContent = '셀피 올리는 중…';
     try {
       const data = F.collect(fm);
       data.passport_no = data.passport_no.toUpperCase().replace(/\s/g, '');
+      data.national_id = (data.national_id || '').replace(/[\s-]/g, '').toUpperCase();
       data.phone = data.phone.replace(/\D/g, ''); data.emer_phone = data.emer_phone.replace(/\D/g, '');
       data.flagged = Q.some((_, i) => data['q' + (i + 1)] === '예');
       let files = await F.upload('esta', 'selfie');
